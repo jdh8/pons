@@ -43,6 +43,15 @@
 #   BOARDS=409600 scripts/queue-ab.sh strawberry-competition \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-competition
 #
+# Round 4 (BEFORE_SHA 7c97d0e5): systems on over the 18–20 `1NT` rebid
+# (`1♣ - 1♦ - 1NT`, docs/strawberry.md S7), a table of Strawberry's own:
+# Stayman and the major transfers for the 0–6 hand, `3NT` from 6 with no
+# major, `6NT` on the balanced 16+, and both hands' calls below them.  One
+# lane, about 0.5% of boards: read `bucket.node.*.txt`, not the headline.
+#
+#   BOARDS=409600 scripts/queue-ab.sh strawberry-strong-notrump \
+#       scripts/ab-strawberry-lanes.sh ab-results/strawberry-strong-notrump
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.
@@ -50,7 +59,7 @@
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-lanes.sh RESULTS_DIR}
-BEFORE_SHA=${BEFORE_SHA:-9d2b7122}
+BEFORE_SHA=${BEFORE_SHA:-7c97d0e5}
 SHOW=${SHOW:-40}
 BUILD_EXTRA='--example probe-divergence --example ab-dump-bucket'
 VULS=${VULS:-none both}

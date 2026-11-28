@@ -22,11 +22,15 @@
 //!   `2♦!` ([`two_notrump_rows`], one point lower than over the opening),
 //!   standing in for the page's Muppet tree, and responder's placement over
 //!   the 20–23 `2M`.
+//! * **Systems on over the 18–20 `1NT` rebid** ([`after_strong_notrump`],
+//!   `1C/1D.md`): Stayman and the major transfers on the bands three points
+//!   below the opening's, to the last call of both hands.
 //!
 //! Left to the floor, and listed in `docs/strawberry.md`: the shaped
 //! invitations and slam tries of Checkback Gladiator, the relay answers over
-//! `1♣ - 1NT - 2♦!`, the Muppet tree proper, the systems-on tail of the
-//! 18–20 `1NT` rebid, opener's splinters and two-suited jumps, and Namyats.
+//! `1♣ - 1NT - 2♦!`, the Muppet tree proper, the minor-suit, Puppet, 5-5,
+//! splinter and Texas calls over the 18–20 `1NT` rebid, opener's splinters
+//! and two-suited jumps, and Namyats.
 //! The contested tables are the sibling `competition` module's.  An artificial ask whose answers are not authored
 //! is withheld rather than bid: the hands it would take stay in the natural
 //! rows.
@@ -44,6 +48,14 @@ use contract_bridge::{Bid, Strain, Suit};
 
 /// The negative `1♦`: 0–6 any, 7–11 with no major, or 16+ balanced
 const NEGATIVE: Alert = Alert("strawberry:negative-diamond");
+/// `2♣` over the 18–20 `1NT` rebid: Stayman, a four-card major and 5–6
+const STAYMAN: Alert = Alert("strawberry:stayman");
+/// Opener's `2♦` answer to it: no four-card major
+const STAYMAN_DENIAL: Alert = Alert("strawberry:stayman-no-major");
+/// `2♦`/`2♥` over the 18–20 `1NT` rebid: five or more of the suit above
+const JACOBY: Alert = Alert("strawberry:jacoby-transfer");
+/// Opener's completion of it: nothing about the suit
+const JACOBY_COMPLETION: Alert = Alert("strawberry:jacoby-completion");
 /// `2♣` = game force with diamonds, `2♦` = game force with clubs (swapped)
 const SWAPPED_MINOR: Alert = Alert("strawberry:swapped-minor");
 /// `2♥` = 4–5 hearts and exactly five spades, 6–9
@@ -396,6 +408,130 @@ fn after_strong_major(major: Suit) -> Rules {
         .rule(bid(4, major), 150, points(4..=9) & len(major, 3..))
         .rule(bid(3, Strain::Notrump), 140, hcp(4..=9) & len(major, ..3))
         .rule(Call::Pass, 0, hcp(..=3))
+}
+
+/// Responder's second call after `1♣ - 1♦ - 1NT` (18–20): "just a strong
+/// notrump opening with a few more points"
+///
+/// Only a hand of at most 6 can hold a major here, so Stayman and the
+/// transfers are the weak hand's, on bands three points below the house
+/// `1NT`'s: 3NT breaks even near 24 HCP (docs/notrump-game-threshold.md), so
+/// 6 bids game, 5 invites and less signs off.  The 7–11 hand has no major and
+/// bids `3NT`; the balanced 16+ bids the slam.
+// ponytail: a 5-count with no major passes (the page's invitation goes
+// through `2♠!`), and `2♠!`, `2NT!`, Puppet, the 5-5 `3♦!`, the splinters and
+// Texas are not authored; add them if this lane measures.
+fn after_strong_notrump() -> Rules {
+    let four = |major| len(major, 4..=4);
+    Rules::new()
+        .rule(bid(6, Strain::Notrump), 300, hcp(16..))
+        .rule(bid(2, Suit::Diamonds), 240, len(Suit::Hearts, 5..))
+        .alert(JACOBY)
+        .rule(bid(2, Suit::Hearts), 235, len(Suit::Spades, 5..))
+        .alert(JACOBY)
+        .rule(bid(3, Strain::Notrump), 220, hcp(6..) & and(MAJORS, ..4))
+        .rule(
+            bid(2, Suit::Clubs),
+            200,
+            hcp(5..) & (four(Suit::Hearts) | four(Suit::Spades)) & and(MAJORS, ..5),
+        )
+        .alert(STAYMAN)
+        .rule(Call::Pass, 0, hcp(0..))
+}
+
+/// Opener's answer to Stayman over the 18–20 `1NT`
+fn strong_notrump_stayman_answers() -> Rules {
+    Rules::new()
+        .rule(bid(2, Suit::Hearts), 100, len(Suit::Hearts, 4..))
+        .rule(bid(2, Suit::Spades), 90, len(Suit::Spades, 4..))
+        .rule(bid(2, Suit::Diamonds), 50, and(MAJORS, ..4))
+        .alert(STAYMAN_DENIAL)
+}
+
+/// Responder over the Stayman answer: raise a fit, else `2NT`; both invite
+fn strong_notrump_stayman_rebid(answer: Suit) -> Rules {
+    let rules = Rules::new().rule(bid(2, Strain::Notrump), 0, hcp(0..));
+    if answer == Suit::Diamonds {
+        rules
+    } else {
+        rules.rule(bid(3, answer), 100, len(answer, 4..))
+    }
+}
+
+/// Opener over an invitation: game on 19–20, in the major when a fit is known
+///
+/// `raised` is the major responder raised.  `other` is a major responder has
+/// shown and the length that makes it a fit: four spades behind the `2♥`
+/// answer, three cards in a transferred suit; a minimum signs off in it.
+fn strong_notrump_accept(raised: Option<Suit>, other: Option<(Suit, usize)>) -> Rules {
+    let mut rules = Rules::new().rule(Call::Pass, 0, hcp(0..));
+    if let Some(major) = raised {
+        return rules.rule(bid(4, major), 100, hcp(19..));
+    }
+    if let Some((major, length)) = other {
+        rules = rules
+            .rule(bid(4, major), 120, hcp(19..) & len(major, length..))
+            .rule(bid(3, major), 110, len(major, length..));
+    }
+    rules.rule(bid(3, Strain::Notrump), 100, hcp(19..))
+}
+
+/// Responder after the transfer is completed: a six-card suit bids game on
+/// 5+, five cards offer `3NT` on 6 and invite with `2NT` on 5
+fn strong_notrump_transfer_rebid(major: Suit) -> Rules {
+    Rules::new()
+        .rule(bid(4, major), 120, len(major, 6..) & hcp(5..))
+        .rule(bid(3, Strain::Notrump), 110, len(major, ..=5) & hcp(6..))
+        .rule(bid(2, Strain::Notrump), 100, len(major, ..=5) & hcp(5..=5))
+        .rule(Call::Pass, 0, hcp(0..))
+}
+
+/// Every table under `1♣ - 1♦ - 1NT`
+fn strong_notrump_entries() -> Vec<Entry> {
+    const NODE: &str = "P* 1♣ - 1♦ - 1NT -";
+    let node = |tail: &str, rules: Rules| rows_of(Pattern::node(&format!("{NODE} {tail}")), rules);
+    let mut entries = rows_of(Pattern::node(NODE), after_strong_notrump());
+    entries.extend(node("2♣ -", strong_notrump_stayman_answers()));
+    for answer in [Suit::Diamonds, Suit::Hearts, Suit::Spades] {
+        entries.extend(node(
+            &format!("2♣ - 2{answer} -"),
+            strong_notrump_stayman_rebid(answer),
+        ));
+        // Responder's `2NT` over `2♥` shows the spades Stayman promised.
+        let other = (answer == Suit::Hearts).then_some((Suit::Spades, 4));
+        entries.extend(node(
+            &format!("2♣ - 2{answer} - 2NT -"),
+            strong_notrump_accept(None, other),
+        ));
+        if answer != Suit::Diamonds {
+            entries.extend(node(
+                &format!("2♣ - 2{answer} - 3{answer} -"),
+                strong_notrump_accept(Some(answer), None),
+            ));
+        }
+    }
+    for (transfer, major) in [(Suit::Diamonds, Suit::Hearts), (Suit::Hearts, Suit::Spades)] {
+        let completed = format!("2{transfer} - 2{major} -");
+        entries.extend(node(
+            &format!("2{transfer} -"),
+            Rules::new()
+                .rule(bid(2, major), 0, hcp(0..))
+                .alert(JACOBY_COMPLETION),
+        ));
+        entries.extend(node(&completed, strong_notrump_transfer_rebid(major)));
+        entries.extend(node(
+            &format!("{completed} 2NT -"),
+            strong_notrump_accept(None, Some((major, 3))),
+        ));
+        // The choice of games: opener corrects with three.
+        entries.extend(node(
+            &format!("{completed} 3NT -"),
+            Rules::new()
+                .rule(bid(4, major), 100, len(major, 3..))
+                .rule(Call::Pass, 0, hcp(0..)),
+        ));
+    }
+    entries
 }
 
 /// Opener's rebid after a positive `1♣ - 1M`
@@ -1025,6 +1161,7 @@ pub(super) fn package() -> Package {
             }
             entries.extend(node("P* 1♣ - 1♦ -", after_negative()));
             entries.extend(node("P* 1♣ - 1♦ - 2♣ -", after_negative_clubs()));
+            entries.extend(strong_notrump_entries());
             entries.extend(node("P* 1♣ - 1♦ - 2♦ -", after_strong_rebid()));
             // 21–23 where the house opening is 20–21: every band one point
             // lower, and the quantitative `4NT` accepted on the upper two.

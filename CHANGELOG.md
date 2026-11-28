@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Strawberry round 4: systems on over the 18–20 `1NT` rebid, measurement
+  queued (2026-11-29).** `1♣ - 1♦ - 1NT` was the floor's: it passed on 5–6
+  HCP and never looked for a major (−170 plain IMPs on 993 boards, first
+  run, none cell). Now a table of Strawberry's own (`1C/1D.md`, "a strong
+  notrump opening with a few more points"): after the negative `1♦` only
+  the 0–6 hand can hold a major, so it gets `2♣!` Stayman on 5–6 with a
+  four-card major and `2♦!`/`2♥!` transfers; 6 bids game, 5 invites and
+  opener accepts on 19–20; the 7–11 hand bids `3NT` and the balanced 16+
+  `6NT`. Both hands are authored to their last call. Not authored: `2♠!`,
+  `2NT!`, Puppet, the 5-5 `3♦!`, the splinters, Texas and the contested
+  tails. `scripts/ab-strawberry-lanes.sh` prices it against `7c97d0e5`.
+  `american()` is untouched.
+
 - **Strawberry round 3: the contested Polish `1♣`, measurement queued
   (2026-11-29).** New module `strawberry::competition`, from
   `1C/Competition.md` and `Opener.md`. Over their double and one-level

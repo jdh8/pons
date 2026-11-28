@@ -1,15 +1,17 @@
 # Strawberry Polish Club: the `strawberry` system
 
 **Status: first cut measured 2026-11-27, a loss on plan; round 2 measured
-2026-11-28, a win in every lane; round 3 (the contested `1♣`) authored
-2026-11-29, its measurement queued ([§6](#6-measurement)).**
+2026-11-28, a win in every lane; round 3 (the contested `1♣`) and round 4 (systems on
+over the 18–20 `1NT` rebid) authored 2026-11-29, their measurements queued
+([§6](#6-measurement)).**
 `pons::strawberry()`, `strawberry_instinct()` and
 `strawberry_book()`, the seat names `strawberry` / `strawberry-instinct` /
 `strawberry-book` in `bba-gen`, `render-book --system strawberry`,
 `card::strawberry_card` and `scripts/ab-strawberry.sh` are on `main`.
 Authored: the opening table, the Polish `1♣` through opener's rebid, five
-lanes below it (round 2), and the `1♣` contested by their double, one-level
-overcall or `2♣` (round 3).  Everything else is borrowed from the house
+lanes below it (round 2), the `1♣` contested by their double, one-level
+overcall or `2♣` (round 3), and Stayman and the major transfers over
+`1♣ - 1♦ - 1NT` (round 4).  Everything else is borrowed from the house
 book or owed
 ([§3](#3-chapter-ledger)). `american()` is untouched: its two visibility
 changes move no rule.
@@ -87,7 +89,7 @@ convention are authored.
 | --- | --- | --- |
 | Openings (`Openings.md`) | **authored**, one level | `1♣!`, `1♦`, `1M`, `1NT`, `3x`. Late-seat majors from 9. No two-level opening, gambling `3NT`, Namyats, `4M` or `4NT`: those hands pass or open `3x` |
 | `1♣` responses (`1C.md`) | **authored** | both tables; the `4♣!`/`4♦!` Namyats responses are owed. Opener over the balanced `3♦!` bids notrump by points (`3NT`, `4NT` on 18–19, `6NT` on 20+) |
-| Negative `1♦` (`1C/1D.md`) | **authored**, two rounds | opener's rebid, responder over `1M` / `2♣` / `2♦!` / `2M`, opener over `1M - 1NT`. Over `2♦!` the house 2NT structure (`two_notrump_rows`, every band one point lower) stands in for the Muppet tree; over `2M` responder places game and opener passes it. Owed: `3♥!`, `3♠!`, `3NT!` two-suiters, Muppet proper, systems on over the 18–20 `1NT` (a verbatim graft would be three points off; the floor bids it for now), opener's pass of a passed hand's `1♦` |
+| Negative `1♦` (`1C/1D.md`) | **authored**, two rounds | opener's rebid, responder over `1M` / `2♣` / `2♦!` / `2M`, opener over `1M - 1NT`. Over `2♦!` the house 2NT structure (`two_notrump_rows`, every band one point lower) stands in for the Muppet tree; over `2M` responder places game and opener passes it. Over the 18–20 `1NT` (round 4, [S7](#72-structure)) a table of its own: `2♣!` Stayman on 5–6 with a four-card major, `2♦!`/`2♥!` transfers, `3NT` from 6 with no major, `6NT` on the balanced 16+, and both hands' calls below them (game on 6 or on opener's 19–20). Owed: `3♥!`, `3♠!`, `3NT!` two-suiters, Muppet proper, over the `1NT` rebid `2♠!`, `2NT!`, Puppet, the 5-5 `3♦!`, the splinters, Texas and every contested tail, opener's pass of a passed hand's `1♦` |
 | Positive `1M` (`1C/1M.md`) | **authored**, opener's rebid | owed: opener's splinters, the solid-club `3NT` |
 | Odwrotka (`1C/1M/2D.md`) | **authored**, reverse 445566 | the page's recommended strong-`2♥` relay structure is owed; opener places game only |
 | Checkback Gladiator (`1C/1M/CheckbackGladiator.md`) | **partly authored** | `1♣ - 1♥ - 1♠`: the natural rows, the game-forcing `2♦!` with its answers, the `2♣!` puppet (a minimum with four spades, long hearts or six diamonds; the balanced invitation) with its completion, and opener's rebid over `1NT`. Owed there: the puppet's shaped invitations and 15–17 `3NT`, five of opener's seven game-forcing answers, the `2NT!` club transfer, the direct slam tries. The `1♣ - 1M - 1NT` tables are the house XYZ, **borrowed** |
@@ -201,7 +203,7 @@ contested.  The both cell was not sliced.
 | `1♣ - 1♦ - 2♦` | 584 | 509 | −234 | −335 | −0.46 | item 1: no Stayman or transfer (`3NT` against `4M` 59); **round 2** |
 | `1♣ - 1♥ - 1NT` | 712 | 468 | −191 | −151 | −0.41 | item 2: **borrowed XYZ, round 2** |
 | `1♣ - 2♠ - 3NT` | 170 | 123 | −174 | −224 | −1.41 | the closing table: `3NT` on 15 opposite a diamond invitation |
-| `1♣ - 1♦ - 1NT` | 993 | 907 | −170 | +73 | −0.19 | item 1, [S7](#72-structure): the floor passes on 5 and 6 HCP (415 boards) and never looks for a major |
+| `1♣ - 1♦ - 1NT` | 993 | 907 | −170 | +73 | −0.19 | item 1, [S7](#72-structure): the floor passes on 5 and 6 HCP (415 boards) and never looks for a major; **round 4** |
 | `1♣ - 1NT - 2NT` | 202 | 201 | −164 | −318 | −0.82 | the invitation on 14–15 |
 | `1♣ - 2♣ - 2NT`, `1♣ - 2♦ - 2NT` | 544 | 299 | −262 | −364 | −0.88 | item 1: the minor game forces, flat game only |
 | `1♣ - 1♠ - 2NT` | 214 | 91 | −117 | −125 | −1.29 | item 1: the 17+ notrump rebid, the floor's |
@@ -328,7 +330,23 @@ The borrowed `1♥`/`1♠` chapters took the semiforcing `1NT` with the house
 default on 2026-11-27, after this run; the book's own `1M - 1NT` is
 non-forcing (§5 item 5), so that moves toward it.
 
-Checked before queueing: `american` is byte-identical to `f61d3699`
+**Round 4, queued 2026-11-29** (same runner, `BEFORE_SHA` `7c97d0e5`,
+`ab-results/strawberry-strong-notrump/`, 409,600 boards per arm per cell).
+One lane, [S7](#72-structure): systems on over `1♣ - 1♦ - 1NT`, as a table
+of Strawberry's own (`after_strong_notrump` in `one_club.rs`).  After the
+negative `1♦` responder holds 0–6 any, 7–11 with no major, or a balanced
+16+, so only the weak hand can hold a major and the house `1NT` tree's two
+dozen packages reduce to Stayman and the two transfers on bands three
+points lower: 3NT breaks even near 24 HCP
+([notrump-game-threshold.md](notrump-game-threshold.md)), so 6 bids game, 5
+invites and opener accepts on 19–20.  The lane was −170 plain / +73 PD on
+993 boards in the first run's none cell, so expect about 2,000 boards a
+cell here and a small number.  Not authored, the floor's: the page's
+`2♠!`, `2NT!`, Puppet, the 5-5 `3♦!`, the splinters and Texas, and every
+tail where they double or overcall.  `american` is untouched (the change is
+in `strawberry/one_club.rs` alone); `smoke-default` was not re-run.
+
+Checked before queueing round 3: `american` is byte-identical to `f61d3699`
 (`smoke-default --count 20000 --seed 1`, dev profile, both dumps
 `a7c90606…`); 3,000 self-play boards against the house system pass no
 forcing call; 64 boards against BBA run with the generated card.
@@ -358,7 +376,7 @@ upgraded count (`constraint::points`).
 | S4 | What card does BBA get? | the WJ header over the house rows | the 2/1 header, which says `1♣` is natural; or a hand-written `.bbsa` | `card::strawberry_card` |
 | S5 | An artificial call the book leaves unanswered, or whose answers are owed | answered by a two-row closing table, to play | leave it to the floor, which passed `1♣ - 3♦!` and `1♣ - 2♠!` in the smoke | `close`, `closing_entries` |
 | S6 | An artificial ask whose answers are not authored | withheld; its hands stay in the natural rows | bid it and let the floor answer | the module doc of `one_club.rs` lists them |
-| S7 | Systems on over the 18–20 `1NT` rebid | the floor's, natural. Measured 2026-11-28: of 993 boards the floor passes 415 on 5 or 6 HCP and bids `3NT` from 7; it never bids a major | graft the house `1NT` tree verbatim: right conventions, every strength gate three points off. Or give the house structure a `shift`, as its 2NT structure has: the right answer, a refactor of two dozen packages | add a graft in `strawberry::book` |
+| S7 | Systems on over the 18–20 `1NT` rebid | a table of its own since 2026-11-29 (round 4): Stayman and the major transfers for the 0–6 hand, `3NT` from 6 with no major, `6NT` on the balanced 16+. Before it the floor, natural: of 993 boards (2026-11-28) it passed 415 on 5 or 6 HCP, bid `3NT` from 7 and never bid a major | the floor again. Or graft the house `1NT` tree verbatim: right conventions, every strength gate three points off. Or give the house structure a `shift`, as its 2NT structure has: the whole page (minors, Puppet, splinters, Texas), a refactor of two dozen packages | `strong_notrump_entries` in `one_club.rs` |
 | S10 | `1♣ - 1M - 1NT` until Checkback Gladiator is authored there | the house XYZ, grafted (2026-11-28): the rebid means the same in both books | the floor, as before (−796 plain in the first run's none cell) | the second graft loop in `strawberry::book` |
 | S8 | No two-level opening is authored: what do those hands do? | pass, or `3x` on seven cards | borrow the house weak twos until Ekren, the Multi and Muiderberg exist | `strawberry::openings` |
 | S9 | The measurement | 204,800 boards per arm per cell, cells none and both, vs BBA on its 2/1 card | four cells, or more boards, once a chapter is close enough for δ to matter | `scripts/ab-strawberry.sh`, `BOARDS`, `VULS` |

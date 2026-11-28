@@ -171,6 +171,109 @@ fn the_strong_rebid_is_a_two_notrump_opening() {
     assert_eq!(calls(&stayman, "AKQ2.KQ3.KQ3.A32"), bid(3, Suit::Spades));
 }
 
+/// The 18–20 `1NT` rebid is a strong notrump three points up: 6 bids game,
+/// 5 invites, and only the weak hand can hold a major.
+#[test]
+fn systems_on_over_the_strong_notrump_rebid() {
+    let notrump = [
+        bid(1, Suit::Clubs),
+        P,
+        bid(1, Suit::Diamonds),
+        P,
+        bid(1, Strain::Notrump),
+        P,
+    ];
+    let after = |tail: &[Call]| {
+        let mut auction = notrump.to_vec();
+        for &call in tail {
+            auction.extend([call, P]);
+        }
+        auction
+    };
+    for (hand, call) in [
+        ("432.5432.432.432", P),
+        ("Q5432.32.432.432", bid(2, Suit::Hearts)),
+        ("32.Q5432.432.432", bid(2, Suit::Diamonds)),
+        ("K432.Q32.432.432", bid(2, Suit::Clubs)),
+        ("432.432.K432.Q32", P),
+        ("432.432.K432.K32", bid(3, Strain::Notrump)),
+        ("K32.Q32.KJ32.J32", bid(3, Strain::Notrump)),
+        ("AQ2.K32.KQ32.K32", bid(6, Strain::Notrump)),
+    ] {
+        assert_eq!(calls(&notrump, hand), call, "{hand}");
+    }
+
+    // Stayman finds the fit; opener takes the invitation on 19, not on 18.
+    let (maximum, minimum) = ("AKQ2.KQ3.KQ3.432", "AKQ2.KQ3.KJ3.432");
+    let stayman = after(&[bid(2, Suit::Clubs)]);
+    assert_eq!(calls(&stayman, maximum), bid(2, Suit::Spades));
+    assert_eq!(calls(&stayman, "AK2.KQ3.KQ32.432"), bid(2, Suit::Diamonds));
+    let answered = after(&[bid(2, Suit::Clubs), bid(2, Suit::Spades)]);
+    assert_eq!(calls(&answered, "K432.Q32.432.432"), bid(3, Suit::Spades));
+    assert_eq!(
+        calls(&answered, "432.K432.Q32.432"),
+        bid(2, Strain::Notrump)
+    );
+    let raised = after(&[
+        bid(2, Suit::Clubs),
+        bid(2, Suit::Spades),
+        bid(3, Suit::Spades),
+    ]);
+    assert_eq!(calls(&raised, maximum), bid(4, Suit::Spades));
+    assert_eq!(calls(&raised, minimum), P);
+    let game = after(&[
+        bid(2, Suit::Clubs),
+        bid(2, Suit::Spades),
+        bid(3, Suit::Spades),
+        bid(4, Suit::Spades),
+    ]);
+    assert_eq!(calls(&game, "K432.Q32.432.432"), P);
+    // Four spades behind the heart answer.
+    let hearts = after(&[
+        bid(2, Suit::Clubs),
+        bid(2, Suit::Hearts),
+        bid(2, Strain::Notrump),
+    ]);
+    assert_eq!(calls(&hearts, "AK32.KQ32.KQ3.Q2"), bid(4, Suit::Spades));
+    assert_eq!(calls(&hearts, "AK32.KQ32.KJ3.Q2"), bid(3, Suit::Spades));
+    assert_eq!(calls(&hearts, "AK2.KQ32.KQ32.Q2"), bid(3, Strain::Notrump));
+
+    // The transfer: a bust passes the completion, 5 invites, 6 offers 3NT.
+    let transfer = after(&[bid(2, Suit::Hearts)]);
+    assert_eq!(calls(&transfer, "A2.KQ32.KQ32.KJ2"), bid(2, Suit::Spades));
+    let completed = after(&[bid(2, Suit::Hearts), bid(2, Suit::Spades)]);
+    assert_eq!(calls(&completed, "Q5432.32.432.432"), P);
+    assert_eq!(
+        calls(&completed, "KQ432.32.432.432"),
+        bid(2, Strain::Notrump)
+    );
+    assert_eq!(
+        calls(&completed, "KQ432.J2.432.432"),
+        bid(3, Strain::Notrump)
+    );
+    assert_eq!(calls(&completed, "KQ5432.32.32.432"), bid(4, Suit::Spades));
+    let invited = after(&[
+        bid(2, Suit::Hearts),
+        bid(2, Suit::Spades),
+        bid(2, Strain::Notrump),
+    ]);
+    assert_eq!(calls(&invited, "A32.KQ32.KQ2.KJ2"), bid(3, Suit::Spades));
+    assert_eq!(calls(&invited, "A2.KQ32.KQ32.KQ2"), bid(3, Strain::Notrump));
+    let choice = after(&[
+        bid(2, Suit::Hearts),
+        bid(2, Suit::Spades),
+        bid(3, Strain::Notrump),
+    ]);
+    assert_eq!(calls(&choice, "A32.KQ32.KQ2.KJ2"), bid(4, Suit::Spades));
+    assert_eq!(calls(&choice, "A2.KQ32.KQ32.KJ2"), P);
+
+    // The transfer reads as the suit above, the completion as nothing.
+    let partnership = strawberry(&Agreements::default()).bind();
+    let read = partnership.infer(RelativeVulnerability::NONE, &transfer);
+    assert!(read.get(Relative::Partner).length(Suit::Spades).min >= 5);
+    assert_eq!(read.get(Relative::Partner).length(Suit::Hearts).min, 0);
+}
+
 /// Over the 20–23 major, responder places the game and opener respects it.
 #[test]
 fn the_strong_major_is_raised_to_game_and_no_further() {
