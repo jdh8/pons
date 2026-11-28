@@ -1,8 +1,9 @@
 # Strawberry Polish Club: the `strawberry` system
 
 **Status: first cut measured 2026-11-27, a loss on plan; round 2 measured
-2026-11-28, a win in every lane; round 3 (the contested `1♣`) and round 4 (systems on
-over the 18–20 `1NT` rebid) authored 2026-11-29, their measurements queued
+2026-11-28, a win in every lane; round 3 (the contested `1♣`) measured
+2026-11-29, a win with `(X)` a wash; round 4 (systems on over the 18–20
+`1NT` rebid) authored 2026-11-29, its measurement queued
 ([§6](#6-measurement)).**
 `pons::strawberry()`, `strawberry_instinct()` and
 `strawberry_book()`, the seat names `strawberry` / `strawberry-instinct` /
@@ -329,6 +330,36 @@ table below it, which is why every table a transfer leads to is total.
 The borrowed `1♥`/`1♠` chapters took the semiforcing `1NT` with the house
 default on 2026-11-27, after this run; the book's own `1M - 1NT` is
 non-forcing (§5 item 5), so that moves toward it.
+
+**Read 2026-11-29** (pueue task 54, snapshot `ac009d0f` on `9d2b7122`,
+seed 1795893445672956072, 409,600 boards per arm per cell). IMPs a board,
+95% CI in brackets:
+
+| Pair | Fired | Plain none | Plain both | PD none | PD both |
+| --- | --- | --- | --- | --- | --- |
+| `strawberry` vs `before` | 2.92% / 2.91% | +0.0168 [±0.0026] | +0.0172 [±0.0034] | +0.0188 [±0.0031] | +0.0156 [±0.0041] |
+| `strawberry` vs `advanced` | 17.7% / 17.8% | −0.0339 [±0.0071] | −0.0530 [±0.0091] | −0.0570 [±0.0082] | −0.0695 [±0.0105] |
+
+- **The round wins, both cells, both scorers**, +0.58 to +0.65 IMPs a
+  fired board. By lane (`ab-dump-bucket --by lane`, plain none / both, PD
+  in brackets): `(1♦)` +2,765 / +2,621 (+2,643 / +1,856), `(1♥)` +1,902 /
+  +2,016 (+2,396 / +2,161), `(1♠)` +861 / +1,618 (+2,107 / +2,637), `(2♣)`
+  +1,316 / +778 (+603 / −133), `(X)` +46 / +18 (−46 / −150).
+- **`(X)` is a wash, traced.** The transfers win; the leak is responder's
+  pass on the weak hand with a major, where the floor bid a natural `1M`
+  (`1♣ (X) ⟨- vs 1♥⟩` and `⟨- vs 1♠⟩`, −1.2 to −2.6 a fired board, about
+  −420 plain in the none cell). `1♣ (X)` is passed out on 146 / 154 boards
+  against 102 / 107 before, and against `advanced` that prefix alone is
+  −567 plain on 82 boards at none, −6.9 a board: opener's escape over
+  `1♣ (X) - (-)` is the floor's (R30's forcing-pass structure is
+  unauthored), and a Polish `1♣` may hold two clubs. Owed before the lane
+  is re-measured: opener's runout there, or a weak `1M!`-style escape for
+  responder.
+- **Where the system stands**: about 0.034 / 0.053 plain behind
+  `advanced`, against round 2's 0.048 / 0.066 on other deals. The worst
+  prefixes are still the wide `1M` rebid (`1♣ - 1♦ - 1♥` −324 plain,
+  −2,011 PD at none), `1♣ - 1♠ - 2♥` (−510), `1♣ (X) - - -` (−567), and
+  the invitation `1♣ - 1NT - 2NT` (−296).
 
 **Round 4, queued 2026-11-29** (same runner, `BEFORE_SHA` `7c97d0e5`,
 `ab-results/strawberry-strong-notrump/`, 409,600 boards per arm per cell).

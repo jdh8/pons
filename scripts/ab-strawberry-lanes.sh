@@ -43,6 +43,19 @@
 #   BOARDS=409600 scripts/queue-ab.sh strawberry-competition \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-competition
 #
+# MEASURED 2026-11-29 (pueue 54, snapshot ac009d0f on 9d2b7122; seed
+# 1795893445672956072; 409,600 bd/cell).  IMPs/board none / both:
+#
+#   strawberry vs before    plain +0.0168 / +0.0172  PD +0.0188 / +0.0156  (win)
+#                           fired 2.92% / 2.91%
+#   strawberry vs advanced  plain -0.0339 / -0.0530  PD -0.0570 / -0.0695
+#
+# By lane (`--by lane`, plain none / both): (1♦) +2,765 / +2,621, (1♥)
+# +1,902 / +2,016, (1♠) +861 / +1,618, (2♣) +1,316 / +778 (PD -133 both),
+# (X) +46 / +18, a wash (PD -46 / -150): its weak responder passes where
+# the floor bid a natural 1M, and 1♣ (X) is passed out on 146 / 154 boards
+# against 102 / 107 before; opener's escape there is the floor's.
+#
 # Round 4 (BEFORE_SHA 7c97d0e5): systems on over the 18–20 `1NT` rebid
 # (`1♣ - 1♦ - 1NT`, docs/strawberry.md S7), a table of Strawberry's own:
 # Stayman and the major transfers for the 0–6 hand, `3NT` from 6 with no

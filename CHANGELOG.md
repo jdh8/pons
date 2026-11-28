@@ -439,6 +439,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- **Strawberry round 3 measured vs BBA: a win (2026-11-29).**
+  `scripts/ab-strawberry-lanes.sh`, 409,600 boards a cell: the contested
+  Polish `1♣` gains +0.017 / +0.017 IMPs/board plain (none / both) and
+  +0.019 / +0.016 PD over the commit before. `(1♦)`, `(1♥)`, `(1♠)` and
+  `(2♣)` win plain in both cells; `(X)` is a wash, because its weak
+  responder passes and opener's escape from `1♣ (X)` passed round is still
+  the floor's. Strawberry now trails `american` by −0.034 / −0.053 plain.
+  `american` is unchanged.
+
 - **Strawberry round 2 measured vs BBA: a win (2026-11-28).**
   `scripts/ab-strawberry-lanes.sh`, 409,600 boards a cell: the five lanes
   under the Polish `1♣` gain +0.011 / +0.015 IMPs/board plain (none /
