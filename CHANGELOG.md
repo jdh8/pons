@@ -224,6 +224,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The responsive double after partner's overcall, round 2 vs BBA: a
+  plain win in three cells, stays opt-in (2026-11-29).** With overcaller's
+  answer authored, `defense.responsive_overcall_enabled` re-measured
+  (`scripts/ab-responsive-overcall.sh`, seed 1795878382298878629,
+  1,638,400 boards per cell, 3,751–3,864 fired), none / ns / ew / both:
+  plain DD +2,090 / +880 / +2,650 / +733 IMPs (+0.0013 / +0.0005 / +0.0016
+  / +0.0004 IMPs/board, the last non-inferior), PD −55 / −2,591 / −132 /
+  −3,400, a loss when we are vulnerable. The fit answers in doubler's suits
+  win about +1.2 IMPs a board; the fallback rebid of overcaller's own suit
+  gives back −229 to −1,203 plain a cell, and doubler's rebid over it is
+  still the floor's. A convention needs a plain win in every cell to become
+  the default, so no default moves; `Agreements::bws()` keeps it on.
 - **`1♥ - 2♠` is a strong jump shift by default (2026-11-29).**
   `ResponseKnobs::heart_spade_strong_jump_shift` is now `Some(15)`: an
   unpassed hand's `2♠` over `1♥` shows 5+ spades, at most two hearts and

@@ -64,6 +64,31 @@
 # Read it by overcaller's answer and by doubler's length in partner's suit
 # before the headline: the first says whether doubler's rebid needs a table,
 # the second whether the double should deny three-card support.
+#
+# MEASURED 2026-11-29 (pueue 52), round 2: a plain win in three cells,
+# non-inferior in the fourth; stays off, every-cell rule (SEED_BASE
+# 1795878382298878629, snapshot 00ea237d, 1,638,400 boards/arm/vul,
+# 3,751-3,864 fired, 0.23-0.24%, gate passed).  Plain DD none / ns / ew /
+# both: +0.0013 ±0.0004 / +0.0005 ±0.0004 / +0.0016 ±0.0005 / +0.0004
+# ±0.0005 IMPs/board (+0.55 / +0.24 / +0.69 / +0.19 per fired).  PD -0.0000
+# ±0.0004 / -0.0016 ±0.0005 / -0.0001 ±0.0006 / -0.0021 ±0.0006: a loss
+# where we are vulnerable, recorded, not a veto against BBA.
+#
+# By overcaller's answer (plain IMPs none / ns / ew / both, PD in brackets):
+# a fit in doubler's suit below game, 1,349-1,391 boards, +1,659 / +1,562 /
+# +2,041 / +1,605 (+894 / +529 / +1,091 / +341); the same after their XX,
+# 260-283 boards, +232 to +386; game in doubler's major, 89-100 boards,
+# +241 to +413.  The fallback, overcaller's own suit at the cheapest level,
+# 1,433-1,508 boards, -229 / -899 / -321 / -1,203 (-1,560 / -3,046 / -2,068
+# / -3,879), and -36 to -329 more after XX: the whole residual loss, and
+# PD-heavy, so the misfit lands where perfect defense doubles it.  Doubler's
+# rebid over that fallback is the floor's: that is the table owed next.
+#
+# By doubler's length in partner's suit: two cards is the best slice
+# (+1,502 / +815 / +1,498 / +624 plain on 1,537-1,602), three or more the
+# worst (-203 / -33 / +262 / -54 plain, -632 to -1,132 PD on 1,166-1,202):
+# a three-card holder belongs in the raise, so the double should deny three.
+# Zero or one card is now flat to positive plain (round 1: -1.2 / -2.2).
 R=${1:?usage: ab-responsive-overcall.sh RESULTS_DIR}
 SHOW=${SHOW:-50}
 BUILD_EXTRA='--example probe-divergence'
