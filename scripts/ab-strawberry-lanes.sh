@@ -24,6 +24,15 @@
 #   BOARDS=409600 scripts/queue-ab.sh strawberry-lanes \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-lanes
 #
+# MEASURED 2026-11-28 (pueue 50, snapshot 5b735e33 = tree of 409cbeb6; seed
+# 1795863219272875748; 409,600 bd/cell).  IMPs/board none / both:
+#
+#   strawberry vs before    plain +0.0109 / +0.0146  PD +0.0110 / +0.0151  (win)
+#                           fired 1.07% / 1.13%; every lane wins both cells
+#   strawberry vs advanced  plain -0.0475 / -0.0661  PD -0.0739 / -0.0828
+#
+# Lane split and what now leads the loss: docs/strawberry.md §6.
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.

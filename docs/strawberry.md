@@ -268,7 +268,34 @@ seed: `before` (`d6552f49`) and `strawberry` (the snapshot), with `advanced`
 as before.  `strawberry` against `before` prices the round, and `--by node`
 files each board at the lane that moved it.  `american` is byte-identical
 across the round (`smoke-default --count 20000 --seed 1`, dev profile, both
-dumps `558a7fe7…`).  Verdict owed.
+dumps `558a7fe7…`).
+
+**Read 2026-11-28** (pueue task 50, snapshot `5b735e33` (the tree of `409cbeb6`),
+seed 1795863219272875748, 409,600 boards per arm per cell). IMPs a board,
+95% CI in brackets:
+
+| Pair | Fired | Plain none | Plain both | PD none | PD both |
+| --- | --- | --- | --- | --- | --- |
+| `strawberry` vs `before` | 1.07% / 1.13% | +0.0109 [±0.0017] | +0.0146 [±0.0022] | +0.0110 [±0.0019] | +0.0151 [±0.0025] |
+| `strawberry` vs `advanced` | 17.6% / 17.8% | −0.0475 [±0.0072] | −0.0661 [±0.0092] | −0.0739 [±0.0083] | −0.0828 [±0.0107] |
+
+- **The round wins, both cells, both scorers**, +1.0 to +1.3 IMPs a fired
+  board. Every lane wins in both cells (`--by node`, all buckets, plain
+  none / both): borrowed XYZ under `1♣ - 1M - 1NT` +1,864 / +2,290, the
+  `2♣!` puppet over `1♣ - 1♥ - 1♠` +1,127 / +1,729, responder's placement
+  over `1♣ - 1♦ - 2M` +664 / +948, the 2NT structure under `1♣ - 1♦ - 2♦!`
+  +638 / +755, opener over `1♣ - 3♦!` +187 / +264. The worst single nodes
+  are slam judgement inside those lanes (`1♣ - 1♦ - 2♠ - ⟨3NT vs -⟩`,
+  `1♣ - 1♥ - 1NT - ⟨2♦ vs 3NT⟩`), −25 to −40 apiece; nothing to trace.
+- **Where the system stands**: about 0.05 / 0.07 plain behind `advanced`,
+  narrower than the first run's 0.064 / 0.084 (other deals, and the house
+  default took the semiforcing `1NT` between). By lane (`--by prefix`) the
+  worst are now the wide `1M` rebid (`1♣ - 1♦ - 1♥` −339 / −1,164 plain,
+  −2,402 / −3,403 PD; `1♣ - 1♦ - 1♠` +15 / −610), opener's jumps over our
+  negative double of their overcall (`1♣ (1♥) X - 4♠`, `1♣ (1♠) X - 3NT`,
+  −1.6 to −3.4 a fired board), and the invitation `1♣ - 1NT - 2NT` (−352 /
+  −633). `1♣ - 1♠ - 1NT` still trails `advanced` (−157 / −431) after its
+  win over `before`.
 
 The borrowed `1♥`/`1♠` chapters took the semiforcing `1NT` with the house
 default on 2026-11-27, after this run; the book's own `1M - 1NT` is

@@ -379,6 +379,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- **Strawberry round 2 measured vs BBA: a win (2026-11-28).**
+  `scripts/ab-strawberry-lanes.sh`, 409,600 boards a cell: the five lanes
+  under the Polish `1♣` gain +0.011 / +0.015 IMPs/board plain (none /
+  both) and the same PD over the commit before, every lane winning in both
+  cells (XYZ under `1♣ - 1M - 1NT` the most, about +2,000 plain a cell).
+  Strawberry now trails `american` by −0.048 / −0.066 plain. `american`
+  is unchanged.
+
 - **The `bws` and `basic` presets re-priced vs BBA (2026-11-28).**
   `scripts/ab-presets.sh`, 819,200 boards a cell: `bws` costs −0.007 to
   −0.028 IMPs/board plain and −0.09 to −0.10 PD against the default, its
