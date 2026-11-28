@@ -1653,10 +1653,12 @@ struct Args {
     #[arg(long, default_value_t = false)]
     ns_single_raise_gap: bool,
 
-    /// Play `1♥ - 2♠` as a strong jump shift from this many HCP (default
-    /// off; see `response.heart_spade_strong_jump_shift`).
-    #[arg(long)]
-    ns_heart_spade_strong_jump_shift: Option<u8>,
+    /// Play `1♥ - 2♠` as a strong jump shift from N HCP, or `off` for the
+    /// weak jump shift (`response.heart_spade_strong_jump_shift`, shipped
+    /// default-on at 15 on 2026-11-29; `off` is the base arm of
+    /// `scripts/ab-strong-jump-shift.sh`)
+    #[arg(long, default_value = "15", value_name = "off|N")]
+    ns_heart_spade_strong_jump_shift: String,
 
     /// Over `1♥`, bid `1♠` on a game force with four spades and a longer
     /// minor (`response.two_over_one_minor_before_spades`, **shipped
@@ -3853,7 +3855,13 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.response.two_over_one_natural_lengths = args.ns_two_over_one_natural_lengths;
     agreements.response.two_over_one_hearts_first = args.ns_two_over_one_hearts_first;
     agreements.response.single_raise_gap = args.ns_single_raise_gap;
-    agreements.response.heart_spade_strong_jump_shift = args.ns_heart_spade_strong_jump_shift;
+    agreements.response.heart_spade_strong_jump_shift =
+        match args.ns_heart_spade_strong_jump_shift.as_str() {
+            "off" => None,
+            n => Some(n.parse().map_err(|_| {
+                anyhow::anyhow!("--ns-heart-spade-strong-jump-shift must be off|N, got {n:?}")
+            })?),
+        };
     agreements.response.two_over_one_minor_before_spades =
         !args.no_ns_two_over_one_minor_before_spades;
     agreements.rebid.forcing_notrump_suit_invite = !args.no_ns_forcing_notrump_suit_invite;

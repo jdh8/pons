@@ -486,6 +486,11 @@ fn readings_admit_the_bidder() {
             // the rule; alerting a natural call to buy the reading is the
             // move docs/authored-reading-handoff.md forbids.
             agreements.competition.other_major_takeout_double = scope != ReadingScope::Alerted;
+            // Likewise the strong `1♥ - 2♠` (default 15 since 2026-11-29):
+            // natural and unalerted, so under `Alerted` the walk reads the
+            // jump as the weak one and excludes a 19-count that bid it.
+            agreements.response.heart_spade_strong_jump_shift =
+                (scope != ReadingScope::Alerted).then_some(15);
             let partnership = crate::american(&agreements).bind();
             for &(what, node) in nodes {
                 for &hand in &hands {
@@ -1916,7 +1921,11 @@ fn authored_calls_read_what_they_gate() {
         // 140 → 146 when `rebid.heart_raise_splinter` shipped (2026-11-11):
         // the same `4NT` ladder with `5+ ♥` over the four heart splinters,
         // in the american and Watermelon constructive tries.  Knob-on stays 0.
-        ("length", 146, 0),
+        // 146 → 148 when `response.heart_spade_strong_jump_shift` shipped
+        // (2026-11-29): opener's `3♦` over `1♥ - 2♠` on `5+ ♦ | (4+ ♦ & ≤3
+        // ♣)`, a club term inside a disjunction, in the american and
+        // Watermelon constructive tries.  Knob-on stays 0.
+        ("length", 148, 0),
         // 11 → 13 when `rebid.spade_jump_rebid_invite` shipped (2026-11-25):
         // opener's `4♠` over `1♥ - 1♠ - 2m - 3♠` on `3+ ♠ | (2+ ♠ & 13+)`, a
         // points term inside a disjunction, in the american and Watermelon

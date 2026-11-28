@@ -393,9 +393,10 @@ fn fourth_suit_forcing_end_to_end() {
     // Kxx.AQxxx.x.Kxxx: 12 HCP + 1 (unbalanced 3=5=1=4) = 13 points, three
     // spades, four clubs — a minimum-ish hand that rebids the new minor.
     let opener = "Kxx.AQxxx.x.Kxxx";
-    // AKxxx.xx.Qxx.AQx: 15 HCP, balanced (5=2=3=3) = 15 points, five
-    // spades, fewer than four hearts.
-    let responder = "AKxxx.xx.Qxx.AQx";
+    // AKxxx.xx.Qxx.AJx: 14 HCP, balanced (5=2=3=3) = 14 points, five
+    // spades, fewer than four hearts.  A 15-count would be the strong jump
+    // shift `2♠` (`response.heart_spade_strong_jump_shift`, default 15).
+    let responder = "AKxxx.xx.Qxx.AJx";
 
     assert_eq!(
         best_call(&system, &[], opener),
@@ -406,7 +407,7 @@ fn fourth_suit_forcing_end_to_end() {
     assert_eq!(
         best_call(&system, &auction, responder),
         call(1, Strain::Spades),
-        "15 points, 5 spades, fewer than 4 hearts -> natural 1♠"
+        "14 points, 5 spades, fewer than 4 hearts -> natural 1♠"
     );
     let auction = extend(&auction, call(1, Strain::Spades));
     assert_eq!(
@@ -418,7 +419,7 @@ fn fourth_suit_forcing_end_to_end() {
     assert_eq!(
         best_call(&system, &auction, responder),
         call(2, Strain::Diamonds),
-        "15 points (12+) -> fourth-suit-forcing beats the natural 3NT route"
+        "14 points (12+) -> fourth-suit-forcing beats the natural 3NT route"
     );
     let auction = extend(&auction, call(2, Strain::Diamonds));
     assert_eq!(
@@ -437,9 +438,9 @@ fn fourth_suit_forcing_end_to_end() {
 
 #[test]
 fn fsf_without_tails_is_inert() {
-    // AKxxx.xx.Qxx.AQx: the same 15-point fourth-suit-forcing candidate
+    // AKxxx.xx.Qxx.AJx: the same 14-point fourth-suit-forcing candidate
     // used above.
-    let responder = "AKxxx.xx.Qxx.AQx";
+    let responder = "AKxxx.xx.Qxx.AJx";
     let auction = [
         call(1, Strain::Hearts),
         P,

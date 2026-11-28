@@ -239,6 +239,9 @@ fn two_over_one_minor_before_spades_bids_the_minor() {
     let arm = |on: bool| {
         let mut agreements = Agreements::default();
         agreements.response.two_over_one_minor_before_spades = on;
+        // The 16-count with five spades is a strong jump shift by default;
+        // this test is about the `1♠` response.
+        agreements.response.heart_spade_strong_jump_shift = None;
         major_responses(Suit::Hearts, &agreements)
     };
     let (off, on) = (arm(false), arm(true));

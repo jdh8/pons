@@ -4417,8 +4417,11 @@ pub struct ResponseKnobs {
     /// The HCP floor of a **strong jump shift** `1♥ - 2♠` by an unpassed
     /// hand
     ///
-    /// **Default `None`**, measurement queued 2026-11-26
-    /// (`scripts/ab-strong-jump-shift.sh`, arms `Some(16)` and `Some(15)`).
+    /// **Default `Some(15)` since 2026-11-29**: non-inferior vs BBA in all
+    /// four cells on both scorers, plain +361 / +505 / +360 / +403 IMPs per
+    /// 1,638,400 boards (none / ns / ew / both), and 15 beat 16 in every
+    /// cell (`scripts/ab-strong-jump-shift.sh`); shipped on that and on
+    /// being the natural agreement (BWS 2017, BBA).
     /// `None`: `2♠` is the weak jump shift, six spades and 2–5 points.  `Some(floor)`: five
     /// or more spades, at most two hearts and `floor`+ HCP, game-forcing,
     /// with opener's rebid and responder's placement authored
@@ -4429,8 +4432,8 @@ pub struct ResponseKnobs {
     /// rows, −19) and 16–17 the loss (130 rows, −354).  The `.bbsa` card
     /// still declares weak two-level jump shifts: EPBot has one row for all
     /// of them and the minor openings' stay weak.  `bba-gen
-    /// --ns-heart-spade-strong-jump-shift 16`,
-    /// `PROBE_HEART_SPADE_STRONG_JUMP_SHIFT=16` in `probe-decision`.
+    /// --ns-heart-spade-strong-jump-shift off|N`,
+    /// `PROBE_HEART_SPADE_STRONG_JUMP_SHIFT=off|N` in `probe-decision`.
     pub heart_spade_strong_jump_shift: Option<u8>,
     /// Over `1♥`, a game force with four spades and a longer minor bids the
     /// minor first
@@ -4646,7 +4649,7 @@ impl Default for ResponseKnobs {
             two_over_one_heart_light: false,
             two_over_one_hearts_first: false,
             single_raise_gap: false,
-            heart_spade_strong_jump_shift: None,
+            heart_spade_strong_jump_shift: Some(15),
             two_over_one_minor_before_spades: true,
             up_the_line: true,
             major_choice_of_games: true,
@@ -6210,8 +6213,6 @@ impl Agreements {
         a.response.strong_two_loose_positive = false;
         // IV.G(a): the `1NT` response to a major is semiforcing.
         a.rebid.semiforcing_notrump = true;
-        // IV.G(f): `1♥ - 2♠` is a strong jump shift, 16+ HCP.
-        a.response.heart_spade_strong_jump_shift = Some(16);
         // V.C(a)-(c): over their overcall of our `1NT`, a negative double,
         // plain lebensohl and forcing three-level suits.
         a.competition.lebensohl_style = LebensohlStyle::Plain;

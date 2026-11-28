@@ -12,7 +12,8 @@
 # at most two hearts, 15+ HCP.  The 15-counts wash (118 rows, -19); 16-17
 # lose (130 rows, -354), slams the `1♠` response signs off under at round 2.
 #
-#   base the book: `1♥ - 2♠` is the weak jump shift
+#   base --ns-heart-spade-strong-jump-shift off: `1♥ - 2♠` is the weak jump
+#        shift (the book until the 2026-11-29 flip)
 #   f16  --ns-heart-spade-strong-jump-shift 16: 5+ spades, at most two
 #        hearts, 16+ HCP, game-forcing, by an unpassed hand; opener rebids
 #        `3♠` / `3♥` / `3m` / `2NT`, responder places or asks
@@ -29,7 +30,8 @@
 # Verdict per docs/measurement.md's decision table: plain DD is the verdict,
 # PD the guard; delta = 0.002 IMPs/board.  Read each cell's `fired` count first.
 #
-# MEASURED 2026-11-27, NON-INFERIOR, stays off pending jdh8 (sha e89f9301;
+# SHIPPED default-on at 15, 2026-11-29 (jdh8: natural, and what people play).
+# MEASURED 2026-11-27, NON-INFERIOR (sha e89f9301;
 # seed 1795735355469146667; 1,638,400 bd/cell).  IMPs none / ns / ew / both:
 #
 #   f16 vs base  plain +106 / +168 / +111 / +127  (NI 4/4, CI +-0.0002..0.0003)
@@ -62,7 +64,7 @@ SEED_BASE=$(seed_for strong-jump-shift)
 
 log "=== strong-jump-shift A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 for vul in $VULS; do
-    arm base "$vul"
+    arm base "$vul" --ns-heart-spade-strong-jump-shift off
     for floor in 16 15; do
         arm "f$floor" "$vul" --ns-heart-spade-strong-jump-shift "$floor"
         gatepair "f$floor" base "$vul" || log "isolation gate f$floor vs base ($vul) FAILED, scoring anyway"

@@ -29,7 +29,9 @@ fn test_splinter_over_one_spade() {
 #[test]
 fn test_wjs_over_one_heart() {
     let system = partnership();
-    let after_1h = &[call(1, Strain::Hearts), Call::Pass][..];
+    // By a passed hand: an unpassed `1♥ - 2♠` is the strong jump shift
+    // (`response.heart_spade_strong_jump_shift`, default 15).
+    let after_1h = &[Call::Pass, Call::Pass, call(1, Strain::Hearts), Call::Pass][..];
 
     // 3 HCP, six spades -> 2♠ weak jump shift.
     assert_eq!(

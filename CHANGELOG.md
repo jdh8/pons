@@ -211,6 +211,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`1♥ - 2♠` is a strong jump shift by default (2026-11-29).**
+  `ResponseKnobs::heart_spade_strong_jump_shift` is now `Some(15)`: an
+  unpassed hand's `2♠` over `1♥` shows 5+ spades, at most two hearts and
+  15+ HCP, game-forcing; a passed hand keeps the weak jump shift, and the
+  unpassed weak hand passes or bids `1♠`. Measured vs BBA 2026-11-27
+  (1,638,400 boards a cell, 882–901 fired): non-inferior in all four cells
+  on both scorers, plain +361 / +505 / +360 / +403 IMPs (none / ns / ew /
+  both, +0.0002..+0.0003 a board), PD +430 / +693 / +380 / +507; 15 beat
+  16 in every cell. Shipped on the non-inferiority and on being the
+  natural agreement (BWS 2017, BBA), not on a win. `Agreements::bws()`
+  drops its own `Some(16)` and inherits the default. The `.bbsa` card
+  still declares weak two-level jump shifts (EPBot has one row for all of
+  them), so BBA meets the call undisclosed. `bba-gen
+  --ns-heart-spade-strong-jump-shift off` and
+  `PROBE_HEART_SPADE_STRONG_JUMP_SHIFT=off` restore the weak jump shift;
+  both switches now take `off|N`.
+
 - **Overcaller answers the responsive double, measurement queued
   (2026-11-28).** Under `defense.responsive_overcall_enabled` (still off by
   default), `(1x) 1y (2x) X - ?` and its redoubled twin are now authored:

@@ -214,11 +214,14 @@ fn main() {
     if std::env::var("PROBE_SINGLE_RAISE_GAP").is_ok_and(|v| v == "1") {
         agreements.response.single_raise_gap = true;
     }
-    if let Some(floor) = std::env::var("PROBE_HEART_SPADE_STRONG_JUMP_SHIFT")
-        .ok()
-        .and_then(|v| v.parse().ok())
-    {
-        agreements.response.heart_spade_strong_jump_shift = Some(floor);
+    // The strong `1♥ - 2♠` (default 15): `=off` is the weak jump shift.
+    match std::env::var("PROBE_HEART_SPADE_STRONG_JUMP_SHIFT").as_deref() {
+        Ok("0") | Ok("off") => agreements.response.heart_spade_strong_jump_shift = None,
+        Ok(n) => {
+            agreements.response.heart_spade_strong_jump_shift =
+                Some(n.parse().expect("an HCP floor"));
+        }
+        Err(_) => {}
     }
     // Over `1♥` a game force with four spades bids its longer minor first
     // (shipped default-on 2026-10-05): `=0` withholds it.

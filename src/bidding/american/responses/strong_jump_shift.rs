@@ -1,7 +1,7 @@
 //! Responder's strong jump shift `1♥ - 2♠` and the two rounds below it
 //!
 //! Gated by [`ResponseKnobs::heart_spade_strong_jump_shift`] (default
-//! `None`: `2♠` stays the weak jump shift).  `Some(floor)`: an unpassed
+//! `Some(15)`; `None`: `2♠` stays the weak jump shift).  `Some(floor)`: an unpassed
 //! hand's `2♠` shows five or more spades, at most two hearts and `floor`+
 //! HCP, game-forcing; a passed hand keeps the weak one.  BBA plays it from
 //! 15; the anchor loss is on 16–17, slams the `1♠` response signs off under
