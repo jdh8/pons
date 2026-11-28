@@ -260,6 +260,27 @@ golden re-blessed, `cd web && cargo test`.
 
 ### 5a. Verdict (2026-10-14)
 
+**Re-priced 2026-11-28** (pueue task 49, `scripts/ab-presets.sh`,
+snapshot `29c2df31` (the code of `d6552f49`), seed 1795842035396158113, 819,200 boards
+a cell, four cells, vs BBA 2/1 with each arm's card generated from its own
+agreements; `bws` on the same deals, [bws-2017.md §5](bws-2017.md#5-measurement)):
+
+| Pair | Vul | Fired | Plain DD IMPs/board | PD IMPs/board | IMPs/fired (plain / PD) |
+| --- | --- | --- | --- | --- | --- |
+| basic vs advanced | none | 11.12% | −0.0225 ±0.0043 | −0.1003 ±0.0047 | −0.202 / −0.902 |
+| basic vs advanced | ns | 9.83% | −0.0341 ±0.0049 | −0.1110 ±0.0056 | −0.347 / −1.129 |
+| basic vs advanced | ew | 10.84% | −0.0120 ±0.0049 | −0.0959 ±0.0053 | −0.111 / −0.885 |
+| basic vs advanced | both | 9.65% | −0.0240 ±0.0052 | −0.1023 ±0.0058 | −0.248 / −1.061 |
+
+- **The price moved: advanced is now worth about 0.02 IMPs/board plain and
+  0.10 PD over `basic`**, every CI clear of zero, against a plain wash and
+  0.05 PD below. The default has gained the gadgets shipped since
+  2026-10-14 (mostly constructive-lane rows `basic` leaves off), and the
+  card now tells BBA `basic` plays plain lebensohl after a double.
+- The worst boards are the disclosure effect `bws` shows too: BBA sits for
+  its own redouble of `2♦ - 3♦ (3♥) - (4♦) X (XX)`, where against
+  `advanced` it runs to `4♥`. Not re-bucketed; a price, not a gate.
+
 **Current `basic` (after the §4a reversal, sha a73db546).**
 `scripts/ab-system-variants.sh ab-results/system-variants-r2`, fresh
 SEED_BASE 1791919096, all three arms re-run, 204,800 boards per arm per

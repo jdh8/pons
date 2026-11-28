@@ -379,6 +379,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- **The `bws` and `basic` presets re-priced vs BBA (2026-11-28).**
+  `scripts/ab-presets.sh`, 819,200 boards a cell: `bws` costs −0.007 to
+  −0.028 IMPs/board plain and −0.09 to −0.10 PD against the default, its
+  2026-11-27 price unchanged. `basic` now costs −0.012 to −0.034 plain and
+  −0.10 to −0.11 PD, up from a plain wash and −0.05 PD on 2026-10-14: the
+  default gained the gadgets shipped since. Loss 4/4 on both scorers for
+  both presets; a price, not a gate. No default moves.
+
 - **Five stale source comments corrected (2026-11-28), no code change.**
   Reverse Drury and the other-major takeout double are "default on";
   plain lebensohl's direct cue is authored (the strong relay is not);

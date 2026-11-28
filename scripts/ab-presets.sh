@@ -18,6 +18,23 @@
 # last priced on 2026-10-14 at 204,800 boards over two cells.
 #
 # Expected: both lose, as before; the question is whether the price moved.
+#
+# MEASURED 2026-11-28 (pueue 49, snapshot 29c2df31 = code of d6552f49; seed
+# 1795842035396158113; 819,200 bd/cell).  IMPs/board none / ns / ew / both:
+#
+#   bws   vs advanced  plain -0.0224 / -0.0284 / -0.0069 / -0.0174  (loss 4/4)
+#                      PD    -0.0993 / -0.1042 / -0.0902 / -0.0951  (loss 4/4)
+#                      fired 10.8-12.3%
+#   basic vs advanced  plain -0.0225 / -0.0341 / -0.0120 / -0.0240  (loss 4/4)
+#                      PD    -0.1003 / -0.1110 / -0.0959 / -0.1023  (loss 4/4)
+#                      fired 9.7-11.1%
+#
+# bws: the 2026-11-27 price (ab-bws.sh) holds within CI.  basic: the price
+# moved, from a plain wash and -0.05 PD on 2026-10-14 to a plain loss and
+# -0.10 PD, as the default gained the gadgets shipped since.  The worst
+# boards of both are BBA sitting for its own redouble of `(4♦) X` over our
+# weak two (the disclosure effect of docs/bws-2017.md §5).  Prices in
+# docs/bws-2017.md §5 and docs/system-variants.md §5a.
 # A preset's number is a price, not a ship gate, so there is no isolation
 # gate: a preset moves both sides of the table by design.
 #
