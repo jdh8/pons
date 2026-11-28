@@ -11,7 +11,8 @@
 //! | Chapter | Module | State |
 //! | --- | --- | --- |
 //! | Openings | [`openings`][crate::bidding::strawberry::openings] | the one level, `1NT` and the three-level preempts; the two-level openings, the gambling `3NT` and Namyats are owed |
-//! | Polish `1♣` | `one_club` | responses, opener's rebids, part of round two; Checkback Gladiator and the contested tables are owed |
+//! | Polish `1♣` | `one_club` | responses, opener's rebids, part of round two; most of Checkback Gladiator is owed |
+//! | `1♣` contested | `competition` | their double, one-level overcall and `2♣`: the Cachalot transfers, opener's rebids, systems on over `(2♣)`; the redouble's structure, Landik and the higher overcalls are owed |
 //! | `1♦`, `1♥`, `1♠` | — | **borrowed** from the house book (see below) |
 //! | Strong `1NT` | — | the house structure, which the book shares |
 //!
@@ -30,7 +31,8 @@
 //! natural clubs, so the Polish `1♣` stands on its own rows and the floor,
 //! with one exception: `1♣ - 1M - 1NT` is the same 12–14 balanced hand in
 //! both books, so the house XYZ tables below it are borrowed until Checkback
-//! Gladiator is authored there.
+//! Gladiator is authored there — and borrowed again under the contested
+//! `1NT` rebids that follow a transfer to the major.
 //!
 //! # The other two books
 //!
@@ -48,6 +50,7 @@ use super::{Competitive, Constructive, System};
 use contract_bridge::auction::Call;
 use contract_bridge::{Bid, Strain};
 
+mod competition;
 mod one_club;
 pub mod openings;
 
@@ -155,6 +158,26 @@ fn book(agreements: &Agreements) -> System {
                 "borrowed checkback collides at {prefix:?}: {collisions:?}"
             );
             competitive.graft(&prefix, &house.competitive, &prefix);
+        }
+    }
+    // The contested `1♣`, and under each `1NT` rebid that follows a shown
+    // major the same house continuations.
+    compile_into(&mut competitive, agreements, &[competition::package()]);
+    for (theirs, ours, major) in competition::notrump_rebids() {
+        let rebid = [Call::Pass, Call::Bid(Bid::new(1, Strain::Notrump))];
+        for passes in 0..=3 {
+            let opening = core::iter::repeat_n(Call::Pass, passes)
+                .chain([Call::Bid(Bid::new(1, Strain::Clubs))]);
+            let contested: Vec<Call> = opening.clone().chain([theirs, ours]).chain(rebid).collect();
+            let uncontested: Vec<Call> = opening
+                .chain([Call::Pass, Call::Bid(Bid::new(1, major.into()))])
+                .chain(rebid)
+                .collect();
+            let collisions = competitive.graft(&contested, &house.constructive, &uncontested);
+            debug_assert!(
+                collisions.is_empty(),
+                "borrowed checkback collides at {contested:?}: {collisions:?}"
+            );
         }
     }
     let mirror = match mirror_agreements(agreements) {

@@ -283,6 +283,12 @@ verdict is read and no rescore is owed: each holds several GB of `target/`.
 Restarting the `pueued` unit kills the running task. Queued tasks survive a
 reboot; the one that was running is marked failed and needs the restart above.
 
+Re-slicing a finished run is a heavy run too: `ab-dump-bucket` solves every
+divergent board on all cores, about 20 minutes a cell at 409,600 boards.
+Put the slice in the runner, or queue it. A frequency question alone (how
+often they overcall, what we answer) needs no solve: read the shard JSON,
+which holds each deal and both tables' auctions.
+
 A queued run is not watched: record the task id and the results path, and
 read `pueue status` and the log in a later session. The recipe below is for a
 run launched by hand outside the queue.

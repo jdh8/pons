@@ -32,7 +32,11 @@ fn calls(auction: &[Call], hand: &str) -> Call {
 fn row_package_invariants() {
     crate::bidding::rows::assert_package_invariants(
         &Agreements::default(),
-        &[openings::package(), one_club::package()],
+        &[
+            openings::package(),
+            one_club::package(),
+            competition::package(),
+        ],
     );
 }
 
@@ -301,6 +305,182 @@ fn the_polish_club_reads_as_artificial() {
             P
         ]) >= 5
     );
+}
+
+const X: Call = Call::Double;
+
+/// Over their one-level overcall the call below a major shows it, the
+/// double included; `1♠` transfers to notrump and `2♣` to diamonds.
+#[test]
+fn transfers_over_an_overcall() {
+    let over = |their: Suit, hand| calls(&[bid(1, Suit::Clubs), bid(1, their)], hand);
+    assert_eq!(over(Suit::Diamonds, "K32.KJ32.432.432"), X);
+    assert_eq!(
+        over(Suit::Diamonds, "KJ32.K32.432.432"),
+        bid(1, Suit::Hearts)
+    );
+    assert_eq!(
+        over(Suit::Diamonds, "K32.Q32.432.KJ32"),
+        bid(1, Suit::Spades)
+    );
+    assert_eq!(
+        over(Suit::Diamonds, "K32.Q32.KJ2.5432"),
+        bid(1, Strain::Notrump)
+    );
+    assert_eq!(
+        over(Suit::Diamonds, "32.KQJ432.432.32"),
+        bid(2, Suit::Diamonds)
+    );
+    assert_eq!(over(Suit::Diamonds, "432.432.432.5432"), P);
+    // Over (1♥): diamonds through 2♣ on 10, naturally on less.
+    assert_eq!(over(Suit::Hearts, "K32.32.AQJ32.432"), bid(2, Suit::Clubs));
+    assert_eq!(
+        over(Suit::Hearts, "32.32.KQJ432.432"),
+        bid(2, Suit::Diamonds)
+    );
+    assert_eq!(over(Suit::Hearts, "KJ32.32.K432.432"), X);
+    // Over (1♠) the double is negative; five hearts and 10 transfer.
+    assert_eq!(over(Suit::Spades, "32.KJ32.K432.432"), X);
+    assert_eq!(
+        over(Suit::Spades, "32.AQJ32.K32.432"),
+        bid(2, Suit::Diamonds)
+    );
+    assert_eq!(over(Suit::Spades, "432.K32.Q432.K32"), P);
+}
+
+/// Opener completes at the one level on exactly three cards, raises on
+/// four, and keeps Odwrotka; below the rebid the uncontested tables answer.
+#[test]
+fn opener_over_a_transfer() {
+    let shown = [bid(1, Suit::Clubs), bid(1, Suit::Diamonds), X, P];
+    assert_eq!(calls(&shown, "K32.Q32.KJ32.K32"), bid(1, Suit::Hearts));
+    assert_eq!(calls(&shown, "K32.KJ32.K32.Q32"), bid(2, Suit::Hearts));
+    assert_eq!(calls(&shown, "KJ32.K2.K32.Q432"), bid(1, Suit::Spades));
+    assert_eq!(calls(&shown, "K32.Q2.KJ32.K432"), bid(1, Strain::Notrump));
+    assert_eq!(calls(&shown, "AKQ2.KQ3.KJ3.432"), bid(2, Suit::Diamonds));
+
+    let completed = [shown.as_slice(), &[bid(1, Suit::Hearts), P]].concat();
+    assert_eq!(calls(&completed, "K32.KJ32.432.432"), P);
+    assert_eq!(calls(&completed, "K2.KJ432.432.432"), bid(2, Suit::Hearts));
+    assert_eq!(calls(&completed, "A2.KJ432.A32.Q32"), bid(4, Suit::Hearts));
+
+    let odwrotka = [shown.as_slice(), &[bid(2, Suit::Diamonds), P]].concat();
+    assert_eq!(calls(&odwrotka, "K32.KJ32.432.432"), bid(2, Suit::Spades));
+    let step = [odwrotka.as_slice(), &[bid(2, Suit::Spades), P]].concat();
+    assert_eq!(calls(&step, "AKQ2.KQ3.KJ3.432"), bid(3, Strain::Notrump));
+
+    // The same over their double, one step lower.
+    let doubled = [bid(1, Suit::Clubs), X, bid(1, Suit::Hearts), P];
+    assert_eq!(calls(&doubled, "K32.Q32.KJ32.K32"), bid(1, Suit::Spades));
+    assert_eq!(
+        calls(&[bid(1, Suit::Clubs), X], "KJ32.K32.432.432"),
+        bid(1, Suit::Hearts)
+    );
+}
+
+/// The notrump rebid after a shown major is answered as uncontested.
+#[test]
+fn checkback_follows_the_transfer() {
+    let contested = [
+        bid(1, Suit::Clubs),
+        bid(1, Suit::Diamonds),
+        X,
+        P,
+        bid(1, Strain::Notrump),
+        P,
+    ];
+    let uncontested = [
+        bid(1, Suit::Clubs),
+        P,
+        bid(1, Suit::Hearts),
+        P,
+        bid(1, Strain::Notrump),
+        P,
+    ];
+    for hand in ["K32.KJ432.A32.32", "A32.KJ32.KQ2.432", "32.KQ5432.432.32"] {
+        assert_eq!(calls(&contested, hand), calls(&uncontested, hand), "{hand}");
+        assert_ne!(calls(&contested, hand), P, "{hand}");
+    }
+}
+
+/// Fourth hand bids over the transfer: opener raises the major shown at
+/// the level left, on three cards no higher than the two level.
+#[test]
+fn opener_raises_over_their_raise() {
+    let raised = [
+        bid(1, Suit::Clubs),
+        bid(1, Suit::Diamonds),
+        X,
+        bid(2, Suit::Diamonds),
+    ];
+    assert_eq!(calls(&raised, "K32.KJ32.K32.Q32"), bid(2, Suit::Hearts));
+    assert_eq!(calls(&raised, "K32.Q32.KJ32.K32"), bid(2, Suit::Hearts));
+    assert_eq!(calls(&raised, "K32.Q2.KJ32.K432"), P);
+    let jumped = [
+        bid(1, Suit::Clubs),
+        bid(1, Suit::Diamonds),
+        X,
+        bid(3, Suit::Diamonds),
+    ];
+    assert_eq!(calls(&jumped, "K32.KJ32.K32.Q32"), bid(3, Suit::Hearts));
+    assert_eq!(calls(&jumped, "K32.Q32.KJ32.K32"), P);
+}
+
+/// Their natural 2♣ is ignored: the double is Stayman, the red suits
+/// transfer, and a strong opener does not pass it out.
+#[test]
+fn systems_on_over_two_clubs() {
+    let over = [bid(1, Suit::Clubs), bid(2, Suit::Clubs)];
+    assert_eq!(calls(&over, "KJ32.KJ32.K32.32"), X);
+    assert_eq!(calls(&over, "KJ432.K2.Q32.432"), bid(2, Suit::Hearts));
+    assert_eq!(calls(&over, "432.432.432.5432"), P);
+
+    let asked = [over.as_slice(), &[X, P]].concat();
+    assert_eq!(calls(&asked, "K32.KJ32.K32.Q32"), bid(2, Suit::Hearts));
+    assert_eq!(calls(&asked, "K32.Q32.KJ32.K32"), bid(2, Suit::Diamonds));
+    let found = [asked.as_slice(), &[bid(2, Suit::Hearts), P]].concat();
+    assert_eq!(calls(&found, "KJ32.KJ32.A32.32"), bid(4, Suit::Hearts));
+
+    let transfer = [over.as_slice(), &[bid(2, Suit::Hearts), P]].concat();
+    assert_eq!(calls(&transfer, "K32.Q32.KJ32.K32"), bid(2, Suit::Spades));
+    let completed = [transfer.as_slice(), &[bid(2, Suit::Spades), P]].concat();
+    assert_eq!(calls(&completed, "KJ432.K2.Q32.432"), P);
+    assert_eq!(calls(&completed, "KQJ432.K2.A32.32"), bid(4, Suit::Spades));
+
+    let passed = [over.as_slice(), &[P, P]].concat();
+    assert_eq!(calls(&passed, "AKQ2.KQ3.KJ3.432"), X);
+    assert_eq!(calls(&passed, "K32.KJ32.K32.Q32"), P);
+}
+
+/// A transfer reads as the suit it shows, not the one it names.
+#[test]
+fn a_transfer_reads_as_the_suit_above() {
+    let partnership = strawberry(&Agreements::default()).bind();
+    let partner = |auction: &[Call], suit| {
+        partnership
+            .infer(RelativeVulnerability::NONE, auction)
+            .get(Relative::Partner)
+            .length(suit)
+            .min
+    };
+    let doubled = [bid(1, Suit::Clubs), bid(1, Suit::Diamonds), X, P];
+    assert!(partner(&doubled, Suit::Hearts) >= 4);
+    let bid_hearts = [
+        bid(1, Suit::Clubs),
+        bid(1, Suit::Diamonds),
+        bid(1, Suit::Hearts),
+        P,
+    ];
+    assert!(partner(&bid_hearts, Suit::Spades) >= 4);
+    assert_eq!(partner(&bid_hearts, Suit::Hearts), 0);
+    let stayman = [
+        bid(1, Suit::Clubs),
+        bid(2, Suit::Clubs),
+        bid(2, Suit::Diamonds),
+        P,
+    ];
+    assert!(partner(&stayman, Suit::Hearts) >= 5);
+    assert_eq!(partner(&stayman, Suit::Diamonds), 0);
 }
 
 /// A borrowed chapter answers exactly as the house book does, and a board

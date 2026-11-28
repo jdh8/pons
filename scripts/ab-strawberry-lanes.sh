@@ -33,6 +33,16 @@
 #
 # Lane split and what now leads the loss: docs/strawberry.md §6.
 #
+# Round 3 (BEFORE_SHA 9d2b7122): the contested 1♣ (`strawberry::competition`,
+# docs/strawberry.md §5 item 3) — the Cachalot transfers over their double
+# and one-level overcall with opener's rebids and the tails below them, and
+# systems on over their natural 2♣.  Of 138,964 1♣ openings in round 2's
+# none cell they double or overcall at the one level on 28.5% and bid 2♣ on
+# 2.3%.
+#
+#   BOARDS=409600 scripts/queue-ab.sh strawberry-competition \
+#       scripts/ab-strawberry-lanes.sh ab-results/strawberry-competition
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.
@@ -40,7 +50,7 @@
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-lanes.sh RESULTS_DIR}
-BEFORE_SHA=${BEFORE_SHA:-d6552f49}
+BEFORE_SHA=${BEFORE_SHA:-9d2b7122}
 SHOW=${SHOW:-40}
 BUILD_EXTRA='--example probe-divergence --example ab-dump-bucket'
 VULS=${VULS:-none both}

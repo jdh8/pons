@@ -1,13 +1,15 @@
 # Strawberry Polish Club: the `strawberry` system
 
-**Status: first cut measured 2026-11-27, a loss on plan; round 2 authored
-2026-11-28, its measurement queued ([§6](#6-measurement)).**
+**Status: first cut measured 2026-11-27, a loss on plan; round 2 measured
+2026-11-28, a win in every lane; round 3 (the contested `1♣`) authored
+2026-11-29, its measurement queued ([§6](#6-measurement)).**
 `pons::strawberry()`, `strawberry_instinct()` and
 `strawberry_book()`, the seat names `strawberry` / `strawberry-instinct` /
 `strawberry-book` in `bba-gen`, `render-book --system strawberry`,
 `card::strawberry_card` and `scripts/ab-strawberry.sh` are on `main`.
-Authored: the opening table, the Polish `1♣` through opener's rebid, and
-five lanes below it (round 2).  Everything else is borrowed from the house
+Authored: the opening table, the Polish `1♣` through opener's rebid, five
+lanes below it (round 2), and the `1♣` contested by their double, one-level
+overcall or `2♣` (round 3).  Everything else is borrowed from the house
 book or owed
 ([§3](#3-chapter-ledger)). `american()` is untouched: its two visibility
 changes move no rule.
@@ -40,7 +42,7 @@ convention are authored.
 | Book | Source |
 | --- | --- |
 | Constructive | `strawberry::openings` and `strawberry::one_club`, then the house subtrees under each opening in `BORROWED` |
-| Competitive | the house subtrees under each opening in `BORROWED`; under `1♣` only what the house keys below `1♣ - 1M - 1NT` |
+| Competitive | the house subtrees under each opening in `BORROWED`; under `1♣` `strawberry::competition`, and what the house keys below `1♣ - 1M - 1NT` |
 | Defensive | the house book, whole (jdh8, 2026-11-26: the defensive system is not coupled to the constructive one) |
 | Mirror (how we read *their* calls) | the house book: an undeclared opponent does not play a Polish club |
 
@@ -58,6 +60,9 @@ convention are authored.
   (2026-11-28): `1♣ - 1M - 1NT` is the same 12–14 balanced rebid in both
   books, so the house subtree below it (XYZ) is grafted in all four seats.
   It leaves with the Checkback Gladiator tables for those two auctions.
+  Since 2026-11-29 the same subtree is also grafted under each contested
+  `1NT` rebid that follows a shown major (`1♣ (1♦) X - 1NT`, …, six
+  prefixes, `competition::notrump_rebids`).
 - **Floors.** `strawberry()` stands on the shipped v6 net under the same
   convention card as `american()`; `strawberry_instinct()` on the
   deterministic ladder. No card slot expresses a Polish club (slot 0 is the
@@ -90,7 +95,7 @@ convention are authored.
 | `1♣ - 1NT`, `2NT` (`1C/1NT.md`) | **authored**, natural rows | the `2♦!` relay and `3♦!` slam try wait for their answers |
 | Swapped `2♣`/`2♦` (`1C/2CD.md`) | **authored** | responder places a flat game (capped at 15 points; stronger hands bid on with the floor); opener's splinters over `2♦!` owed |
 | Reverse Flannery (`1C/2H.md`) | **interim** | opener bids game directly; `2NT!` lebensohl and the `3♣!`/`3♦!` asks are owed |
-| `1♣` competition (`1C/Competition.md`, `Opener.md`) | floor | nothing is grafted under `1♣`: the house tables read it as natural clubs |
+| `1♣` competition (`1C/Competition.md`, `Opener.md`) | **partly authored** | over `(X)`, `(1♦)`, `(1♥)`, `(1♠)`: responder's table, opener's rebid over each call, the tables below it and fourth hand's interference over a major transfer. Over `(2♣)`: systems on (Stayman double, major transfers), three points up. Owed: the structure after `XX`, the transfer preempts and gambling calls, opener's cues and the `2♦!` ask, Landik over `(1NT)`, `(2♦)` and above, their overcall in fourth seat, opener's reopening at the one level |
 | `1♦` (`1D*.md`) | borrowed | |
 | `1♥`, `1♠` (`1H*.md`, `1S*.md`) | borrowed | |
 | `1NT` (`1NT*.md`) | borrowed for good | |
@@ -158,6 +163,8 @@ sides, and the tails where they double or overcall.
    clubs; in the smoke a 13-count passed `1♣ (1♠)`.
    `competition.cachalot_contested_x` is the nearest house code. **Measured** where both arms opened `1♣`:
    −856 / −1,726 plain, −1,971 / −3,097 PD; more sits inside 1 and 2.
+   **Authored 2026-11-29 (round 3)** for `(X)`, the one-level overcalls and
+   `(2♣)`; Landik and the overcalls above `2♣` are still the floor's.
 4. **The two level**: Ekren, the Multi re-read against the page, Muiderberg,
    the minors `2NT`, their fourth-seat forms. Double-dummy is blind to what a
    preempt obstructs ([measurement.md](measurement.md)). **Measured**:
@@ -297,6 +304,26 @@ seed 1795863219272875748, 409,600 boards per arm per cell). IMPs a board,
   −633). `1♣ - 1♠ - 1NT` still trails `advanced` (−157 / −431) after its
   win over `before`.
 
+**Round 3, queued 2026-11-29** (`scripts/ab-strawberry-lanes.sh`,
+`BEFORE_SHA` `9d2b7122`, `ab-results/strawberry-competition/`, 409,600
+boards per arm per cell).  The contested `1♣`, `strawberry::competition`.
+What they do over our `1♣` (round 2's none cell, 138,964 openings at both
+tables): nothing 58.2%, `(1♠)` 8.9%, `(1♦)` 8.4%, `(1♥)` 8.3%, `(X)` 2.9%,
+`(2♣)` 2.3%, `(1NT)` 2.2%, a weak jump to `2♦`/`2♥`/`2♠` 6.1%, higher 2.6%.
+BBA's overcalls are natural, its `2♣` included (5.5 clubs and 13.4 HCP on
+average), and its double is strong (16.5 HCP on average, never under 12).
+The round authors `(X)`, the three one-level overcalls and `(2♣)`: 30.8 of
+the 41.8 points.  Before it the floor passed `(2♣)` on 72% of hands; in six
+shards 100 of those 875 passes held 9+ HCP, and of the 529 times `2♣` was
+passed out opener held 15+ on 125.
+
+Three things this run cannot say.  BBA is told nothing about the transfers:
+the WJ card has no row for them, so it reads our `1♥` over `(1♦)` as hearts
+and our double as negative.  Double-dummy does not see who leads, which is
+half of what a transfer to `1NT` or a one-level completion is for.  And a
+call the floor makes at a node whose table rejects the hand is read by the
+table below it, which is why every table a transfer leads to is total.
+
 The borrowed `1♥`/`1♠` chapters took the semiforcing `1NT` with the house
 default on 2026-11-27, after this run; the book's own `1M - 1NT` is
 non-forcing (§5 item 5), so that moves toward it.
@@ -375,6 +402,27 @@ upgraded count (`constraint::points`).
 | R21 | `1♣ - 1♦ - 2M` "20–23, 5+" with no table | `4M` on three trumps and 4–9 points, `3NT` on 4–9 HCP without them, pass to 3 HCP; opener passes `4M`, corrects `3NT` on six. Stronger hands are the floor's | forcing, with a second negative | `after_strong_major` |
 | R22 | `1♣ - 3♦!` with no table | `3NT`; `4NT` on 18–19 (accepted on 14+); `6NT` on 20+ | suits, a five-card major | `after_balanced_force` |
 | R23 | a passed hand's `3♦`: "STR INV, 10–11, 6+" | opener bids `3NT` on 14+ HCP, else passes | a fit or stopper test | `closing_entries` |
+
+### 7.4a The contested `1♣`
+
+| # | The book | In place | Alternative | Reverse at |
+| --- | --- | --- | --- | --- |
+| R24 | `2♦!`/`2♥!` over `(1♦)`, `2♥!` over `(1♥)`: "TRF, 6+" with no strength | to 10 points, the negative free bid's ceiling; 11+ transfers at the one level and bids on. Opener completes, invites on 17–19 and bids game on 20 with two trumps | any strength, responder bidding again on values | `over_overcall`, `after_weak_transfer` |
+| R25 | "3=M: `1M`" against the uncontested `1♠` on four spades | with three hearts and four spades opener bids `1♠`: the completion denies four spades, and Checkback Gladiator answers as uncontested | complete first, and give responder a `1♠` over it | `after_major_transfer` |
+| R26 | the completion "limited to 11–17", the table sends 17+ to Odwrotka | 11–16, not forcing | 11–17 | `after_major_transfer` |
+| R27 | no table over the completion | game on 13 (`4M` on five, else `3NT`), `3M`/`2NT` on 11–12, `2M` on five, `1NT` on 8–10 with their suit stopped, else pass; opener accepts on 14 | forcing, with a relay | `after_completion` |
+| R28 | the transfer preempts `2NT!`–`3♥!` and the gambling `3♠!`/`3NT!` | withheld: a game force with six goes through the one-level transfer, a weak seven-card suit through the two-level one or passes | author them with opener's completions | module doc of `competition.rs` |
+| R29 | opener's cue (`2♥!` over `(1♥) X`, `2♠!` over `(1♠) X`: game force, 0–2 cards, asks for a stopper) | withheld; a game force with no fit and no natural row bids `2NT` | the cue and its answers | `after_major_transfer`, `after_negative_double` |
+| R30 | `XX` "PEN, 9+", then a forcing pass and penalty doubles | `XX` on 9+ HCP with no four-card major; the transfers outrank it. Everything after it is the floor's | the two opener tables of `Opener.md` and responder's reopening | `over_double` |
+| R31 | `1♠!` "TRF to 1NT, 8+" with no table | no four-card major to show; opener bids `1NT` with or without a stopper, `2♣` on unbalanced clubs, `2M` or `3NT` on 17+. Responder: `2NT` on 11–12, `3NT` on 13 | `1NT` only with a stopper; the `2♦!` ask | `after_notrump_transfer`, `ladder` |
+| R32 | `1NT` "NAT, 8–10", `2NT` "NAT INV, 10–11" | balanced with their suit stopped and no unbid four-card major; a 10 bids `1NT` (as R3). Opener answers as uncontested | no stopper promise | `over_overcall` |
+| R33 | the 10+ transfers `2♣!`, `2♦!`, `2♠!` with no table | opener completes, bids `3NT` on 15 with their suit stopped, raises hearts on three (`3♥` to 14, `4♥` from 15); responder then `2NT` on 11–12, `3NT` on 13 | natural rebids, a cue | `after_minor_transfer`, `after_heart_transfer` |
+| R34 | the negative free bid and the preempts with no table | opener passes to 16 (17 over a preempt); `4♥` on 17 with two, `3NT` on 18 with a stopper over a minor | invitations | `overcall_entries` |
+| R35 | `1♣ (1♠) X` "NEG, 7+, 4–5♥ or BAL FG" | 7+ points with four or five hearts, or 12+ HCP balanced. Opener bids as over a heart transfer, with `2♥` on three for the one-level completion; a responder without four hearts answers Odwrotka `3NT` | a narrower balanced hand | `over_overcall`, `after_negative_double` |
+| R36 | `1♣ (X) 1♠!`/`1NT!` and opener's rebids | as the page; 17+ bids a five-card major or `3NT`; the `2♦!` unbalanced game force is withheld | the `2♦!` ask | `after_diamond_transfer`, `after_club_transfer` |
+| R37 | fourth hand acts over a major transfer: no table | opener raises the major at the level left: game on 17 with four, a jump on 15–16, the cheapest bid on a minimum with four, or with three no higher than the two level; else passes to 16 | a support double; the uncontested table on their double | `raise_over` |
+| R38 | "Treat `1♣ (2♣+)` like `1NT (2♣+)`", and that page: a `2♣` naming no major is ignored | Stayman double (10+ points with a major, or 11+ HCP), `2♦!`/`2♥!` transfers from 6 points, `2NT` 11–12 and `3NT` 13–15 with clubs stopped: the notrump figures plus three, since `1♣` starts at 12 where `1NT` starts at 15. No minor-suit structure, Smolen or Texas | the house `1NT` structure with a `shift`, as S7 | `over_two_clubs` |
+| R39 | `1♣ (2♣) - -`: no table | opener reopens on 17+: a five-card major, `2NT` on 18–20 with clubs stopped, else double; the answer is the floor's | pass | `reopening` |
 
 ### 7.5 Discrepancies met
 

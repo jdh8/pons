@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Strawberry round 3: the contested Polish `1♣`, measurement queued
+  (2026-11-29).** New module `strawberry::competition`, from
+  `1C/Competition.md` and `Opener.md`. Over their double and one-level
+  overcall the call below a major shows four cards in it (the double
+  included); `1♠!` transfers to `1NT`, and at the two level a transfer
+  shows a five-card minor with 10+ or a weak six-card major. Opener
+  completes at the one level on exactly three cards, raises on four and
+  keeps Odwrotka; below the rebid the uncontested tables answer (the
+  Odwrotka steps, Checkback Gladiator, the borrowed XYZ under `1NT`). Over
+  `(1♠)` the double is negative. Over their natural `2♣` the double is
+  Stayman and the red suits transfer, three points above the notrump
+  figures, and a strong opener reopens. Fourth hand's bid over a major
+  transfer gets opener's raise. Before this the floor bid every contested
+  `1♣`: it passed `(2♣)` on 72% of hands. In round 2's boards they act
+  over 42% of our `1♣` openings and this round covers 31 of those points.
+  `scripts/ab-strawberry-lanes.sh` prices it against `9d2b7122`.
+  `american()` is untouched.
+
 - **Strawberry round 2: five lanes under the Polish `1♣`, measurement
   queued (2026-11-28).** The first run's loss, re-sliced by Strawberry's
   own auction (`ab-dump-bucket --by prefix`, new), put −2,184 of the none

@@ -26,8 +26,8 @@
 //! Left to the floor, and listed in `docs/strawberry.md`: the shaped
 //! invitations and slam tries of Checkback Gladiator, the relay answers over
 //! `1♣ - 1NT - 2♦!`, the Muppet tree proper, the systems-on tail of the
-//! 18–20 `1NT` rebid, opener's splinters and two-suited jumps, Namyats, and
-//! everything contested.  An artificial ask whose answers are not authored
+//! 18–20 `1NT` rebid, opener's splinters and two-suited jumps, and Namyats.
+//! The contested tables are the sibling `competition` module's.  An artificial ask whose answers are not authored
 //! is withheld rather than bid: the hands it would take stay in the natural
 //! rows.
 //!
@@ -68,11 +68,11 @@ const MIXED_RAISE: Alert = Alert("strawberry:mixed-raise");
 /// Responder's `3♦` over `1♣ - 1♦ - 2♣`: 16+ balanced
 const BALANCED_SLAM_TRY: Alert = Alert("strawberry:balanced-slam-try");
 /// Odwrotka: `2♦` over a positive major, a game force with three-card support
-const ODWROTKA: Alert = Alert("strawberry:odwrotka");
+pub(super) const ODWROTKA: Alert = Alert("strawberry:odwrotka");
 /// One of responder's six steps over Odwrotka
 const STEP: Alert = Alert("strawberry:odwrotka-step");
 /// The jump in the other major over a positive: both minors, game forcing
-const BOTH_MINORS: Alert = Alert("strawberry:both-minors");
+pub(super) const BOTH_MINORS: Alert = Alert("strawberry:both-minors");
 
 /// Responder's `2♦` over `1♣ - 1♥ - 1♠`, the game-forcing checkback, and
 /// opener's `3♥` answer to it (five spades and three hearts)
@@ -83,10 +83,10 @@ const PUPPET: Alert = Alert("strawberry:checkback-puppet");
 /// Opener's `2♦` over the puppet: 11–16, nothing about diamonds
 const PUPPET_COMPLETION: Alert = Alert("strawberry:checkback-completion");
 
-const MAJORS: [Suit; 2] = [Suit::Hearts, Suit::Spades];
-const MINORS: [Suit; 2] = [Suit::Diamonds, Suit::Clubs];
+pub(super) const MAJORS: [Suit; 2] = [Suit::Hearts, Suit::Spades];
+pub(super) const MINORS: [Suit; 2] = [Suit::Diamonds, Suit::Clubs];
 
-fn bid(level: u8, strain: impl Into<Strain>) -> Bid {
+pub(super) fn bid(level: u8, strain: impl Into<Strain>) -> Bid {
     Bid::new(level, strain.into())
 }
 
@@ -478,7 +478,7 @@ fn after_positive(major: Suit) -> Rules {
 /// Responder's step over Odwrotka: the major's length and a strength band
 /// (reverse 445566 — the stronger step first, so the weak hand never bids
 /// notrump)
-fn odwrotka_steps(major: Suit) -> Rules {
+pub(super) fn odwrotka_steps(major: Suit) -> Rules {
     Rules::new()
         .rule(bid(2, Suit::Hearts), 100, points(10..) & len(major, 4..=4))
         .alert(STEP)
@@ -518,7 +518,7 @@ fn after_odwrotka_step(major: Suit, four_cards: bool) -> Rules {
 ///
 /// The artificial `2♦!` relay waits for its answers; the natural rows carry
 /// its hands.
-fn after_notrump() -> Rules {
+pub(super) fn after_notrump() -> Rules {
     let mut rules = Rules::new();
     for (major, weight) in [(Suit::Spades, 205), (Suit::Hearts, 200)] {
         rules = rules.rule(bid(2, major), weight, points(17..) & len(major, 5..));
@@ -538,7 +538,7 @@ fn after_notrump() -> Rules {
 }
 
 /// Opener's rebid after `1♣ - 2NT` (10–11 balanced, no major)
-fn after_jump_notrump() -> Rules {
+pub(super) fn after_jump_notrump() -> Rules {
     let mut rules = Rules::new();
     for (major, weight) in [(Suit::Spades, 205), (Suit::Hearts, 200)] {
         rules = rules.rule(bid(3, major), weight, points(17..) & len(major, 5..));
@@ -706,7 +706,7 @@ fn after_balanced_force() -> Rules {
 /// The shape of every closing table below.  Each answers an artificial call
 /// whose page gives no continuation, or whose continuation is owed, so that
 /// the call is never passed: natural, to play, and no further.
-fn close(
+pub(super) fn close(
     accept: Bid,
     when: impl crate::bidding::constraint::Constraint + 'static,
     sign_off: Bid,
@@ -952,6 +952,64 @@ fn place_after_checkback(answer: Bid) -> Rules {
     rules.rule(bid(3, Strain::Notrump), 50, limited())
 }
 
+/// Everything below Odwrotka at `prefix` (the auction through `2♦! -`):
+/// responder's `steps` and opener's placement over each
+///
+/// `steps` is [`odwrotka_steps`], or that table with a row added where the
+/// call that showed the major could also be made without it.
+pub(super) fn odwrotka_entries(prefix: &str, major: Suit, steps: Rules) -> Vec<Entry> {
+    let node = |key: &str, rules: Rules| rows_of(Pattern::node(key), rules);
+    let mut entries = node(prefix, steps);
+    for (step, four_cards) in [
+        (bid(2, Suit::Hearts), true),
+        (bid(2, Suit::Spades), true),
+        (bid(2, Strain::Notrump), false),
+        (bid(3, Suit::Clubs), false),
+        (bid(3, Suit::Diamonds), false),
+        (bid(3, major), false),
+    ] {
+        let step = Call::Bid(step);
+        entries.extend(node(
+            &format!("{prefix} {step} -"),
+            after_odwrotka_step(major, four_cards),
+        ));
+    }
+    entries
+}
+
+/// Checkback Gladiator below opener's forcing `1♠` at `prefix` (the auction
+/// through `1♠ -`, responder having shown hearts)
+pub(super) fn one_spade_entries(prefix: &str) -> Vec<Entry> {
+    let node = |key: &str, rules: Rules| rows_of(Pattern::node(key), rules);
+    let pass = || Rules::new().rule(Call::Pass, 0, hcp(0..));
+    let mut entries = node(prefix, after_one_spade());
+    let answers = after_checkback();
+    for rule in answers.rules() {
+        if let Call::Bid(answer) = rule.call() {
+            let key = format!("{prefix} 2♦ - {} -", rule.call());
+            entries.extend(node(&key, place_after_checkback(answer)));
+        }
+    }
+    entries.extend(node(&format!("{prefix} 2♦ -"), answers));
+    let puppet = format!("{prefix} 2♣ -");
+    entries.extend(node(&puppet, after_puppet()));
+    entries.extend(node(&format!("{puppet} 2♦ -"), after_completion()));
+    entries.extend(node(&format!("{puppet} 2♦ - 2♥ -"), pass()));
+    entries.extend(node(&format!("{puppet} 2♦ - 2♠ -"), pass()));
+    entries.extend(node(
+        &format!("{puppet} 2♦ - 2NT -"),
+        Rules::new()
+            .rule(bid(3, Strain::Notrump), 100, hcp(14..))
+            .rule(Call::Pass, 0, hcp(0..)),
+    ));
+    entries.extend(node(&format!("{puppet} 2♠ -"), place_after_puppet(3)));
+    entries.extend(node(&format!("{puppet} 2NT -"), place_after_puppet(4)));
+    let notrump = format!("{prefix} 1NT -");
+    entries.extend(node(&notrump, after_one_spade_notrump()));
+    entries.extend(node(&format!("{notrump} 2♠ -"), place_after_puppet(3)));
+    entries
+}
+
 /// The Polish `1♣` structure as one row package
 pub(super) fn package() -> Package {
     Package {
@@ -987,31 +1045,7 @@ pub(super) fn package() -> Package {
             entries.extend(node("P* 1♣ - 2NT -", after_jump_notrump()));
             entries.extend(node("P* 1♣ - 2♥ -", after_flannery()));
             entries.extend(closing_entries());
-            entries.extend(node("P* 1♣ - 1♥ - 1♠ -", after_one_spade()));
-            let answers = after_checkback();
-            for rule in answers.rules() {
-                if let Call::Bid(answer) = rule.call() {
-                    let key = format!("P* 1♣ - 1♥ - 1♠ - 2♦ - {} -", rule.call());
-                    entries.extend(node(&key, place_after_checkback(answer)));
-                }
-            }
-            entries.extend(node("P* 1♣ - 1♥ - 1♠ - 2♦ -", answers));
-            let puppet = "P* 1♣ - 1♥ - 1♠ - 2♣ -";
-            entries.extend(node(puppet, after_puppet()));
-            entries.extend(node(&format!("{puppet} 2♦ -"), after_completion()));
-            entries.extend(node(&format!("{puppet} 2♦ - 2♥ -"), pass()));
-            entries.extend(node(&format!("{puppet} 2♦ - 2♠ -"), pass()));
-            entries.extend(node(
-                &format!("{puppet} 2♦ - 2NT -"),
-                Rules::new()
-                    .rule(bid(3, Strain::Notrump), 100, hcp(14..))
-                    .rule(Call::Pass, 0, hcp(0..)),
-            ));
-            entries.extend(node(&format!("{puppet} 2♠ -"), place_after_puppet(3)));
-            entries.extend(node(&format!("{puppet} 2NT -"), place_after_puppet(4)));
-            let notrump = "P* 1♣ - 1♥ - 1♠ - 1NT -";
-            entries.extend(node(notrump, after_one_spade_notrump()));
-            entries.extend(node(&format!("{notrump} 2♠ -"), place_after_puppet(3)));
+            entries.extend(one_spade_entries("P* 1♣ - 1♥ - 1♠ -"));
             for major in MAJORS {
                 let m = Call::Bid(bid(1, major));
                 let strong = format!("P* 1♣ - 1♦ - {} -", Call::Bid(bid(2, major)));
@@ -1035,21 +1069,11 @@ pub(super) fn package() -> Package {
                     after_negative_major_notrump(major),
                 ));
                 entries.extend(node(&format!("P* 1♣ - {m} -"), after_positive(major)));
-                entries.extend(node(&format!("P* 1♣ - {m} - 2♦ -"), odwrotka_steps(major)));
-                for (step, four_cards) in [
-                    (bid(2, Suit::Hearts), true),
-                    (bid(2, Suit::Spades), true),
-                    (bid(2, Strain::Notrump), false),
-                    (bid(3, Suit::Clubs), false),
-                    (bid(3, Suit::Diamonds), false),
-                    (bid(3, major), false),
-                ] {
-                    let step = Call::Bid(step);
-                    entries.extend(node(
-                        &format!("P* 1♣ - {m} - 2♦ - {step} -"),
-                        after_odwrotka_step(major, four_cards),
-                    ));
-                }
+                entries.extend(odwrotka_entries(
+                    &format!("P* 1♣ - {m} - 2♦ -"),
+                    major,
+                    odwrotka_steps(major),
+                ));
             }
             for (force, shown) in [("2♣", Suit::Diamonds), ("2♦", Suit::Clubs)] {
                 let rebids = after_swapped_minor(shown);
