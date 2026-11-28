@@ -3395,13 +3395,15 @@ pub struct DefenseKnobs {
     ///
     /// The responsive double after partner's **overcall** and their raise
     /// (`(1t) overcall (2t) ?`): advancer's double of the raise shows the two
-    /// suits unbid by opener and partner with 8+.  **Off by default** — the
-    /// auction falls to the instinct floor.
+    /// suits unbid by opener and partner with 8+, and overcaller's answer is
+    /// authored.  **On by default** since 2026-11-29: vs BBA a plain win in
+    /// three cells, non-inferior in the fourth
+    /// (`scripts/ab-responsive-overcall.sh`, round 2); off drops the auction
+    /// to the instinct floor.
     ///
-    /// A non-standard extension of our own: BBA's `Responsive double` is only
-    /// the takeout version, and the nearest overcall toggle, `Snapdragon
-    /// Double`, is off in `21GF.bbsa` and over a *new suit*, not a raise.  The
-    /// A/B knob for `examples/responsive-ab --conv overcall`; see
+    /// BBA's `Responsive double` is only the takeout version, and the nearest
+    /// overcall toggle, `Snapdragon Double`, is off in `21GF.bbsa` and over a
+    /// *new suit*, not a raise, so the card cannot disclose it; see
     /// `docs/ai-bidder/21gf-ledger.md`.
     pub responsive_overcall_enabled: bool,
 }
@@ -3476,7 +3478,7 @@ impl Default for DefenseKnobs {
             rich_advance_double_enabled: true,
             advance_sit_hcp_gate: None,
             responsive_takeout_enabled: true,
-            responsive_overcall_enabled: false,
+            responsive_overcall_enabled: true,
         }
     }
 }
@@ -6170,6 +6172,7 @@ impl Agreements {
         // Advance structure beyond a first course.
         a.defense.leaping_michaels_enabled = false;
         a.defense.responsive_takeout_enabled = false;
+        a.defense.responsive_overcall_enabled = false;
         a.defense.rich_advance_double_enabled = false;
         a.defense.longest_first_advance_enabled = false;
         a.defense.advance_minor_jump_enabled = false;
@@ -6231,8 +6234,6 @@ impl Agreements {
         // a bid of the suit a transfer shows is takeout.
         a.defense.stayman_defense_enabled = true;
         a.defense.transfer_defense_enabled = true;
-        // VI.C: advancer's double of responder's raise is not for penalty.
-        a.defense.responsive_overcall_enabled = true;
         // VI.F: lebensohl advances of a takeout double of their weak two.
         a.defense.advance_sohl_style = LebensohlStyle::Plain;
         a

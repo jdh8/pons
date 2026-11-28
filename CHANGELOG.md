@@ -224,6 +224,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The responsive double after partner's overcall is on by default
+  (2026-11-29).** `defense.responsive_overcall_enabled` is now `true`:
+  over `(1x) 1y (2x)` or `(3x)` advancer's double shows the two unbid
+  suits, 4+ each, 8+ points, and overcaller answers in one of them or
+  rebids the overcalled suit. Measured vs BBA (round 2, entry below): plain
+  DD +0.0013 / +0.0005 / +0.0016 / +0.0004 IMPs/board none / ns / ew /
+  both, non-inferior in the last cell, PD a loss when we are vulnerable.
+  jdh8's call over the every-cell rule. `bba-gen`'s `--ns-responsive-overcall`
+  becomes `--no-ns-responsive-overcall`; `Agreements::bws()` no longer
+  sets the knob, since the default now carries it.
 - **The responsive double after partner's overcall, round 2 vs BBA: a
   plain win in three cells, stays opt-in (2026-11-29).** With overcaller's
   answer authored, `defense.responsive_overcall_enabled` re-measured

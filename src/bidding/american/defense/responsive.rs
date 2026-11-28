@@ -63,7 +63,7 @@ fn responsive_doubles(t: Suit, _raise_lvl: u8) -> Rules {
 /// contract), so the lone rule cannot trip the silent-pass trap.
 //
 // ponytail: faithful reconstruction of the never-committed "8+ floor double" (ledger
-// #100); off by default, the A/B knob for `examples/responsive-ab --conv overcall`.
+// #100); on by default since 2026-11-29.
 fn responsive_overcall_doubles(open: Suit, overcall: Suit, _raise_lvl: u8) -> Rules {
     let (s1, s2) = unbid_suits(open, overcall);
     Rules::new()
@@ -157,8 +157,8 @@ pub(super) fn responsive_double_package() -> Package {
 
 /// Responsive double after partner's *overcall* and their raise
 ///
-/// Off by default: the auction is otherwise floored.  The A/B knob
-/// (`--conv overcall`) turns it on; see `agreements.defense.responsive_overcall_enabled`.
+/// On by default since 2026-11-29; off floors the auction.  See
+/// `agreements.defense.responsive_overcall_enabled`.
 pub(super) fn responsive_overcall_package() -> Package {
     Package {
         name: "responsive-double-over-overcall",

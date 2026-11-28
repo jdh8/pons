@@ -90,7 +90,7 @@ fn test_responsive_double() {
 }
 
 /// (1♥) 2♣ (2♥) with 4-4 in the unbid suits → overcall responsive double,
-/// but only when the opt-in toggle is on (off by default → floored, not a double)
+/// on by default; the toggle off floors it, not a double
 #[test]
 fn test_responsive_overcall_double_toggle() {
     // 10 HCP, four spades and four diamonds (the two suits unbid by opener and the

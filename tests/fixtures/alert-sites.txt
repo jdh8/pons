@@ -48,7 +48,7 @@ opener-jump-shift 48
 opener-reverse 20
 puppet 80
 rebid-checkback 16
-responsive-double 32
+responsive-double 128
 rkcb 37756
 shortness 24
 slam-try 80

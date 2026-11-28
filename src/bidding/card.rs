@@ -602,6 +602,11 @@ fn american_row(name: &str, a: &Agreements) -> i32 {
         "Rubensohl after double" => i32::from(a.defense.advance_sohl_style == LebensohlStyle::Transfer),
         "New Minor Forcing" => i32::from(a.rebid.new_minor_forcing && !a.decision.reading.xyz),
         "Two Way New Minor Forcing" => i32::from(a.decision.reading.xyz),
+        // The takeout form only.  The same slug's overcall form
+        // (`defense.responsive_overcall_enabled`, `(1x) 1y (2x) X`, default
+        // since 2026-11-29, `responsive-double` 32 → 128 in the alert
+        // fixture) has no row: `Snapdragon Double` is over a new suit, not a
+        // raise, so BBA meets the double undescribed.
         "Responsive double" => i32::from(a.defense.responsive_takeout_enabled),
         "Support double redouble" => i32::from(a.competition.major_support_double),
         // Systems on when RHO overcalls our 1NT with 2♣ — EPBot's

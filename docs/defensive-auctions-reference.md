@@ -263,7 +263,7 @@ sacrifice logic** (`:432`).
 | balancing `(1x) - -` | **0 nodes**, floor; decided out of scope | full ladder §2.5 | passout patch (Tier S) | **L1** |
 | their `(3x)` | **0 nodes**, floor | full table §2.6 | forced 2nd candidate | **L2** |
 | advances of a natural overcall `(1x) 1y -` | **0 nodes**; floor's Rubens off (LOSS 07-31) | cue = limit+, NT rungs, preemptive jump raise, new suit, splinter | ruly 92–100 % | **L3** |
-| contested advance `(1x) 1y (2x)` | 0 nodes; responsive-overcall X opt-in (NV win, vul loss) | responsive X 11+ both unbid, cue 11+, preemptive raise | — | L3 |
+| contested advance `(1x) 1y (2x)` | responsive-overcall X and overcaller's answer, default-on 2026-11-29 (vs BBA plain win 3 cells, non-inferior both) | responsive X 11+ both unbid, cue 11+, preemptive raise | — | L3 |
 | Michaels / UNT doubled, `(2t) X (3t)`, `(1NT) 2t (X)` | floor | authored | — | L3 tails |
 | doubler's rebid `(1x) X - 1y -` | floor by default (ladder only behind `defensive_seam_split`, wash) | §2.3 | — | re-measure with more boards |
 | direct X | 12+ shapely / 18+ any | 12 direct, 8 reopening, 17 second; HCP corrections §2.2 | mixed sign on `P → X` | L4 |

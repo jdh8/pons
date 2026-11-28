@@ -1925,7 +1925,12 @@ fn authored_calls_read_what_they_gate() {
         // (2026-11-29): opener's `3♦` over `1♥ - 2♠` on `5+ ♦ | (4+ ♦ & ≤3
         // ♣)`, a club term inside a disjunction, in the american and
         // Watermelon constructive tries.  Knob-on stays 0.
-        ("length", 148, 0),
+        // 148 → 188 when `defense.responsive_overcall_enabled` shipped
+        // (2026-11-29): overcaller's fit answers to the responsive double
+        // break a tie between doubler's suits with `at least as long as` /
+        // `longer than`, a relative term the band cannot hold; each answer
+        // still reads its 4+ suit.  Knob-on stays 0.
+        ("length", 188, 0),
         // 11 → 13 when `rebid.spade_jump_rebid_invite` shipped (2026-11-25):
         // opener's `4♠` over `1♥ - 1♠ - 2m - 3♠` on `3+ ♠ | (2+ ♠ & 13+)`, a
         // points term inside a disjunction, in the american and Watermelon
