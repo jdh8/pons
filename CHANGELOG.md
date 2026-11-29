@@ -31,10 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `1♣` that may hold two clubs: 146 / 154 boards a cell in round 3, −6.9
   IMPs a board against `american`. `american()` is untouched.
 
-- **Two gates on the responsive double after an overcall, measurement
-  queued (2026-11-29).** `defense.responsive_overcall_deny_three` keeps a
-  hand with three cards in partner's suit out of the double (it raises
-  instead), and `defense.responsive_overcall_hcp_floor` puts a raw-HCP floor
+- **Two gates on the responsive double after an overcall, measured vs BBA:
+  non-inferior, both stay off (2026-11-29, read 2026-11-30).**
+  `defense.responsive_overcall_deny_three` keeps a hand with three cards in
+  partner's suit out of the double (it raises instead), and `defense.responsive_overcall_hcp_floor` puts a raw-HCP floor
   under its 8+ points; `bba-gen --ns-responsive-overcall-deny-three` and
   `--ns-responsive-overcall-hcp N`. Both are off, so the default is
   unchanged. In round 2 the 3+ holder and the 6–7 HCP double were the
@@ -42,8 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   same records also showed that the residual loss is doubler *passing* the
   own-suit fallback answer: doubler's own rebids net +834 plain IMPs. So no
   rebid table is authored, and the earlier claim that one was owed is
-  withdrawn. Round 3 of `scripts/ab-responsive-overcall.sh` measures each
-  gate alone.
+  withdrawn. Round 3 of `scripts/ab-responsive-overcall.sh`, 1,638,400
+  boards a cell, each gate alone against the default: plain −0.0002 to
+  +0.0001 IMPs/board in every cell (non-inferior), PD +0.0001 to +0.0006,
+  a PD-only win. Denying three wins plain where partner overcalled hearts
+  (the raise) and loses it back where partner overcalled clubs.
 - **Strawberry round 4: systems on over the 18–20 `1NT` rebid, measured
   vs BBA: a win (2026-11-29, read 2026-11-30).** `1♣ - 1♦ - 1NT` was the floor's: it passed on 5–6
   HCP and never looked for a major (−170 plain IMPs on 993 boards, first

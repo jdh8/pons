@@ -114,6 +114,29 @@
 # Each gate only withdraws doubles, so its fired set is the hands it denies:
 # read `fired` first, then the per-board `diff.*.jsonl` (DIFF_JSONL is on)
 # by what the floor bid instead.
+#
+# MEASURED 2026-11-30 (pueue 59), round 3: both gates non-inferior plain in
+# every cell, a plain win in no cell; both stay off (SEED_BASE 1795955846354564894,
+# snapshot 99129424, 1,638,400 boards/arm/vul, gate passed every cell).
+# IMPs/board none / ns / ew / both, 95% CI about ±0.0003 (deny), ±0.0002 (hcp):
+#
+#   deny  fired 1,578-1,716 (0.10%)  plain -0.0001 / -0.0002 / -0.0002 / -0.0002
+#                                    PD    +0.0004 / +0.0005 / +0.0004 / +0.0006 (win)
+#   hcp   fired 856-992 (0.05-0.06%) plain -0.0001 / +0.0001 / -0.0001 / -0.0001
+#                                    PD    +0.0002 / +0.0005 / +0.0001 / +0.0002
+#
+# A PD-only win: the gates move doubles PD would punish, not contracts plain
+# DD scores better.  By what the floor bids instead (diff.*.jsonl, first
+# divergent call, plain none / ns / ew / both):
+#
+#   deny  nearly all raises of partner's suit.  Hearts (2♥ / 3♥ vs X) +282 /
+#         +142 / +331 / +349; spades (2♠ vs X) -58 / -33 / +87 / -65, PD +226
+#         to +378; diamonds (3♦) -32 / -126 / +22 / +11; clubs (3♣) -129 /
+#         -166 / -194 / -211; 2NT -30 to -160, Pass -102 to -276.  A
+#         three-card holder belongs in the raise over a heart overcall only.
+#   hcp   mostly Pass (368-406 a cell): -328 / -81 / -518 / -115 plain.  The
+#         6-7 HCP double earns its keep plain; PD is what dislikes it.
+#
 R=${1:?usage: ab-responsive-overcall.sh RESULTS_DIR}
 SHOW=${SHOW:-50}
 BUILD_EXTRA='--example probe-divergence'
