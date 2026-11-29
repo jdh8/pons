@@ -310,9 +310,9 @@ are worked. The new leads are defensive:
 
 | # | node | rows | plain | PD | what the boards show | status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6 | they open `1m` / `1♥`, we pass, BBA jumps to `2M` | 1,571 | −2,554 | −937 | six-card major on 5–7 HCP, below our 8-point floor: 1,146 rows, −1,574 / −390 (`1♦ - 2♥` alone 237 rows, −516); six cards on 0–4 HCP 244 rows, −337 / −50; seven cards on 0–4 HCP 123 rows, −521 / −405 | not worked: the band-edge sweep [defensive-overcalls.md](defensive-overcalls.md) O6 owes (floor 8 → 6, `direct_weak_jump_overcall`) never ran |
-| 7 | `1♣`: our `1♦` / `1♥`, BBA's `3♦` / `3♥` | 598 | −1,123 | −383 | seven cards, 5–11 HCP: a three-level jump overcall | O6 three-level jumps (opt-in, not fought for; DD-blind to the obstruction) |
-| 8 | `2♠ X -`: our pass, BBA's `2NT` | 110 | −639 | +118 | advancer leaves partner's takeout double of a weak `2♠` in where BBA bids Lebensohl `2NT` | plain/PD flip on 60 deals; not traced |
+| 6 | they open `1m` / `1♥`, we pass, BBA jumps to `2M` | 1,571 | −2,554 | −937 | six-card major on 5–7 HCP, below our 8-point floor: 1,146 rows, −1,574 / −390 (`1♦ - 2♥` alone 237 rows, −516); six cards on 0–4 HCP 244 rows, −337 / −50; seven cards on 0–4 HCP 123 rows, −521 / −405 | `defense.weak_jump_overcall_points` (default 8), the band-edge sweep [defensive-overcalls.md](defensive-overcalls.md) O6 owes: arms 6 and 5 queued 2026-11-29, `ab-weak-jump-floor.sh` |
+| 7 | `1♣`: our `1♦` / `1♥`, BBA's `3♦` / `3♥` | 598 | −1,123 | −383 | seven cards, 5–11 HCP: a three-level jump overcall | `defense.double_jump_overcall`, opt-in (O6), queued 2026-11-29, `ab-double-jump-overcall.sh`; DD is blind to the obstruction, so a loss owes an SD-PD read |
+| 8 | `2♠ X -`: our pass, BBA's `2NT` | 110 | −639 | +118 | advancer leaves partner's takeout double of a weak `2♠` in where BBA bids Lebensohl `2NT` | traced 2026-11-29: every pass is the Sohl table's `0+ HCP` catch-all, which is the `1NT (2x)` responder's, so a weak hand without a five-card suit converts the double (one to three spades, often four hearts). `defense.advance_sohl_forced`, opt-in, queued 2026-11-29, `ab-advance-sohl-forced.sh` |
 
 **The `4592d0a3` window, paired** (`ab-dump-diff` direct A/B at table A,
 `4592d0a3` − `a0977ce9`, same deals; `diff.window.{american,instinct}.*.txt`

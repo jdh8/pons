@@ -194,7 +194,7 @@ pub(super) fn advance_of_double_package() -> Package {
                         // partner is short in their suit, so the 4-4 fit keeps its
                         // ruffing value (the 4333 curse does not apply here, and
                         // that A/B was never run).
-                        sohl_rows_over(&base, suit, style, false, agreements)
+                        sohl_rows_over(&base, suit, style, false, true, agreements)
                     }
                 })
                 .collect()

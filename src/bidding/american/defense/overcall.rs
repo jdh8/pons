@@ -229,7 +229,21 @@ pub fn defense_to_suit(their_opening: Bid, agreements: &Agreements) -> Rules {
                         // 12+ tier: forward projection normally carries only
                         // point floors, while a complemented lower bound
                         // carries the exact ceiling the alert must disclose.
-                        len(suit, 6..=6) & points(8..) & !hcp(12..),
+                        len(suit, 6..=6)
+                            & points(agreements.defense.weak_jump_overcall_points..)
+                            & !hcp(12..),
+                    )
+                    .alert(WEAK_JUMP_OVERCALL);
+            }
+            // The seven-card double jump (`(1♣) 3♦`, `(1♦) 3♥`): a 3-level
+            // preempt where the cheapest overcall is at the one level.  Opt-in;
+            // without it a seven-card suit makes the simple overcall.
+            if agreements.defense.double_jump_overcall && level == 1 {
+                rules = rules
+                    .rule(
+                        Bid::new(3, strain),
+                        155,
+                        len(suit, 7..=7) & hcp(5..) & !hcp(11..),
                     )
                     .alert(WEAK_JUMP_OVERCALL);
             }

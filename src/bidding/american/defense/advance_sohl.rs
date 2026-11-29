@@ -16,11 +16,14 @@ use super::*;
 /// [`gladiator_sohl_package`] (`P* (1M) 1NT (2Y)`).
 /// `gate_4333` gates the flat-4333 Stayman/cue carve; callers pass `false` when
 /// partner is known short in `over`, `true` when partner is balanced (a 1NT).
+/// `takeout` is true when partner's call is a takeout double, so a pass
+/// converts it (see `agreements.defense.advance_sohl_forced`).
 pub(super) fn sohl_rows_over(
     base: &str,
     over: Suit,
     style: LebensohlStyle,
     gate_4333: bool,
+    takeout: bool,
     agreements: &Agreements,
 ) -> Vec<Entry> {
     let mut entries = Vec::new();
@@ -34,6 +37,23 @@ pub(super) fn sohl_rows_over(
         LebensohlStyle::Transfer => transfer_lebensohl_responder(over, gate_4333, agreements),
         _ => lebensohl_responder(over, agreements),
     };
+    // The builders' 0-weight Pass is the 1NT context's "nothing to say".  Over
+    // partner's takeout double that Pass converts the double, so under
+    // `advance_sohl_forced` only a trump stack sits and every other hand left
+    // over relays `2NT`.
+    let forced = takeout && agreements.defense.advance_sohl_forced;
+    let advancer = if forced {
+        advancer
+            .rule(
+                Call::Pass,
+                150,
+                len(over, 4..) & top_honors(over, 2..) & hcp(6..),
+            )
+            .rule(Bid::new(2, Strain::Notrump), 1, hcp(0..))
+            .alert(LEBENSOHL_RELAY)
+    } else {
+        advancer
+    };
     entries.extend(rows_of(Pattern::node(base), advancer));
 
     // Partner completes the 2NT relay with a forced 3♣; advancer then signs off.
@@ -42,10 +62,22 @@ pub(super) fn sohl_rows_over(
         Pattern::node(&relay),
         complete_lebensohl_relay(agreements),
     ));
-    entries.extend(rows_of(
-        Pattern::node(&format!("{relay} 3♣ -")),
-        lebensohl_relay_rebid(over, agreements),
-    ));
+    // Forced, the relay carries weak hands without a five-card suit: a
+    // four-card unbid major bids it over the `3♣` completion.
+    let mut rebid = lebensohl_relay_rebid(over, agreements);
+    if forced {
+        for major in [Suit::Hearts, Suit::Spades] {
+            if major != over {
+                let strain = Strain::from(major);
+                rebid = rebid.rule(
+                    Bid::new(3, strain),
+                    90,
+                    min_level_is(3, strain) & len(major, 4..),
+                );
+            }
+        }
+    }
+    entries.extend(rows_of(Pattern::node(&format!("{relay} 3♣ -")), rebid));
 
     // Transfer style: partner answers each 3-level transfer / cue. Over (2♦) the
     // Smolen block below owns the 3-level replies, so this covers (2♥)/(2♠).

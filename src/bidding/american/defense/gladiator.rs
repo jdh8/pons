@@ -208,6 +208,7 @@ pub(super) fn gladiator_sohl_package() -> Package {
                         over,
                         LebensohlStyle::Transfer,
                         true,
+                        false,
                         agreements,
                     ));
                 }

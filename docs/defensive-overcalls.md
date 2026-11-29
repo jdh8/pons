@@ -423,6 +423,10 @@ family — 3-level jump = 6+ cards preemptive, double jump = 7 — as an
 Likewise the BBA aggressive 5-card single jump (`#1(57)` band): authored as
 opt-in alongside, not fought for. The `P → 2M` residue (−764 plain, PD flat)
 gets a band-edge sweep (floor 8→6) as a follow-up, not a lead item.
+**Both queued 2026-11-29** on the `bc64fc7a` BBA anchor's leads 6 and 7:
+`defense.weak_jump_overcall_points` (arms 6 and 5) and the seven-card
+`defense.double_jump_overcall` (opt-in); the single-jump five-card band is
+not authored.
 
 ## Measurement plan
 

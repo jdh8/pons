@@ -146,6 +146,77 @@ fn test_responsive_overcall_double_gates() {
     assert_eq!(best(&floor, three), Call::Double);
 }
 
+/// `(1♦) 2♥`: the weak jump's point floor is a knob; six hearts on 6 HCP
+/// pass by default and jump under a lower floor
+#[test]
+fn test_weak_jump_overcall_floor() {
+    let auction = [call(1, Strain::Diamonds)];
+    let hand = "32.KQT983.J32.32";
+    let default = Agreements::default();
+    assert_eq!(
+        best_call(&american(&default).bind(), &auction, hand),
+        Call::Pass
+    );
+    let mut low = Agreements::default();
+    low.defense.weak_jump_overcall_points = 5;
+    assert_eq!(
+        best_call(&american(&low).bind(), &auction, hand),
+        Call::Bid(Bid::new(2, Strain::Hearts))
+    );
+}
+
+/// `(1♣) 3♥`: the seven-card double jump is opt-in
+#[test]
+fn test_double_jump_overcall() {
+    let auction = [call(1, Strain::Clubs)];
+    let hand = "3.KQJ9832.A2.432";
+    let default = Agreements::default();
+    assert_eq!(
+        best_call(&american(&default).bind(), &auction, hand),
+        Call::Bid(Bid::new(1, Strain::Hearts))
+    );
+    let mut on = Agreements::default();
+    on.defense.double_jump_overcall = true;
+    assert_eq!(
+        best_call(&american(&on).bind(), &auction, hand),
+        Call::Bid(Bid::new(3, Strain::Hearts))
+    );
+}
+
+/// `(2♠) X - ?`: forced, a weak hand relays instead of converting the double;
+/// a trump stack still sits, and the relay finds a four-card heart suit
+#[test]
+fn test_advance_sohl_forced() {
+    let auction = [call(2, Strain::Spades), Call::Double, Call::Pass];
+    let weak = "J432.9764.K9.975";
+    let default = Agreements::default();
+    assert_eq!(
+        best_call(&american(&default).bind(), &auction, weak),
+        Call::Pass
+    );
+    let mut on = Agreements::default();
+    on.defense.advance_sohl_forced = true;
+    let system = american(&on).bind();
+    assert_eq!(
+        best_call(&system, &auction, weak),
+        Call::Bid(Bid::new(2, Strain::Notrump))
+    );
+    assert_eq!(best_call(&system, &auction, "KQ98.32.K32.J432"), Call::Pass);
+    let relay = [
+        call(2, Strain::Spades),
+        Call::Double,
+        Call::Pass,
+        call(2, Strain::Notrump),
+        Call::Pass,
+        call(3, Strain::Clubs),
+        Call::Pass,
+    ];
+    assert_eq!(
+        best_call(&system, &relay, weak),
+        Call::Bid(Bid::new(3, Strain::Hearts))
+    );
+}
+
 /// `(1x) 1♠ (2x) X - ?`: overcaller's answer to the responsive double is
 /// authored, so the floor's jump to game in the overcalled suit is gone
 #[test]

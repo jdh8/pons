@@ -313,7 +313,7 @@ const LANDY_ASK: Alert = Alert("comp:landy-ask");
 /// question went unanswered one rung below the `3NT` accept.
 const LANDY_SUPER: Alert = Alert("comp:landy-super");
 /// Lebensohl `2NT` — the weak relay to `3♣` over their overcall of our `1NT`.
-const LEBENSOHL_RELAY: Alert = Alert("comp:lebensohl-relay");
+pub(crate) const LEBENSOHL_RELAY: Alert = Alert("comp:lebensohl-relay");
 /// Opener's forced `3♣` completion of the Lebensohl relay — a puppet, not
 /// clubs.  Constrained `hcp(0..)`, so its projection claims nothing: the
 /// alert exists to *suppress* the natural walk, which would otherwise read

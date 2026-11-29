@@ -2459,6 +2459,21 @@ pub struct DefenseKnobs {
     /// overcall.  No other minor-opening/overcall pair is affected. `false`
     /// restores the simple `1♦` overcall.
     pub direct_minor_weak_jump_overcall: bool,
+    /// The point floor of both weak single jumps (`2M`, `(1♣) 2♦`)
+    ///
+    /// **8 by default**, the shipped box.  A lower floor lets the six-card
+    /// hand that would otherwise pass jump instead; BBA jumps on six cards
+    /// and 5–7 HCP, where we pass (BBA anchor `bc64fc7a`, lead 6, −1,574
+    /// plain IMPs on 1,146 rows).  See `scripts/ab-weak-jump-floor.sh`.
+    pub weak_jump_overcall_points: u8,
+    /// The seven-card double jump overcall (`(1♣) 3♦`, `(1♦) 3♥`)
+    ///
+    /// **Off by default.**  On, an exactly seven-card suit with 5–10 HCP
+    /// jumps to the three level where the cheapest overcall is at the one
+    /// level, instead of overcalling at the one level (docs/defensive-overcalls.md
+    /// O6; BBA anchor `bc64fc7a`, lead 7).  See
+    /// `scripts/ab-double-jump-overcall.sh`.
+    pub double_jump_overcall: bool,
     /// Allow a good four-card natural overcall
     ///
     /// A natural direct overcall on exactly four cards when the suit holds at
@@ -3231,6 +3246,15 @@ pub struct DefenseKnobs {
     /// IMPs/board none/both, 200k filtered); see `docs/ai-bidder/21gf-ledger.md`
     /// for the full A/B numbers.
     pub advance_sohl_style: LebensohlStyle,
+    /// Advancer of a takeout double of a weak two passes only with a trump stack
+    ///
+    /// **Off by default.**  The Sohl advance tables are the `1NT (2x)`
+    /// responder's, whose weak catch-all is `Pass`; after partner's takeout
+    /// double that pass converts the double.  On, only four of their suit with
+    /// two top honors and 6+ HCP sits, every other hand left over relays
+    /// `2NT`, and over the `3♣` completion a four-card unbid major bids it (BBA
+    /// anchor `bc64fc7a`, lead 8).  See `scripts/ab-advance-sohl-forced.sh`.
+    pub advance_sohl_forced: bool,
     // --- defense/nt_meckwell.rs
     /// Allow four-four in Meckwell's minor-major calls
     ///
@@ -3442,6 +3466,8 @@ impl Default for DefenseKnobs {
             overcall_discipline: true,
             direct_weak_jump_overcall: true,
             direct_minor_weak_jump_overcall: true,
+            weak_jump_overcall_points: 8,
+            double_jump_overcall: false,
             overcall_four_card: false,
             passed_hand_overcall: true,
             two_level_minor_overcall_tight: false,
@@ -3483,6 +3509,7 @@ impl Default for DefenseKnobs {
             unusual_notrump_range: Some((8, 13)),
             two_suiter_hcp_floor: Some(8),
             advance_sohl_style: LebensohlStyle::Transfer,
+            advance_sohl_forced: false,
             meckwell_minor_major_44: false,
             meckwell_x_four_four: true,
             meckwell_x_floor: 0,

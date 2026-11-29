@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Three opt-in defensive knobs for the BBA anchor `bc64fc7a`'s leads 6–8
+  (2026-11-29), measurements queued.** Defaults are byte-identical.
+  - `defense.weak_jump_overcall_points` (default 8): the point floor of the
+    weak single jumps. BBA jumps to `2M` on six cards and 5–7 HCP where we
+    pass (−1,574 plain IMPs on 1,146 rows); arms 6 and 5.
+  - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
+    the three level where the cheapest overcall is at the one level
+    (`(1♣) 3♥`), instead of overcalling `1♥`.
+  - `defense.advance_sohl_forced`: advancing our takeout double of a weak
+    two, only a trump stack passes. The Sohl table is borrowed from our
+    `1NT (2x)` lane, whose weak catch-all `Pass` here converts partner's
+    double; the leftover hand relays `2NT` and bids a four-card unbid major
+    over `3♣`.
 - **Strawberry round 5: opener escapes `1♣ (X)` passed round, measurement
   queued (2026-11-29).** The book has no table for `1♣ (X) - -`, so its
   `1♣ (X) XX -` escapes are read for a weak responder (R40 in
