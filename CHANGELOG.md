@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Two gates on the responsive double after an overcall, measurement
+  queued (2026-11-29).** `defense.responsive_overcall_deny_three` keeps a
+  hand with three cards in partner's suit out of the double (it raises
+  instead), and `defense.responsive_overcall_hcp_floor` puts a raw-HCP floor
+  under its 8+ points; `bba-gen --ns-responsive-overcall-deny-three` and
+  `--ns-responsive-overcall-hcp N`. Both are off, so the default is
+  unchanged. In round 2 the 3+ holder and the 6–7 HCP double were the
+  slices that lost (flat plain, PD −0.5 to −2.9 a board). Re-reading the
+  same records also showed that the residual loss is doubler *passing* the
+  own-suit fallback answer: doubler's own rebids net +834 plain IMPs. So no
+  rebid table is authored, and the earlier claim that one was owed is
+  withdrawn. Round 3 of `scripts/ab-responsive-overcall.sh` measures each
+  gate alone.
 - **Strawberry round 4: systems on over the 18–20 `1NT` rebid, measurement
   queued (2026-11-29).** `1♣ - 1♦ - 1NT` was the floor's: it passed on 5–6
   HCP and never looked for a major (−170 plain IMPs on 993 boards, first

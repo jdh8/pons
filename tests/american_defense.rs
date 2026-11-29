@@ -117,6 +117,35 @@ fn test_responsive_overcall_double_toggle() {
     );
 }
 
+/// The two opt-in gates on the responsive double after an overcall: three
+/// cards in partner's suit, and an HCP floor under the points band
+#[test]
+fn test_responsive_overcall_double_gates() {
+    let auction = [
+        call(1, Strain::Hearts),
+        call(2, Strain::Clubs),
+        call(2, Strain::Hearts),
+    ];
+    let best = |agreements: &Agreements, hand: &str| {
+        best_call(&american(agreements).bind(), &auction, hand)
+    };
+    let default = Agreements::default();
+    // Three clubs, 10 HCP: a double by default, the floor's with the gate.
+    let three = "KQ54.32.KQ54.932";
+    assert_eq!(best(&default, three), Call::Double);
+    let mut deny = Agreements::default();
+    deny.defense.responsive_overcall_deny_three = true;
+    assert_ne!(best(&deny, three), Call::Double);
+    assert_eq!(best(&deny, "KQ54.32.KQ543.93"), Call::Double);
+    // 7 HCP made up to 8 points by shape: a double by default, not on 8+ HCP.
+    let light = "K954.3.KJ954.32";
+    assert_eq!(best(&default, light), Call::Double);
+    let mut floor = Agreements::default();
+    floor.defense.responsive_overcall_hcp_floor = 8;
+    assert_ne!(best(&floor, light), Call::Double);
+    assert_eq!(best(&floor, three), Call::Double);
+}
+
 /// `(1x) 1♠ (2x) X - ?`: overcaller's answer to the responsive double is
 /// authored, so the floor's jump to game in the overcalled suit is gone
 #[test]

@@ -3406,6 +3406,22 @@ pub struct DefenseKnobs {
     /// *new suit*, not a raise, so the card cannot disclose it; see
     /// `docs/ai-bidder/21gf-ledger.md`.
     pub responsive_overcall_enabled: bool,
+    /// The responsive double after an overcall denies three cards in
+    /// partner's suit
+    ///
+    /// Off by default.  With three or more the hand is the floor's, which
+    /// raises.  In round 2 against BBA (`scripts/ab-responsive-overcall.sh`)
+    /// the 3+ holder was the double's worst slice: flat plain and −0.5 to
+    /// −1.0 PD a board, where two cards won +0.4 to +1.0 plain.  An A/B knob
+    /// (`bba-gen --ns-responsive-overcall-deny-three`).
+    pub responsive_overcall_deny_three: bool,
+    /// Raw-HCP floor under the responsive double after an overcall, on top of
+    /// its `points(8..)` band
+    ///
+    /// `0` (the default) reissues the rule with no HCP term.  In round 2 the
+    /// doubles on 6–7 HCP were flat plain and −0.8 to −2.9 PD a board.  An
+    /// A/B knob (`bba-gen --ns-responsive-overcall-hcp`).
+    pub responsive_overcall_hcp_floor: u8,
 }
 
 impl Default for DefenseKnobs {
@@ -3479,6 +3495,8 @@ impl Default for DefenseKnobs {
             advance_sit_hcp_gate: None,
             responsive_takeout_enabled: true,
             responsive_overcall_enabled: true,
+            responsive_overcall_deny_three: false,
+            responsive_overcall_hcp_floor: 0,
         }
     }
 }

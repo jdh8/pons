@@ -81,14 +81,39 @@
 # +241 to +413.  The fallback, overcaller's own suit at the cheapest level,
 # 1,433-1,508 boards, -229 / -899 / -321 / -1,203 (-1,560 / -3,046 / -2,068
 # / -3,879), and -36 to -329 more after XX: the whole residual loss, and
-# PD-heavy, so the misfit lands where perfect defense doubles it.  Doubler's
-# rebid over that fallback is the floor's: that is the table owed next.
+# PD-heavy, so the misfit lands where perfect defense doubles it.
+#
+# Re-read 2026-11-29, refuting a doubler's-rebid table: over that fallback
+# (6,878 boards, four cells) doubler passes on 3,408 and loses there (at the
+# three level -1.52 plain a board on 1,864 boards with 10 HCP or less), and
+# they bid on over it on 2,527; doubler's own rebids (943 boards) net +834
+# plain, the losing slices among them (11+ HCP preferences) about -125.  The lever is the double:
+# by HCP every band wins plain, but 6-7 HCP (8+ points by shape) is flat
+# plain and -0.8 to -2.9 PD a board.
 #
 # By doubler's length in partner's suit: two cards is the best slice
 # (+1,502 / +815 / +1,498 / +624 plain on 1,537-1,602), three or more the
 # worst (-203 / -33 / +262 / -54 plain, -632 to -1,132 PD on 1,166-1,202):
 # a three-card holder belongs in the raise, so the double should deny three.
 # Zero or one card is now flat to positive plain (round 1: -1.2 / -2.2).
+#
+# Shipped default-on 2026-11-29 (jdh8, d88b0af3).
+#
+# ROUND 3, the double's two gates, each alone against the shipped default
+# (`--ns-responsive-overcall` is gone; the knob is on, and
+# `--no-ns-responsive-overcall` turns it off):
+#
+#   base   the default
+#   deny   --ns-responsive-overcall-deny-three: at most two cards in
+#          partner's suit; a three-card holder is the floor's (it raises)
+#   hcp    --ns-responsive-overcall-hcp 8: 8+ HCP besides the 8+ points
+#
+#   BOARDS=1638400 scripts/queue-ab.sh responsive-overcall-gates \
+#       scripts/ab-responsive-overcall.sh ab-results/responsive-overcall-gates
+#
+# Each gate only withdraws doubles, so its fired set is the hands it denies:
+# read `fired` first, then the per-board `diff.*.jsonl` (DIFF_JSONL is on)
+# by what the floor bid instead.
 R=${1:?usage: ab-responsive-overcall.sh RESULTS_DIR}
 SHOW=${SHOW:-50}
 BUILD_EXTRA='--example probe-divergence'
@@ -97,10 +122,15 @@ VULS=${VULS:-none ns ew both}
 SEED_BASE=$(seed_for)
 
 log "=== responsive-overcall A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
+DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
     arm base "$vul"
-    arm ro "$vul" --ns-responsive-overcall
-    gatepair ro base "$vul" theirs || log "isolation gate ro vs base ($vul) FAILED, scoring anyway"
-    diffpair ro base "$vul"
+    arm deny "$vul" --ns-responsive-overcall-deny-three
+    arm hcp "$vul" --ns-responsive-overcall-hcp 8
+    for on in deny hcp; do
+        gatepair "$on" base "$vul" theirs \
+            || log "isolation gate $on vs base ($vul) FAILED, scoring anyway"
+        diffpair "$on" base "$vul"
+    done
 done
 log "=== responsive-overcall A/B done"

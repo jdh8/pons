@@ -62,13 +62,29 @@ fn responsive_doubles(t: Suit, _raise_lvl: u8) -> Rules {
 /// rather than replacing it.  `Double` is always legal here (the opponents have a live
 /// contract), so the lone rule cannot trip the silent-pass trap.
 //
+///
+/// Two opt-in gates tighten it: `deny_three` keeps a hand with three cards in
+/// partner's suit out (it raises instead), and `hcp_floor` adds a raw-HCP
+/// floor under the points band.  Off, each reissues the rule without its term.
 // ponytail: faithful reconstruction of the never-committed "8+ floor double" (ledger
 // #100); on by default since 2026-11-29.
-fn responsive_overcall_doubles(open: Suit, overcall: Suit, _raise_lvl: u8) -> Rules {
+fn responsive_overcall_doubles(
+    open: Suit,
+    overcall: Suit,
+    deny_three: bool,
+    hcp_floor: u8,
+) -> Rules {
     let (s1, s2) = unbid_suits(open, overcall);
-    Rules::new()
-        .rule(Call::Double, 150, len(s1, 4..) & len(s2, 4..) & points(8..))
-        .alert(RESPONSIVE)
+    let shown = len(s1, 4..) & len(s2, 4..) & points(8..);
+    let short = len(overcall, ..=2);
+    let rules = Rules::new();
+    match (deny_three, hcp_floor) {
+        (false, 0) => rules.rule(Call::Double, 150, shown),
+        (true, 0) => rules.rule(Call::Double, 150, shown & short),
+        (false, floor) => rules.rule(Call::Double, 150, shown & hcp(floor..)),
+        (true, floor) => rules.rule(Call::Double, 150, shown & short & hcp(floor..)),
+    }
+    .alert(RESPONSIVE)
 }
 
 /// The two suits neither opener nor overcaller bid, lower first
@@ -163,7 +179,8 @@ pub(super) fn responsive_overcall_package() -> Package {
     Package {
         name: "responsive-double-over-overcall",
         gate: |agreements| agreements.defense.responsive_overcall_enabled,
-        entries: |_| {
+        entries: |agreements| {
+            let defense = &agreements.defense;
             let mut entries = Vec::new();
             for suit in [Suit::Clubs, Suit::Diamonds, Suit::Hearts, Suit::Spades] {
                 let theirs = Strain::from(suit);
@@ -180,7 +197,12 @@ pub(super) fn responsive_overcall_package() -> Package {
                         let raise = Bid::new(raise_lvl, theirs);
                         entries.extend(rows_of(
                             Pattern::node(&format!("P* ({opening}) {overcall} ({raise})")),
-                            responsive_overcall_doubles(suit, over, raise_lvl),
+                            responsive_overcall_doubles(
+                                suit,
+                                over,
+                                defense.responsive_overcall_deny_three,
+                                defense.responsive_overcall_hcp_floor,
+                            ),
                         ));
                         // Their redouble changes nothing: overcaller still
                         // names the strain.
