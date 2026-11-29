@@ -79,6 +79,14 @@
 #   BEFORE_SHA=99129424 BOARDS=409600 scripts/queue-ab.sh strawberry-double-escape \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-double-escape
 #
+# MEASURED 2026-11-30 (pueue 60, commit f1039578; seed 1795976308001029704;
+# 409,600 bd/cell).  IMPs/board none / both:
+#
+#   strawberry vs before    plain +0.0009 / +0.0012  PD +0.0008 / +0.0011  (win)
+#                           fired 60 / 62 boards; 1♦ on three over the
+#                           floor's pass +259 / +349 plain
+#   strawberry vs advanced  plain -0.0259 / -0.0321  PD -0.0514 / -0.0503
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.

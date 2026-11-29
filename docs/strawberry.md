@@ -3,8 +3,8 @@
 **Status: first cut measured 2026-11-27, a loss on plan; round 2 measured
 2026-11-28, a win in every lane; round 3 (the contested `1♣`) measured
 2026-11-29, a win with `(X)` a wash; round 4 (systems on over the 18–20
-`1NT` rebid) measured 2026-11-29, a small win
-([§6](#6-measurement)).**
+`1NT` rebid) and round 5 (opener's escape over `1♣ (X) - -`) measured
+2026-11-30, both small wins ([§6](#6-measurement)).**
 `pons::strawberry()`, `strawberry_instinct()` and
 `strawberry_book()`, the seat names `strawberry` / `strawberry-instinct` /
 `strawberry-book` in `bba-gen`, `render-book --system strawberry`,
@@ -12,7 +12,8 @@
 Authored: the opening table, the Polish `1♣` through opener's rebid, five
 lanes below it (round 2), the `1♣` contested by their double, one-level
 overcall or `2♣` (round 3), and Stayman and the major transfers over
-`1♣ - 1♦ - 1NT` (round 4).  Everything else is borrowed from the house
+`1♣ - 1♦ - 1NT` (round 4), and opener's escape when `1♣ (X)` is passed
+round (round 5).  Everything else is borrowed from the house
 book or owed
 ([§3](#3-chapter-ledger)). `american()` is untouched: its two visibility
 changes move no rule.
@@ -409,6 +410,26 @@ About 150 boards a cell reach it, so read `bucket.node.*.txt` at
 the commit before, which already carries the default-on responsive double
 after an overcall in the borrowed house defense, so only the escape
 differs between `before` and `strawberry`.
+
+**Read 2026-11-30** (pueue task 60, commit `f1039578`, seed
+1795976308001029704, 409,600 boards per arm per cell). IMPs a board, 95%
+CI in brackets:
+
+| Pair | Fired | Plain none | Plain both | PD none | PD both |
+| --- | --- | --- | --- | --- | --- |
+| `strawberry` vs `before` | 60 / 62 boards | +0.0009 [±0.0003] | +0.0012 [±0.0004] | +0.0008 [±0.0003] | +0.0011 [±0.0004] |
+| `strawberry` vs `advanced` | 17.7% / 17.8% | −0.0259 [±0.0071] | −0.0321 [±0.0091] | −0.0514 [±0.0082] | −0.0503 [±0.0105] |
+
+- **The escape wins, both cells, both scorers**: +362 / +476 plain on 60 /
+  62 boards, +6.0 / +7.7 a fired board. Fewer boards diverge than reach
+  the node, because on five clubs opener still passes, as the floor did.
+- **`1♦` on three over the floor's pass carries it**: `⟨1♦ vs -⟩` +259 /
+  +349 plain on 33 / 36 boards across the three seats. The major escapes
+  and `1NT` over the pass add +80 / +123. The losses are single boards: an
+  escape at the one level where the floor jumped (`⟨1♠ vs 2♠⟩` −17 once at
+  both) and `1♦` where the floor bid `1♥` (−2 / −3).
+- **Where the system stands**: −0.026 / −0.032 plain behind `advanced`
+  (other deals than round 4's −0.032 / −0.044).
 
 Checked before queueing round 3: `american` is byte-identical to `f61d3699`
 (`smoke-default --count 20000 --seed 1`, dev profile, both dumps

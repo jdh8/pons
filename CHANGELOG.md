@@ -22,14 +22,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `1NT (2x)` lane, whose weak catch-all `Pass` here converts partner's
     double; the leftover hand relays `2NT` and bids a four-card unbid major
     over `3♣`.
-- **Strawberry round 5: opener escapes `1♣ (X)` passed round, measurement
-  queued (2026-11-29).** The book has no table for `1♣ (X) - -`, so its
+- **Strawberry round 5: opener escapes `1♣ (X)` passed round, measured vs
+  BBA: a win (2026-11-29, read 2026-11-30).** The book has no table for `1♣ (X) - -`, so its
   `1♣ (X) XX -` escapes are read for a weak responder (R40 in
   `docs/strawberry.md`): opener passes with five clubs, bids `1NT` on a
   balanced 18+, a five-card major, then `1♦` on three, then the cheaper
   four-card major. Before this the floor sat in `1♣` doubled on a Polish
   `1♣` that may hold two clubs: 146 / 154 boards a cell in round 3, −6.9
-  IMPs a board against `american`. `american()` is untouched.
+  IMPs a board against `american`. `scripts/ab-strawberry-lanes.sh`,
+  409,600 boards a cell: +0.0009 / +0.0012 IMPs/board plain (none / both)
+  and +0.0008 / +0.0011 PD over `99129424`, on 60 / 62 boards (+6 to +8
+  IMPs each), most of it `1♦` on three where the floor passed.
+  `american()` is untouched.
 
 - **Two gates on the responsive double after an overcall, measured vs BBA:
   non-inferior, both stay off (2026-11-29, read 2026-11-30).**
