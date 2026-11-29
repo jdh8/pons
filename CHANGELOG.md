@@ -246,6 +246,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BBA re-anchor (2026-11-29, `bc64fc7a`)**: shipping `american()` scores
+  **−0.1096 plain / +0.0233 perfect-defense IMPs/board** (none −0.1168 /
+  +0.0255, both −0.1023 / +0.0211), the series' best plain, up 0.0014;
+  `american_instinct()` −0.869 / −0.892. Same seed `1783375064`, all four
+  cells replayed at 100% with zero mismatches, 105 new DD tables, 40
+  minutes. The window since `4592d0a3` is two defaults: `1♥` on five spades
+  under six hearts, and the semiforcing `1NT`. Paired per table on the same
+  deals, shipping gains +0.0007 ±0.0008 / +0.0014 ±0.0011 plain (none /
+  both) and +0.0013 / +0.0017 PD on 357 / 394 boards fired: non-inferior /
+  win plain, a win PD. That is +149 / +280 plain IMPs against +97 / +126
+  predicted from the two ship A/Bs, inside the CI. The deterministic
+  `american_instinct()` loses the same window (−163 / −212 plain). Floor
+  paired worth unchanged at +0.389 plain / +0.466 PD. The new by-auction
+  leads are defensive: BBA's weak jump to `2M` on six cards and 5–7 HCP,
+  below our 8-point floor (−1,574 plain on 1,146 rows), and its three-level
+  jump overcall over `1♣` on seven cards. Ranking, leads and series row in
+  [docs/bba-gap-campaign.md](docs/bba-gap-campaign.md); snapshot
+  `ab-results/anchor/2026-11-29-bc64fc7a/`.
 - **The responsive double after partner's overcall is on by default
   (2026-11-29).** `defense.responsive_overcall_enabled` is now `true`:
   over `(1x) 1y (2x)` or `(3x)` advancer's double shows the two unbid
