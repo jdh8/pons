@@ -96,6 +96,15 @@
 #   BOARDS=409600 scripts/queue-ab.sh strawberry-weak-jumps \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-weak-jumps
 #
+# Round 7 (BEFORE_SHA 0f9f1654): the strong opener's game drive over the
+# same weak jumps (R42).  A 17+ opener no longer passes responder's natural
+# `2M`, the relay's forced `3♣` or a partscore run from the double.  A small
+# surface: read the three overcall nodes per fired board.
+#
+#   BEFORE_SHA=0f9f1654 BOARDS=409600 scripts/queue-ab.sh \
+#       strawberry-weak-jump-drive \
+#       scripts/ab-strawberry-lanes.sh ab-results/strawberry-weak-jump-drive
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.

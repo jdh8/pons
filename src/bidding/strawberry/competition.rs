@@ -33,7 +33,8 @@
 //! suit, the artificial `2♦!` over a notrump response, Landik over `(1NT)`,
 //! and every overcall above `2♠`.  Their weak jump to `2♦`/`2♥`/`2♠` is not
 //! authored here: `strawberry::book` grafts the house Transfer Lebensohl
-//! from `1NT (2x)`.  An ask whose answers are not authored is
+//! from `1NT (2x)`, and only the strong opener's game drive over it is
+//! this module's.  An ask whose answers are not authored is
 //! withheld, as in the uncontested chapter.
 
 use super::one_club::{
@@ -948,6 +949,175 @@ fn reopening() -> Rules {
         .rule(Call::Pass, 0, hcp(0..))
 }
 
+/// Opener's cue of their weak jump after the `2NT` relay: the strong leg
+/// with no stopper and no five-card major
+const DRIVE_CUE: Alert = Alert("strawberry:drive-cue");
+
+/// Opener's strong leg, which every action of responder's over their weak
+/// jump forces to game
+fn strong() -> crate::bidding::constraint::Cons<impl crate::bidding::constraint::Constraint + Clone>
+{
+    points(17..)
+}
+
+/// A strong opener over responder's natural `2M`: game, in the major on a
+/// doubleton when their suit is open
+///
+/// No catch-all on purpose: a weaker opener leaves the table without mass
+/// and the borrowed sign-off raise answers.
+fn drive_over_escape(major: Suit, their: Suit) -> Rules {
+    let game = bid(4, major);
+    Rules::new()
+        .rule(game, 130, strong() & len(major, 3..))
+        .rule(bid(3, NOTRUMP), 120, strong() & stopper_in(their))
+        .rule(game, 110, strong() & len(major, 2..))
+        .rule(bid(3, NOTRUMP), 100, strong())
+}
+
+/// A strong opener breaks the `2NT` relay: a five-card major, `3NT` on a
+/// stopper, else the cue (the forced `3♣` could be passed)
+fn break_relay(their: Suit) -> Rules {
+    let mut rules = Rules::new();
+    for (major, weight) in [(Suit::Spades, 132), (Suit::Hearts, 130)] {
+        if major != their {
+            rules = rules.rule(bid(3, major), weight, strong() & len(major, 5..));
+        }
+    }
+    rules
+        .rule(bid(3, NOTRUMP), 120, strong() & stopper_in(their))
+        .rule(bid(3, their), 100, strong())
+        .alert(DRIVE_CUE)
+}
+
+/// Responder over opener's `3NT`: a six-card major plays there
+fn correct(their: Suit) -> Rules {
+    let mut rules = Rules::new();
+    for major in MAJORS {
+        if major != their {
+            rules = rules.rule(bid(4, major), 100, len(major, 6..));
+        }
+    }
+    rules.rule(Call::Pass, 0, hcp(0..))
+}
+
+/// Responder over opener's forcing `3M` break
+// ponytail: no four-level suit of responder's own; `3NT` is the catch-all.
+fn over_major_break(major: Suit, their: Suit) -> Rules {
+    Rules::new()
+        .rule(bid(4, major), 130, len(major, 3..))
+        .rule(bid(3, NOTRUMP), 120, stopper_in(their))
+        .rule(bid(4, major), 110, len(major, 2..))
+        .rule(bid(3, NOTRUMP), 0, hcp(0..))
+}
+
+/// Responder over the cue: `3NT` on a stopper, else game in the long suit
+fn over_drive_cue(their: Suit) -> Rules {
+    let mut rules = Rules::new().rule(bid(3, NOTRUMP), 130, stopper_in(their));
+    for major in MAJORS {
+        if major != their {
+            rules = rules.rule(bid(4, major), 120, len(major, 5..));
+        }
+    }
+    for minor in [Suit::Clubs, Suit::Diamonds] {
+        if minor != their {
+            rules = rules.rule(bid(5, minor), 110, len(minor, 5..));
+        }
+    }
+    rules.rule(bid(3, NOTRUMP), 0, hcp(0..))
+}
+
+/// A strong opener over responder's double: game on a five-card major and
+/// short trumps, `3NT` on a stopper without four trumps; else the borrowed
+/// answer (sit, or run)
+fn drive_over_double(their: Suit) -> Rules {
+    let mut rules = Rules::new();
+    for major in MAJORS {
+        if major != their {
+            rules = rules.rule(
+                bid(4, major),
+                130,
+                strong() & len(major, 5..) & len(their, ..=2),
+            );
+        }
+    }
+    rules.rule(
+        bid(3, NOTRUMP),
+        120,
+        strong() & stopper_in(their) & len(their, ..=3),
+    )
+}
+
+/// Their weak jump to `2♦`/`2♥`/`2♠`: the strong opener's game drive, laid
+/// over the borrowed house Transfer Lebensohl (`strawberry::book` grafts it)
+///
+/// Responder's weakest action is worth game opposite 17, so the strong leg
+/// never passes below game.  Exact nodes, which resolve before the grafted
+/// sections; an opener short of 17 falls through to those.
+// ponytail: the minor transfers' completion and every seat after an
+// opponent acts over the drive (bar their double of the cue) are the
+// floor's.
+fn weak_jump_entries(their: Suit) -> Vec<Entry> {
+    let key = format!("P* 1♣ (2{})", Strain::from(their));
+    let notrump = bid(3, NOTRUMP);
+    let mut entries = Vec::new();
+    let settle = |entries: &mut Vec<Entry>, auction: String| {
+        entries.extend(node(&format!("{auction} -"), pass()));
+    };
+
+    // Responder's natural two-level major.
+    for major in MAJORS {
+        if (major as u8) <= (their as u8) {
+            continue;
+        }
+        let escape = format!("{key} {} -", bid(2, major));
+        entries.extend(node(&escape, drive_over_escape(major, their)));
+        entries.extend(node(&format!("{escape} {notrump} -"), correct(their)));
+        settle(&mut entries, format!("{escape} {}", bid(4, major)));
+        settle(
+            &mut entries,
+            format!("{escape} {notrump} - {}", bid(4, major)),
+        );
+    }
+
+    // The relay.
+    let relay = format!("{key} 2NT -");
+    entries.extend(node(&relay, break_relay(their)));
+    entries.extend(node(&format!("{relay} {notrump} -"), correct(their)));
+    let cue = format!("{relay} {}", bid(3, their));
+    for doubled in ["-", "(X)"] {
+        entries.extend(node(&format!("{cue} {doubled}"), over_drive_cue(their)));
+    }
+    settle(&mut entries, format!("{cue} - {notrump}"));
+    for minor in [Suit::Clubs, Suit::Diamonds] {
+        if minor != their {
+            settle(&mut entries, format!("{cue} - {}", bid(5, minor)));
+        }
+    }
+    for major in MAJORS {
+        if major == their {
+            continue;
+        }
+        let game = bid(4, major);
+        let broken = format!("{relay} {} -", bid(3, major));
+        entries.extend(node(&broken, over_major_break(major, their)));
+        settle(&mut entries, format!("{broken} {game}"));
+        settle(&mut entries, format!("{broken} {notrump}"));
+        settle(&mut entries, format!("{relay} {notrump} - {game}"));
+        settle(&mut entries, format!("{cue} - {game}"));
+    }
+
+    // The double.
+    let doubled = format!("{key} X -");
+    entries.extend(node(&doubled, drive_over_double(their)));
+    settle(&mut entries, format!("{doubled} {notrump}"));
+    for major in MAJORS {
+        if major != their {
+            settle(&mut entries, format!("{doubled} {}", bid(4, major)));
+        }
+    }
+    entries
+}
+
 /// Everything under their `2♣` overcall
 fn two_clubs_entries() -> Vec<Entry> {
     let key = "P* 1♣ (2♣)";
@@ -1071,6 +1241,9 @@ pub(super) fn package() -> Package {
                 entries.extend(overcall_entries(their));
             }
             entries.extend(two_clubs_entries());
+            for their in [Suit::Diamonds, Suit::Hearts, Suit::Spades] {
+                entries.extend(weak_jump_entries(their));
+            }
             entries
         },
     }

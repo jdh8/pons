@@ -702,3 +702,31 @@ fn transfer_lebensohl_over_their_weak_jump() {
     assert_eq!(calls(&over, "KJ432.K2.Q32.432"), bid(3, Suit::Diamonds));
     assert_eq!(calls(&over, "Q8432.32.K32.432"), bid(2, Suit::Spades));
 }
+
+/// Responder's weakest action over their weak jump is worth game opposite
+/// 17, so the strong opener never passes below game; a weaker one keeps
+/// the borrowed answers.
+#[test]
+fn strong_opener_drives_to_game_over_their_weak_jump() {
+    let club = bid(1, Suit::Clubs);
+    let relay = [club, bid(2, Suit::Spades), bid(2, Strain::Notrump), P];
+    assert_eq!(calls(&relay, "AQ2.KQ32.AK32.32"), bid(3, Strain::Notrump));
+    assert_eq!(calls(&relay, "32.AKQ32.AK32.K2"), bid(3, Suit::Hearts));
+    assert_eq!(calls(&relay, "32.AKQ2.AKQ2.432"), bid(3, Suit::Spades));
+    assert_eq!(calls(&relay, "K32.KQ32.K32.Q32"), bid(3, Suit::Clubs));
+
+    let cue = [&relay[..], &[bid(3, Suit::Spades), P]].concat();
+    assert_eq!(calls(&cue, "32.K5432.Q32.K32"), bid(4, Suit::Hearts));
+    assert_eq!(calls(&cue, "K32.32.Q5432.K32"), bid(3, Strain::Notrump));
+    let doubled = [&relay[..], &[bid(3, Suit::Spades), X]].concat();
+    assert_eq!(calls(&doubled, "32.32.KQ5432.K32"), bid(5, Suit::Diamonds));
+
+    let escape = [club, bid(2, Suit::Diamonds), bid(2, Suit::Hearts), P];
+    assert_eq!(calls(&escape, "AK32.K32.32.AKQ2"), bid(4, Suit::Hearts));
+    assert_eq!(calls(&escape, "AK32.32.KQ2.AKQ2"), bid(3, Strain::Notrump));
+    assert_eq!(calls(&escape, "K432.K32.K2.KQ32"), P);
+
+    let double = [club, bid(2, Suit::Spades), X, P];
+    assert_eq!(calls(&double, "AQ2.KQ32.AK32.32"), bid(3, Strain::Notrump));
+    assert_eq!(calls(&double, "K32.KQ32.K32.Q32"), P);
+}

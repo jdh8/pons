@@ -22,6 +22,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `1NT (2x)` lane, whose weak catch-all `Pass` here converts partner's
     double; the leftover hand relays `2NT` and bids a four-card unbid major
     over `3♣`.
+- **Strawberry round 7: the strong opener drives to game over their weak
+  jump, measurement queued (2026-11-30).** Over `1♣ (2♦♥♠)` any action of
+  responder's is worth game opposite the 17+ leg, yet the borrowed lane let
+  that opener pass the natural `2M` without a fit, bid a passable `3♣` over
+  the relay and run from the double into a partscore. Now it bids game over
+  `2M`, breaks the relay (`3M` on five, `3NT` on a stopper, else the cue)
+  and bids game over the double when it does not sit; responder's answers
+  to the breaks are authored. A weaker opener is unchanged. `american()` is
+  untouched.
 - **Strawberry round 6: the house Transfer Lebensohl over their weak jump
   to `2♦`/`2♥`/`2♠` over our `1♣`, measurement queued (2026-11-30).** The
   book treats `1♣ (2x)` like `1NT (2x)`, where it plays Rubinsohl; until
