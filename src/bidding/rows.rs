@@ -324,6 +324,30 @@ impl AuthoringLedger {
         }
     }
 
+    /// The guarded patterns at `src_prefix` whose guard is one of `guards`,
+    /// re-keyed at `dst_prefix` ([`Trie::graft_fallbacks`])
+    pub(crate) fn extend_graft_fallbacks(
+        &mut self,
+        other: &Self,
+        dst_prefix: &[Call],
+        src_prefix: &[Call],
+        guards: &[Arc<dyn Guard>],
+    ) {
+        for pattern in &other.patterns {
+            let Some(guard) = &pattern.guard else {
+                continue;
+            };
+            if !guards.iter().any(|kept| Arc::ptr_eq(kept, guard))
+                || !pattern.keys.iter().any(|key| **key == *src_prefix)
+            {
+                continue;
+            }
+            let mut copied = (**pattern).clone();
+            copied.keys = Box::new([dst_prefix.into()]);
+            self.push(copied);
+        }
+    }
+
     #[cfg(test)]
     pub(crate) fn patterns(&self) -> &[LedgerPattern] {
         &self.patterns

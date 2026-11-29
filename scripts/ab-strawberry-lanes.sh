@@ -87,6 +87,15 @@
 #                           floor's pass +259 / +349 plain
 #   strawberry vs advanced  plain -0.0259 / -0.0321  PD -0.0514 / -0.0503
 #
+# Round 6 (BEFORE_SHA a4edfb89): their weak jump over our `1♣` (`(2♦)`,
+# `(2♥)`, `(2♠)`, R41), the house Transfer Lebensohl grafted from `1NT (2x)`
+# as it stands, its gates figured for 15–17.  The `(2♦)` leg is the natural
+# one although BBA's `1NT (2♦)` is read as a Multi.  About 6% of our `1♣`
+# openings: read `bucket.node.*.txt` by overcall before the headline.
+#
+#   BOARDS=409600 scripts/queue-ab.sh strawberry-weak-jumps \
+#       scripts/ab-strawberry-lanes.sh ab-results/strawberry-weak-jumps
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.
@@ -94,7 +103,7 @@
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-lanes.sh RESULTS_DIR}
-BEFORE_SHA=${BEFORE_SHA:-7c97d0e5}
+BEFORE_SHA=${BEFORE_SHA:-a4edfb89}
 SHOW=${SHOW:-40}
 BUILD_EXTRA='--example probe-divergence --example ab-dump-bucket'
 VULS=${VULS:-none both}

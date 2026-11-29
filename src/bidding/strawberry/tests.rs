@@ -652,3 +652,53 @@ fn the_house_book_keys_every_fallback_under_an_opening() {
         }
     }
 }
+
+/// Over their weak jump the house Transfer Lebensohl stands as over `1NT`,
+/// and their `2♦` is diamonds even when they play a Multi over our `1NT`.
+#[test]
+fn transfer_lebensohl_over_their_weak_jump() {
+    let mut multi = Agreements::default();
+    multi.decision.their.two_diamonds_multi = true;
+    let ours = strawberry_book(&multi).bind();
+    let house = american::book(&Agreements::default()).bind();
+    let top = |partnership: &crate::bidding::Partnership, auction: &[Call], hand: &str| {
+        let logits = partnership
+            .classify(hand.parse().unwrap(), RelativeVulnerability::NONE, auction)
+            .expect("a decision");
+        (&logits.0)
+            .into_iter()
+            .max_by(|(_, a), (_, b)| a.partial_cmp(b).unwrap())
+            .map(|(call, _)| call)
+            .unwrap()
+    };
+    let hands = [
+        "KJ432.K2.Q32.432",
+        "Q8432.32.K32.432",
+        "KJ32.KJ32.K32.32",
+        "A32.KQ2.J32.Q432",
+        "32.32.KQJ432.432",
+        "432.432.432.5432",
+    ];
+    for jump in [Suit::Diamonds, Suit::Hearts, Suit::Spades] {
+        let tails: [&[Call]; 4] = [
+            &[],
+            &[X, P],
+            &[bid(2, Strain::Notrump), P],
+            &[bid(3, Suit::Clubs), P],
+        ];
+        for tail in tails {
+            let over = |opening: Strain| [&[bid(1, opening), bid(2, jump)], tail].concat();
+            for hand in hands {
+                assert_eq!(
+                    top(&ours, &over(Strain::Clubs), hand),
+                    top(&house, &over(Strain::Notrump), hand),
+                    "{:?} {hand}",
+                    over(Strain::Clubs)
+                );
+            }
+        }
+    }
+    let over = [bid(1, Suit::Clubs), bid(2, Suit::Hearts)];
+    assert_eq!(calls(&over, "KJ432.K2.Q32.432"), bid(3, Suit::Diamonds));
+    assert_eq!(calls(&over, "Q8432.32.K32.432"), bid(2, Suit::Spades));
+}

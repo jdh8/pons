@@ -22,6 +22,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `1NT (2x)` lane, whose weak catch-all `Pass` here converts partner's
     double; the leftover hand relays `2NT` and bids a four-card unbid major
     over `3♣`.
+- **Strawberry round 6: the house Transfer Lebensohl over their weak jump
+  to `2♦`/`2♥`/`2♠` over our `1♣`, measurement queued (2026-11-30).** The
+  book treats `1♣ (2x)` like `1NT (2x)`, where it plays Rubinsohl; until
+  now the whole lane was the floor's (6.1% of our `1♣` openings). The MVP
+  grafts the house structure under `1NT (2x)` as it stands, so its gates
+  are figured opposite 15–17 rather than our 11+ `1♣`; Rubinsohl or a
+  shifted structure replaces it only by beating it. `(2♦)` takes the
+  natural-diamonds leg even against an opponent whose `1NT (2♦)` is a
+  declared Multi. New `Trie::graft_fallbacks` copies one subtree's guarded
+  sections from the node above it. `american()` is untouched.
 - **Strawberry round 5: opener escapes `1♣ (X)` passed round, measured vs
   BBA: a win (2026-11-29, read 2026-11-30).** The book has no table for `1♣ (X) - -`, so its
   `1♣ (X) XX -` escapes are read for a weak responder (R40 in

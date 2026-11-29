@@ -12,7 +12,7 @@
 //! | --- | --- | --- |
 //! | Openings | [`openings`][crate::bidding::strawberry::openings] | the one level, `1NT` and the three-level preempts; the two-level openings, the gambling `3NT` and Namyats are owed |
 //! | Polish `1♣` | `one_club` | responses, opener's rebids, part of round two; most of Checkback Gladiator is owed |
-//! | `1♣` contested | `competition` | their double, one-level overcall and `2♣`: the Cachalot transfers, opener's rebids, systems on over `(2♣)`; the redouble's structure, Landik and the higher overcalls are owed |
+//! | `1♣` contested | `competition` | their double, one-level overcall and `2♣`: the Cachalot transfers, opener's rebids, systems on over `(2♣)`; over their weak jump the house Transfer Lebensohl, borrowed; the redouble's structure, Landik and `(2NT)` and above are owed |
 //! | `1♦`, `1♥`, `1♠` | — | **borrowed** from the house book (see below) |
 //! | Strong `1NT` | — | the house structure, which the book shares |
 //!
@@ -44,6 +44,7 @@
 use super::agreements::Agreements;
 use super::american;
 use super::common::{mirror_agreements, with_floor_v6, with_instinct_floor};
+use super::fallback::{Fallback, GuardPlan};
 use super::features::{CompactConfig, ConventionCard};
 use super::rows::compile_into;
 use super::{Competitive, Constructive, System};
@@ -177,6 +178,51 @@ fn book(agreements: &Agreements) -> System {
             debug_assert!(
                 collisions.is_empty(),
                 "borrowed checkback collides at {contested:?}: {collisions:?}"
+            );
+        }
+    }
+    // `1♣ (2♦♥♠)`: "treat `1♣ (2♣+)` like `1NT (2♣+)`", so the house
+    // Transfer Lebensohl under `1NT (2x)`, as it stands: the subtree below
+    // the overcall, and the overcall's guarded sections on the `1NT` node
+    // (the row grammar's `after` tables).  Their `2♦` over our `1♣` is
+    // natural whatever they play over our `1NT`, so with a declared Multi
+    // there its leg comes from a house book that reads `1NT (2♦)` as
+    // diamonds.
+    // ponytail: every gate is figured opposite 15–17, three points above our
+    // `1♣`; Rubinsohl (the book's) or a shifted structure must beat this.
+    let natural = agreements.decision.their.two_diamonds_multi.then(|| {
+        let mut natural = *agreements;
+        natural.decision.their.two_diamonds_multi = false;
+        american::book(&natural).competitive
+    });
+    for overcall in [Strain::Diamonds, Strain::Hearts, Strain::Spades] {
+        let source = match &natural {
+            Some(natural) if overcall == Strain::Diamonds => natural,
+            _ => &house.competitive,
+        };
+        let jump = Call::Bid(Bid::new(2, overcall));
+        for passes in 0..=3 {
+            let seat = core::iter::repeat_n(Call::Pass, passes);
+            let ours: Vec<Call> = seat
+                .clone()
+                .chain([Call::Bid(Bid::new(1, Strain::Clubs)), jump])
+                .collect();
+            let theirs: Vec<Call> = seat
+                .chain([Call::Bid(Bid::new(1, Strain::Notrump)), jump])
+                .collect();
+            let collisions = competitive.graft(&ours, source, &theirs);
+            debug_assert!(
+                collisions.is_empty(),
+                "borrowed Lebensohl collides at {ours:?}: {collisions:?}"
+            );
+            competitive.graft_fallbacks(
+                &ours[..ours.len() - 1],
+                source,
+                &theirs[..theirs.len() - 1],
+                |guard, fallback| {
+                    matches!(fallback, Fallback::Classify(_))
+                        && matches!(guard.plan(), GuardPlan::SuffixIs(suffix) if suffix.first() == Some(&jump))
+                },
             );
         }
     }

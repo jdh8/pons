@@ -31,7 +31,9 @@
 //! after the redouble (the forcing pass and the penalty doubles), the
 //! transfer preempts and the gambling `3♠!`/`3NT!`, opener's cue of their
 //! suit, the artificial `2♦!` over a notrump response, Landik over `(1NT)`,
-//! and every overcall above `2♣`.  An ask whose answers are not authored is
+//! and every overcall above `2♠`.  Their weak jump to `2♦`/`2♥`/`2♠` is not
+//! authored here: `strawberry::book` grafts the house Transfer Lebensohl
+//! from `1NT (2x)`.  An ask whose answers are not authored is
 //! withheld, as in the uncontested chapter.
 
 use super::one_club::{

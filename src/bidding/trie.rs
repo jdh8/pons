@@ -443,6 +443,38 @@ impl Trie {
         collisions
     }
 
+    /// Copy the guarded fallbacks at `src_prefix` in `src` that `keep` admits
+    /// to the node at `dst_prefix`, after the fallbacks already there
+    ///
+    /// [`graft`][Self::graft]'s companion for a node whose fallback list
+    /// serves several subtrees: the row grammar hangs an `after` table on the
+    /// node above it as a guarded section, so moving one overcall's lane
+    /// means taking that overcall's sections and leaving the rest.  The
+    /// guards, fallbacks and their row metadata are shared, not cloned.
+    pub fn graft_fallbacks(
+        &mut self,
+        dst_prefix: &[Call],
+        src: &Self,
+        src_prefix: &[Call],
+        keep: impl Fn(&dyn Guard, &Fallback) -> bool,
+    ) {
+        let Some(node) = src.subtrie(src_prefix) else {
+            return;
+        };
+        let kept: Vec<_> = node
+            .fallbacks
+            .iter()
+            .filter(|(guard, fallback)| keep(guard.as_ref(), fallback))
+            .cloned()
+            .collect();
+        let guards: Vec<_> = kept.iter().map(|(guard, _)| Arc::clone(guard)).collect();
+        self.authoring
+            .extend_graft_fallbacks(&src.authoring, dst_prefix, src_prefix, &guards);
+        for (guard, fallback) in kept {
+            self.fallback_arc_at(dst_prefix, guard, fallback);
+        }
+    }
+
     /// Preserve one declarative row pattern beside its lowered trie objects.
     pub(crate) fn preserve_authoring(&mut self, pattern: super::rows::PreservedPattern) {
         self.authoring.push(pattern);

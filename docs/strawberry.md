@@ -4,7 +4,9 @@
 2026-11-28, a win in every lane; round 3 (the contested `1♣`) measured
 2026-11-29, a win with `(X)` a wash; round 4 (systems on over the 18–20
 `1NT` rebid) and round 5 (opener's escape over `1♣ (X) - -`) measured
-2026-11-30, both small wins ([§6](#6-measurement)).**
+2026-11-30, both small wins; round 6 (the house Transfer Lebensohl over
+their weak jump) authored 2026-11-30, its measurement queued
+([§6](#6-measurement)).**
 `pons::strawberry()`, `strawberry_instinct()` and
 `strawberry_book()`, the seat names `strawberry` / `strawberry-instinct` /
 `strawberry-book` in `bba-gen`, `render-book --system strawberry`,
@@ -13,7 +15,8 @@ Authored: the opening table, the Polish `1♣` through opener's rebid, five
 lanes below it (round 2), the `1♣` contested by their double, one-level
 overcall or `2♣` (round 3), and Stayman and the major transfers over
 `1♣ - 1♦ - 1NT` (round 4), and opener's escape when `1♣ (X)` is passed
-round (round 5).  Everything else is borrowed from the house
+round (round 5); over their weak jump to `2♦`/`2♥`/`2♠` the house Transfer
+Lebensohl is borrowed (round 6).  Everything else is borrowed from the house
 book or owed
 ([§3](#3-chapter-ledger)). `american()` is untouched: its two visibility
 changes move no rule.
@@ -99,7 +102,7 @@ convention are authored.
 | `1♣ - 1NT`, `2NT` (`1C/1NT.md`) | **authored**, natural rows | the `2♦!` relay and `3♦!` slam try wait for their answers |
 | Swapped `2♣`/`2♦` (`1C/2CD.md`) | **authored** | responder places a flat game (capped at 15 points; stronger hands bid on with the floor); opener's splinters over `2♦!` owed |
 | Reverse Flannery (`1C/2H.md`) | **interim** | opener bids game directly; `2NT!` lebensohl and the `3♣!`/`3♦!` asks are owed |
-| `1♣` competition (`1C/Competition.md`, `Opener.md`) | **partly authored** | over `(X)`, `(1♦)`, `(1♥)`, `(1♠)`: responder's table, opener's rebid over each call, the tables below it and fourth hand's interference over a major transfer. Over `(2♣)`: systems on (Stayman double, major transfers), three points up. Owed: the structure after `XX`, the transfer preempts and gambling calls, opener's cues and the `2♦!` ask, Landik over `(1NT)`, `(2♦)` and above, their overcall in fourth seat, opener's reopening at the one level |
+| `1♣` competition (`1C/Competition.md`, `Opener.md`) | **partly authored** | over `(X)`, `(1♦)`, `(1♥)`, `(1♠)`: responder's table, opener's rebid over each call, the tables below it and fourth hand's interference over a major transfer. Over `(2♣)`: systems on (Stayman double, major transfers), three points up. Over `(2♦)`/`(2♥)`/`(2♠)`: the house Transfer Lebensohl, **borrowed** from `1NT (2x)` as it stands ([R41](#74a-the-contested-1)). Owed: the structure after `XX`, the transfer preempts and gambling calls, opener's cues and the `2♦!` ask, Landik over `(1NT)`, Rubinsohl over the weak jumps, `(2NT)` and above, their overcall in fourth seat, opener's reopening at the one level |
 | `1♦` (`1D*.md`) | borrowed | |
 | `1♥`, `1♠` (`1H*.md`, `1S*.md`) | borrowed | |
 | `1NT` (`1NT*.md`) | borrowed for good | |
@@ -168,7 +171,9 @@ sides, and the tails where they double or overcall.
    `competition.cachalot_contested_x` is the nearest house code. **Measured** where both arms opened `1♣`:
    −856 / −1,726 plain, −1,971 / −3,097 PD; more sits inside 1 and 2.
    **Authored 2026-11-29 (round 3)** for `(X)`, the one-level overcalls and
-   `(2♣)`; Landik and the overcalls above `2♣` are still the floor's.
+   `(2♣)`; the weak jumps to `2♦`/`2♥`/`2♠` borrow the house Transfer
+   Lebensohl (round 6); Landik and `(2NT)` and above are still the
+   floor's.
 4. **The two level**: Ekren, the Multi re-read against the page, Muiderberg,
    the minors `2NT`, their fourth-seat forms. Double-dummy is blind to what a
    preempt obstructs ([measurement.md](measurement.md)). **Measured**:
@@ -431,6 +436,22 @@ CI in brackets:
 - **Where the system stands**: −0.026 / −0.032 plain behind `advanced`
   (other deals than round 4's −0.032 / −0.044).
 
+**Round 6, queued 2026-11-30** (same runner, `BEFORE_SHA` `a4edfb89`,
+`ab-results/strawberry-weak-jumps/`, 409,600 boards per arm per cell).
+Their weak jump over our `1♣`, [R41](#74a-the-contested-1): "treat
+`1♣ (2♣+)` like `1NT (2♣+)`", whose page plays Rubinsohl.  The MVP is the
+house Transfer Lebensohl under `1NT (2♦)`, `(2♥)`, `(2♠)`, grafted as it
+stands: the subtree below the overcall and the overcall's guarded sections
+on the `1NT` node (`Trie::graft_fallbacks`).  Rubinsohl, or a structure
+with the strength shifted, replaces it only by beating it.  What this
+leaves alone: every gate is figured opposite 15–17, three points above
+our `1♣`, so responder invites and bids game light opposite the 11–14
+balanced hand, and opener's rebids treat a strong or unbalanced `1♣` as a
+notrump; BBA's `1NT (2♦)` is read as a Multi, so the `(2♦)` leg comes from
+a house book with that disclosure off; and the lane ends where the house
+lane ends (responder's second call after a transfer is mostly the floor's).
+The weak jumps were 6.1% of our `1♣` openings in round 2's none cell.
+
 Checked before queueing round 3: `american` is byte-identical to `f61d3699`
 (`smoke-default --count 20000 --seed 1`, dev profile, both dumps
 `a7c90606…`); 3,000 self-play boards against the house system pass no
@@ -526,6 +547,7 @@ upgraded count (`constraint::points`).
 | R37 | fourth hand acts over a major transfer: no table | opener raises the major at the level left: game on 17 with four, a jump on 15–16, the cheapest bid on a minimum with four, or with three no higher than the two level; else passes to 16 | a support double; the uncontested table on their double | `raise_over` |
 | R38 | "Treat `1♣ (2♣+)` like `1NT (2♣+)`", and that page: a `2♣` naming no major is ignored | Stayman double (10+ points with a major, or 11+ HCP), `2♦!`/`2♥!` transfers from 6 points, `2NT` 11–12 and `3NT` 13–15 with clubs stopped: the notrump figures plus three, since `1♣` starts at 12 where `1NT` starts at 15. No minor-suit structure, Smolen or Texas | the house `1NT` structure with a `shift`, as S7 | `over_two_clubs` |
 | R39 | `1♣ (2♣) - -`: no table | opener reopens on 17+: a five-card major, `2NT` on 18–20 with clubs stopped, else double; the answer is the floor's | pass | `reopening` |
+| R41 | `1♣ (2♦♥♠)`: "treat like `1NT (2♦♥♠)`", Rubinsohl (transfers from `2NT!` with `3♦!`/`3♥!` invitational-plus, `3♣!` or the cue Stayman, the double optional) | the house Transfer Lebensohl under `1NT (2x)`, grafted as it stands (round 6, the MVP): the `2NT` relay, the cue Stayman, the three-level transfers, its gates opposite 15–17. `(2♦)` takes the natural-diamonds leg even when their `1NT (2♦)` is a declared Multi | Rubinsohl as the page; or the house structure with a `shift` of three points (as S7). Either must beat the MVP to replace it (jdh8, 2026-11-30) | the Lebensohl graft in `strawberry::book` |
 | R40 | `1♣ (X) - -`: no table (the page has `1♣ (X) XX -` only) | its `XX -` table for a weak responder: pass on 5+♣, `1NT` on a balanced 18+, a five-card major, then `1♦` on three, then the cheaper four-card major; the continuations are the floor's | pass with four good clubs; a redouble for rescue | `escape_over_double` |
 
 ### 7.5 Discrepancies met
