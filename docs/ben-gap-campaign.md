@@ -1,13 +1,14 @@
 # The BEN gap campaign — closing pons↔BEN, with BBA as the exploit guard
 
-**Status: Phase 1 complete; latest Tier-S reanchor at `fef03d38`
-(2026-11-19): pons is −0.742 plain / −0.458 PD IMPs/board behind BEN Tier S**
+**Status: Phase 1 complete; latest Tier-S reanchor at `bc64fc7a`
+(2026-11-29): pons is −0.719 plain / −0.433 PD IMPs/board behind BEN Tier S**
 (20k boards, historical seeds; BEN v0.8.8.4 + PASS-level patch; natural-walk
-reading, on zoo). Paired on the same deals against `f43436de`, the gap is
-flat: **−0.001 ±0.010 plain / −0.006 ±0.011 PD**, with only 153 boards
-moved. The previous window (`c72dd03e` → `f43436de`) closed **+0.089 ±0.050
-plain** with PD a wash. Both arms replay at 100.00%; the bucket ranking is
-below.
+reading, on zoo). Paired on the same deals against `fef03d38`, the gap
+closed **+0.023 ±0.010 plain / +0.024 ±0.010 PD**, a win in both cells on
+132 boards moved: the eleven constructive ships of 2026-11-20 → 11-27,
+each measured against BBA, transfer to BEN. The window before it
+(`f43436de` → `fef03d38`) was flat. Both arms replay at 100.00%; the bucket
+ranking is below.
 Phase 0 is complete: the EPBot-vs-BEN calibration
 exit gate PASSED (plain DD −0.568 pooled from EPBot's side vs BBA's
 published −0.38 DD / −0.51 SD; details in
@@ -685,6 +686,7 @@ Tier S, 20k boards (8×1,250 × {none, both}), persistent
 | 2026-10-11 | `c72dd03e` | **−0.830** (none −0.7210 [−0.810, −0.632], both −0.9397 [−1.056, −0.824]) | **−0.480** (none −0.3495 [−0.453, −0.246], both −0.6102 [−0.744, −0.477]) | Divergence 63.92%/63.30%. Same BEN runtime and conf sha as M32 (PASS-level patch from the start, no recovery needed). Paired to M32 on the same deals: **+0.200 ±0.054 plain / +0.343 ±0.063 PD** pooled (none +0.132 / +0.239, both +0.269 / +0.448; 4,536 boards changed). Covers the floor rails, the K = 8 ensemble, and every constructive ship 2026-09-14 → 10-10. Replay 100.00% both arms; ranking below. |
 | 2026-11-13 | `f43436de` | **−0.741** (none −0.6135 [−0.702, −0.525], both −0.8685 [−0.981, −0.756]) | **−0.452** (none −0.2836 [−0.385, −0.182], both −0.6206 [−0.749, −0.492]) | Divergence 61.92%/60.55%. **Reading series break**: first row on `declared_natural_walk`; the declared-all control on the same deals (2026-11-14) scores −0.751 / −0.450 (none −0.628 / −0.279, both −0.874 / −0.621), so the reading is worth **+0.010 ±0.023 plain / −0.002 ±0.026 PD** and the ships **+0.079 ±0.049 / +0.030 ±0.056** (note below). **Host change**: BEN reinstalled on zoo, replay-checked 60/60 against `c72dd03e`'s binary; conf / `gameapi.py` / `bidding.py` sha identical. Paired to `c72dd03e` on the same deals: **+0.089 ±0.050 plain / +0.028 ±0.056 PD** pooled (none +0.108 ±0.062 / +0.066 ±0.071, both +0.071 ±0.077 / −0.010 ±0.087; 4,168 boards changed). Covers every ship 2026-10-11 → 11-13 and the reading change. Replay 100.00% both arms; ranking below. |
 | 2026-11-19 | `fef03d38` | **−0.742** (none −0.6117 [−0.700, −0.523], both −0.8727 [−0.985, −0.761]) | **−0.458** (none −0.2858 [−0.387, −0.185], both −0.6295 [−0.758, −0.501]) | Divergence 61.91%/60.48%. Same BEN runtime, conf sha, host and reading as `f43436de`. Paired to `f43436de` on the same deals: **−0.001 ±0.010 plain / −0.006 ±0.011 PD** pooled (none +0.002 ±0.012 / −0.002 ±0.013, both −0.004 ±0.016 / −0.009 ±0.018; 153 boards changed), a wash whose brackets reach past −δ. Window: the Law-raise rail, the illegal-rule filter, `their_2nt_short_bid_veto`, the heart-raise keycard opt-in. Replay 100.00% both arms; ranking below. |
+| 2026-11-29 | `bc64fc7a` | **−0.719** (none −0.5912 [−0.679, −0.503], both −0.8476 [−0.959, −0.736]) | **−0.433** (none −0.2630 [−0.364, −0.162], both −0.6038 [−0.732, −0.476]) | Divergence 61.72%/60.25%. Same BEN runtime, conf sha, host and reading as `fef03d38`. Paired to `fef03d38` on the same deals: **+0.023 ±0.010 plain / +0.024 ±0.010 PD** pooled (none +0.021 ±0.012 / +0.023 ±0.013, both +0.025 ±0.015 / +0.026 ±0.017; 132 boards changed), a win in both cells on both scorers. Window: eleven constructive ships, 2026-11-20 → 11-27 (minor-raise keycard to the semiforcing `1NT`). Replay 100.00% both arms; ranking below. |
 
 > **Reading series break (owed 2026-10-27, taken at `f43436de`).** Every row
 > through `c72dd03e` read BEN's
@@ -719,6 +721,64 @@ Tier S, 20k boards (8×1,250 × {none, both}), persistent
 > each auction and its replies can change. Each window bundles intervening
 > ships; isolated attribution requires the per-fix A/B. The per-vulnerability
 > CIs below are not combined as independent samples: both arms reuse deals.
+
+### `bc64fc7a` Tier-S reanchor (2026-11-29)
+
+Runner `ab-results/reanchor-bc64fc7a-ben.sh` (a copy of the `fef03d38`
+runner), artifacts in `ab-results/ben-anchor/2026-11-29-bc64fc7a/`
+(`report.md`, `boards.jsonl`, `score-{none,both}-{plain,pd}.txt`). Seeds
+`1784237746` + 0..7, deals and dealers asserted identical to `fef03d38`;
+replay 100.00% (0 of 106,463 none, 0 of 104,614 both). Pueue 57, exit 0;
+generation 01:12–10:21 UTC.
+
+The question it answers: do the constructive knobs shipped on BBA wins
+since 2026-11-19 transfer to BEN? The window is eleven defaults: 4NT RKCB
+after opener raises responder's minor (`0772f1c4`), the balanced 18–19
+`2NT` after `1♣ - 1♦` (`6602b8ee`), `6NT` on a certain 32 HCP (`69eed3af`),
+the `4M` jump over a `2NT` transfer (`919537f8`), the Drury and
+choice-of-games keycards (`730e7e94`, `c52b3383`), the three `1♥ - 1♠ - 2x`
+responder fixes (`81215ad1`), the checkback shape keycard (`f5ef8210`), the
+spade rebids over `1♥ - 1♠ - 2♥` (`4592d0a3`), `1♥` on five spades under
+six hearts (`fdd51bfa`) and the semiforcing `1NT` (`b7aec33a`).
+
+| vulnerability | contract-divergent | plain IMPs/board [95% CI] | PD IMPs/board [95% CI] | paired plain vs `fef03d38` | paired PD |
+| --- | --- | --- | --- | --- | --- |
+| none | 6,172 (61.72%) | −0.5912 [−0.679, −0.503] | −0.2630 [−0.364, −0.162] | +0.0205 ±0.0118 | +0.0228 ±0.0126 |
+| both | 6,025 (60.25%) | −0.8476 [−0.959, −0.736] | −0.6038 [−0.732, −0.476] | +0.0251 ±0.0150 | +0.0257 ±0.0167 |
+| pooled | 12,197 | **−0.7194** | **−0.4334** | **+0.0228 ±0.0096** | **+0.0243 ±0.0104** |
+
+Paired by the same per-board swing method as the rows before (each board's
+swing in `boards.jsonl`, 0 when not divergent, differenced on `(vul, seed,
+board)`). The plain swing changed on 132 boards (63 none, 69 both), the PD
+swing on 131.
+
+**Verdict: the window transfers.** Every lower bound clears zero, so a win
+in both cells on both scorers, not merely non-inferior. The gain is broad:
+54 of the 132 boards are no longer divergent at all, where we now bid what
+BEN bids (+403 plain; the old call was often `4NT`), and the four best deals
+carry +97 of the +456. By first divergence the rest is Constructive / deep
++57, round-1 +17 and opening +12, against round-2 −30 and Defensive /
+round-2 −10.
+
+**Top 8 buckets** (both arms, 12,197 divergent boards; Δ = change in total
+since `fef03d38`):
+
+| bucket | boards | plain total (Δ) | plain /div | PD total (Δ) | PD /div |
+| --- | --- | --- | --- | --- | --- |
+| Defensive / book / round-1 | 2200 | −2270 (+30) | −1.03 | −1661 (+29) | −0.76 |
+| Constructive / book / opening | 2286 | −2108 (+75) | −0.92 | −309 (+90) | −0.14 |
+| Constructive / book / round-2 | 1517 | −1578 (+160) | −1.04 | −1522 (+169) | −1.00 |
+| Defensive / floor / round-2 | 819 | −1448 (−1) | −1.77 | −1007 (+2) | −1.23 |
+| Competitive / book / round-1 | 666 | −1270 (+0) | −1.91 | −837 (+0) | −1.26 |
+| Constructive / book / round-1 | 1042 | −840 (+113) | −0.81 | −634 (+114) | −0.61 |
+| Defensive / floor / round-1 | 522 | −741 (−3) | −1.42 | −178 (−2) | −0.34 |
+| Competitive / floor / round-2 | 462 | −719 (+9) | −1.56 | −308 (+13) | −0.67 |
+
+The order is `fef03d38`'s. On PD, Defensive / book / round-1 (−1661) takes #1
+from Constructive / book / round-2 (−1522). By phase: Constructive −5411
+(5610 boards, +408), Defensive −5167 (4228, +50), Competitive −3810 (2359,
+−2). Provenance: book −9066 (8620, +473), floor −4012 (2658, +5). The
+window touched only the book, as it should.
 
 ### `fef03d38` Tier-S reanchor (2026-11-19)
 

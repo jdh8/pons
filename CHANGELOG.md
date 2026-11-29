@@ -246,6 +246,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BEN Tier-S re-anchor (2026-11-29, `bc64fc7a`)**: shipping `american()`
+  scores **−0.719 plain / −0.433 perfect-defense IMPs/board** against BEN
+  v0.8.8.4 Tier S (none −0.591 / −0.263, both −0.848 / −0.604), 20,000
+  boards on the anchor seed `1784237746`, deals identical to `fef03d38`,
+  replay 100% with zero mismatches. Paired to `fef03d38` on the same deals
+  the gap closes **+0.023 ±0.010 plain / +0.024 ±0.010 PD** (none +0.021
+  ±0.012 / +0.023 ±0.013, both +0.025 ±0.015 / +0.026 ±0.017), a win in
+  both cells on 132 boards moved. The window, eleven constructive ships
+  of 2026-11-20 → 11-27 measured against BBA, transfers to BEN: 54 boards
+  where we diverged now bid what BEN bids (+403 plain), and the gain is not
+  carried by a few deals. Bucket order unchanged. Ranking and series row in
+  [docs/ben-gap-campaign.md](docs/ben-gap-campaign.md); snapshot
+  `ab-results/ben-anchor/2026-11-29-bc64fc7a/`.
 - **BBA re-anchor (2026-11-29, `bc64fc7a`)**: shipping `american()` scores
   **−0.1096 plain / +0.0233 perfect-defense IMPs/board** (none −0.1168 /
   +0.0255, both −0.1023 / +0.0211), the series' best plain, up 0.0014;

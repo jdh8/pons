@@ -8,8 +8,10 @@ series' best headline; the bucket order is unchanged since `7838d8c2` but
 for the #4/#5 swap of `3debdd0f`, opening #1 plain, round-2 #1 PD, so the
 ranking below stands; `3debdd0f`'s declared-all loss is given back in full —
 rule 10 of [bba-gap-campaign.md](bba-gap-campaign.md)) and BEN Tier S at
-`fef03d38` (2026-11-19, flat since `f43436de`: −0.001 ±0.010 plain / −0.006
-±0.011 PD paired, 153 boards moved, #6/#7 swap; the window before it,
+`bc64fc7a` (2026-11-29, −0.719 / −0.433; +0.023 ±0.010 plain / +0.024
+±0.010 PD paired to `fef03d38`, a win in both cells on 132 boards, the
+eleven constructive ships of 2026-11-20 → 11-27; order unchanged;
+`fef03d38` itself was flat since `f43436de`; the window before that,
 `c72dd03e` → `f43436de`, was +0.089 plain / +0.028 PD, of which the ships are
 +0.079 / +0.030 and the natural-walk reading +0.010 / −0.002; items 3/4
 re-priced at `f43436de` 2026-11-14,
