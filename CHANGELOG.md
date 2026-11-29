@@ -44,8 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rebid table is authored, and the earlier claim that one was owed is
   withdrawn. Round 3 of `scripts/ab-responsive-overcall.sh` measures each
   gate alone.
-- **Strawberry round 4: systems on over the 18–20 `1NT` rebid, measurement
-  queued (2026-11-29).** `1♣ - 1♦ - 1NT` was the floor's: it passed on 5–6
+- **Strawberry round 4: systems on over the 18–20 `1NT` rebid, measured
+  vs BBA: a win (2026-11-29, read 2026-11-30).** `1♣ - 1♦ - 1NT` was the floor's: it passed on 5–6
   HCP and never looked for a major (−170 plain IMPs on 993 boards, first
   run, none cell). Now a table of Strawberry's own (`1C/1D.md`, "a strong
   notrump opening with a few more points"): after the negative `1♦` only
@@ -54,7 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   opener accepts on 19–20; the 7–11 hand bids `3NT` and the balanced 16+
   `6NT`. Both hands are authored to their last call. Not authored: `2♠!`,
   `2NT!`, Puppet, the 5-5 `3♦!`, the splinters, Texas and the contested
-  tails. `scripts/ab-strawberry-lanes.sh` prices it against `7c97d0e5`.
+  tails. `scripts/ab-strawberry-lanes.sh`, 409,600 boards a cell: +0.0013 /
+  +0.0025 IMPs/board plain (none / both) and +0.0003 / +0.0015 PD over
+  `7c97d0e5`, on 0.23% of boards (+0.6 / +1.1 IMPs a fired board).
+  Strawberry now trails `american` by −0.032 / −0.044 plain.
   `american()` is untouched.
 
 - **Strawberry round 3: the contested Polish `1♣`, measurement queued

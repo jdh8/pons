@@ -65,6 +65,13 @@
 #   BOARDS=409600 scripts/queue-ab.sh strawberry-strong-notrump \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-strong-notrump
 #
+# MEASURED 2026-11-30 (pueue 58, snapshot 11976500 = tree of 26cea56e; seed
+# 1795947758612247320; 409,600 bd/cell).  IMPs/board none / both:
+#
+#   strawberry vs before    plain +0.0013 / +0.0025  PD +0.0003 / +0.0015  (win)
+#                           fired 0.23% / 0.23%, all at 1♣ - 1♦ - 1NT
+#   strawberry vs advanced  plain -0.0324 / -0.0435  PD -0.0570 / -0.0595
+#
 # Round 5 (BEFORE_SHA 99129424): opener's escape over `1♣ (X) - -` (R40,
 # `escape_over_double`), from round 3's trace of the (X) lane.  About 150
 # boards a cell: read `bucket.node.*.txt` at `1♣ X - -`.

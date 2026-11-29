@@ -3,7 +3,7 @@
 **Status: first cut measured 2026-11-27, a loss on plan; round 2 measured
 2026-11-28, a win in every lane; round 3 (the contested `1♣`) measured
 2026-11-29, a win with `(X)` a wash; round 4 (systems on over the 18–20
-`1NT` rebid) authored 2026-11-29, its measurement queued
+`1NT` rebid) measured 2026-11-29, a small win
 ([§6](#6-measurement)).**
 `pons::strawberry()`, `strawberry_instinct()` and
 `strawberry_book()`, the seat names `strawberry` / `strawberry-instinct` /
@@ -375,6 +375,31 @@ cell here and a small number.  Not authored, the floor's: the page's
 `2♠!`, `2NT!`, Puppet, the 5-5 `3♦!`, the splinters and Texas, and every
 tail where they double or overcall.  `american` is untouched (the change is
 in `strawberry/one_club.rs` alone); `smoke-default` was not re-run.
+
+**Read 2026-11-30** (pueue task 58, snapshot `11976500` = tree of
+`26cea56e`, seed 1795947758612247320, 409,600 boards per arm per cell).
+IMPs a board, 95% CI in brackets:
+
+| Pair | Fired | Plain none | Plain both | PD none | PD both |
+| --- | --- | --- | --- | --- | --- |
+| `strawberry` vs `before` | 0.23% / 0.23% | +0.0013 [±0.0007] | +0.0025 [±0.0009] | +0.0003 [±0.0008] | +0.0015 [±0.0011] |
+| `strawberry` vs `advanced` | 17.7% / 17.8% | −0.0324 [±0.0071] | −0.0435 [±0.0091] | −0.0570 [±0.0082] | −0.0595 [±0.0105] |
+
+- **The round wins plain in both cells** (+523 / +1,023 IMPs on 925 / 926
+  boards, +0.57 / +1.11 a fired board); PD is non-inferior at none and a
+  win at both. Every divergence is at `1♣ - 1♦ - 1NT` (`--by node`), about
+  half the 2,000 boards guessed.
+- **What wins**: the transfers over the pass (`⟨2♥ vs -⟩` +98 / +87 in
+  first seat, `⟨2♦ vs -⟩` +28 to +86 a seat), and `3NT` over the pass in
+  second to fourth seat (+30 to +100).
+- **What gives back, mostly PD**: Stayman over the pass in first seat
+  (`⟨2♣ vs -⟩` −37 / +32 plain, −111 / −72 PD on about 100 boards), `3NT`
+  over the pass in first seat (−10 / −16 plain, −66 / −75 PD), and the
+  transfer with five hearts that ends in `4♥` where the floor's `3NT` took
+  more tricks (`⟨2♦ vs 4♥⟩`, −6 to −29 a seat). `6NT` on the balanced 16+
+  loses 11–13 IMPs on the two boards where `7NT` makes.
+- **Where the system stands**: −0.032 / −0.044 plain behind `advanced`,
+  against round 3's −0.034 / −0.053 on other deals.
 
 **Round 5, queued 2026-11-29** (same runner, `BEFORE_SHA` 99129424,
 `ab-results/strawberry-double-escape/`, 409,600 boards per arm per cell).
