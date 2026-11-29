@@ -352,9 +352,8 @@ seed 1795893445672956072, 409,600 boards per arm per cell). IMPs a board,
   against 102 / 107 before, and against `advanced` that prefix alone is
   −567 plain on 82 boards at none, −6.9 a board: opener's escape over
   `1♣ (X) - (-)` is the floor's (R30's forcing-pass structure is
-  unauthored), and a Polish `1♣` may hold two clubs. Owed before the lane
-  is re-measured: opener's runout there, or a weak `1M!`-style escape for
-  responder.
+  unauthored), and a Polish `1♣` may hold two clubs. Opener's escape is
+  authored as round 5 (R40), measured alone.
 - **Where the system stands**: about 0.034 / 0.053 plain behind
   `advanced`, against round 2's 0.048 / 0.066 on other deals. The worst
   prefixes are still the wide `1M` rebid (`1♣ - 1♦ - 1♥` −324 plain,
@@ -376,6 +375,15 @@ cell here and a small number.  Not authored, the floor's: the page's
 `2♠!`, `2NT!`, Puppet, the 5-5 `3♦!`, the splinters and Texas, and every
 tail where they double or overcall.  `american` is untouched (the change is
 in `strawberry/one_club.rs` alone); `smoke-default` was not re-run.
+
+**Round 5, queued 2026-11-29** (same runner, `BEFORE_SHA` 99129424,
+`ab-results/strawberry-double-escape/`, 409,600 boards per arm per cell).
+One node, R40: opener's escape over `1♣ (X) - -`, from round 3's trace.
+About 150 boards a cell reach it, so read `bucket.node.*.txt` at
+`1♣ X - -` and its leading-pass twins, not the headline. The control is
+the commit before, which already carries the default-on responsive double
+after an overcall in the borrowed house defense, so only the escape
+differs between `before` and `strawberry`.
 
 Checked before queueing round 3: `american` is byte-identical to `f61d3699`
 (`smoke-default --count 20000 --seed 1`, dev profile, both dumps
@@ -472,6 +480,7 @@ upgraded count (`constraint::points`).
 | R37 | fourth hand acts over a major transfer: no table | opener raises the major at the level left: game on 17 with four, a jump on 15–16, the cheapest bid on a minimum with four, or with three no higher than the two level; else passes to 16 | a support double; the uncontested table on their double | `raise_over` |
 | R38 | "Treat `1♣ (2♣+)` like `1NT (2♣+)`", and that page: a `2♣` naming no major is ignored | Stayman double (10+ points with a major, or 11+ HCP), `2♦!`/`2♥!` transfers from 6 points, `2NT` 11–12 and `3NT` 13–15 with clubs stopped: the notrump figures plus three, since `1♣` starts at 12 where `1NT` starts at 15. No minor-suit structure, Smolen or Texas | the house `1NT` structure with a `shift`, as S7 | `over_two_clubs` |
 | R39 | `1♣ (2♣) - -`: no table | opener reopens on 17+: a five-card major, `2NT` on 18–20 with clubs stopped, else double; the answer is the floor's | pass | `reopening` |
+| R40 | `1♣ (X) - -`: no table (the page has `1♣ (X) XX -` only) | its `XX -` table for a weak responder: pass on 5+♣, `1NT` on a balanced 18+, a five-card major, then `1♦` on three, then the cheaper four-card major; the continuations are the floor's | pass with four good clubs; a redouble for rescue | `escape_over_double` |
 
 ### 7.5 Discrepancies met
 

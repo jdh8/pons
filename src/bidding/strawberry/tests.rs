@@ -414,6 +414,19 @@ const X: Call = Call::Double;
 
 /// Over their one-level overcall the call below a major shows it, the
 /// double included; `1♠` transfers to notrump and `2♣` to diamonds.
+/// `1♣ (X) - -`: opener sits with five clubs and otherwise escapes
+#[test]
+fn opener_escapes_their_double_passed_round() {
+    let escape = |hand| calls(&[bid(1, Suit::Clubs), X, P, P], hand);
+    assert_eq!(escape("K32.Q32.K2.AJ432"), P);
+    assert_eq!(escape("KJ32.Q32.K32.Q32"), bid(1, Suit::Diamonds));
+    assert_eq!(escape("KJ32.Q432.K2.Q32"), bid(1, Suit::Hearts));
+    assert_eq!(escape("KJ32.Q3.K2.QJ32"), bid(1, Suit::Spades));
+    assert_eq!(escape("AKJ532.AQ3.K32.2"), bid(1, Suit::Spades));
+    assert_eq!(escape("AQ32.KQ2.AJ2.K32"), bid(1, Strain::Notrump));
+    assert_eq!(escape("AQ32.KQ32.2.KJ32"), bid(1, Suit::Hearts));
+}
+
 #[test]
 fn transfers_over_an_overcall() {
     let over = |their: Suit, hand| calls(&[bid(1, Suit::Clubs), bid(1, their)], hand);

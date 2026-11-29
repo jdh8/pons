@@ -24,6 +24,9 @@
 //! * **The interfered tails**: opener's raise of the shown major when
 //!   fourth hand bids, doubles or redoubles over the transfer.
 //!
+//! * **Their double passed round** ([`escape_over_double`]): opener sits
+//!   with five clubs and otherwise escapes at the one level.
+//!
 //! Left to the floor, and listed in `docs/strawberry.md`: the structure
 //! after the redouble (the forcing pass and the penalty doubles), the
 //! transfer preempts and the gambling `3♠!`/`3NT!`, opener's cue of their
@@ -786,10 +789,35 @@ fn after_club_transfer() -> Rules {
         .alert(COMPLETION)
 }
 
+/// Opener when `1♣ (X)` is passed round to them
+///
+/// The book has no table here (jdh8's call, `docs/strawberry.md` R40); this
+/// is its `1♣ (X) XX -` table read for a weak responder: opener passes only
+/// when `1♣` doubled is good, so the one-level suits are escapes.  Before it
+/// the floor sat on 146 of 409,600 boards a cell against 102 (round 3),
+/// −6.9 IMPs a board against `advanced`, a Polish `1♣` holding two clubs.
+/// Five clubs pass, a balanced 18+ bids `1NT`, a five-card major bids it,
+/// then `1♦` on three and the cheaper four-card major; every 12–14 balanced
+/// hand with four clubs or fewer has one of them.
+// ponytail: the escapes' continuations (their double of the escape,
+// responder's rescue) are the floor's.
+fn escape_over_double() -> Rules {
+    Rules::new()
+        .rule(Call::Pass, 300, len(Suit::Clubs, 5..))
+        .rule(bid(1, NOTRUMP), 250, hcp(18..) & balanced())
+        .rule(bid(1, Suit::Spades), 230, len(Suit::Spades, 5..))
+        .rule(bid(1, Suit::Hearts), 225, len(Suit::Hearts, 5..))
+        .rule(bid(1, Suit::Diamonds), 210, len(Suit::Diamonds, 3..))
+        .rule(bid(1, Suit::Hearts), 200, len(Suit::Hearts, 4..))
+        .rule(bid(1, Suit::Spades), 190, len(Suit::Spades, 4..))
+        .rule(Call::Pass, 0, hcp(0..))
+}
+
 /// Everything under their double
 fn double_entries() -> Vec<Entry> {
     let key = "P* 1♣ (X)";
     let mut entries = node(key, over_double());
+    entries.extend(node(&format!("{key} - -"), escape_over_double()));
     entries.extend(major_lane(
         key,
         "1♦",

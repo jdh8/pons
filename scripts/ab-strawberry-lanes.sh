@@ -65,6 +65,13 @@
 #   BOARDS=409600 scripts/queue-ab.sh strawberry-strong-notrump \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-strong-notrump
 #
+# Round 5 (BEFORE_SHA 99129424): opener's escape over `1♣ (X) - -` (R40,
+# `escape_over_double`), from round 3's trace of the (X) lane.  About 150
+# boards a cell: read `bucket.node.*.txt` at `1♣ X - -`.
+#
+#   BEFORE_SHA=99129424 BOARDS=409600 scripts/queue-ab.sh strawberry-double-escape \
+#       scripts/ab-strawberry-lanes.sh ab-results/strawberry-double-escape
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.

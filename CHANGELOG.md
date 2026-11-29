@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Strawberry round 5: opener escapes `1♣ (X)` passed round, measurement
+  queued (2026-11-29).** The book has no table for `1♣ (X) - -`, so its
+  `1♣ (X) XX -` escapes are read for a weak responder (R40 in
+  `docs/strawberry.md`): opener passes with five clubs, bids `1NT` on a
+  balanced 18+, a five-card major, then `1♦` on three, then the cheaper
+  four-card major. Before this the floor sat in `1♣` doubled on a Polish
+  `1♣` that may hold two clubs: 146 / 154 boards a cell in round 3, −6.9
+  IMPs a board against `american`. `american()` is untouched.
+
 - **Two gates on the responsive double after an overcall, measurement
   queued (2026-11-29).** `defense.responsive_overcall_deny_three` keeps a
   hand with three cards in partner's suit out of the double (it raises
