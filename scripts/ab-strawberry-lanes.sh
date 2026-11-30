@@ -96,6 +96,15 @@
 #   BOARDS=409600 scripts/queue-ab.sh strawberry-weak-jumps \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-weak-jumps
 #
+# MEASURED 2026-11-30 (pueue 66, 0f9f1654; seed 1796029233381165479;
+# 409,600 bd/cell).  IMPs/board none / both:
+#
+#   strawberry vs before    plain +0.0013 / +0.0027  PD +0.0006 / +0.0012
+#                           (non-inferior / win); fired 0.62% / 0.58%;
+#                           responder's X +346 / +637 plain, the 2NT relay
+#                           -221 / -575
+#   strawberry vs advanced  plain -0.0293 / -0.0461  PD -0.0554 / -0.0633
+#
 # Round 7 (BEFORE_SHA 0f9f1654): the strong opener's game drive over the
 # same weak jumps (R42).  A 17+ opener no longer passes responder's natural
 # `2M`, the relay's forced `3♣` or a partscore run from the double.  A small

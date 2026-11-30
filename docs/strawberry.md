@@ -5,8 +5,9 @@
 2026-11-29, a win with `(X)` a wash; round 4 (systems on over the 18–20
 `1NT` rebid) and round 5 (opener's escape over `1♣ (X) - -`) measured
 2026-11-30, both small wins; round 6 (the house Transfer Lebensohl over
-their weak jump) and round 7 (the strong opener's game drive over it)
-authored 2026-11-30, their measurements queued
+their weak jump) measured 2026-11-30, non-inferior / a win, the double
+carrying it and the `2NT` relay losing; round 7 (the strong opener's game
+drive over it) authored 2026-11-30, its measurement queued
 ([§6](#6-measurement)).**
 `pons::strawberry()`, `strawberry_instinct()` and
 `strawberry_book()`, the seat names `strawberry` / `strawberry-instinct` /
@@ -453,6 +454,35 @@ notrump; BBA's `1NT (2♦)` is read as a Multi, so the `(2♦)` leg comes from
 a house book with that disclosure off; and the lane ends where the house
 lane ends (responder's second call after a transfer is mostly the floor's).
 The weak jumps were 6.1% of our `1♣` openings in round 2's none cell.
+
+**Read 2026-11-30** (pueue task 66, commit `0f9f1654`, seed
+1796029233381165479, 409,600 boards per arm per cell). IMPs a board, 95%
+CI in brackets:
+
+| Pair | Fired | Plain none | Plain both | PD none | PD both |
+| --- | --- | --- | --- | --- | --- |
+| `strawberry` vs `before` | 0.62% / 0.58% | +0.0013 [±0.0016] | +0.0027 [±0.0019] | +0.0006 [±0.0017] | +0.0012 [±0.0020] |
+| `strawberry` vs `advanced` | 17.9% / 18.0% | −0.0293 [±0.0071] | −0.0461 [±0.0091] | −0.0554 [±0.0082] | −0.0633 [±0.0105] |
+
+- **Non-inferior at none, a win at both; PD non-inferior in both.** Every
+  overcall is plain-positive in both cells (`--by lane`, none / both):
+  `(2♦)` +132 / +687, `(2♥)` +172 / +288, `(2♠)` +237 / +146. PD dips
+  below zero only on `(2♦)` at none (−53) and `(2♠)` at both (−20).
+- **The optional double carries it**: responder's `X` where the floor did
+  something else, +346 / +637 plain and +793 / +1,102 PD on 569 / 549
+  boards (direct node, all seats). The invitational-plus `3♥` adds
+  +203 / +372 plain. `3♦` (+159 / +243) and `3♣` (+2 / +182) win plain
+  but lose PD (−161 / −156, −124 / −62).
+- **The `2NT` relay loses**: −221 / −575 plain and −493 / −919 PD on
+  225 / 228 boards, mostly where the floor passed. By prefix,
+  `1♣ (2♠) 2NT - 3♣` costs −230 plain at both. The worst boards traced
+  are the strong opener's forced `3♣` passed out where the floor's
+  pass let opener reopen in its own suit. Round 7 breaks the relay for
+  17+, so it re-prices this bucket.
+- **Responder's second call onwards** (the floor's): −169 / −39 plain,
+  +293 / +465 PD.
+- **Where the system stands**: −0.029 / −0.046 plain behind `advanced`
+  (other deals than round 5's −0.026 / −0.032).
 
 **Round 7, queued 2026-11-30** (same runner, `BEFORE_SHA` `0f9f1654`,
 `ab-results/strawberry-weak-jump-drive/`, 409,600 boards per arm per cell).

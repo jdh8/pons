@@ -43,7 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to the breaks are authored. A weaker opener is unchanged. `american()` is
   untouched.
 - **Strawberry round 6: the house Transfer Lebensohl over their weak jump
-  to `2♦`/`2♥`/`2♠` over our `1♣`, measurement queued (2026-11-30).** The
+  to `2♦`/`2♥`/`2♠` over our `1♣`, measured vs BBA: non-inferior / a win
+  (2026-11-30).** The
   book treats `1♣ (2x)` like `1NT (2x)`, where it plays Rubinsohl; until
   now the whole lane was the floor's (6.1% of our `1♣` openings). The MVP
   grafts the house structure under `1NT (2x)` as it stands, so its gates
@@ -51,7 +52,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shifted structure replaces it only by beating it. `(2♦)` takes the
   natural-diamonds leg even against an opponent whose `1NT (2♦)` is a
   declared Multi. New `Trie::graft_fallbacks` copies one subtree's guarded
-  sections from the node above it. `american()` is untouched.
+  sections from the node above it. `scripts/ab-strawberry-lanes.sh`,
+  409,600 boards a cell: +0.0013 / +0.0027 IMPs/board plain (none / both)
+  and +0.0006 / +0.0012 PD over `a4edfb89`, on 0.6% of boards. Responder's
+  optional double carries it (+346 / +637 plain); the `2NT` relay loses
+  (−221 / −575), mostly the strong opener's forced `3♣` passed out.
+  Strawberry now trails `american` by −0.029 / −0.046 plain.
+  `american()` is untouched.
 - **Strawberry round 5: opener escapes `1♣ (X)` passed round, measured vs
   BBA: a win (2026-11-29, read 2026-11-30).** The book has no table for `1♣ (X) - -`, so its
   `1♣ (X) XX -` escapes are read for a weak responder (R40 in
