@@ -1003,9 +1003,15 @@ fn over_drive_cue(their: Suit) -> Rules {
 }
 
 /// A strong opener over responder's double: game on a five-card major and
-/// short trumps, `3NT` on a stopper without four trumps; else the borrowed
-/// answer (sit, or run)
+/// short trumps; over `(2♥)`/`(2♠)` a sit on two or more trumps, `3NT` on a
+/// stopper only when shorter; over `(2♦)` `3NT` on a stopper without four
+/// trumps; else the borrowed answer (sit, or run)
+///
+/// Round 7 bid `3NT` on two or three of their major and lost to the sit,
+/// about 3 IMPs a board at every honour count (docs/strawberry.md, round 7
+/// probe).
 fn drive_over_double(their: Suit) -> Rules {
+    let notrump_max = if their == Suit::Diamonds { 3 } else { 1 };
     let mut rules = Rules::new();
     for major in MAJORS {
         if major != their {
@@ -1016,10 +1022,13 @@ fn drive_over_double(their: Suit) -> Rules {
             );
         }
     }
+    if their != Suit::Diamonds {
+        rules = rules.rule(Call::Pass, 110, strong() & len(their, 2..));
+    }
     rules.rule(
         bid(3, NOTRUMP),
         120,
-        strong() & stopper_in(their) & len(their, ..=3),
+        strong() & stopper_in(their) & len(their, ..=notrump_max),
     )
 }
 

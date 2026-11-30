@@ -44,6 +44,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     twos. Stays opt-in. `defense.advance_sohl_forced_third_seat` (default
     true) set false keeps that converting pass over a third-seat weak two
     only; measurement queued 2026-11-30.
+- **Strawberry round 10: the strong opener sits on responder's double of
+  their weak `2♥`/`2♠`, measurement queued (2026-12-01).** Round 7 had the
+  17+ opener bid `3NT` over `1♣ (2M) X` on a stopper and up to three of
+  their suit; those boards lost about 3 IMPs each to the sit, at every
+  honour count. Now two or more trumps sit, and `3NT` needs a singleton or
+  void. `(2♦) X` is unchanged. `american()` is untouched.
 - **Strawberry round 9: Rubinsohl over their weak jump, measurement queued
   (2026-12-01).** Over `1♣ (2♦♥♠)` responder now plays the book's
   Rubinsohl instead of the borrowed house Transfer Lebensohl: `2NT!` and

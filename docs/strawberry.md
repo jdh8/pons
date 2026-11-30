@@ -523,6 +523,23 @@ IMPs a board, 95% CI in brackets:
   66 / 54 boards); the double's other answers are flat (+1 / +0) and
   `(2♦) X` gains (+20 / +10).  On the worst boards sitting beat `3NT`
   by 8–14 IMPs, so opener's sit over the double should be widened.
+- **Probe 2026-12-01** (jdh8: the sit should depend on opener's defense in
+  their suit, length and HCP).  Re-diffed with `--jsonl`, the 120 boards
+  of that bucket (none + both) by opener's holding in their suit: two
+  cards 17 boards, −3.1 IMPs a board; three cards 103 boards, −2.9.  By
+  honour HCP in the suit there is no gradient (−0.8 to −7.5 a board,
+  noisy, every bucket negative); the boards are 15–23 HCP and all lose.
+  So the double is worth sitting on any two or three cards in their suit,
+  whatever the stopper: the `3NT` gate's `len(their, ..=3)` in
+  `drive_over_double` would become `..=1`.
+
+**Round 10, queued 2026-12-01** (same runner, `BEFORE_SHA` `2f8b7fac`,
+`ab-results/strawberry-double-sit/`, 409,600 boards per arm per cell).
+The probe above, authored (jdh8): over `1♣ (2♥) X -` and `1♣ (2♠) X -`
+the 17+ opener passes with two or more of their major, and bids `3NT` on
+a stopper only with a singleton or void; game in the other major on five
+and at most two trumps stays first.  `(2♦) X` keeps round 7's `3NT` (it
+gained there).  Read at `1♣ (2M) X -` in `bucket.node.*.txt`.
 - Full bucket list: `ab-results/strawberry-weak-jump-drive/bucket.node.full.*.txt`
   (the runner's `--top 60` cuts the winners).
 - **Where the system stands**: −0.026 / −0.036 plain behind `advanced`.

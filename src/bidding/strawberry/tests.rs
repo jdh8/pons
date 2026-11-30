@@ -739,6 +739,13 @@ fn strong_opener_drives_to_game_over_their_weak_jump() {
     assert_eq!(calls(&escape, "K432.K32.K2.KQ32"), P);
 
     let double = [club, bid(2, Suit::Spades), X, P];
-    assert_eq!(calls(&double, "AQ2.KQ32.AK32.32"), bid(3, Strain::Notrump));
+    // Two or three of their major: sit, stopper or not.
+    assert_eq!(calls(&double, "AQ2.KQ32.AK32.32"), P);
+    assert_eq!(calls(&double, "32.AKQ2.AK32.K32"), P);
+    // Shorter, with a stopper: `3NT`.
+    assert_eq!(calls(&double, "A.KQ32.AK32.Q432"), bid(3, Strain::Notrump));
     assert_eq!(calls(&double, "K32.KQ32.K32.Q32"), P);
+    // Over `(2♦)` the stopper still bids `3NT` on three.
+    let minor = [club, bid(2, Suit::Diamonds), X, P];
+    assert_eq!(calls(&minor, "AQ2.KQ32.AK2.432"), bid(3, Strain::Notrump));
 }

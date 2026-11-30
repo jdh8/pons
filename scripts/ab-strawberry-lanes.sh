@@ -144,6 +144,16 @@
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-rubinsohl-weak
 #   (and `strong` from a snapshot with `WEAK_TRANSFER_HCP = None`)
 #
+# Round 10 (BEFORE_SHA 2f8b7fac): round 7's drive over the double, the sit.
+# Over `1♣ (2♥/2♠) X -` the 17+ opener sits on two or more of their major
+# and bids `3NT` only shorter (with a stopper); `(2♦)` is unchanged.  Round 7
+# lost -144 / -212 plain on exactly these `3NT`s.  About 120 boards in two
+# cells: read `bucket.node.*.txt` at `1♣ (2M) X -`.
+#
+#   BEFORE_SHA=2f8b7fac BOARDS=409600 scripts/queue-ab.sh \
+#       strawberry-double-sit \
+#       scripts/ab-strawberry-lanes.sh ab-results/strawberry-double-sit
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.
@@ -178,7 +188,7 @@ for vul in $VULS; do
     diffpair strawberry before "$vul"
     diffpair strawberry advanced "$vul"
     target/release/examples/ab-dump-bucket "$R/strawberry-$vul" "$R/before-$vul" \
-        --by node --top 60 >"$R/bucket.node.$vul.txt"
+        --by node --top 200 >"$R/bucket.node.$vul.txt"
     # Where the system stands, by its own lane under each opening.
     target/release/examples/ab-dump-bucket "$R/strawberry-$vul" "$R/advanced-$vul" \
         --by prefix --top 80 >"$R/bucket.prefix.$vul.txt"
