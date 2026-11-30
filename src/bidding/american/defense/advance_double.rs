@@ -187,14 +187,24 @@ pub(super) fn advance_of_double_package() -> Package {
                 .flat_map(|suit| {
                     let opening = Bid::new(2, Strain::from(suit));
                     let base = format!("P* ({opening}) X -");
+                    let forced = agreements.defense.advance_sohl_forced;
                     if style == LebensohlStyle::Off {
                         rows_of(Pattern::node(&base), advance_double(opening, agreements))
+                    } else if forced && !agreements.defense.advance_sohl_forced_third_seat {
+                        // Seat by seat: over a third-seat weak two (two leading
+                        // passes) the converting pass stays.
+                        (0..=3)
+                            .flat_map(|passes| {
+                                let base = format!("{}({opening}) X -", "- ".repeat(passes));
+                                sohl_rows_over(&base, suit, style, false, passes != 2, agreements)
+                            })
+                            .collect()
                     } else {
                         // gate_4333 = false: advancing partner's takeout double —
                         // partner is short in their suit, so the 4-4 fit keeps its
                         // ruffing value (the 4333 curse does not apply here, and
                         // that A/B was never run).
-                        sohl_rows_over(&base, suit, style, false, true, agreements)
+                        sohl_rows_over(&base, suit, style, false, forced, agreements)
                     }
                 })
                 .collect()

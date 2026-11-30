@@ -16,14 +16,15 @@ use super::*;
 /// [`gladiator_sohl_package`] (`P* (1M) 1NT (2Y)`).
 /// `gate_4333` gates the flat-4333 Stayman/cue carve; callers pass `false` when
 /// partner is known short in `over`, `true` when partner is balanced (a 1NT).
-/// `takeout` is true when partner's call is a takeout double, so a pass
-/// converts it (see `agreements.defense.advance_sohl_forced`).
+/// `forced` is true when partner's call is a takeout double that a pass
+/// would convert and only a trump stack may sit (see
+/// `agreements.defense.advance_sohl_forced`).
 pub(super) fn sohl_rows_over(
     base: &str,
     over: Suit,
     style: LebensohlStyle,
     gate_4333: bool,
-    takeout: bool,
+    forced: bool,
     agreements: &Agreements,
 ) -> Vec<Entry> {
     let mut entries = Vec::new();
@@ -41,7 +42,6 @@ pub(super) fn sohl_rows_over(
     // partner's takeout double that Pass converts the double, so under
     // `advance_sohl_forced` only a trump stack sits and every other hand left
     // over relays `2NT`.
-    let forced = takeout && agreements.defense.advance_sohl_forced;
     let advancer = if forced {
         advancer
             .rule(

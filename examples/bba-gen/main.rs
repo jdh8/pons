@@ -2791,6 +2791,11 @@ struct Args {
     #[arg(long, default_value_t = false)]
     ns_advance_sohl_forced: bool,
 
+    /// Under `--ns-advance-sohl-forced`, keep the converting pass over a
+    /// third-seat weak two (see `defense.advance_sohl_forced_third_seat`).
+    #[arg(long, default_value_t = false)]
+    ns_advance_sohl_forced_skip_third_seat: bool,
+
     /// Disable the penalty-double latch (default on): after our natural penalty X of
     /// BBA's 1NT, our later doubles read as penalty instead of takeout.
     #[arg(long, default_value_t = false)]
@@ -3803,6 +3808,8 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.defense.weak_jump_overcall_points = args.ns_weak_jump_overcall_points;
     agreements.defense.double_jump_overcall = !args.no_ns_double_jump_overcall;
     agreements.defense.advance_sohl_forced = args.ns_advance_sohl_forced;
+    agreements.defense.advance_sohl_forced_third_seat =
+        !args.ns_advance_sohl_forced_skip_third_seat;
     agreements.defense.xx_dont_runout = !args.no_ns_xx_dont_runout;
     agreements.defense.xx_dont_major_first = args.ns_xx_dont_major_first.into();
     agreements.defense.nt_overcall_doubled_runout = !args.no_ns_nt_doubled_runout;

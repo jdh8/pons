@@ -3256,8 +3256,17 @@ pub struct DefenseKnobs {
     /// double that pass converts the double.  On, only four of their suit with
     /// two top honors and 6+ HCP sits, every other hand left over relays
     /// `2NT`, and over the `3♣` completion a four-card unbid major bids it (BBA
-    /// anchor `bc64fc7a`, lead 8).  See `scripts/ab-advance-sohl-forced.sh`.
+    /// anchor `bc64fc7a`, lead 8).  See `scripts/ab-advance-sohl-forced.sh`:
+    /// a plain loss vs BBA, concentrated over third-seat weak twos.
     pub advance_sohl_forced: bool,
+    /// Whether `advance_sohl_forced` also applies over a third-seat weak two
+    ///
+    /// **True by default**, the measured `advance_sohl_forced`.  `false`
+    /// keeps the converting pass over a weak two opened after two passes,
+    /// where BBA's light third-seat preempts make the penalty pay (pueue 63
+    /// trace).  No effect unless `advance_sohl_forced` is on.  See
+    /// `scripts/ab-advance-sohl-seat.sh`.
+    pub advance_sohl_forced_third_seat: bool,
     // --- defense/nt_meckwell.rs
     /// Allow four-four in Meckwell's minor-major calls
     ///
@@ -3513,6 +3522,7 @@ impl Default for DefenseKnobs {
             two_suiter_hcp_floor: Some(8),
             advance_sohl_style: LebensohlStyle::Transfer,
             advance_sohl_forced: false,
+            advance_sohl_forced_third_seat: true,
             meckwell_minor_major_44: false,
             meckwell_x_four_four: true,
             meckwell_x_floor: 0,

@@ -587,3 +587,31 @@ fn test_xx_dont_runout_end_to_end() {
         h2
     );
 }
+
+/// `- - (2♠) X - ?`: with the third-seat gate, the weak hand converts the
+/// double over a third-seat weak two and still relays over a first-seat one
+#[test]
+fn test_advance_sohl_forced_skips_third_seat() {
+    let weak = "J432.9764.K9.975";
+    let mut gated = Agreements::default();
+    gated.defense.advance_sohl_forced = true;
+    gated.defense.advance_sohl_forced_third_seat = false;
+    let system = american(&gated).bind();
+    let third = [
+        Call::Pass,
+        Call::Pass,
+        call(2, Strain::Spades),
+        Call::Double,
+        Call::Pass,
+    ];
+    assert_eq!(best_call(&system, &third, weak), Call::Pass);
+    for passes in [0, 1, 3] {
+        let mut auction = vec![Call::Pass; passes];
+        auction.extend([call(2, Strain::Spades), Call::Double, Call::Pass]);
+        assert_eq!(
+            best_call(&system, &auction, weak),
+            Call::Bid(Bid::new(2, Strain::Notrump)),
+            "{passes} leading passes",
+        );
+    }
+}
