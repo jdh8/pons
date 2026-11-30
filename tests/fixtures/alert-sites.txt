@@ -13,7 +13,7 @@ comp:jordan 16
 comp:leaping-michaels 16
 comp:lebensohl-completion 24
 comp:lebensohl-cue 16
-comp:lebensohl-relay 24
+comp:lebensohl-relay 33
 comp:lebensohl-transfer 72
 comp:negative-double 96
 comp:smolen 8
@@ -80,7 +80,7 @@ comp:landy-transfer 0 -> 8
 comp:landy-values 0 -> 4
 comp:landy-wilkosz 0 -> 4
 comp:lebensohl-completion 24 -> 36
-comp:lebensohl-relay 24 -> 20
+comp:lebensohl-relay 33 -> 29
 comp:lebensohl-transfer 72 -> 68
 comp:multi-penalty 0 -> 24
 comp:multi-takeout 0 -> 12
@@ -99,7 +99,7 @@ comp:kk-minors 0 -> 4
 comp:kk-two-suiter 0 -> 40
 comp:kk-values 0 -> 4
 comp:lebensohl-completion 44 -> 36
-comp:lebensohl-relay 24 -> 20
+comp:lebensohl-relay 33 -> 29
 comp:lebensohl-transfer 72 -> 68
 comp:multi-penalty 16 -> 24
 comp:multi-takeout 8 -> 12

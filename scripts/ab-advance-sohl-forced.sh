@@ -51,6 +51,11 @@
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
+# RETIRED 2026-12-01: the ungated forced arm is gone.  `advance_sohl_forced`
+# is now the third-seat-gated form, default on (`ab-advance-sohl-seat.sh`).
+# To reproduce this run, check out 0c2eb94d.
+echo "ab-advance-sohl-forced.sh: retired 2026-12-01; check out 0c2eb94d" >&2
+exit 1
 R=${1:?usage: ab-advance-sohl-forced.sh RESULTS_DIR}
 SHOW=${SHOW:-50}
 BUILD_EXTRA='--example probe-divergence'

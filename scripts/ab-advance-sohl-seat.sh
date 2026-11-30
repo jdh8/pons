@@ -1,7 +1,8 @@
 #!/bin/sh
 # ab-advance-sohl-seat.sh — the forced Sohl advance of our takeout double of
 # a weak two, gated off over a third-seat opening
-# (`defense.advance_sohl_forced` + `advance_sohl_forced_third_seat = false`),
+# (`defense.advance_sohl_forced`, default-on since 2026-12-01; measured as
+# the forced knob + `advance_sohl_forced_third_seat = false`),
 # vs BBA, four cells, plain DD + perfect defense from one solve.  Arms are
 # sequential and share one persistent fresh seed.
 #
@@ -14,8 +15,10 @@
 # IMPs/board); the whole loss was BBA's light third-seat weak two when we
 # are not vulnerable, where converting the double pays.
 #
-#   base   the default (no forcing)
-#   gated  --ns-advance-sohl-forced --ns-advance-sohl-forced-skip-third-seat
+#   base   no forcing (--no-ns-advance-sohl-forced since 2026-12-01; the
+#          default until then)
+#   gated  the default since 2026-12-01 (measured at 659c5a73 as
+#          --ns-advance-sohl-forced --ns-advance-sohl-forced-skip-third-seat)
 #
 # Fourth-seat weak twos stay forced.  The gate is `theirs`.  Verdict per
 # docs/measurement.md: plain DD is the verdict, PD the guard (against BBA a
@@ -51,8 +54,8 @@ SEED_BASE=$(seed_for)
 log "=== advance-sohl-seat A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul"
-    arm gated "$vul" --ns-advance-sohl-forced --ns-advance-sohl-forced-skip-third-seat
+    arm base "$vul" --no-ns-advance-sohl-forced
+    arm gated "$vul"
     gatepair gated base "$vul" theirs \
         || log "isolation gate gated vs base ($vul) FAILED, scoring anyway"
     diffpair gated base "$vul"

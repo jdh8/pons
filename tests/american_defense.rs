@@ -183,20 +183,20 @@ fn test_double_jump_overcall() {
     );
 }
 
-/// `(2♠) X - ?`: forced, a weak hand relays instead of converting the double;
-/// a trump stack still sits, and the relay finds a four-card heart suit
+/// `(2♠) X - ?`: by default a weak hand relays instead of converting the
+/// double; a trump stack still sits, and the relay finds a four-card heart
+/// suit.  The knob off restores the converting pass
 #[test]
 fn test_advance_sohl_forced() {
     let auction = [call(2, Strain::Spades), Call::Double, Call::Pass];
     let weak = "J432.9764.K9.975";
-    let default = Agreements::default();
+    let mut off = Agreements::default();
+    off.defense.advance_sohl_forced = false;
     assert_eq!(
-        best_call(&american(&default).bind(), &auction, weak),
+        best_call(&american(&off).bind(), &auction, weak),
         Call::Pass
     );
-    let mut on = Agreements::default();
-    on.defense.advance_sohl_forced = true;
-    let system = american(&on).bind();
+    let system = american(&Agreements::default()).bind();
     assert_eq!(
         best_call(&system, &auction, weak),
         Call::Bid(Bid::new(2, Strain::Notrump))
@@ -588,15 +588,12 @@ fn test_xx_dont_runout_end_to_end() {
     );
 }
 
-/// `- - (2♠) X - ?`: with the third-seat gate, the weak hand converts the
-/// double over a third-seat weak two and still relays over a first-seat one
+/// `- - (2♠) X - ?`: the weak hand converts the double over a third-seat
+/// weak two and relays over a weak two in any other seat
 #[test]
 fn test_advance_sohl_forced_skips_third_seat() {
     let weak = "J432.9764.K9.975";
-    let mut gated = Agreements::default();
-    gated.defense.advance_sohl_forced = true;
-    gated.defense.advance_sohl_forced_third_seat = false;
-    let system = american(&gated).bind();
+    let system = american(&Agreements::default()).bind();
     let third = [
         Call::Pass,
         Call::Pass,

@@ -3271,22 +3271,19 @@ pub struct DefenseKnobs {
     pub advance_sohl_style: LebensohlStyle,
     /// Advancer of a takeout double of a weak two passes only with a trump stack
     ///
-    /// **Off by default.**  The Sohl advance tables are the `1NT (2x)`
-    /// responder's, whose weak catch-all is `Pass`; after partner's takeout
-    /// double that pass converts the double.  On, only four of their suit with
-    /// two top honors and 6+ HCP sits, every other hand left over relays
-    /// `2NT`, and over the `3♣` completion a four-card unbid major bids it (BBA
-    /// anchor `bc64fc7a`, lead 8).  See `scripts/ab-advance-sohl-forced.sh`:
-    /// a plain loss vs BBA, concentrated over third-seat weak twos.
+    /// **On by default** (since 2026-12-01).  The Sohl advance tables are the
+    /// `1NT (2x)` responder's, whose weak catch-all is `Pass`; after partner's
+    /// takeout double that pass converts the double.  On, only four of their
+    /// suit with two top honors and 6+ HCP sits, every other hand left over
+    /// relays `2NT`, and over the `3♣` completion a four-card unbid major bids
+    /// it (BBA anchor `bc64fc7a`, lead 8).  Over a third-seat weak two (two
+    /// leading passes) the converting pass stays: BBA's light third-seat
+    /// preempts are the ones to penalize, and forcing there too lost plain
+    /// (`scripts/ab-advance-sohl-forced.sh`).  This gated form won plain in
+    /// all four cells vs BBA, +0.0010 to +0.0030 IMPs/board; see
+    /// `scripts/ab-advance-sohl-seat.sh`.  `false` restores the converting
+    /// pass everywhere.
     pub advance_sohl_forced: bool,
-    /// Whether `advance_sohl_forced` also applies over a third-seat weak two
-    ///
-    /// **True by default**, the measured `advance_sohl_forced`.  `false`
-    /// keeps the converting pass over a weak two opened after two passes,
-    /// where BBA's light third-seat preempts make the penalty pay (pueue 63
-    /// trace).  No effect unless `advance_sohl_forced` is on.  See
-    /// `scripts/ab-advance-sohl-seat.sh`.
-    pub advance_sohl_forced_third_seat: bool,
     // --- defense/nt_meckwell.rs
     /// Allow four-four in Meckwell's minor-major calls
     ///
@@ -3543,8 +3540,7 @@ impl Default for DefenseKnobs {
             unusual_notrump_range: Some((8, 13)),
             two_suiter_hcp_floor: Some(8),
             advance_sohl_style: LebensohlStyle::Transfer,
-            advance_sohl_forced: false,
-            advance_sohl_forced_third_seat: true,
+            advance_sohl_forced: true,
             meckwell_minor_major_44: false,
             meckwell_x_four_four: true,
             meckwell_x_floor: 0,

@@ -41,11 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     over `3♣`. **Measured 2026-11-30: a plain loss vs BBA when they are
     vulnerable and we are not (−0.0049 IMPs/board), a PD loss in all four
     cells.** Converting the double pays against BBA's light third-seat weak
-    twos. Stays opt-in. `defense.advance_sohl_forced_third_seat` (default
-    true) set false keeps that converting pass over a third-seat weak two
-    only. **Measured 2026-12-01 with the forced advance: a plain win in all
-    four cells vs BBA (+0.0010 to +0.0030 IMPs/board); PD −0.004 to −0.009,
-    recorded.** Still opt-in.
+    twos. A seat gate keeping that converting pass over a third-seat weak
+    two only **measured 2026-12-01 a plain win in all four cells vs BBA
+    (+0.0010 to +0.0030 IMPs/board); PD −0.004 to −0.009, recorded.** The
+    gated form is the knob, default-on since 2026-12-01 (see Changed).
 - **Strawberry round 10: the strong opener sits on responder's double of
   their weak `2♥`/`2♠`, measurement queued (2026-12-01).** Round 7 had the
   17+ opener bid `3NT` over `1♣ (2M) X` on a stopper and up to three of
@@ -346,6 +345,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   measured in `scripts/ab-heart-rebid-spade-rebid.sh`. Shipped (see Changed).
 
 ### Changed
+
+- **Advancing our takeout double of a weak two no longer converts it on
+  weakness (2026-12-01).** `defense.advance_sohl_forced` is on by default:
+  only a trump stack (four of theirs, two top honors, 6+ HCP) passes; every
+  other hand left over relays `2NT`. Over a third-seat weak two the
+  converting pass stays, since BBA's light third-seat preempts are the
+  ones to penalize. +0.0010 to +0.0030 IMPs/board plain in every cell vs
+  BBA, PD −0.004 to −0.009. The opt-in `advance_sohl_forced_third_seat`
+  is folded in and removed; the ungated form, a measured loss, is gone. In
+  `bba-gen`, `--ns-advance-sohl-forced` and
+  `--ns-advance-sohl-forced-skip-third-seat` become
+  `--no-ns-advance-sohl-forced`.
 
 - **Two defensive overcall defaults flipped vs BBA (2026-11-30).** The
   weak single jump (`2M`, `(1♣) 2♦`) now starts at 5 points instead of 8

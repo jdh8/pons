@@ -190,7 +190,7 @@ pub(super) fn advance_of_double_package() -> Package {
                     let forced = agreements.defense.advance_sohl_forced;
                     if style == LebensohlStyle::Off {
                         rows_of(Pattern::node(&base), advance_double(opening, agreements))
-                    } else if forced && !agreements.defense.advance_sohl_forced_third_seat {
+                    } else if forced {
                         // Seat by seat: over a third-seat weak two (two leading
                         // passes) the converting pass stays.
                         (0..=3)
@@ -204,7 +204,7 @@ pub(super) fn advance_of_double_package() -> Package {
                         // partner is short in their suit, so the 4-4 fit keeps its
                         // ruffing value (the 4333 curse does not apply here, and
                         // that A/B was never run).
-                        sohl_rows_over(&base, suit, style, false, forced, agreements)
+                        sohl_rows_over(&base, suit, style, false, false, agreements)
                     }
                 })
                 .collect()
