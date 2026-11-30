@@ -105,7 +105,7 @@ convention are authored.
 | `1♣ - 1NT`, `2NT` (`1C/1NT.md`) | **authored**, natural rows | the `2♦!` relay and `3♦!` slam try wait for their answers |
 | Swapped `2♣`/`2♦` (`1C/2CD.md`) | **authored** | responder places a flat game (capped at 15 points; stronger hands bid on with the floor); opener's splinters over `2♦!` owed |
 | Reverse Flannery (`1C/2H.md`) | **interim** | opener bids game directly; `2NT!` lebensohl and the `3♣!`/`3♦!` asks are owed |
-| `1♣` competition (`1C/Competition.md`, `Opener.md`) | **partly authored** | over `(X)`, `(1♦)`, `(1♥)`, `(1♠)`: responder's table, opener's rebid over each call, the tables below it and fourth hand's interference over a major transfer. Over `(2♣)`: systems on (Stayman double, major transfers), three points up. Over `(2♦)`/`(2♥)`/`(2♠)`: the house Transfer Lebensohl, **borrowed** from `1NT (2x)` as it stands ([R41](#74a-the-contested-1)), under the strong opener's game drive (R42). Owed: opener's reopening over `(2♦♥♠) - -` and the floor sweep of responder's weak outlets, the structure after `XX`, the transfer preempts and gambling calls, opener's cues and the `2♦!` ask, Landik over `(1NT)`, Rubinsohl over the weak jumps, `(2NT)` and above, their overcall in fourth seat, opener's reopening at the one level |
+| `1♣` competition (`1C/Competition.md`, `Opener.md`) | **partly authored** | over `(X)`, `(1♦)`, `(1♥)`, `(1♠)`: responder's table, opener's rebid over each call, the tables below it and fourth hand's interference over a major transfer. Over `(2♣)`: systems on (Stayman double, major transfers), three points up. Over `(2♦)`/`(2♥)`/`(2♠)`: the house Transfer Lebensohl, **borrowed** from `1NT (2x)` as it stands ([R41](#74a-the-contested-1)), under the strong opener's game drive (R42). Owed: opener's reopening over `(2♦♥♠) - -` and the floor sweep of responder's weak outlets, the structure after `XX`, the transfer preempts and gambling calls, opener's cues and the `2♦!` ask, Landik over `(1NT)`, `(2NT)` and above, their overcall in fourth seat, opener's reopening at the one level |
 | `1♦` (`1D*.md`) | borrowed | |
 | `1♥`, `1♠` (`1H*.md`, `1S*.md`) | borrowed | |
 | `1NT` (`1NT*.md`) | borrowed for good | |
@@ -518,6 +518,35 @@ the floor behind a dialled call reads it three points light.  Round 7's
 the double first.  Rubinsohl, the book's structure, is still owed as a
 challenger.
 
+**Round 9, queued 2026-12-01** (same runner, `BEFORE_SHA` `fbb10dd9`, two
+challengers on one seed: `ab-results/strawberry-rubinsohl-weak/` and
+`ab-results/strawberry-rubinsohl-strong/`, 409,600 boards per arm per
+cell).  Rubinsohl, the book's own structure for R41, as exact nodes over
+round 8's dialled graft (`rubinsohl_entries`).  Over `(2♦)`: `2M` natural
+5–10 points, `2NT!` to clubs, `3♣!` Stayman, `3♦!`/`3♥!` to the majors
+from 11, `3♠!` the club game force.  Over `(2♥)`: `2♠` natural, `2NT!`
+and `3♣!` to the minors, `3♦!` Stayman for spades, `3♥!` to spades from
+11, `3♠!` the club game force.  Over `(2♠)`: `2NT!`, `3♣!`, `3♦!` to
+clubs, diamonds, hearts, `3♥!` the club game force, the cue Stayman for
+hearts.  Stayman and the club force are game forces from 13; `3NT` from
+13 on a stopper; the double as the borrowed one (2–3 in their suit, 8+
+HCP).  Opener completes, or with 17+ drives: game in a major on three,
+`3NT` on a stopper, else the cue (round 7's `over_drive_cue` answers it);
+opposite an invitational major transfer the game raise and `3NT` start at
+13.  Over Stayman: the asked major, `3NT` on a stopper, else the cue
+(over `(2♠)`, the longer minor at four).  Over the club force: `3NT` on a
+stopper, else `4♣`.  Round 7's relay nodes go with the relay.
+
+The two arms differ only in the transfers the page leaves at any strength
+(`2NT!`, `3♣!` to diamonds, `3♦!` to hearts over `(2♠)`; jdh8: "maybe
+6+, FG against 17+"): **weak** takes them on a six-card suit from 6 HCP
+(`WEAK_TRANSFER_HCP = Some(6)`, the committed default), **strong** keeps
+them to 11+ and the weak six-card hand passes (`None`, a snapshot of the
+one-line change).  Both measure against round 6 as round 8 does; the best
+of rounds 6, 8 and 9 takes the lane (jdh8, 2026-12-01).  Read each as
+round 6, by overcall and by responder's call, and compare the arms paired
+on the shared seed.
+
 Checked before queueing round 3: `american` is byte-identical to `f61d3699`
 (`smoke-default --count 20000 --seed 1`, dev profile, both dumps
 `a7c90606…`); 3,000 self-play boards against the house system pass no
@@ -613,8 +642,8 @@ upgraded count (`constraint::points`).
 | R37 | fourth hand acts over a major transfer: no table | opener raises the major at the level left: game on 17 with four, a jump on 15–16, the cheapest bid on a minimum with four, or with three no higher than the two level; else passes to 16 | a support double; the uncontested table on their double | `raise_over` |
 | R38 | "Treat `1♣ (2♣+)` like `1NT (2♣+)`", and that page: a `2♣` naming no major is ignored | Stayman double (10+ points with a major, or 11+ HCP), `2♦!`/`2♥!` transfers from 6 points, `2NT` 11–12 and `3NT` 13–15 with clubs stopped: the notrump figures plus three, since `1♣` starts at 12 where `1NT` starts at 15. No minor-suit structure, Smolen or Texas | the house `1NT` structure with a `shift`, as S7 | `over_two_clubs` |
 | R39 | `1♣ (2♣) - -`: no table | opener reopens on 17+: a five-card major, `2NT` on 18–20 with clubs stopped, else double; the answer is the floor's | pass | `reopening` |
-| R41 | `1♣ (2♦♥♠)`: "treat like `1NT (2♦♥♠)`", Rubinsohl (transfers from `2NT!` with `3♦!`/`3♥!` invitational-plus, `3♣!` or the cue Stayman, the double optional) | the house Transfer Lebensohl under `1NT (2x)`, grafted as it stands (round 6, the MVP): the `2NT` relay, the cue Stayman, the three-level transfers, its gates opposite 15–17. `(2♦)` takes the natural-diamonds leg even when their `1NT (2♦)` is a declared Multi | Rubinsohl as the page; or the house structure with a `shift` of three points (as S7), queued as round 8 (the graft dialled, `WEAK_JUMP_SHIFT`). Either must beat the MVP to replace it (jdh8, 2026-11-30) | the Lebensohl graft in `strawberry::book` |
-| R42 | `1♣ (2♦♥♠)`, opener's rebid on the strong leg: no table | round 7: 17+ points never passes below game. Over the natural `2M`: `4M` on three, `3NT` on a stopper, `4M` on two, else `3NT`. Over the `2NT` relay: `3M` on a five-card major (forcing; jdh8), `3NT` on a stopper, else the cue `3x!`; responder answers the cue `3NT` on a stopper, else `4M`/`5m` on five, and `3M` with `4M` on three, `3NT` on a stopper, `4M` on two. Over the double: `4M` on five with at most two of theirs, `3NT` on a stopper with at most three, else the borrowed answer. Responder corrects `3NT` to a six-card major | sit for penalty on every strong hand; a stopper ask instead of the doubleton raise; slam tries | `weak_jump_entries` |
+| R41 | `1♣ (2♦♥♠)`: "treat like `1NT (2♦♥♠)`", Rubinsohl (transfers from `2NT!` with `3♦!`/`3♥!` invitational-plus, `3♣!` or the cue Stayman, the double optional) | the house Transfer Lebensohl under `1NT (2x)`, grafted as it stands (round 6, the MVP): the `2NT` relay, the cue Stayman, the three-level transfers, its gates opposite 15–17. `(2♦)` takes the natural-diamonds leg even when their `1NT (2♦)` is a declared Multi | Rubinsohl as the page; or the house structure with a `shift` of three points (as S7), queued as round 8 (the graft dialled, `WEAK_JUMP_SHIFT`). Rubinsohl authored as round 9, two arms on the weak transfers. The best of the three takes the lane (jdh8, 2026-11-30, 2026-12-01) | `rubinsohl_entries` over the Lebensohl graft in `strawberry::book` |
+| R42 | `1♣ (2♦♥♠)`, opener's rebid on the strong leg: no table | round 7: 17+ points never passes below game. Over the natural `2M`: `4M` on three, `3NT` on a stopper, `4M` on two, else `3NT`. Over the `2NT` relay (round 7; gone with the relay in round 9): `3M` on a five-card major (forcing; jdh8), `3NT` on a stopper, else the cue `3x!`; responder answers the cue `3NT` on a stopper, else `4M`/`5m` on five. Round 9 drives over each Rubinsohl transfer instead. Over the double: `4M` on five with at most two of theirs, `3NT` on a stopper with at most three, else the borrowed answer. Responder corrects `3NT` to a six-card major | sit for penalty on every strong hand; a stopper ask instead of the doubleton raise; slam tries | `weak_jump_entries` |
 | R40 | `1♣ (X) - -`: no table (the page has `1♣ (X) XX -` only) | its `XX -` table for a weak responder: pass on 5+♣, `1NT` on a balanced 18+, a five-card major, then `1♦` on three, then the cheaper four-card major; the continuations are the floor's | pass with four good clubs; a redouble for rescue | `escape_over_double` |
 
 ### 7.5 Discrepancies met

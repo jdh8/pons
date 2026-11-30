@@ -653,11 +653,11 @@ fn the_house_book_keys_every_fallback_under_an_opening() {
     }
 }
 
-/// Over their weak jump the house Transfer Lebensohl stands as over `1NT`,
-/// three points up: it bids as the house book does with the strength dial
-/// at 3.  Their `2♦` is diamonds even when they play a Multi over our `1NT`.
+/// Over their weak jump the double's tail is the house one, three points
+/// up: opener answers as the house book does with the strength dial at 3.
+/// Their `2♦` is diamonds even when they play a Multi over our `1NT`.
 #[test]
-fn transfer_lebensohl_over_their_weak_jump() {
+fn borrowed_double_over_their_weak_jump() {
     let mut multi = Agreements::default();
     multi.decision.their.two_diamonds_multi = true;
     let ours = strawberry_book(&multi).bind();
@@ -683,27 +683,48 @@ fn transfer_lebensohl_over_their_weak_jump() {
         "432.432.432.5432",
     ];
     for jump in [Suit::Diamonds, Suit::Hearts, Suit::Spades] {
-        let tails: [&[Call]; 4] = [
-            &[],
-            &[X, P],
-            &[bid(2, Strain::Notrump), P],
-            &[bid(3, Suit::Clubs), P],
-        ];
-        for tail in tails {
-            let over = |opening: Strain| [&[bid(1, opening), bid(2, jump)], tail].concat();
-            for hand in hands {
-                assert_eq!(
-                    top(&ours, &over(Strain::Clubs), hand),
-                    top(&house, &over(Strain::Notrump), hand),
-                    "{:?} {hand}",
-                    over(Strain::Clubs)
-                );
-            }
+        let over = |opening: Strain| [bid(1, opening), bid(2, jump), X, P];
+        for hand in hands {
+            assert_eq!(
+                top(&ours, &over(Strain::Clubs), hand),
+                top(&house, &over(Strain::Notrump), hand),
+                "{:?} {hand}",
+                over(Strain::Clubs)
+            );
         }
     }
-    let over = [bid(1, Suit::Clubs), bid(2, Suit::Hearts)];
-    assert_eq!(calls(&over, "KJ432.K2.K32.432"), bid(2, Suit::Spades));
-    assert_eq!(calls(&over, "KJ432.K2.KQ2.432"), bid(3, Suit::Diamonds));
+}
+
+/// Rubinsohl over their weak jump (polish.club `1NT/Competition.md`):
+/// responder's transfers and Stayman, opener's completion, and the strong
+/// opener's drive over a transfer that may be weak
+#[test]
+fn rubinsohl_over_their_weak_jump() {
+    let club = bid(1, Suit::Clubs);
+    let hearts = [club, bid(2, Suit::Hearts)];
+    assert_eq!(calls(&hearts, "KJ432.32.Q32.432"), bid(2, Suit::Spades));
+    assert_eq!(calls(&hearts, "KQ432.K2.KJ2.432"), bid(3, Suit::Hearts));
+    assert_eq!(calls(&hearts, "KQ32.32.AJ2.KJ32"), bid(3, Suit::Diamonds));
+    assert_eq!(calls(&hearts, "32.32.K32.KJ5432"), bid(2, Strain::Notrump));
+    let spades = [club, bid(2, Suit::Spades)];
+    assert_eq!(calls(&spades, "32.KQ5432.Q32.32"), bid(3, Suit::Diamonds));
+
+    let to_hearts = [club, bid(2, Suit::Spades), bid(3, Suit::Diamonds), P];
+    assert_eq!(calls(&to_hearts, "AQ2.K32.AK32.K32"), bid(4, Suit::Hearts));
+    assert_eq!(calls(&to_hearts, "K32.Q32.K32.Q432"), bid(3, Suit::Hearts));
+
+    let to_clubs = [club, bid(2, Suit::Hearts), bid(2, Strain::Notrump), P];
+    assert_eq!(
+        calls(&to_clubs, "A2.KQ2.AK32.Q432"),
+        bid(3, Strain::Notrump)
+    );
+    assert_eq!(calls(&to_clubs, "AQ2.32.AKQ2.KQ32"), bid(3, Suit::Hearts));
+    assert_eq!(calls(&to_clubs, "K32.32.KQ32.Q432"), bid(3, Suit::Clubs));
+    let cue = [&to_clubs[..], &[bid(3, Suit::Hearts), P]].concat();
+    assert_eq!(calls(&cue, "32.32.K32.KJ5432"), bid(5, Suit::Clubs));
+
+    let stayman = [club, bid(2, Suit::Diamonds), bid(3, Suit::Clubs), P];
+    assert_eq!(calls(&stayman, "KQ32.A432.32.KQ2"), bid(3, Suit::Hearts));
 }
 
 /// Responder's weakest action over their weak jump is worth game opposite
@@ -712,18 +733,6 @@ fn transfer_lebensohl_over_their_weak_jump() {
 #[test]
 fn strong_opener_drives_to_game_over_their_weak_jump() {
     let club = bid(1, Suit::Clubs);
-    let relay = [club, bid(2, Suit::Spades), bid(2, Strain::Notrump), P];
-    assert_eq!(calls(&relay, "AQ2.KQ32.AK32.32"), bid(3, Strain::Notrump));
-    assert_eq!(calls(&relay, "32.AKQ32.AK32.K2"), bid(3, Suit::Hearts));
-    assert_eq!(calls(&relay, "32.AKQ2.AKQ2.432"), bid(3, Suit::Spades));
-    assert_eq!(calls(&relay, "K32.KQ32.K32.Q32"), bid(3, Suit::Clubs));
-
-    let cue = [&relay[..], &[bid(3, Suit::Spades), P]].concat();
-    assert_eq!(calls(&cue, "32.K5432.Q32.K32"), bid(4, Suit::Hearts));
-    assert_eq!(calls(&cue, "K32.32.Q5432.K32"), bid(3, Strain::Notrump));
-    let doubled = [&relay[..], &[bid(3, Suit::Spades), X]].concat();
-    assert_eq!(calls(&doubled, "32.32.KQ5432.K32"), bid(5, Suit::Diamonds));
-
     let escape = [club, bid(2, Suit::Diamonds), bid(2, Suit::Hearts), P];
     assert_eq!(calls(&escape, "AK32.K32.32.AKQ2"), bid(4, Suit::Hearts));
     assert_eq!(calls(&escape, "AK32.32.KQ2.AKQ2"), bid(3, Strain::Notrump));

@@ -125,6 +125,16 @@
 #       strawberry-weak-jump-shift \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-weak-jump-shift
 #
+# Round 9 (BEFORE_SHA fbb10dd9): Rubinsohl (R41, polish.club `1NT (2x)`) as
+# exact nodes over round 8's graft, two arms on one seed: `weak` (the any-
+# strength transfers on a six-card suit from 6 HCP) and `strong` (11+ only).
+# Pre-seed both result dirs with one SEED_BASE, then:
+#
+#   BEFORE_SHA=fbb10dd9 BOARDS=409600 scripts/queue-ab.sh \
+#       strawberry-rubinsohl-weak \
+#       scripts/ab-strawberry-lanes.sh ab-results/strawberry-rubinsohl-weak
+#   (and `strong` from a snapshot with `WEAK_TRANSFER_HCP = None`)
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.

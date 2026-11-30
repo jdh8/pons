@@ -33,6 +33,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     twos. Stays opt-in. `defense.advance_sohl_forced_third_seat` (default
     true) set false keeps that converting pass over a third-seat weak two
     only; measurement queued 2026-11-30.
+- **Strawberry round 9: Rubinsohl over their weak jump, measurement queued
+  (2026-12-01).** Over `1♣ (2♦♥♠)` responder now plays the book's
+  Rubinsohl instead of the borrowed house Transfer Lebensohl: `2NT!` and
+  the three-level transfers into the suit above, Stayman (`3♣!` over
+  `(2♦)`, `3♦!` over `(2♥)`, the cue over `(2♠)`), the club game force, and
+  opener's completion, with the 17+ opener driving to game. The minor
+  transfers (and hearts over `(2♠)`) are any strength: a six-card suit
+  from 6 HCP. Two arms are queued against round 6: these weak transfers,
+  and one keeping them to 11+.
 - **Strawberry round 8: the borrowed weak-jump lane three points up,
   measurement queued (2026-11-30).** Round 6 grafted the house
   `1NT (2♦♥♠)` Transfer Lebensohl under `1♣ (2♦♥♠)` with its gates figured
