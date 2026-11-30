@@ -52,14 +52,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   table, and `Trie::dial_subtree` / `Trie::dial_fallbacks` apply it to a
   subtree before a graft. `american()` is untouched.
 - **Strawberry round 7: the strong opener drives to game over their weak
-  jump, measurement queued (2026-11-30).** Over `1♣ (2♦♥♠)` any action of
+  jump, measured vs BBA: non-inferior / a win (2026-12-01).** Over `1♣ (2♦♥♠)` any action of
   responder's is worth game opposite the 17+ leg, yet the borrowed lane let
   that opener pass the natural `2M` without a fit, bid a passable `3♣` over
   the relay and run from the double into a partscore. Now it bids game over
   `2M`, breaks the relay (`3M` on five, `3NT` on a stopper, else the cue)
   and bids game over the double when it does not sit; responder's answers
-  to the breaks are authored. A weaker opener is unchanged. `american()` is
-  untouched.
+  to the breaks are authored. A weaker opener is unchanged.
+  `scripts/ab-strawberry-lanes.sh`, 409,600 boards a cell: +0.0005 /
+  +0.0008 IMPs/board plain (none / both) and +0.0003 / +0.0005 PD over
+  `0f9f1654`, on 0.07% of boards. Breaking the relay wins (+262 / +386
+  plain); `3NT` over responder's double of `(2♥)`/`(2♠)`, where sitting
+  scored more, loses (−144 / −212). `american()` is untouched.
 - **Strawberry round 6: the house Transfer Lebensohl over their weak jump
   to `2♦`/`2♥`/`2♠` over our `1♣`, measured vs BBA: non-inferior / a win
   (2026-11-30).** The

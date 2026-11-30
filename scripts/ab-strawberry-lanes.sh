@@ -114,6 +114,15 @@
 #       strawberry-weak-jump-drive \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-weak-jump-drive
 #
+# MEASURED 2026-12-01 (pueue 67, snapshot b2ca68c6 = tree of 3bcb015e; seed
+# 1796036952440903603; 409,600 bd/cell).  IMPs/board none / both:
+#
+#   strawberry vs before    plain +0.0005 / +0.0008  PD +0.0003 / +0.0005
+#                           (non-inferior / win); fired 0.07% / 0.07%;
+#                           the relay break +262 / +386 plain, 3NT over
+#                           (2♥/2♠) X where before sat -144 / -212
+#   strawberry vs advanced  plain -0.0257 / -0.0357  PD -0.0535 / -0.0587
+#
 # Round 8 (BEFORE_SHA fbb10dd9): the borrowed lane three points up.  The
 # house `1NT (2x)` tables are grafted with the strength dial at 3 (opener's
 # points measure three more, responder's three fewer), so the transfers ask

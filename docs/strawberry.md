@@ -502,6 +502,31 @@ shift of the upper bands opposite the weak notrump.  The surface is small
 (a strong `1♣`, a weak jump and an acting responder): read it per fired
 board in the three overcall nodes, not as a headline.
 
+**Read 2026-12-01** (pueue task 67, snapshot `b2ca68c6` = tree of
+`3bcb015e`, seed 1796036952440903603, 409,600 boards per arm per cell).
+IMPs a board, 95% CI in brackets:
+
+| Pair | Fired | Plain none | Plain both | PD none | PD both |
+| --- | --- | --- | --- | --- | --- |
+| `strawberry` vs `before` | 0.07% / 0.07% | +0.0005 [±0.0005] | +0.0008 [±0.0007] | +0.0003 [±0.0006] | +0.0005 [±0.0008] |
+| `strawberry` vs `advanced` | 17.8% / 17.9% | −0.0257 [±0.0071] | −0.0357 [±0.0091] | −0.0535 [±0.0082] | −0.0587 [±0.0105] |
+
+- **Non-inferior at none, a win at both; PD non-inferior in both.** By
+  overcall (plain none / both): `(2♦)` +93 / +175, `(2♥)` +86 / +46,
+  `(2♠)` +40 / +119.  By responder's call: the `2NT` relay +262 / +386
+  plain (+235 / +349 PD) on 89 / 101 boards, so breaking the relay for
+  17+ repairs most of round 6's relay loss; the natural `2♥`/`2♠`
+  +80 / +156.
+- **The drive over the double loses**: responder's `X` −123 / −202 plain,
+  −131 / −212 PD.  It is all one bucket: over `(2♥) X` or `(2♠) X` the
+  17+ opener bids `3NT` where the before arm sat (−144 / −212 plain on
+  66 / 54 boards); the double's other answers are flat (+1 / +0) and
+  `(2♦) X` gains (+20 / +10).  On the worst boards sitting beat `3NT`
+  by 8–14 IMPs, so opener's sit over the double should be widened.
+- Full bucket list: `ab-results/strawberry-weak-jump-drive/bucket.node.full.*.txt`
+  (the runner's `--top 60` cuts the winners).
+- **Where the system stands**: −0.026 / −0.036 plain behind `advanced`.
+
 **Round 8, queued 2026-11-30** (same runner, `BEFORE_SHA` `fbb10dd9`,
 `ab-results/strawberry-weak-jump-shift/`, 409,600 boards per arm per cell).
 The first challenger to round 6's MVP ([R41](#74a-the-contested-1)): the
