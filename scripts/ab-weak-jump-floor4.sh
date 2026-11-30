@@ -15,6 +15,19 @@
 #   base  the default, floor 5
 #   p4    --ns-weak-jump-overcall-points 4
 #
+# MEASURED 2026-12-01 (pueue 68, worktree at 659c5a73; seed
+# 1796045237038357295; 819,200 bd/cell; gate PASSED 4/4).  p4 vs base,
+# IMPs/board none / ns / ew / both:
+#
+#   plain  -0.0002 / -0.0001 / +0.0002 / +0.0003  (CI +-0.0004..0.0005)
+#   PD     -0.0000 / -0.0001 / +0.0002 / +0.0003  all non-inferior
+#   fired  0.10% / 0.09% / 0.10% / 0.09%
+#
+# A wash.  The jumper's new hands (six cards, 0-4 HCP, ~440 bd/cell) win
+# +481 / +388 / +653 / +549 plain; advancer, reading the 4-point floor,
+# passes where base raised (first divergence an NS pass, ~300 bd/cell):
+# -625 / -368 / -447 / -172 plain.  Default stays 5; no arm at 3.
+#
 # A lower floor only adds jumps on hands that pass at 5.  The gate is
 # `theirs`.  Verdict per docs/measurement.md: plain DD is the verdict, PD the
 # guard (against BBA a PD loss is recorded, not a veto); delta = 0.002

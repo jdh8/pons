@@ -16,7 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     pass (−1,574 plain IMPs on 1,146 rows); arms 6 and 5. **Measured
     2026-11-30: floor 5 wins plain in all four cells vs BBA (+0.0012 to
     +0.0030 IMPs/board, PD no loss); floor 6 in three of four.** Default
-    5 since 2026-11-30 (see Changed).
+    5 since 2026-11-30 (see Changed). **Floor 4, measured 2026-12-01: a
+    wash in all four cells** (plain −0.0002 to +0.0003 IMPs/board, PD
+    non-inferior): the new six-card jumps on 0–4 HCP win (+388 to +653
+    plain IMPs a cell), and partner, reading the lower floor, gives it back
+    by passing where it raised. The default stays 5.
   - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
     the three level where the cheapest overcall is at the one level
     (`(1♣) 3♥`), instead of overcalling `1♥`. **Measured 2026-11-30: a
