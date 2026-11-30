@@ -2467,6 +2467,26 @@ pub struct DefenseKnobs {
     /// against floor 8 in all four cells, +0.0012 to +0.0030 IMPs/board; see
     /// `scripts/ab-weak-jump-floor.sh`.
     pub weak_jump_overcall_points: u8,
+    /// The point floor partner *reads* on the weak single jumps
+    ///
+    /// **`None` by default**: the reading is the bidding floor,
+    /// [`weak_jump_overcall_points`](Self::weak_jump_overcall_points).
+    /// `Some(n)` keeps the jump's trigger at that floor but declares and
+    /// projects `points(n..)`, so advancer competes as over the `n` floor.
+    /// Floor 4 washed against 5 because advancer, reading the lower floor,
+    /// stopped raising (`scripts/ab-weak-jump-floor4.sh`); this arm keeps
+    /// the new jumps and the old raises.  Knob-on, the reading is an
+    /// approximation of the live gate ([`reads_as`](crate::bidding::constraint::reads_as)).
+    pub weak_jump_overcall_read_points: Option<u8>,
+    /// A seven-card suit below the double jump's HCP floor makes the weak
+    /// single jump (`(1♦) 2♥` on seven hearts and 0–4 HCP)
+    ///
+    /// **Off by default**: such a hand passes.  BBA jumps to `2M` there
+    /// (anchor `bc64fc7a` lead 6: seven cards on 0–4 HCP, 123 rows,
+    /// −521 plain / −405 PD, about three times the six-card rows' cost a
+    /// row).  The hand has fewer points than the floor, so it takes the
+    /// extra card instead; the jump's reading widens to six or seven cards.
+    pub weak_jump_seven_card: bool,
     /// The seven-card double jump overcall (`(1♣) 3♦`, `(1♦) 3♥`)
     ///
     /// **On by default** (since 2026-11-30).  An exactly seven-card suit
@@ -3479,6 +3499,8 @@ impl Default for DefenseKnobs {
             direct_weak_jump_overcall: true,
             direct_minor_weak_jump_overcall: true,
             weak_jump_overcall_points: 5,
+            weak_jump_overcall_read_points: None,
+            weak_jump_seven_card: false,
             double_jump_overcall: true,
             overcall_four_card: false,
             passed_hand_overcall: true,

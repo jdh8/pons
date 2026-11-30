@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     non-inferior): the new six-card jumps on 0–4 HCP win (+388 to +653
     plain IMPs a cell), and partner, reading the lower floor, gives it back
     by passing where it raised. The default stays 5.
+  - `defense.weak_jump_overcall_read_points` (default `None`, the bidding
+    floor) and `defense.weak_jump_seven_card` (default off), 2026-12-01,
+    measurement queued. The first keeps the jump at its bidding floor but
+    tells partner a higher one, so floor 4 can keep advancer's raises. The
+    second lets a seven-card suit on 0–4 HCP, below the double jump's floor,
+    make the single jump, as BBA does (lead 6: 123 rows, −521 plain).
+    Defaults are byte-identical by construction.
   - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
     the three level where the cheapest overcall is at the one level
     (`(1♣) 3♥`), instead of overcalling `1♥`. **Measured 2026-11-30: a

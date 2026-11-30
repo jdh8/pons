@@ -10,6 +10,7 @@
 
 use super::michaels::{michaels_advances, unusual_nt_advances};
 use super::*;
+use crate::bidding::constraint::reads_as;
 use crate::bidding::rows::expand;
 
 /// Exact disclosure for the opt-in weak direct jump: the generic natural walk
@@ -221,19 +222,28 @@ pub fn defense_to_suit(their_opening: Bid, agreements: &Agreements) -> Rules {
                 && t == Suit::Clubs
                 && suit == Suit::Diamonds;
             if weak_major || weak_diamond {
-                rules = rules
-                    .rule(
+                // Spell the HCP ceiling as the complement of the 12+ tier:
+                // forward projection normally carries only point floors,
+                // while a complemented lower bound carries the exact ceiling
+                // the alert must disclose.
+                let floor = agreements.defense.weak_jump_overcall_points;
+                let jump = len(suit, 6..=6) & points(floor..) & !hcp(12..);
+                rules = match agreements.defense.weak_jump_overcall_read_points {
+                    None => rules.rule(Bid::new(2, strain), 150, jump),
+                    Some(read) => rules.rule(
                         Bid::new(2, strain),
                         150,
-                        // Spell the HCP ceiling as the complement of the
-                        // 12+ tier: forward projection normally carries only
-                        // point floors, while a complemented lower bound
-                        // carries the exact ceiling the alert must disclose.
-                        len(suit, 6..=6)
-                            & points(agreements.defense.weak_jump_overcall_points..)
-                            & !hcp(12..),
-                    )
-                    .alert(WEAK_JUMP_OVERCALL);
+                        reads_as(jump, len(suit, 6..=6) & points(read..) & !hcp(12..)),
+                    ),
+                }
+                .alert(WEAK_JUMP_OVERCALL);
+                // Fewer points, one more card: the seven-card hand below the
+                // double jump's HCP floor.
+                if agreements.defense.weak_jump_seven_card {
+                    rules = rules
+                        .rule(Bid::new(2, strain), 150, len(suit, 7..=7) & !hcp(5..))
+                        .alert(WEAK_JUMP_OVERCALL);
+                }
             }
             // The seven-card double jump (`(1♣) 3♦`, `(1♦) 3♥`): a 3-level
             // preempt where the cheapest overcall is at the one level.  On by

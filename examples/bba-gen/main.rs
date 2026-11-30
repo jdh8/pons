@@ -2781,6 +2781,16 @@ struct Args {
     #[arg(long, default_value_t = 5)]
     ns_weak_jump_overcall_points: u8,
 
+    /// Point floor partner reads on the weak single jumps (default: the
+    /// bidding floor; see `defense.weak_jump_overcall_read_points`).
+    #[arg(long)]
+    ns_weak_jump_overcall_read_points: Option<u8>,
+
+    /// Weak single jump on a seven-card suit below the double jump's HCP
+    /// floor (default off; see `defense.weak_jump_seven_card`).
+    #[arg(long, default_value_t = false)]
+    ns_weak_jump_seven_card: bool,
+
     /// Disable the seven-card double jump overcall (default on; see
     /// `defense.double_jump_overcall`).
     #[arg(long, default_value_t = false)]
@@ -3806,6 +3816,8 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.defense.responsive_overcall_deny_three = args.ns_responsive_overcall_deny_three;
     agreements.defense.responsive_overcall_hcp_floor = args.ns_responsive_overcall_hcp;
     agreements.defense.weak_jump_overcall_points = args.ns_weak_jump_overcall_points;
+    agreements.defense.weak_jump_overcall_read_points = args.ns_weak_jump_overcall_read_points;
+    agreements.defense.weak_jump_seven_card = args.ns_weak_jump_seven_card;
     agreements.defense.double_jump_overcall = !args.no_ns_double_jump_overcall;
     agreements.defense.advance_sohl_forced = args.ns_advance_sohl_forced;
     agreements.defense.advance_sohl_forced_third_seat =

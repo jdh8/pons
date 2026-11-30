@@ -800,3 +800,62 @@ fn suppress_long_minor_takeout_overcalls() {
         "the knob overcalls the six-card minor instead of doubling"
     );
 }
+
+#[test]
+fn weak_jump_read_floor_and_seven_card_arm() {
+    use crate::bidding::Relative;
+    use contract_bridge::Suit;
+
+    let over_1d = [call(1, Strain::Diamonds)];
+    let jump = [
+        call(1, Strain::Diamonds),
+        call(2, Strain::Hearts),
+        Call::Pass,
+    ];
+    let six_light = "843.QJ8742.T9.53"; // six hearts, 3 HCP
+    let seven_light = "84.QT98742.T93.5"; // seven hearts, 2 HCP
+
+    // Floor 4, read as 5: the light six jumps, partner reads 5+.
+    let mut read = Agreements::default();
+    read.defense.weak_jump_overcall_points = 4;
+    read.defense.weak_jump_overcall_read_points = Some(5);
+    let mut bid_only = read;
+    bid_only.defense.weak_jump_overcall_read_points = None;
+    assert_eq!(
+        best_call_with(&read, &over_1d, six_light).0,
+        call(2, Strain::Hearts)
+    );
+    assert_eq!(
+        best_call_with(&bid_only, &over_1d, six_light).0,
+        call(2, Strain::Hearts)
+    );
+    assert_ne!(
+        best_call_with(&Agreements::default(), &over_1d, six_light).0,
+        call(2, Strain::Hearts),
+        "below the default floor of 5"
+    );
+    let partner = crate::bidding::american::american(&read)
+        .bind()
+        .infer(RelativeVulnerability::NONE, &jump);
+    assert!(partner.announced(Relative::Partner).strength.points.min >= 5);
+
+    // The seven-card arm: off, the light seven does not jump; on, it does
+    // and the reading widens to seven hearts.
+    let mut seven = Agreements::default();
+    assert_ne!(
+        best_call_with(&seven, &over_1d, seven_light).0,
+        call(2, Strain::Hearts)
+    );
+    seven.defense.weak_jump_seven_card = true;
+    assert_eq!(
+        best_call_with(&seven, &over_1d, seven_light).0,
+        call(2, Strain::Hearts)
+    );
+    let read = crate::bidding::american::american(&seven)
+        .bind()
+        .infer(RelativeVulnerability::NONE, &jump);
+    assert_eq!(
+        read.announced(Relative::Partner).length(Suit::Hearts).max,
+        7
+    );
+}
