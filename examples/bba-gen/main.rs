@@ -2776,15 +2776,15 @@ struct Args {
     #[arg(long, default_value_t = 0)]
     ns_responsive_overcall_hcp: u8,
 
-    /// Point floor of the weak single-jump overcalls (default 8; see
+    /// Point floor of the weak single-jump overcalls (default 5; see
     /// `defense.weak_jump_overcall_points`).
-    #[arg(long, default_value_t = 8)]
+    #[arg(long, default_value_t = 5)]
     ns_weak_jump_overcall_points: u8,
 
-    /// Arm the seven-card double jump overcall (default off; see
+    /// Disable the seven-card double jump overcall (default on; see
     /// `defense.double_jump_overcall`).
     #[arg(long, default_value_t = false)]
-    ns_double_jump_overcall: bool,
+    no_ns_double_jump_overcall: bool,
 
     /// Advancer of our takeout double of a weak two passes only with a trump
     /// stack, else relays 2NT (default off; see `defense.advance_sohl_forced`).
@@ -3801,7 +3801,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.defense.responsive_overcall_deny_three = args.ns_responsive_overcall_deny_three;
     agreements.defense.responsive_overcall_hcp_floor = args.ns_responsive_overcall_hcp;
     agreements.defense.weak_jump_overcall_points = args.ns_weak_jump_overcall_points;
-    agreements.defense.double_jump_overcall = args.ns_double_jump_overcall;
+    agreements.defense.double_jump_overcall = !args.no_ns_double_jump_overcall;
     agreements.defense.advance_sohl_forced = args.ns_advance_sohl_forced;
     agreements.defense.xx_dont_runout = !args.no_ns_xx_dont_runout;
     agreements.defense.xx_dont_major_first = args.ns_xx_dont_major_first.into();

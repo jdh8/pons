@@ -16,13 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     pass (−1,574 plain IMPs on 1,146 rows); arms 6 and 5. **Measured
     2026-11-30: floor 5 wins plain in all four cells vs BBA (+0.0012 to
     +0.0030 IMPs/board, PD no loss); floor 6 in three of four.** Default
-    stays 8 pending the flip.
+    5 since 2026-11-30 (see Changed).
   - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
     the three level where the cheapest overcall is at the one level
     (`(1♣) 3♥`), instead of overcalling `1♥`. **Measured 2026-11-30: a
     plain win in all four cells vs BBA (+0.0024 to +0.0052 IMPs/board);
-    PD −0.0020 when we are vulnerable, recorded.** Stays opt-in pending
-    the flip.
+    PD −0.0020 when we are vulnerable, recorded.** Default-on since
+    2026-11-30 (see Changed).
   - `defense.advance_sohl_forced`: advancing our takeout double of a weak
     two, only a trump stack passes. The Sohl table is borrowed from our
     `1NT (2x)` lane, whose weak catch-all `Pass` here converts partner's
@@ -296,6 +296,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   measured in `scripts/ab-heart-rebid-spade-rebid.sh`. Shipped (see Changed).
 
 ### Changed
+
+- **Two defensive overcall defaults flipped vs BBA (2026-11-30).** The
+  weak single jump (`2M`, `(1♣) 2♦`) now starts at 5 points instead of 8
+  (`defense.weak_jump_overcall_points`), so six cards on 5–7 HCP jump
+  where they used to pass: +0.0012 to +0.0030 IMPs/board plain in every
+  cell, PD no loss. A seven-card suit on 5–10 HCP now jumps to the three
+  level where the cheapest overcall is at the one level
+  (`defense.double_jump_overcall` on, `(1♣) 3♥`): +0.0024 to +0.0052
+  IMPs/board plain in every cell, PD −0.0020 when we are vulnerable. In
+  `bba-gen`, `--ns-double-jump-overcall` becomes
+  `--no-ns-double-jump-overcall`.
 
 - **BEN Tier-S re-anchor (2026-11-29, `bc64fc7a`)**: shipping `american()`
   scores **−0.719 plain / −0.433 perfect-defense IMPs/board** against BEN

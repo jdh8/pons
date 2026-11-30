@@ -12,8 +12,9 @@
 # `3♥`, 598 rows, -1,123 plain / -383 PD, 5-11 HCP.  docs/defensive-overcalls.md
 # O6 files the three-level jumps as opt-in, not fought for.
 #
-#   base  the default: a seven-card suit makes the simple overcall
-#   dj    --ns-double-jump-overcall: exactly seven cards, 5-10 HCP, jump to
+#   base  a seven-card suit makes the simple overcall (since the 2026-11-30
+#         flip, --no-ns-double-jump-overcall)
+#   dj    the double jump (before the flip, --ns-double-jump-overcall): exactly seven cards, 5-10 HCP, jump to
 #         the three level wherever the cheapest overcall is at the one level
 #         (`(1♣) 3♦/3♥/3♠`, `(1♦) 3♥/3♠`, `(1♥) 3♠`).  Advancer's answer is the
 #         floor's natural-preempt continuation.
@@ -51,8 +52,8 @@ SEED_BASE=$(seed_for)
 log "=== double-jump-overcall A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul"
-    arm dj "$vul" --ns-double-jump-overcall
+    arm base "$vul" --no-ns-double-jump-overcall
+    arm dj "$vul"
     gatepair dj base "$vul" theirs \
         || log "isolation gate dj vs base ($vul) FAILED, scoring anyway"
     diffpair dj base "$vul"

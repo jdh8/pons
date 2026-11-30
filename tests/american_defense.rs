@@ -147,7 +147,7 @@ fn test_responsive_overcall_double_gates() {
 }
 
 /// `(1♦) 2♥`: the weak jump's point floor is a knob; six hearts on 6 HCP
-/// pass by default and jump under a lower floor
+/// jump by default (floor 5) and pass under the old floor of 8
 #[test]
 fn test_weak_jump_overcall_floor() {
     let auction = [call(1, Strain::Diamonds)];
@@ -155,17 +155,17 @@ fn test_weak_jump_overcall_floor() {
     let default = Agreements::default();
     assert_eq!(
         best_call(&american(&default).bind(), &auction, hand),
-        Call::Pass
-    );
-    let mut low = Agreements::default();
-    low.defense.weak_jump_overcall_points = 5;
-    assert_eq!(
-        best_call(&american(&low).bind(), &auction, hand),
         Call::Bid(Bid::new(2, Strain::Hearts))
+    );
+    let mut high = Agreements::default();
+    high.defense.weak_jump_overcall_points = 8;
+    assert_eq!(
+        best_call(&american(&high).bind(), &auction, hand),
+        Call::Pass
     );
 }
 
-/// `(1♣) 3♥`: the seven-card double jump is opt-in
+/// `(1♣) 3♥`: the seven-card double jump is on by default
 #[test]
 fn test_double_jump_overcall() {
     let auction = [call(1, Strain::Clubs)];
@@ -173,13 +173,13 @@ fn test_double_jump_overcall() {
     let default = Agreements::default();
     assert_eq!(
         best_call(&american(&default).bind(), &auction, hand),
-        Call::Bid(Bid::new(1, Strain::Hearts))
-    );
-    let mut on = Agreements::default();
-    on.defense.double_jump_overcall = true;
-    assert_eq!(
-        best_call(&american(&on).bind(), &auction, hand),
         Call::Bid(Bid::new(3, Strain::Hearts))
+    );
+    let mut off = Agreements::default();
+    off.defense.double_jump_overcall = false;
+    assert_eq!(
+        best_call(&american(&off).bind(), &auction, hand),
+        Call::Bid(Bid::new(1, Strain::Hearts))
     );
 }
 

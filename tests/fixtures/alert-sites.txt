@@ -60,7 +60,7 @@ strong-2c:waiting 4
 takeout-double 56
 texas 80
 unusual-2nt 16
-weak-jump-overcall 24
+weak-jump-overcall 48
 weak-jump-shift 38
 xyz-completion 40
 xyz-game-force 40

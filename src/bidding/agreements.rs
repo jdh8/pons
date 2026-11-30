@@ -2461,18 +2461,21 @@ pub struct DefenseKnobs {
     pub direct_minor_weak_jump_overcall: bool,
     /// The point floor of both weak single jumps (`2M`, `(1♣) 2♦`)
     ///
-    /// **8 by default**, the shipped box.  A lower floor lets the six-card
-    /// hand that would otherwise pass jump instead; BBA jumps on six cards
-    /// and 5–7 HCP, where we pass (BBA anchor `bc64fc7a`, lead 6, −1,574
-    /// plain IMPs on 1,146 rows).  See `scripts/ab-weak-jump-floor.sh`.
+    /// **5 by default** (8 until 2026-11-30).  A lower floor lets the
+    /// six-card hand that would otherwise pass jump instead; BBA jumps on six
+    /// cards and 5–7 HCP (BBA anchor `bc64fc7a`, lead 6).  Floor 5 won plain
+    /// against floor 8 in all four cells, +0.0012 to +0.0030 IMPs/board; see
+    /// `scripts/ab-weak-jump-floor.sh`.
     pub weak_jump_overcall_points: u8,
     /// The seven-card double jump overcall (`(1♣) 3♦`, `(1♦) 3♥`)
     ///
-    /// **Off by default.**  On, an exactly seven-card suit with 5–10 HCP
-    /// jumps to the three level where the cheapest overcall is at the one
-    /// level, instead of overcalling at the one level (docs/defensive-overcalls.md
-    /// O6; BBA anchor `bc64fc7a`, lead 7).  See
-    /// `scripts/ab-double-jump-overcall.sh`.
+    /// **On by default** (since 2026-11-30).  An exactly seven-card suit
+    /// with 5–10 HCP jumps to the three level where the cheapest overcall is
+    /// at the one level, instead of overcalling at the one level
+    /// (docs/defensive-overcalls.md O6; BBA anchor `bc64fc7a`, lead 7).  It
+    /// won plain in all four cells, +0.0024 to +0.0052 IMPs/board; see
+    /// `scripts/ab-double-jump-overcall.sh`.  `false` restores the simple
+    /// overcall.
     pub double_jump_overcall: bool,
     /// Allow a good four-card natural overcall
     ///
@@ -3466,8 +3469,8 @@ impl Default for DefenseKnobs {
             overcall_discipline: true,
             direct_weak_jump_overcall: true,
             direct_minor_weak_jump_overcall: true,
-            weak_jump_overcall_points: 8,
-            double_jump_overcall: false,
+            weak_jump_overcall_points: 5,
+            double_jump_overcall: true,
             overcall_four_card: false,
             passed_hand_overcall: true,
             two_level_minor_overcall_tight: false,

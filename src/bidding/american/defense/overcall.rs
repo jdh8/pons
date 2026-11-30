@@ -236,8 +236,8 @@ pub fn defense_to_suit(their_opening: Bid, agreements: &Agreements) -> Rules {
                     .alert(WEAK_JUMP_OVERCALL);
             }
             // The seven-card double jump (`(1♣) 3♦`, `(1♦) 3♥`): a 3-level
-            // preempt where the cheapest overcall is at the one level.  Opt-in;
-            // without it a seven-card suit makes the simple overcall.
+            // preempt where the cheapest overcall is at the one level.  On by
+            // default; without it a seven-card suit makes the simple overcall.
             if agreements.defense.double_jump_overcall && level == 1 {
                 rules = rules
                     .rule(

@@ -13,7 +13,7 @@
 # floor: 1,146 rows, -1,574 / -390.  This is the band-edge sweep
 # docs/defensive-overcalls.md O6 owes (floor 8 -> 6), never run before.
 #
-#   base  the default, floor 8
+#   base  floor 8 (the default until 2026-11-30, now passed explicitly)
 #   p6    --ns-weak-jump-overcall-points 6
 #   p5    --ns-weak-jump-overcall-points 5
 #
@@ -53,7 +53,7 @@ SEED_BASE=$(seed_for)
 log "=== weak-jump-floor A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul"
+    arm base "$vul" --ns-weak-jump-overcall-points 8
     arm p6 "$vul" --ns-weak-jump-overcall-points 6
     arm p5 "$vul" --ns-weak-jump-overcall-points 5
     for on in p6 p5; do

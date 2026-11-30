@@ -289,7 +289,7 @@ fn direct_weak_jump_overcall_is_disjoint_and_reads_exactly() {
     let overcaller = read.announced(Relative::Partner);
     assert_eq!(overcaller.length(Suit::Hearts).min, 6);
     assert_eq!(overcaller.length(Suit::Hearts).max, 6);
-    assert!(overcaller.strength.points.min >= 8);
+    assert!(overcaller.strength.points.min >= on.defense.weak_jump_overcall_points);
     assert!(overcaller.strength.hcp.max <= 11);
 
     let (advance, advance_floored) = best_call_with(
@@ -305,10 +305,13 @@ fn direct_weak_jump_overcall_is_disjoint_and_reads_exactly() {
         advance_floored,
         "a natural preempt deliberately advances through the general floor"
     );
+    // Since the floor dropped to 5 points (2026-11-30) the jump reads 5–11,
+    // and the floor passes this 13-count with three trumps; it raised to
+    // `3♥` opposite the old 8–11 reading.  The A/B priced the change.
     assert_eq!(
         advance,
-        call(3, Strain::Hearts),
-        "the K = 8 floor settles this exact weak-jump continuation"
+        Call::Pass,
+        "the floor settles this exact weak-jump continuation"
     );
 }
 
@@ -319,7 +322,7 @@ fn direct_minor_weak_jump_is_exactly_one_club_two_diamonds() {
 
     let over_1c = [call(1, Strain::Clubs)];
     let weak_six = "T9.84.KQJ875.A97"; // 10 HCP, exactly six diamonds
-    let too_weak_six = "T9.84.JT9875.Q97"; // below the 8-point floor
+    let too_weak_six = "T9.84.JT9875.Q97"; // below the 5-point floor
     let five = "T9.842.KQJ87.A97";
     let strong_six = "T9.Q4.AQJ987.K87"; // exactly 12 HCP
     let seven = "T9.8.KQJ8754.A97";
@@ -372,7 +375,10 @@ fn direct_minor_weak_jump_is_exactly_one_club_two_diamonds() {
             let Call::Bid(bid) = rule.call() else {
                 panic!("a weak jump alert belongs on a bid")
             };
-            assert_eq!(bid.level.get(), 2, "O3 adds no three-level weak jump");
+            assert!(
+                bid.level.get() == 2 || (on.defense.double_jump_overcall && bid.level.get() == 3),
+                "O3 adds no three-level weak jump; only the O6 double jump does",
+            );
             assert!(
                 bid.strain != Strain::Diamonds || opening == Suit::Clubs,
                 "the weak 2D alert exists only over 1C",
@@ -391,7 +397,7 @@ fn direct_minor_weak_jump_is_exactly_one_club_two_diamonds() {
     let overcaller = read.announced(Relative::Partner);
     assert_eq!(overcaller.length(Suit::Diamonds).min, 6);
     assert_eq!(overcaller.length(Suit::Diamonds).max, 6);
-    assert!(overcaller.strength.points.min >= 8);
+    assert!(overcaller.strength.points.min >= on.defense.weak_jump_overcall_points);
     assert!(overcaller.strength.hcp.max <= 11);
 
     let (advance, floored) = best_call_with(
