@@ -43,7 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     cells.** Converting the double pays against BBA's light third-seat weak
     twos. Stays opt-in. `defense.advance_sohl_forced_third_seat` (default
     true) set false keeps that converting pass over a third-seat weak two
-    only; measurement queued 2026-11-30.
+    only. **Measured 2026-12-01 with the forced advance: a plain win in all
+    four cells vs BBA (+0.0010 to +0.0030 IMPs/board); PD −0.004 to −0.009,
+    recorded.** Still opt-in.
 - **Strawberry round 10: the strong opener sits on responder's double of
   their weak `2♥`/`2♠`, measurement queued (2026-12-01).** Round 7 had the
   17+ opener bid `3NT` over `1♣ (2M) X` on a stopper and up to three of

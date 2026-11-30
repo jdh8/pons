@@ -23,6 +23,22 @@
 # loss: the relay lands in partscores PD doubles, against a base that sits
 # in a doubled contract.
 #
+# MEASURED 2026-12-01 (pueue 69, sha 659c5a73; seed 1796052485980090212;
+# 1,638,400 bd/cell).  IMPs/board none / ns / ew / both:
+#
+#   gated vs base   plain +0.0030 / +0.0030 / +0.0016 / +0.0010  (win 4/4,
+#                   CI ±0.0006-0.0007, every lower bound above 0)
+#                   PD    -0.0050 / -0.0044 / -0.0083 / -0.0087  (loss 4/4)
+#                   fired 3607 / 3225 / 3469 / 3340 (0.20-0.22%)
+#
+# Isolation gate passed in every cell.  Split by the weak two's seat (rows,
+# plain / PD IMPs): first seat 1700-1921 rows, second 1525-1686, third and
+# fourth ZERO; the gate removes the whole third-seat slice, and no
+# fourth-seat weak two reached this position.  Plain is positive in both
+# seats in every cell.  PD loss as expected (the relay lands in partscores
+# PD doubles).  Verdict: plain WIN 4/4 vs BBA; the PD loss is recorded, not
+# a veto.  The default flip is jdh8's.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-advance-sohl-seat.sh RESULTS_DIR}
