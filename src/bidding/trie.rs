@@ -11,7 +11,6 @@ use contract_bridge::Hand;
 use contract_bridge::auction::Call;
 use core::fmt;
 use core::iter::FusedIterator;
-#[cfg(test)]
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -441,6 +440,52 @@ impl Trie {
         self.authoring
             .extend_graft(&src.authoring, dst_prefix, src_prefix);
         collisions
+    }
+
+    /// Move every point gate in the rule tables at `prefix` and below by
+    /// `dial` points ([`Rules::with_strength_dial`][super::rules::Rules::with_strength_dial])
+    ///
+    /// Covers each node's table and every one of its fallbacks.  Tables are
+    /// replaced, not mutated, so do this on a copy that owns the subtree
+    /// (then [`graft`][Self::graft] it); a table shared by several nodes stays
+    /// shared, and the row ledger follows the new tables.  Computed
+    /// classifiers are left as they are.
+    pub fn dial_subtree(&mut self, prefix: &[Call], dial: u8) {
+        let mut swaps = HashMap::new();
+        if let Some(node) = self.subtrie_mut(prefix) {
+            node.dial(dial, &mut swaps);
+        }
+        self.authoring.retarget(&swaps);
+    }
+
+    /// [`dial_subtree`][Self::dial_subtree] for the guarded fallbacks at
+    /// `prefix` that `keep` admits, and nothing else
+    ///
+    /// The companion of [`graft_fallbacks`][Self::graft_fallbacks]: dial the
+    /// sections it is about to move.
+    pub fn dial_fallbacks(
+        &mut self,
+        prefix: &[Call],
+        dial: u8,
+        keep: impl Fn(&dyn Guard, &Fallback) -> bool,
+    ) {
+        let mut swaps = HashMap::new();
+        if let Some(node) = self.subtrie_mut(prefix) {
+            for (guard, fallback) in &mut node.fallbacks {
+                if keep(guard.as_ref(), fallback) {
+                    dial_fallback(fallback, dial, &mut swaps);
+                }
+            }
+        }
+        self.authoring.retarget(&swaps);
+    }
+
+    fn subtrie_mut(&mut self, auction: &[Call]) -> Option<&mut TrieNode> {
+        let mut node = &mut self.root;
+        for &call in auction {
+            node = node.children.entry(call).as_mut()?;
+        }
+        Some(node)
     }
 
     /// Copy the guarded fallbacks at `src_prefix` in `src` that `keep` admits
@@ -1060,6 +1105,47 @@ impl<'trie, 'q> Iterator for CommonPrefixes<'trie, 'q> {
 }
 
 impl FusedIterator for CommonPrefixes<'_, '_> {}
+
+/// The dialled copy of `classifier` if it is a rule table, one per original
+fn dialled(
+    classifier: &Arc<dyn Classifier>,
+    dial: u8,
+    swaps: &mut HashMap<*const (), Arc<dyn Classifier>>,
+) -> Option<Arc<dyn Classifier>> {
+    let rules = classifier.as_rules()?;
+    let new = swaps
+        .entry(Arc::as_ptr(classifier).cast::<()>())
+        .or_insert_with(|| Arc::new(rules.clone().with_strength_dial(dial)));
+    Some(Arc::clone(new))
+}
+
+fn dial_fallback(
+    fallback: &mut Fallback,
+    dial: u8,
+    swaps: &mut HashMap<*const (), Arc<dyn Classifier>>,
+) {
+    if let Fallback::Classify(classifier) = fallback
+        && let Some(new) = dialled(classifier, dial, swaps)
+    {
+        *classifier = new;
+    }
+}
+
+impl TrieNode {
+    fn dial(&mut self, dial: u8, swaps: &mut HashMap<*const (), Arc<dyn Classifier>>) {
+        if let Some(classifier) = &mut self.classify
+            && let Some(new) = dialled(classifier, dial, swaps)
+        {
+            *classifier = new;
+        }
+        for (_, fallback) in &mut self.fallbacks {
+            dial_fallback(fallback, dial, swaps);
+        }
+        for child in self.children.values_mut() {
+            child.dial(dial, swaps);
+        }
+    }
+}
 
 #[cfg(test)]
 mod tests;

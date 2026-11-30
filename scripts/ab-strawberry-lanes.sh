@@ -114,6 +114,17 @@
 #       strawberry-weak-jump-drive \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-weak-jump-drive
 #
+# Round 8 (BEFORE_SHA fbb10dd9): the borrowed lane three points up.  The
+# house `1NT (2x)` tables are grafted with the strength dial at 3 (opener's
+# points measure three more, responder's three fewer), so the transfers ask
+# 12+, the weak outlets reach 11, and the natural floor is 8 HCP.  Round 7's
+# 17+ nodes are Strawberry's own and stay as they were.  Same surface as
+# round 6: read `bucket.node.*.txt` by overcall and by responder's call.
+#
+#   BEFORE_SHA=fbb10dd9 BOARDS=409600 scripts/queue-ab.sh \
+#       strawberry-weak-jump-shift \
+#       scripts/ab-strawberry-lanes.sh ab-results/strawberry-weak-jump-shift
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.

@@ -119,6 +119,10 @@ pub fn strawberry_book(agreements: &Agreements) -> System {
     book(agreements)
 }
 
+/// Points the borrowed `1NT (2♦♥♠)` lane is shifted by under `1♣ (2♦♥♠)`:
+/// the house figures it opposite 15–17, our balanced `1♣` is 11–14 (R41)
+const WEAK_JUMP_SHIFT: u8 = 3;
+
 fn book(agreements: &Agreements) -> System {
     let house = american::book(agreements);
     let mut constructive = Constructive::new();
@@ -188,17 +192,39 @@ fn book(agreements: &Agreements) -> System {
     // natural whatever they play over our `1NT`, so with a declared Multi
     // there its leg comes from a house book that reads `1NT (2♦)` as
     // diamonds.
-    // ponytail: every gate is figured opposite 15–17, three points above our
-    // `1♣`; Rubinsohl (the book's) or a shifted structure must beat this.
+    // Every gate there is figured opposite 15–17, three points above the
+    // balanced `1♣`, so the lane is grafted with the strength dial at
+    // `WEAK_JUMP_SHIFT`: opener's points measure three more, responder's three
+    // fewer (round 8).  Readings stay the authored ones.
     let natural = agreements.decision.their.two_diamonds_multi.then(|| {
         let mut natural = *agreements;
         natural.decision.their.two_diamonds_multi = false;
         american::book(&natural).competitive
     });
+    let mut dialled_house = house.competitive.clone();
+    let mut dialled_natural = natural;
     for overcall in [Strain::Diamonds, Strain::Hearts, Strain::Spades] {
-        let source = match &natural {
+        let jump = Call::Bid(Bid::new(2, overcall));
+        let source = match &mut dialled_natural {
             Some(natural) if overcall == Strain::Diamonds => natural,
-            _ => &house.competitive,
+            _ => &mut dialled_house,
+        };
+        for passes in 0..=3 {
+            let notrump: Vec<Call> = core::iter::repeat_n(Call::Pass, passes)
+                .chain([Call::Bid(Bid::new(1, Strain::Notrump))])
+                .collect();
+            let theirs: Vec<Call> = notrump.iter().copied().chain([jump]).collect();
+            source.dial_subtree(&theirs, WEAK_JUMP_SHIFT);
+            source.dial_fallbacks(&notrump, WEAK_JUMP_SHIFT, |guard, fallback| {
+                matches!(fallback, Fallback::Classify(_))
+                    && matches!(guard.plan(), GuardPlan::SuffixIs(suffix) if suffix.first() == Some(&jump))
+            });
+        }
+    }
+    for overcall in [Strain::Diamonds, Strain::Hearts, Strain::Spades] {
+        let source = match &dialled_natural {
+            Some(natural) if overcall == Strain::Diamonds => natural,
+            _ => &dialled_house,
         };
         let jump = Call::Bid(Bid::new(2, overcall));
         for passes in 0..=3 {

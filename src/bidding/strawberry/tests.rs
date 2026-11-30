@@ -654,13 +654,16 @@ fn the_house_book_keys_every_fallback_under_an_opening() {
 }
 
 /// Over their weak jump the house Transfer Lebensohl stands as over `1NT`,
-/// and their `2♦` is diamonds even when they play a Multi over our `1NT`.
+/// three points up: it bids as the house book does with the strength dial
+/// at 3.  Their `2♦` is diamonds even when they play a Multi over our `1NT`.
 #[test]
 fn transfer_lebensohl_over_their_weak_jump() {
     let mut multi = Agreements::default();
     multi.decision.their.two_diamonds_multi = true;
     let ours = strawberry_book(&multi).bind();
-    let house = american::book(&Agreements::default()).bind();
+    let mut dialled = Agreements::default();
+    dialled.decision.reading.strength_dial = WEAK_JUMP_SHIFT;
+    let house = american::book(&dialled).bind();
     let top = |partnership: &crate::bidding::Partnership, auction: &[Call], hand: &str| {
         let logits = partnership
             .classify(hand.parse().unwrap(), RelativeVulnerability::NONE, auction)
@@ -699,8 +702,8 @@ fn transfer_lebensohl_over_their_weak_jump() {
         }
     }
     let over = [bid(1, Suit::Clubs), bid(2, Suit::Hearts)];
-    assert_eq!(calls(&over, "KJ432.K2.Q32.432"), bid(3, Suit::Diamonds));
-    assert_eq!(calls(&over, "Q8432.32.K32.432"), bid(2, Suit::Spades));
+    assert_eq!(calls(&over, "KJ432.K2.K32.432"), bid(2, Suit::Spades));
+    assert_eq!(calls(&over, "KJ432.K2.KQ2.432"), bid(3, Suit::Diamonds));
 }
 
 /// Responder's weakest action over their weak jump is worth game opposite

@@ -33,6 +33,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     twos. Stays opt-in. `defense.advance_sohl_forced_third_seat` (default
     true) set false keeps that converting pass over a third-seat weak two
     only; measurement queued 2026-11-30.
+- **Strawberry round 8: the borrowed weak-jump lane three points up,
+  measurement queued (2026-11-30).** Round 6 grafted the house
+  `1NT (2♦♥♠)` Transfer Lebensohl under `1♣ (2♦♥♠)` with its gates figured
+  opposite 15–17. Now the graft is dialled by three points: opener's points
+  measure three more and responder's three fewer, so the transfers ask 12+
+  and the weak outlets reach 11. Readings are unchanged. New
+  `Rules::with_strength_dial` scopes the profile's strength dial to one
+  table, and `Trie::dial_subtree` / `Trie::dial_fallbacks` apply it to a
+  subtree before a graft. `american()` is untouched.
 - **Strawberry round 7: the strong opener drives to game over their weak
   jump, measurement queued (2026-11-30).** Over `1♣ (2♦♥♠)` any action of
   responder's is worth game opposite the 17+ leg, yet the borrowed lane let

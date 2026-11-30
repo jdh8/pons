@@ -7,8 +7,8 @@
 2026-11-30, both small wins; round 6 (the house Transfer Lebensohl over
 their weak jump) measured 2026-11-30, non-inferior / a win, the double
 carrying it and the `2NT` relay losing; round 7 (the strong opener's game
-drive over it) authored 2026-11-30, its measurement queued
-([§6](#6-measurement)).**
+drive over it) and round 8 (the same lane three points up) authored
+2026-11-30, their measurements queued ([§6](#6-measurement)).**
 `pons::strawberry()`, `strawberry_instinct()` and
 `strawberry_book()`, the seat names `strawberry` / `strawberry-instinct` /
 `strawberry-book` in `bba-gen`, `render-book --system strawberry`,
@@ -502,6 +502,22 @@ shift of the upper bands opposite the weak notrump.  The surface is small
 (a strong `1♣`, a weak jump and an acting responder): read it per fired
 board in the three overcall nodes, not as a headline.
 
+**Round 8, queued 2026-11-30** (same runner, `BEFORE_SHA` `fbb10dd9`,
+`ab-results/strawberry-weak-jump-shift/`, 409,600 boards per arm per cell).
+The first challenger to round 6's MVP ([R41](#74a-the-contested-1)): the
+same house tables, three points up.  The graft dials them
+(`Rules::with_strength_dial`, the deviation panel's antisymmetric dial
+scoped to one table): opener's points measure three more and responder's
+three fewer, which is the gap between the house's 15–17 and the balanced
+`1♣`.  So the transfers and the cue ask 12–13+, the weak outlets reach
+11, and the natural `2M` and the relay start at 8 and 9 HCP.  The
+readings stay the authored ones: the calls disclose the house ranges, so
+the floor behind a dialled call reads it three points light.  Round 7's
+17+ nodes are Strawberry's own and are not dialled.  Read as round 6:
+`bucket.node.*.txt` by overcall and by responder's call, the relay and
+the double first.  Rubinsohl, the book's structure, is still owed as a
+challenger.
+
 Checked before queueing round 3: `american` is byte-identical to `f61d3699`
 (`smoke-default --count 20000 --seed 1`, dev profile, both dumps
 `a7c90606…`); 3,000 self-play boards against the house system pass no
@@ -597,7 +613,7 @@ upgraded count (`constraint::points`).
 | R37 | fourth hand acts over a major transfer: no table | opener raises the major at the level left: game on 17 with four, a jump on 15–16, the cheapest bid on a minimum with four, or with three no higher than the two level; else passes to 16 | a support double; the uncontested table on their double | `raise_over` |
 | R38 | "Treat `1♣ (2♣+)` like `1NT (2♣+)`", and that page: a `2♣` naming no major is ignored | Stayman double (10+ points with a major, or 11+ HCP), `2♦!`/`2♥!` transfers from 6 points, `2NT` 11–12 and `3NT` 13–15 with clubs stopped: the notrump figures plus three, since `1♣` starts at 12 where `1NT` starts at 15. No minor-suit structure, Smolen or Texas | the house `1NT` structure with a `shift`, as S7 | `over_two_clubs` |
 | R39 | `1♣ (2♣) - -`: no table | opener reopens on 17+: a five-card major, `2NT` on 18–20 with clubs stopped, else double; the answer is the floor's | pass | `reopening` |
-| R41 | `1♣ (2♦♥♠)`: "treat like `1NT (2♦♥♠)`", Rubinsohl (transfers from `2NT!` with `3♦!`/`3♥!` invitational-plus, `3♣!` or the cue Stayman, the double optional) | the house Transfer Lebensohl under `1NT (2x)`, grafted as it stands (round 6, the MVP): the `2NT` relay, the cue Stayman, the three-level transfers, its gates opposite 15–17. `(2♦)` takes the natural-diamonds leg even when their `1NT (2♦)` is a declared Multi | Rubinsohl as the page; or the house structure with a `shift` of three points (as S7). Either must beat the MVP to replace it (jdh8, 2026-11-30) | the Lebensohl graft in `strawberry::book` |
+| R41 | `1♣ (2♦♥♠)`: "treat like `1NT (2♦♥♠)`", Rubinsohl (transfers from `2NT!` with `3♦!`/`3♥!` invitational-plus, `3♣!` or the cue Stayman, the double optional) | the house Transfer Lebensohl under `1NT (2x)`, grafted as it stands (round 6, the MVP): the `2NT` relay, the cue Stayman, the three-level transfers, its gates opposite 15–17. `(2♦)` takes the natural-diamonds leg even when their `1NT (2♦)` is a declared Multi | Rubinsohl as the page; or the house structure with a `shift` of three points (as S7), queued as round 8 (the graft dialled, `WEAK_JUMP_SHIFT`). Either must beat the MVP to replace it (jdh8, 2026-11-30) | the Lebensohl graft in `strawberry::book` |
 | R42 | `1♣ (2♦♥♠)`, opener's rebid on the strong leg: no table | round 7: 17+ points never passes below game. Over the natural `2M`: `4M` on three, `3NT` on a stopper, `4M` on two, else `3NT`. Over the `2NT` relay: `3M` on a five-card major (forcing; jdh8), `3NT` on a stopper, else the cue `3x!`; responder answers the cue `3NT` on a stopper, else `4M`/`5m` on five, and `3M` with `4M` on three, `3NT` on a stopper, `4M` on two. Over the double: `4M` on five with at most two of theirs, `3NT` on a stopper with at most three, else the borrowed answer. Responder corrects `3NT` to a six-card major | sit for penalty on every strong hand; a stopper ask instead of the doubleton raise; slam tries | `weak_jump_entries` |
 | R40 | `1♣ (X) - -`: no table (the page has `1♣ (X) XX -` only) | its `XX -` table for a weak responder: pass on 5+♣, `1NT` on a balanced 18+, a five-card major, then `1♦` on three, then the cheaper four-card major; the continuations are the floor's | pass with four good clubs; a redouble for rescue | `escape_over_double` |
 
