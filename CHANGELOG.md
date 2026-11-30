@@ -13,7 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (2026-11-29), measurements queued.** Defaults are byte-identical.
   - `defense.weak_jump_overcall_points` (default 8): the point floor of the
     weak single jumps. BBA jumps to `2M` on six cards and 5–7 HCP where we
-    pass (−1,574 plain IMPs on 1,146 rows); arms 6 and 5.
+    pass (−1,574 plain IMPs on 1,146 rows); arms 6 and 5. **Measured
+    2026-11-30: floor 5 wins plain in all four cells vs BBA (+0.0012 to
+    +0.0030 IMPs/board, PD no loss); floor 6 in three of four.** Default
+    stays 8 pending the flip.
   - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
     the three level where the cheapest overcall is at the one level
     (`(1♣) 3♥`), instead of overcalling `1♥`.

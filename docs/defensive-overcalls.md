@@ -427,6 +427,10 @@ gets a band-edge sweep (floor 8→6) as a follow-up, not a lead item.
 `defense.weak_jump_overcall_points` (arms 6 and 5) and the seven-card
 `defense.double_jump_overcall` (opt-in); the single-jump five-card band is
 not authored.
+**Floor sweep read 2026-11-30** (pueue 61, `scripts/ab-weak-jump-floor.sh`
+header): floor 5 wins plain in all four cells (+0.0012 to +0.0030
+IMPs/board, PD no loss), floor 6 in three of four; the default stays 8
+until jdh8 flips it.
 
 ## Measurement plan
 

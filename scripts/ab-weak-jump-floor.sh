@@ -25,6 +25,22 @@
 # (against BBA a PD loss is recorded, not a veto); delta = 0.002 IMPs/board.
 # DD is blind to obstruction, so a negative here is not a refutation.
 #
+# MEASURED 2026-11-30 (pueue 61, sha 0c2eb94d; seed 1795985151815169706;
+# 819,200 bd/cell).  IMPs/board none / ns / ew / both, 95% CI about ±0.001:
+#
+#   p5 vs base  plain +0.0016 / +0.0012 / +0.0030 / +0.0019  (win 4/4)
+#               PD    +0.0011 / +0.0001 / +0.0022 / +0.0007  (no loss)
+#               fired 3901 / 3807 / 3852 / 3735 (0.46-0.48%)
+#   p6 vs base  plain +0.0011 / +0.0008 / +0.0022 / +0.0012  (win 3/4, ns NI)
+#               PD    +0.0006 / -0.0001 / +0.0016 / +0.0002  (no loss)
+#               fired 2937 / 2896 / 2968 / 2850 (0.35-0.36%)
+#
+# Isolation gate passed in every pair.  The gain is the jump itself (`1♣ 2♠`
+# +1,886 plain over four cells, `1♣ 2♦` +1,463, `1♥ 2♠` +1,428); what gives
+# some back is advancer's raise level (`1♦ 2♥ - 3♥` where base bid `4♥`,
+# -314).  The sweep is monotone (5 > 6 > 8), so the floor's edge is not yet
+# found.  Default stays 8; the flip to 5 is jdh8's.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-weak-jump-floor.sh RESULTS_DIR}
