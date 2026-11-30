@@ -19,7 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     stays 8 pending the flip.
   - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
     the three level where the cheapest overcall is at the one level
-    (`(1♣) 3♥`), instead of overcalling `1♥`.
+    (`(1♣) 3♥`), instead of overcalling `1♥`. **Measured 2026-11-30: a
+    plain win in all four cells vs BBA (+0.0024 to +0.0052 IMPs/board);
+    PD −0.0020 when we are vulnerable, recorded.** Stays opt-in pending
+    the flip.
   - `defense.advance_sohl_forced`: advancing our takeout double of a weak
     two, only a trump stack passes. The Sohl table is borrowed from our
     `1NT (2x)` lane, whose weak catch-all `Pass` here converts partner's

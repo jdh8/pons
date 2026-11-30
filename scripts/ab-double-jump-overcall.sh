@@ -24,6 +24,21 @@
 # SD-PD read before such a loss is called, and ab-dump-sd has no flag for
 # this knob yet.
 #
+# MEASURED 2026-11-30 (pueue 62, sha 0c2eb94d; seed 1795996380017946755;
+# 819,200 bd/cell).  IMPs/board none / ns / ew / both, 95% CI about ±0.001:
+#
+#   dj vs base  plain +0.0046 / +0.0024 / +0.0052 / +0.0041  (win 4/4)
+#               PD    +0.0015 / -0.0020 / +0.0019 / -0.0008  (ns loss)
+#               fired 3014 / 2868 / 2969 / 2853 (0.35-0.37%)
+#
+# Isolation gate passed.  +1.2 to +1.4 IMPs/fired plain.  The gain is the
+# jump itself over every opening (`1♦ 3♥` +1,094 plain over four cells,
+# `1♣ 3♦` +1,085, `- 1♣ 3♦` +1,006); the worst slice is the third-seat `1♦`
+# overcalled `3♠` where base bid `1♠` (-80 plain / -328 PD).  The ns PD loss
+# (we are vulnerable, their doubles of the jump) is recorded, not a veto: the
+# opponent is BBA, whose real doubles are in plain.  Not a DD loss, so the
+# SD-PD read O6 owed is moot.  Stays opt-in; the flip is jdh8's.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-double-jump-overcall.sh RESULTS_DIR}

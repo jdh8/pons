@@ -430,7 +430,11 @@ not authored.
 **Floor sweep read 2026-11-30** (pueue 61, `scripts/ab-weak-jump-floor.sh`
 header): floor 5 wins plain in all four cells (+0.0012 to +0.0030
 IMPs/board, PD no loss), floor 6 in three of four; the default stays 8
-until jdh8 flips it.
+until jdh8 flips it. **The double jump read 2026-11-30** (pueue 62,
+`scripts/ab-double-jump-overcall.sh` header): a plain win in all four cells
+(+0.0024 to +0.0052 IMPs/board) with a PD loss when we are vulnerable
+(−0.0020, recorded against BBA); not a DD loss, so no SD-PD read is owed.
+Opt-in until jdh8 flips it.
 
 ## Measurement plan
 
