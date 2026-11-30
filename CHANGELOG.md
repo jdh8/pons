@@ -27,7 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     two, only a trump stack passes. The Sohl table is borrowed from our
     `1NT (2x)` lane, whose weak catch-all `Pass` here converts partner's
     double; the leftover hand relays `2NT` and bids a four-card unbid major
-    over `3♣`.
+    over `3♣`. **Measured 2026-11-30: a plain loss vs BBA when they are
+    vulnerable and we are not (−0.0049 IMPs/board), a PD loss in all four
+    cells.** Converting the double pays against BBA's light third-seat weak
+    twos. Stays opt-in.
 - **Strawberry round 7: the strong opener drives to game over their weak
   jump, measurement queued (2026-11-30).** Over `1♣ (2♦♥♠)` any action of
   responder's is worth game opposite the 17+ leg, yet the borrowed lane let

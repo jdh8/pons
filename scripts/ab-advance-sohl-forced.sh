@@ -25,6 +25,30 @@
 # of lead 8 is positive (the converted double scores under perfect
 # defense), so read the PD column beside plain.
 #
+# MEASURED 2026-11-30 (pueue 63, sha 0c2eb94d; seed 1796003024741343831;
+# 1,638,400 bd/cell).  IMPs/board none / ns / ew / both, 95% CI about ±0.001:
+#
+#   forced vs base  plain +0.0004 / +0.0052 / -0.0049 / +0.0024  (ew LOSS)
+#                   PD    -0.0131 / -0.0052 / -0.0209 / -0.0108  (loss 4/4)
+#                   fired 6899 / 4550 / 6688 / 4598 (0.28-0.42%)
+#
+# Every divergence is the `2NT` relay where base passed (the converted
+# double).  Split by the weak two's seat (plain / PD IMPs, rows):
+#
+#   first and second seat   plain positive in every cell, +0.0018 to +0.0038
+#                           IMPs/board; PD negative in every cell
+#   third seat              none -5,526 / -13,858 (3,247 rows)
+#                           ns   +2,435 /  -1,872 (1,232)
+#                           ew  -11,818 / -20,773 (3,168)
+#                           both +1,047 /  -4,082 (1,213)
+#
+# The loss is BBA's third-seat weak two when we are not vulnerable: BBA opens
+# it nearly three times as often there, and the light ones are the ones to
+# convert.  A PD loss this size is the forced relay landing in a partscore
+# that PD then doubles, against a base that already sits in a doubled
+# contract.  Verdict: LOSS, stays opt-in.  A seat gate (forced except over a
+# third-seat opening) is a proposal for jdh8, not authored.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-advance-sohl-forced.sh RESULTS_DIR}
