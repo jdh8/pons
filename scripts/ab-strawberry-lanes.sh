@@ -160,6 +160,15 @@
 #                           (loss / loss; PD win); fired 0.35% / 0.33%
 #   weak vs advanced        plain -0.0245 / -0.0369  PD -0.0471 / -0.0538
 #
+# MEASURED 2026-12-01 (pueue 74 strong, snapshot 00d82e6a; same seed):
+#
+#   strong vs before        plain -0.0020 / -0.0012  PD +0.0025 / +0.0043
+#                           (loss / inconclusive; PD win); fired 0.35% / 0.34%
+#   strong vs advanced      plain -0.0245 / -0.0365  PD -0.0467 / -0.0529
+#
+# Paired, strong - weak: +14 / +177 plain IMPs.  Both lose to round 6 on
+# the floor's pass after opener's completion (1♣ (2♠) 3♦! - 3♥).
+#
 # Round 10 (BEFORE_SHA 2f8b7fac): round 7's drive over the double, the sit.
 # Over `1♣ (2♥/2♠) X -` the 17+ opener sits on two or more of their major
 # and bids `3NT` only shorter (with a stopper); `(2♦)` is unchanged.  Round 7

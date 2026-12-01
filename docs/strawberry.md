@@ -622,26 +622,51 @@ of rounds 6, 8 and 9 takes the lane (jdh8, 2026-12-01).  Read each as
 round 6, by overcall and by responder's call, and compare the arms paired
 on the shared seed.
 
-**Read 2026-12-01, `weak`** (pueue task 73, snapshot `a325d797`, against
-`before` = round 6 `fbb10dd9`, seed 1796056224728854153 shared with the
-`strong` arm, 409,600 boards per arm per cell). IMPs a board, 95% CI in
-brackets:
+**Read 2026-12-01** (pueue tasks 73 (`weak`, snapshot `a325d797`) and 74
+(`strong`, snapshot `00d82e6a`), each against `before` = round 6
+`fbb10dd9`, shared seed 1796056224728854153, 409,600 boards per arm per
+cell; both share the same `before` binary on the same deals, so the arms
+pair directly). IMPs a board, 95% CI in brackets:
 
 | Pair | Fired | Plain none | Plain both | PD none | PD both |
 | --- | --- | --- | --- | --- | --- |
 | `weak` vs `before` | 0.35% / 0.33% | −0.0020 [±0.0012] | −0.0016 [±0.0015] | +0.0021 [±0.0013] | +0.0034 [±0.0016] |
+| `strong` vs `before` | 0.35% / 0.34% | −0.0020 [±0.0012] | −0.0012 [±0.0015] | +0.0025 [±0.0014] | +0.0043 [±0.0017] |
 | `weak` vs `advanced` | 17.8% / 17.9% | −0.0245 [±0.0072] | −0.0369 [±0.0091] | −0.0471 [±0.0081] | −0.0538 [±0.0105] |
+| `strong` vs `advanced` | 17.8% / 17.9% | −0.0245 [±0.0072] | −0.0365 [±0.0091] | −0.0467 [±0.0081] | −0.0529 [±0.0105] |
 
-- **A plain loss to round 6 in both cells, a PD win.** Against BBA the
-  real doubles are already in plain, so the PD win is recorded, not a
-  rescue.
-- **By overcall** (plain none / both): `(2♦)` −128 / −171, `(2♥)`
-  −338 / −313, `(2♠)` −354 / −187. PD is positive on every overcall.
-- **Largest single bucket:** opener's completion `1♣ (2♠) 3♦! - 3♥` (the
-  transfer to hearts), −336 plain on about 190 boards across both cells.
+- **Both arms lose plain to round 6 and win PD.** `weak` loses plain in
+  both cells; `strong` loses at none and is inconclusive at both. Against
+  BBA the real doubles are already in plain, so the PD win is recorded, not
+  a rescue; Rubinsohl as authored does not take the lane from round 6 (or
+  round 8, which tied round 6). Paired on the same deals, `strong` minus
+  `weak` is +14 / +177 plain IMPs and +149 / +362 PD: the weak six-card
+  transfers from 6 HCP cost a little, so keeping them to 11+ is the better
+  arm, still a loss.
+- **By overcall** (plain none / both): `weak` `(2♦)` −128 / −171, `(2♥)`
+  −338 / −313, `(2♠)` −354 / −187; `strong` `(2♦)` −124 / −140, `(2♥)`
+  −242 / −244, `(2♠)` −440 / −110. PD is positive on every overcall in both
+  arms.
+- **By responder's first call** (`strong` arm, plain none / both): the
+  transfer into spades `3♥` (over `(2♦)` and `(2♥)`) −93 / −191; `2NT`
+  −126 / −173; the double −174 / −10 plain (+717 / +1,050 PD); `3NT`
+  +48 / +73. Calls after the first (opener's completion onwards) are
+  −234 / −237 plain.
+- **Largest single bucket, traced:** opener's completion
+  `1♣ (2♠) 3♦! - 3♥` (the transfer to hearts) costs −336 (`weak`) / −381
+  (`strong`) plain on about 190 boards across both cells together. Traced
+  on the both-vul boards (`strong` arm): of 81 divergent boards, 29 play
+  `3♥` where round 6 bid `4♥` and 6 play `3♥` where it bid `3NT`. Example:
+  `- 1♣ (2♠) 3♦! - 3♥ - - -` on 13 HCP and four trumps opposite 11 HCP and
+  five hearts, where round 6 reached `4♥`. The mechanism: responder's call
+  after the completion is the floor's, which passes invitational values
+  opposite the completed transfer, and opener's completion has no
+  super-accept. That is an unauthored continuation rather than Rubinsohl's
+  structure itself: a re-measure would author responder's rebid after the
+  completion (invite / game) and opener's super-accept first.
 - **Where the system stands:** −0.025 / −0.037 plain behind `advanced` on
   this seed (other deals than round 8's). Full bucket lists:
-  `ab-results/strawberry-rubinsohl-weak/bucket.node.full.*.txt`.
+  `ab-results/strawberry-rubinsohl-{weak,strong}/bucket.node.full.*.txt`.
 
 Checked before queueing round 3: `american` is byte-identical to `f61d3699`
 (`smoke-default --count 20000 --seed 1`, dev profile, both dumps
