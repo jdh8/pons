@@ -622,6 +622,27 @@ of rounds 6, 8 and 9 takes the lane (jdh8, 2026-12-01).  Read each as
 round 6, by overcall and by responder's call, and compare the arms paired
 on the shared seed.
 
+**Read 2026-12-01, `weak`** (pueue task 73, snapshot `a325d797`, against
+`before` = round 6 `fbb10dd9`, seed 1796056224728854153 shared with the
+`strong` arm, 409,600 boards per arm per cell). IMPs a board, 95% CI in
+brackets:
+
+| Pair | Fired | Plain none | Plain both | PD none | PD both |
+| --- | --- | --- | --- | --- | --- |
+| `weak` vs `before` | 0.35% / 0.33% | −0.0020 [±0.0012] | −0.0016 [±0.0015] | +0.0021 [±0.0013] | +0.0034 [±0.0016] |
+| `weak` vs `advanced` | 17.8% / 17.9% | −0.0245 [±0.0072] | −0.0369 [±0.0091] | −0.0471 [±0.0081] | −0.0538 [±0.0105] |
+
+- **A plain loss to round 6 in both cells, a PD win.** Against BBA the
+  real doubles are already in plain, so the PD win is recorded, not a
+  rescue.
+- **By overcall** (plain none / both): `(2♦)` −128 / −171, `(2♥)`
+  −338 / −313, `(2♠)` −354 / −187. PD is positive on every overcall.
+- **Largest single bucket:** opener's completion `1♣ (2♠) 3♦! - 3♥` (the
+  transfer to hearts), −336 plain on about 190 boards across both cells.
+- **Where the system stands:** −0.025 / −0.037 plain behind `advanced` on
+  this seed (other deals than round 8's). Full bucket lists:
+  `ab-results/strawberry-rubinsohl-weak/bucket.node.full.*.txt`.
+
 Checked before queueing round 3: `american` is byte-identical to `f61d3699`
 (`smoke-default --count 20000 --seed 1`, dev profile, both dumps
 `a7c90606…`); 3,000 self-play boards against the house system pass no

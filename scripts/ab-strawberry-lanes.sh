@@ -153,6 +153,13 @@
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-rubinsohl-weak
 #   (and `strong` from a snapshot with `WEAK_TRANSFER_HCP = None`)
 #
+# MEASURED 2026-12-01 (pueue 73 weak, snapshot a325d797; seed
+# 1796056224728854153; 409,600 bd/cell).  IMPs/board none / both:
+#
+#   weak vs before          plain -0.0020 / -0.0016  PD +0.0021 / +0.0034
+#                           (loss / loss; PD win); fired 0.35% / 0.33%
+#   weak vs advanced        plain -0.0245 / -0.0369  PD -0.0471 / -0.0538
+#
 # Round 10 (BEFORE_SHA 2f8b7fac): round 7's drive over the double, the sit.
 # Over `1♣ (2♥/2♠) X -` the 17+ opener sits on two or more of their major
 # and bids `3NT` only shorter (with a stopper); `(2♦)` is unchanged.  Round 7

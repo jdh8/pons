@@ -51,15 +51,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   their suit; those boards lost about 3 IMPs each to the sit, at every
   honour count. Now two or more trumps sit, and `3NT` needs a singleton or
   void. `(2♦) X` is unchanged. `american()` is untouched.
-- **Strawberry round 9: Rubinsohl over their weak jump, measurement queued
-  (2026-12-01).** Over `1♣ (2♦♥♠)` responder now plays the book's
-  Rubinsohl instead of the borrowed house Transfer Lebensohl: `2NT!` and
-  the three-level transfers into the suit above, Stayman (`3♣!` over
-  `(2♦)`, `3♦!` over `(2♥)`, the cue over `(2♠)`), the club game force, and
-  opener's completion, with the 17+ opener driving to game. The minor
-  transfers (and hearts over `(2♠)`) are any strength: a six-card suit
-  from 6 HCP. Two arms are queued against round 6: these weak transfers,
-  and one keeping them to 11+.
+- **Strawberry round 9: Rubinsohl over their weak jump, measured vs BBA: a
+  plain loss to round 6 for the weak arm, PD a win (2026-12-01).** Over
+  `1♣ (2♦♥♠)` responder now plays the book's Rubinsohl instead of the
+  borrowed house Transfer Lebensohl: `2NT!` and the three-level transfers
+  into the suit above, Stayman (`3♣!` over `(2♦)`, `3♦!` over `(2♥)`, the
+  cue over `(2♠)`), the club game force, and opener's completion, with the
+  17+ opener driving to game. The minor transfers (and hearts over `(2♠)`)
+  are any strength: a six-card suit from 6 HCP. Against round 6
+  (`fbb10dd9`), on 0.35% / 0.33% of boards (none / both): −0.0020 /
+  −0.0016 IMPs a board plain, +0.0021 / +0.0034 PD. A second arm keeping
+  the transfers to 11+ was measured on the same seed.
 - **Strawberry round 8: the borrowed weak-jump lane three points up,
   measured vs BBA: plain non-inferior, PD a win (2026-12-01).** Round 6
   grafted the house `1NT (2♦♥♠)` Transfer Lebensohl under `1♣ (2♦♥♠)` with
