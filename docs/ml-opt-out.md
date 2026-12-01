@@ -141,11 +141,11 @@ from `diff.floor.*`. Ledger in §10.
 divergent board of the net-versus-ladder A/B, and
 `scripts/floor-divergence.py` buckets those records by first divergent call,
 phase, and lane. Its output is the worklist: the lanes where the net beats the
-ladder, ranked by IMPs. Owed as the first step of the campaign:
-
-1. Run this pipeline on the `bc64fc7a` dumps through the queue.
-2. Add `--jsonl` to the floor diff in `scripts/anchor.sh`, so every re-anchor
-   refreshes the list.
+ladder, ranked by IMPs. `scripts/floor-lanes.sh` runs both steps on an anchor
+snapshot and writes the worklist to `lanes.floor.txt` in that snapshot.
+`scripts/anchor.sh` calls `scripts/floor-lanes.sh`, so every re-anchor
+refreshes the file. The first worklist, from the `bc64fc7a` dumps, was queued
+on 2026-12-02.
 
 **Ship rules by kind of change.** The default system is still `american()`,
 so its ship rules remain in force. What changes is which arm a campaign change

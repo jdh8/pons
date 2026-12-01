@@ -126,12 +126,9 @@ target/release/examples/bba-decompose "$SNAP/american-none" "$SNAP/american-both
 # the headline difference of the two decomposes is the other metric, a
 # reference-relative gain over both tables (docs/measurement.md, "Direct A/B
 # vs reference-relative gain") — about twice it, and never summed with it.
-for vul in $VULS; do
-    log "diff american vs american-instinct ($vul, plain+pd)"
-    target/release/examples/ab-dump-diff "$SNAP/american-$vul" "$SNAP/$vul" \
-        --score both \
-        --out-plain "$SNAP/diff.floor.$vul.plain.txt" \
-        --out-pd "$SNAP/diff.floor.$vul.pd.txt" >>"$R/log" 2>&1
-done
+# floor-lanes.sh also ranks the lanes where the net beats the ladder
+# (lanes.floor.txt), the worklist of docs/ml-opt-out.md.
+log "diff american vs american-instinct ($VULS, plain+pd) + lanes"
+VULS="$VULS" scripts/floor-lanes.sh "$SNAP" "$((JOBS * PER_SHARD))" >>"$R/log" 2>&1
 
 log "=== anchor done: $SNAP/report.md + $SNAP/report-american.md"
