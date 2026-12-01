@@ -18,8 +18,8 @@
 #
 #   base   the default
 #   r5     --ns-weak-jump-overcall-points 4 --ns-weak-jump-overcall-read-points 5
-#   s7     --ns-weak-jump-seven-card (now hidden from the reading)
-#   r5s7   both
+#   s7     --ns-weak-jump-seven-card before the flip (now hidden from the reading)
+#   r5s7   both (since the flips, the default)
 #
 # Read s7 and r5 against base, r5s7 against r5 (does s7 stack?).  For s7,
 # split the jumper's new 2M (seven cards, 0-4 HCP) from the rest; the rest
@@ -62,12 +62,13 @@ R5='--ns-weak-jump-overcall-points 4 --ns-weak-jump-overcall-read-points 5'
 log "=== weak-jump-seven-hidden A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul"
+    # The defaults before b4756521 and the seven-card flip.
+    arm base "$vul" --ns-weak-jump-overcall-points 5 --ns-weak-jump-overcall-read-points 5 --no-ns-weak-jump-seven-card
     # shellcheck disable=SC2086
-    arm r5 "$vul" $R5
-    arm s7 "$vul" --ns-weak-jump-seven-card
+    arm r5 "$vul" $R5 --no-ns-weak-jump-seven-card
+    arm s7 "$vul" --ns-weak-jump-overcall-points 5 --ns-weak-jump-overcall-read-points 5
     # shellcheck disable=SC2086
-    arm r5s7 "$vul" $R5 --ns-weak-jump-seven-card
+    arm r5s7 "$vul" $R5
     for pair in "r5 base" "s7 base" "r5s7 r5"; do
         set -- $pair
         gatepair "$1" "$2" "$vul" theirs \

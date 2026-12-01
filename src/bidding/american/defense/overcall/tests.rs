@@ -841,9 +841,10 @@ fn weak_jump_read_floor_and_seven_card_arm() {
         .infer(RelativeVulnerability::NONE, &jump);
     assert!(partner.announced(Relative::Partner).strength.points.min >= 5);
 
-    // The seven-card arm: off, the light seven does not jump; on, it does
-    // and partner still reads the six-card jump.
+    // The seven-card arm: off, the light seven does not jump; on (the
+    // default), it does and partner still reads the six-card jump.
     let mut seven = Agreements::default();
+    seven.defense.weak_jump_seven_card = false;
     assert_ne!(
         best_call_with(&seven, &over_1d, seven_light).0,
         call(2, Strain::Hearts)

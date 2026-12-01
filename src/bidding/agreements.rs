@@ -2492,7 +2492,8 @@ pub struct DefenseKnobs {
     /// A seven-card suit below the double jump's HCP floor makes the weak
     /// single jump (`(1♦) 2♥` on seven hearts and 0–4 HCP)
     ///
-    /// **Off by default**: such a hand passes.  BBA jumps to `2M` there
+    /// **On by default** (since 2026-12-02; off, such a hand passes).  BBA
+    /// jumps to `2M` there
     /// (anchor `bc64fc7a` lead 6: seven cards on 0–4 HCP, 123 rows,
     /// −521 plain / −405 PD, about three times the six-card rows' cost a
     /// row).  The hand has fewer points than the floor, so it takes the
@@ -2500,7 +2501,8 @@ pub struct DefenseKnobs {
     /// ([`reads_as`](crate::bidding::constraint::reads_as)): read as itself
     /// (six or seven cards, no point floor) it measured a plain loss, as
     /// advancer stopped competing over the ordinary jump
-    /// (`scripts/ab-weak-jump-read-floor.sh`).
+    /// (`scripts/ab-weak-jump-read-floor.sh`); read as six it won plain in
+    /// all four cells vs BBA (`scripts/ab-weak-jump-seven-hidden.sh`).
     pub weak_jump_seven_card: bool,
     /// The seven-card double jump overcall (`(1♣) 3♦`, `(1♦) 3♥`)
     ///
@@ -3512,7 +3514,7 @@ impl Default for DefenseKnobs {
             direct_minor_weak_jump_overcall: true,
             weak_jump_overcall_points: 4,
             weak_jump_overcall_read_points: Some(5),
-            weak_jump_seven_card: false,
+            weak_jump_seven_card: true,
             double_jump_overcall: true,
             overcall_four_card: false,
             passed_hand_overcall: true,

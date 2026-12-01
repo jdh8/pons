@@ -37,8 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     2026-12-02: a plain win in all four cells** (+0.0005 to +0.0006
     IMPs/board, every cell CI-clear; PD +0.0003 to +0.0004, also a win),
     the same on top of floor 4 read as 5. A second seed of floor 4 read as
-    5 is non-inferior in all four cells. The seven-card jump stays opt-in
-    pending the default decision.
+    5 is non-inferior in all four cells. Default-on since 2026-12-02 (see
+    Changed).
   - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
     the three level where the cheapest overcall is at the one level
     (`(1♣) 3♥`), instead of overcalling `1♥`. **Measured 2026-11-30: a
@@ -387,6 +387,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the time of this decision, the net floor's paired worth is +0.389 plain /
   +0.466 PD IMPs/board (BBA anchor `bc64fc7a`). See
   [docs/ml-opt-out.md](docs/ml-opt-out.md) for the plan.
+- **A seven-card suit with 0–4 HCP now makes the weak single jump, and
+  partner reads it as the six-card jump (2026-12-02).**
+  `defense.weak_jump_seven_card` is on: `(1♦) 2♥` on seven hearts and 2
+  HCP, where it used to pass. Measured vs BBA: plain +0.0005 to +0.0006
+  IMPs/board in all four cells (CI-clear), PD +0.0003 to +0.0004, the same
+  on top of floor 4 read as 5. bba-gen's `--ns-weak-jump-seven-card`
+  becomes `--no-ns-weak-jump-seven-card`.
 - **Our weak jump overcall to `2M` now starts at 4 points, and partner
   still reads it as 5+ (2026-12-01).** `defense.weak_jump_overcall_points`
   is 4 and `defense.weak_jump_overcall_read_points` is `Some(5)`: the

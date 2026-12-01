@@ -228,35 +228,27 @@ pub fn defense_to_suit(their_opening: Bid, agreements: &Agreements) -> Rules {
                 // the alert must disclose.
                 let floor = agreements.defense.weak_jump_overcall_points;
                 let jump = len(suit, 6..=6) & points(floor..) & !hcp(12..);
-                rules = match agreements.defense.weak_jump_overcall_read_points {
-                    None => rules.rule(Bid::new(2, strain), 150, jump),
-                    Some(read) => rules.rule(
-                        Bid::new(2, strain),
-                        150,
-                        reads_as(jump, len(suit, 6..=6) & points(read..) & !hcp(12..)),
-                    ),
-                }
-                .alert(WEAK_JUMP_OVERCALL);
+                let read = agreements
+                    .defense
+                    .weak_jump_overcall_read_points
+                    .unwrap_or(floor);
+                let reading = len(suit, 6..=6) & points(read..) & !hcp(12..);
                 // Fewer points, one more card: the seven-card hand below the
                 // double jump's HCP floor.  It reads as the six-card jump:
                 // read as itself, it widened `2M` and advancer stopped
                 // competing over the ordinary jump (pueue 75, a plain loss).
-                if agreements.defense.weak_jump_seven_card {
-                    let read = agreements
-                        .defense
-                        .weak_jump_overcall_read_points
-                        .unwrap_or(floor);
-                    rules = rules
-                        .rule(
-                            Bid::new(2, strain),
-                            150,
-                            reads_as(
-                                len(suit, 7..=7) & !hcp(5..),
-                                len(suit, 6..=6) & points(read..) & !hcp(12..),
-                            ),
-                        )
-                        .alert(WEAK_JUMP_OVERCALL);
+                // One rule, not two at one weight (`weight_tie_report`).
+                let seven = len(suit, 7..=7) & !hcp(5..);
+                let bid = Bid::new(2, strain);
+                rules = match (
+                    agreements.defense.weak_jump_seven_card,
+                    agreements.defense.weak_jump_overcall_read_points,
+                ) {
+                    (false, None) => rules.rule(bid, 150, jump),
+                    (false, Some(_)) => rules.rule(bid, 150, reads_as(jump, reading)),
+                    (true, _) => rules.rule(bid, 150, reads_as(jump | seven, reading)),
                 }
+                .alert(WEAK_JUMP_OVERCALL);
             }
             // The seven-card double jump (`(1♣) 3♦`, `(1♦) 3♥`): a 3-level
             // preempt where the cheapest overcall is at the one level.  On by

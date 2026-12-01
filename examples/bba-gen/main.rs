@@ -2787,10 +2787,10 @@ struct Args {
     #[arg(long)]
     ns_weak_jump_overcall_read_points: Option<u8>,
 
-    /// Weak single jump on a seven-card suit below the double jump's HCP
-    /// floor (default off; see `defense.weak_jump_seven_card`).
+    /// Disable the weak single jump on a seven-card suit below the double
+    /// jump's HCP floor (default on; see `defense.weak_jump_seven_card`).
     #[arg(long, default_value_t = false)]
-    ns_weak_jump_seven_card: bool,
+    no_ns_weak_jump_seven_card: bool,
 
     /// Disable the seven-card double jump overcall (default on; see
     /// `defense.double_jump_overcall`).
@@ -3816,7 +3816,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if let Some(n) = args.ns_weak_jump_overcall_read_points {
         agreements.defense.weak_jump_overcall_read_points = Some(n);
     }
-    agreements.defense.weak_jump_seven_card = args.ns_weak_jump_seven_card;
+    agreements.defense.weak_jump_seven_card = !args.no_ns_weak_jump_seven_card;
     agreements.defense.double_jump_overcall = !args.no_ns_double_jump_overcall;
     agreements.defense.advance_sohl_forced = !args.no_ns_advance_sohl_forced;
     agreements.defense.xx_dont_runout = !args.no_ns_xx_dont_runout;

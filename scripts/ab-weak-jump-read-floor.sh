@@ -17,7 +17,8 @@
 #   base  the default (floor 5, read 5, no seven-card single jump)
 #   r5    floor 4, read as 5: --ns-weak-jump-overcall-points 4
 #         --ns-weak-jump-overcall-read-points 5
-#   s7    seven cards on 0-4 HCP jump to 2M: --ns-weak-jump-seven-card
+#   s7    seven cards on 0-4 HCP jump to 2M (before the flip,
+#         --ns-weak-jump-seven-card)
 #
 # Read each against base: fired per cell, then for r5 the jumper's slice vs
 # advancer's (the first divergent call: our 2-level bid vs an NS pass), and
@@ -60,9 +61,10 @@ SEED_BASE=$(seed_for)
 log "=== weak-jump-read-floor A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul"
-    arm r5 "$vul" --ns-weak-jump-overcall-points 4 --ns-weak-jump-overcall-read-points 5
-    arm s7 "$vul" --ns-weak-jump-seven-card
+    # The defaults before b4756521 and the seven-card flip.
+    arm base "$vul" --ns-weak-jump-overcall-points 5 --ns-weak-jump-overcall-read-points 5 --no-ns-weak-jump-seven-card
+    arm r5 "$vul" --ns-weak-jump-overcall-points 4 --ns-weak-jump-overcall-read-points 5 --no-ns-weak-jump-seven-card
+    arm s7 "$vul" --ns-weak-jump-overcall-points 5 --ns-weak-jump-overcall-read-points 5
     for a in r5 s7; do
         gatepair $a base "$vul" theirs \
             || log "isolation gate $a vs base ($vul) FAILED, scoring anyway"
