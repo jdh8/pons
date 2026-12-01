@@ -238,10 +238,23 @@ pub fn defense_to_suit(their_opening: Bid, agreements: &Agreements) -> Rules {
                 }
                 .alert(WEAK_JUMP_OVERCALL);
                 // Fewer points, one more card: the seven-card hand below the
-                // double jump's HCP floor.
+                // double jump's HCP floor.  It reads as the six-card jump:
+                // read as itself, it widened `2M` and advancer stopped
+                // competing over the ordinary jump (pueue 75, a plain loss).
                 if agreements.defense.weak_jump_seven_card {
+                    let read = agreements
+                        .defense
+                        .weak_jump_overcall_read_points
+                        .unwrap_or(floor);
                     rules = rules
-                        .rule(Bid::new(2, strain), 150, len(suit, 7..=7) & !hcp(5..))
+                        .rule(
+                            Bid::new(2, strain),
+                            150,
+                            reads_as(
+                                len(suit, 7..=7) & !hcp(5..),
+                                len(suit, 6..=6) & points(read..) & !hcp(12..),
+                            ),
+                        )
                         .alert(WEAK_JUMP_OVERCALL);
                 }
             }

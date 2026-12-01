@@ -2485,7 +2485,11 @@ pub struct DefenseKnobs {
     /// (anchor `bc64fc7a` lead 6: seven cards on 0–4 HCP, 123 rows,
     /// −521 plain / −405 PD, about three times the six-card rows' cost a
     /// row).  The hand has fewer points than the floor, so it takes the
-    /// extra card instead; the jump's reading widens to six or seven cards.
+    /// extra card instead.  Partner reads the six-card jump
+    /// ([`reads_as`](crate::bidding::constraint::reads_as)): read as itself
+    /// (six or seven cards, no point floor) it measured a plain loss, as
+    /// advancer stopped competing over the ordinary jump
+    /// (`scripts/ab-weak-jump-read-floor.sh`).
     pub weak_jump_seven_card: bool,
     /// The seven-card double jump overcall (`(1♣) 3♦`, `(1♦) 3♥`)
     ///

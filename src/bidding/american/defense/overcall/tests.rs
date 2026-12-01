@@ -840,7 +840,7 @@ fn weak_jump_read_floor_and_seven_card_arm() {
     assert!(partner.announced(Relative::Partner).strength.points.min >= 5);
 
     // The seven-card arm: off, the light seven does not jump; on, it does
-    // and the reading widens to seven hearts.
+    // and partner still reads the six-card jump.
     let mut seven = Agreements::default();
     assert_ne!(
         best_call_with(&seven, &over_1d, seven_light).0,
@@ -854,8 +854,7 @@ fn weak_jump_read_floor_and_seven_card_arm() {
     let read = crate::bidding::american::american(&seven)
         .bind()
         .infer(RelativeVulnerability::NONE, &jump);
-    assert_eq!(
-        read.announced(Relative::Partner).length(Suit::Hearts).max,
-        7
-    );
+    let announced = read.announced(Relative::Partner);
+    assert_eq!(announced.length(Suit::Hearts).max, 6);
+    assert!(announced.strength.points.min >= 5);
 }

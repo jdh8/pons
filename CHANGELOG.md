@@ -32,7 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     non-inferior); every board it moves is a new jump. **The seven-card
     jump loses plain** (−0.0003 to −0.0010 IMPs/board, two cells CI-clear):
     its own jumps win, but partner, reading the wider `2M`, stops competing
-    over the ordinary six-card jump.
+    over the ordinary six-card jump. Since then the seven-card jump reads as
+    the six-card one, so partner's reading is unchanged; re-measure queued.
   - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
     the three level where the cheapest overcall is at the one level
     (`(1♣) 3♥`), instead of overcalling `1♥`. **Measured 2026-11-30: a
