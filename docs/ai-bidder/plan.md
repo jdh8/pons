@@ -1,5 +1,9 @@
 # Phased plan
 
+> **Closed 2026-12-02.** Every milestone below not marked done is closed, not
+> pending ([../ml-opt-out.md](../ml-opt-out.md) §3). This plan remains as
+> history.
+
 Small, well-specified, individually measurable chunks; each milestone names a
 **deliverable**, a **measure**, and its **deps**. A map, not a green light —
 nothing starts until explicitly chosen.

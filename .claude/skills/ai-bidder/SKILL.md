@@ -11,6 +11,12 @@ description: >
 
 # AI instinct bidder — operating manual
 
+> **Frozen 2026-12-02.** The effort this skill advances is closed: no
+> retraining, no new nets, and no new milestones
+> ([docs/ml-opt-out.md](../../../docs/ml-opt-out.md)). Use this skill only to
+> read or explain the nets that still ship. If asked to advance the AI bidder,
+> say it is frozen and point to that document.
+
 The full design lives in [`docs/ai-bidder/`](../../../docs/ai-bidder/). Read
 `README.md` first (the dream, the decisions, the ML glossary), then the part
 relevant to the task. `plan.md` is the milestone map and the source of truth for

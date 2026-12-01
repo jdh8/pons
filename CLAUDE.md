@@ -24,12 +24,18 @@ plain DD (every vulnerability cell's 95% lower bound above −δ,
 δ = 0.002 IMPs/board; PD reported beside it). A CI that merely straddles 0 is
 not a proof.
 
+**No new ML (jdh8, 2026-12-02).** The shipped nets stay in place until the
+authored book and deterministic ladder match them; no net is retrained or
+added. Campaign work is judged on the ladder arm (`american_instinct()`).
+Plan, freeze list, and flip gate: [docs/ml-opt-out.md](docs/ml-opt-out.md).
+
 ## Read before working
 
 Paths are under `docs/` unless they start with `src/` or `.claude/`.
 
 | Task | Read first |
 | --- | --- |
+| Choosing bidding work; anything that would train, retrain or add a net | [ml-opt-out.md](docs/ml-opt-out.md): ML is frozen, the ladder arm is the target, the net is the oracle |
 | Any change to `src/bidding` | [bidding-architecture.md](docs/bidding-architecture.md); its last section indexes the narrower design docs |
 | Measuring or shipping a bidding change | [measurement.md](docs/measurement.md). **No bidding change ships without it.** |
 | Tuning a convention's range, or fixing which call leaks | [convention-tuning.md](docs/convention-tuning.md) |
@@ -43,7 +49,7 @@ Paths are under `docs/` unless they start with `src/` or `.claude/`.
 | `.bbsa` cards disclosing our system to BBA | [src/bidding/card.rs](src/bidding/card.rs): generated from the knob state; re-bless `cards/*.bbsa` with `cargo run --example bba-card` |
 | How BBA and BEN bid defensive auctions | [defensive-auctions-reference.md](docs/defensive-auctions-reference.md) |
 | **AI bidder and floor** | |
-| Neural/AI bidder work, **any retrain**, the accountants | `.claude/skills/ai-bidder` + [ai-bidder/](docs/ai-bidder/) (`README.md` then `plan.md`); the README's document map routes the rest |
+| Reading the shipped nets and the accountants (frozen 2026-12-02, no retrain: first row) | `.claude/skills/ai-bidder` + [ai-bidder/](docs/ai-bidder/) (`README.md` then `plan.md`); the README's document map routes the rest |
 | Reading a rule weight or `Logits` as a probability | [ai-bidder/logit-calibration.md](docs/ai-bidder/logit-calibration.md): a book weight is precedence, not odds |
 | **Readings** | |
 | A call reads as nothing, or an `Or` projects to `0..=37` | [ai-bidder/sampled-projection.md](docs/ai-bidder/sampled-projection.md): read a call off the bidder, not its rules |

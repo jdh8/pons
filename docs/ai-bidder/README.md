@@ -1,5 +1,10 @@
 # The AI instinct bidder
 
+> **Frozen 2026-12-02.** pons has opted out of ML
+> ([../ml-opt-out.md](../ml-opt-out.md)). The nets described here still ship
+> but will not be developed further: no retraining and no new milestones. This
+> directory records how they were built and how to read them; it is not a plan.
+
 > Originally (2026-06) a design effort; much of it has since shipped. The
 > crate's default floor **is** a learned net — the BBA-distilled configured
 > v6 net retrained on honest authored readings since 2026-08-18

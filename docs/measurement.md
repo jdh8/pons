@@ -1112,6 +1112,14 @@ These produced actual wrong conclusions; each has a memory/ledger trail.
   shipped in the same change (see
   [bidding-architecture.md](bidding-architecture.md)) — an unread artificial
   call is a floor disaster waiting for competition.
+- **Campaign changes are judged on the ladder arm** (2026-12-02,
+  [ml-opt-out.md](ml-opt-out.md) §4). For a ladder rule that the net arm never
+  runs, A/B with both arms on `--our-floor american-instinct` and confirm that
+  `american()` is byte-identical via a seeded `smoke-default` run. For a
+  contested or defensive book node, run one four-arm experiment on a single
+  seed: the `american()` pair decides the default under the rules above, and
+  the ladder pair decides campaign credit. A ladder win that loses on
+  `american()` ships opt-in with a row in the flip ledger.
 
 ## Harness inventory
 

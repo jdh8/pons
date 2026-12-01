@@ -24,6 +24,12 @@ the retractions, the 2026-07-07 pillar plan) is archived in
 closed floor forensic in
 [archive/bba-gap-floor-forensic.md](archive/bba-gap-floor-forensic.md).
 
+**Target arm since 2026-12-02.** With ML frozen
+([ml-opt-out.md](ml-opt-out.md)), the campaign works to improve the
+`american-instinct` arm. Progress is measured by the learned floor's paired
+worth (`diff.floor.*`, +0.389 plain / +0.466 PD at `bc64fc7a`), with a target
+of zero. The shipping arm remains the product and the guard.
+
 ## What the series established
 
 - **The gap is book-dominated and concentrated in defensive round-1** —

@@ -1,5 +1,12 @@
 # Next-step candidates, ranked by potential IMP gain
 
+**Direction change, 2026-12-02: ML is frozen** ([ml-opt-out.md](ml-opt-out.md)).
+The ranking below was produced for the shipping arm and is kept as written.
+Items waiting on a retrain (item 5, and every "re-open when a new net" clause
+under *Parked big ideas*) are closed as retrain work. The next ranking still
+needs to be built from the net-versus-ladder lane list in
+[ml-opt-out.md](ml-opt-out.md) §4.
+
 **Ranked 2026-09-26, item 2 re-read 2026-09-30, 2026-10-03, 2026-10-06,
 2026-10-10, 2026-10-16, 2026-10-23 and 2026-10-27** from the two current anchors — BBA shipping arm at
 `40847142` (2026-10-27, the first anchor read on the natural walk as the
@@ -353,6 +360,9 @@ plain wash vs BEN (Tier-F guard non-refute), so **`competitive_push_natural_only
 shipped default-on**. Tables in the doc section.
 
 ## 5. The retrain batch — deferred 2026-09-26
+
+**Closed 2026-12-02** with the ML freeze ([ml-opt-out.md](ml-opt-out.md) §3):
+no retrain is coming. The items below can return only as ladder or book work.
 
 **Not scheduled**: jdh8 declined retrain work for now; listed in
 [Owed / deferred](#owed--deferred).

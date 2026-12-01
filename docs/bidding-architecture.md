@@ -19,6 +19,9 @@ auction + hand
                        which reads both partnerships' convention cards)
 ```
 
+- **The learned floor is frozen and scheduled for removal** (2026-12-02,
+  [ml-opt-out.md](ml-opt-out.md)). It remains in use until the deterministic
+  ladder reaches non-inferiority; do not build on it.
 - **Books** (`book.rs`): `Constructive`, `Competitive`, `Defensive` tries per
   side, bundled into `System`; `Partnership` is one seat's runtime view
   (`classify_with_provenance`, `infer`). `Phase::of` is the single routing

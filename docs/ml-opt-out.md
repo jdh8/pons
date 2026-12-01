@@ -1,0 +1,283 @@
+# Opting out of ML: the deterministic campaign
+
+**Decision (jdh8, 2026-12-02).** pons stops developing learned bidders. The
+nets that ship today keep shipping while they earn IMPs; nothing new is
+trained, and work moves to the authored book and the deterministic ladder (the
+rule-based floor) until they match the nets. Then the default flips and the
+nets are deleted.
+
+This doc records the reasons, the freeze, the retarget, the flip gate, the
+deletion list, and the decisions still owed. Ship rules stay in
+[measurement.md](measurement.md); the anchor protocol stays in
+[bba-gap-campaign.md](bba-gap-campaign.md).
+
+## 1. Why
+
+jdh8's reasons:
+
+- **BBA is the existence proof.** It reaches its strength with no neural
+  network, and we still trail it.
+- **A bidding system is a deck, not a deck optimizer.** The process that finds
+  a good system can be as sophisticated as we like (search, censuses, a net
+  used as an oracle). The system it produces should be simple enough to have
+  been coded last century.
+- **A product is knobs times systems.** A bot people play with (FunBridge,
+  IntoBridge) lets them change dozens of agreements across several systems and
+  presets. A net fits one fixed, unintelligible system that nobody played
+  before. That is not what pons is building.
+
+The repo's own record agrees:
+
+- A reading knob is a bidding knob under a neural floor
+  ([reading-drift-handoff.md](reading-drift-handoff.md)): changing what a call
+  *means* shifts what the net bids, so every knob is entangled with the
+  weights.
+- Work lanes kept ending in "needs a matched retrain", and retrains have been
+  deferred since 2026-09-26 ([next-steps.md](next-steps.md), item 5).
+- The learned chooser does not port across books. BBA's book under our net
+  scores −0.634 / −0.729 plain IMPs/board against BBA (none / both), where
+  our own book scores −0.267 / −0.270
+  ([portable-judgement.md](portable-judgement.md) §2).
+
+One fact cuts the other way, and it sets the shape of this plan. The ladder as
+written is not more portable than the net, only weaker: it trails the net by
+0.32–0.40 IMPs/board under our book and 0.44–0.60 under BBA's
+([portable-judgement.md](portable-judgement.md) §2). Opting out is therefore an
+authoring campaign with a measured gap to close, not just a deletion.
+
+## 2. Where we stand
+
+BBA anchor at `bc64fc7a` (2026-11-29), 204,800 boards per vulnerability per
+arm, plain double-dummy / perfect-defense (PD) IMPs/board:
+
+| arm | plain | PD |
+| --- | --- | --- |
+| `american()`: the books over the net floor | −0.110 | +0.023 |
+| `american_instinct()`: the same books over the ladder | −0.869 | −0.892 |
+
+The net floor's **paired worth** (`diff.floor.*`, a direct A/B at one table,
+net minus ladder) is the number this campaign drives to zero:
+
+| cell | boards fired | IMPs/board | IMPs/fired |
+| --- | --- | --- | --- |
+| none, plain | 26.06% | +0.3491 ±0.0129 | +1.340 |
+| both, plain | 24.06% | +0.4298 ±0.0161 | +1.786 |
+| none, PD | 26.06% | +0.3899 ±0.0146 | +1.496 |
+| both, PD | 24.06% | +0.5413 ±0.0183 | +2.249 |
+
+Pooled: **+0.389 plain / +0.466 PD.** The difference between the two headline
+rows (0.76 plain) is a reference-relative gain across both tables, about twice
+the paired figure; never sum the two figures
+([measurement.md](measurement.md), "Direct A/B vs reference-relative gain").
+
+**Where the worth sits.** The anchor attributes each board's swing to the first
+call where we diverge from BBA. The same book bucket loses far more on the
+ladder arm:
+
+| bucket | ladder arm, plain (per divergent) | net arm, plain (per divergent) |
+| --- | --- | --- |
+| Defensive / book / round-1 | −62,891 (−1.29) | −5,133 (−0.11) |
+| Constructive / book / opening | −55,350 (−1.05) | −11,903 (−0.23) |
+| Competitive / book / round-1 | −33,126 (−2.23) | −7,337 (−0.53) |
+| Defensive / `floor#3` / round-2 | −20,761 (−2.41) | `floor` round-2: −1,381 (−0.09) |
+
+Both arms bid the same book node at the divergence, so the difference is what
+each floor bids *afterwards*. This is an interpretation, not yet a measurement:
+the net's worth comes from unauthored contested continuations. The lane ranking
+in §4 turns that interpretation into a list.
+
+**The ladder arm is not net-free.** There are two nets:
+
+1. The **policy net** (`neural.rs`, wrapped by `neural_floor.rs`): the floor
+   of the competitive and defensive books in `american()`. The paired-worth
+   table above prices this one.
+2. The **trick evaluator** (`evaluator.rs`, served through
+   `Context::trick_estimates`). Because `InstinctProfile::accountant_floor` is
+   on by default, it replaces the ladder's point arithmetic at the game and
+   slam gates with the evaluator's make probability (ten `points_or_net` /
+   `points_and_net` call sites in `instinct.rs` and the queen relay), so
+   `american_instinct()` runs this net too. The competitive accountant, a stage
+   of the policy net's wrapper, reads the same forward pass.
+
+§8 covers the second net. Until the evaluator is removed, "the ladder arm"
+means the ladder plus the evaluator.
+
+## 3. The freeze, effective 2026-12-02
+
+Frozen:
+
+- No retrain, relabel, feature bump, new net or new architecture. The weight
+  blobs in `src/bidding/weights/` stay byte-identical until they are deleted.
+- The unstarted and parked milestones of
+  [ai-bidder/plan.md](ai-bidder/plan.md) are closed, not owed: the LSTM floor
+  (`park/lstm-floor`), the second-system corpus, live search
+  (`park/m8-search`), the evaluator scale-up, and the remaining
+  logit-calibration steps.
+- The retrain batch ([next-steps.md](next-steps.md), item 5) is closed as a
+  retrain. Its members (the B2.5 axis mask, the phantom-suit input fix, the
+  `1♦` ♦3 atom, and the rail re-arbitration) re-enter only as ladder or book
+  work, and only if the lane ranking calls for them.
+- No new output-side rails on the policy net (`neural_floor.rs` stages), except
+  to repair a shipping regression; any rail lives only until the flip.
+  *Proposed default; decision 2 in §9.*
+
+Not frozen, because none of these are learned models: the constrained sampler,
+`Inferences`, double-dummy rollouts and `ev.rs`, the BBA book probes, the
+valuation censuses, and the fleet.
+
+Unchanged until the flip: `american()` ships the net floor, and the iron rule
+that learned floors wrap only the contested and defensive books stands.
+
+## 4. The retarget
+
+**Target arm.** `american_instinct()` (`--our-floor american-instinct`). The
+anchor's bucket history has tracked this arm since the series began on
+2026-07-06, so this campaign inherits that history directly.
+
+**Progress metric.** The net floor's paired worth, read at every re-anchor
+from `diff.floor.*`. Ledger in §10.
+
+**The net is the oracle.** `ab-dump-diff --jsonl` writes one record per
+divergent board of the net-versus-ladder A/B, and
+`scripts/floor-divergence.py` buckets those records by first divergent call,
+phase, and lane. Its output is the worklist: the lanes where the net beats the
+ladder, ranked by IMPs. Owed as the first step of the campaign:
+
+1. Run this pipeline on the `bc64fc7a` dumps through the queue.
+2. Add `--jsonl` to the floor diff in `scripts/anchor.sh`, so every re-anchor
+   refreshes the list.
+
+**Ship rules by kind of change.** The default system is still `american()`,
+so its ship rules remain in force. What changes is which arm a campaign change
+is judged on.
+
+| change | verdict | guard |
+| --- | --- | --- |
+| A ladder rule that the net arm never runs | A/B on the ladder arm, both arms `--our-floor american-instinct` | seeded `smoke-default` byte-identity of `american()` |
+| A contested or defensive book node (both arms run it) | one experiment, four arms, one seed: the ladder pair is the campaign verdict | the `american()` pair, under the existing ship rules, decides the default |
+| Anything else | as today, on `american()` | the next re-anchor's `diff.window.instinct.*` records what it did to the target arm |
+
+For the second row: a pass on both pairs ships default-on. A win on the ladder
+pair with a loss on the `american()` pair ships as an opt-in knob, default off,
+with a row in the flip ledger (§6); the flip turns it on. A non-win on the
+ladder pair follows the ordinary rules.
+
+## 5. Candidate lanes
+
+These lanes are unranked until the §4 worklist is generated; they are where the
+current evidence points.
+
+- **Continuations after our defensive round-1 action**: advances and the
+  overcaller's or doubler's rebid. The ladder arm's #1 bucket in every anchor.
+  [next-steps.md](next-steps.md) parks "improve the defensive bidding system"
+  because the net floor is at par with BBA there; that finding applies only to
+  the net arm, while on the ladder arm the lane remains open. Start from
+  [defensive-overcalls.md](defensive-overcalls.md) and
+  [takeout-double-layers.md](takeout-double-layers.md).
+- **`floor#3`, the opaque pass**, rounds 1 and 2 (−20,761 and −14,277 plain).
+  Closed on 2026-09-26 as a series of rails on the net
+  ([floor-rail-campaign.md](floor-rail-campaign.md)), with the residue left to
+  a retrain. On the ladder, it has never been addressed with authored rules.
+- **A bilans-style arithmetic floor.** BBA's off-book engine uses analytic
+  winner-and-loser arithmetic on reconstructed hands
+  ([ai-bidder/bba-floor.md](ai-bidder/bba-floor.md) §5–§6). Ours is a learned
+  net asked the same question. The one-way form,
+  `max(level, winning_tricks − 6)`, was never built. The same doc's §4 lists
+  three more techniques to adopt: suit-variable rule templates, parametric
+  decisions in place of enumerated ones, and letting the floor fire keycard and
+  control bids.
+- **Competitive / book / round-1** (−33,126 plain on the ladder arm versus
+  −7,337 on the net arm). Start from
+  [one-notrump-competitive.md](one-notrump-competitive.md) and
+  [competitive-book.md](competitive-book.md).
+
+## 6. The flip
+
+**Gate.** A fresh-seed A/B against BBA: `american_instinct()` with the flip
+ledger's knobs enabled, against `american()`. The ladder side must be
+non-inferior on plain DD (every vulnerability cell's 95% lower bound above −δ,
+where δ = 0.002 IMPs/board), with PD reported alongside. The anchor tracks
+progress toward the gate; it never ships the flip.
+
+jdh8 may flip earlier as a recorded trade-off. That is their call, and the
+ledger in §10 prices that trade-off.
+
+**BEN.** BEN is the north star, and as far as
+[ben-gap-campaign.md](ben-gap-campaign.md) records, its series has only ever
+run the shipping arm. Whether the gate also requires a BEN measurement is
+decision 1 in §9.
+
+**What flips.** `american()` and `strawberry()` use the ladder as their floor
+in every phase (matching today's `american_instinct()` and
+`strawberry_instinct()`). The `bba` chooser falls back to its ladder form.
+
+**Flip ledger.** Knobs that won on the ladder arm and lost on the net arm, to
+be turned on at the flip.
+
+| knob | ladder pair | `american()` pair | commit |
+| --- | --- | --- | --- |
+| *(none yet)* | | | |
+
+## 7. Deletion, after the flip
+
+Deletion is a KR2 change, so it ships on the usual proof: seeded byte-identity
+of the flipped default.
+
+- `src/bidding/neural.rs`, and `neural_floor.rs` after an inventory of its
+  stages. Each stage either becomes a ladder rule with its own A/B or is
+  deleted with the net.
+- The policy weight blobs in `src/bidding/weights/` (eight v6 relabel seeds,
+  `v6_their`, and `v8`), along with their fixtures and manifests.
+- The policy feature extractors in `features.rs` (the trick evaluator's
+  extractors stay until §8).
+- The factories that exist to select a net (`american_v6`, `american_v6_their`,
+  `american_v8`, `american_mean`, `american_floor`), their `--our-floor`
+  names, `PONS_FLOOR_WEIGHTS`, and the retrain scripts.
+- The `InstinctProfile` knobs that only gate a `neural_floor.rs` stage.
+- Docs and repo instructions: archive `docs/ai-bidder/`, except the BBA
+  reverse-engineering notes (`bba-*.md`), which remain reference material and
+  move up a level; remove the `ai-bidder` skill, the learned-floor iron rule in
+  `CLAUDE.md`, and §3 of this doc.
+- `web/` is a separate workspace that consumes knobs as setter and getter
+  pairs; run `cd web && cargo test` after each removal.
+
+## 8. The second net: the trick evaluator
+
+The trick evaluator sits in the constructive gates and in the ladder, so both
+arms run it and the flip does not remove it.
+
+- Measured worth of `accountant_floor` (default minus off) against BBA
+  (2026-10-18, 1,228,800 boards per arm per cell,
+  [ai-bidder/evaluator-net.md](ai-bidder/evaluator-net.md)): +0.0546 ±0.0024
+  plain / +0.0462 ±0.0026 PD at `ns`, and +0.0347 ±0.0018 / +0.0315 ±0.0019 at
+  `ew`. The competitive accountant added +0.0088 ±0.0023 / +0.0140 ±0.0029
+  plain (none / both) when it shipped.
+- The off state already exists: turning `accountant_floor` off recovers the
+  authored point arithmetic exactly.
+- The replacement is the arithmetic the censuses already price
+  ([binky-points.md](binky-points.md), the game and slam threshold docs), or
+  the bilans floor of §5. Each gate (or the batch as a whole) needs its own
+  non-inferiority A/B.
+
+When to remove the evaluator relative to the flip is decision 3 in §9. Its gap
+is an order of magnitude smaller than the policy net's, and it does not block
+the flip.
+
+## 9. Decisions owed to jdh8
+
+Each decision has a reversible proposed default; work proceeds on the default.
+
+1. **BEN in the flip gate.** Proposed: one paired Tier-F measurement, recorded
+   beside the BBA verdict, not a veto.
+2. **No new net-only rails.** Proposed: yes, as stated in §3.
+3. **Order of evaluator removal.** Proposed: after the flip.
+4. **`CLAUDE.md` still says "I am learning ML: teach ML concepts".** Proposed:
+   leave it until deletion; the nets still ship and still need to be read.
+5. **The `ai-bidder` skill.** Proposed: keep it as a frozen reference, with a
+   notice, until deletion.
+
+## 10. Ledger
+
+| date | sha | paired worth, plain / PD | note |
+| --- | --- | --- | --- |
+| 2026-11-29 | `bc64fc7a` | +0.389 / +0.466 | baseline at the decision |

@@ -374,6 +374,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Direction: learned bidders are frozen (2026-12-02).** No behaviour change:
+  `american()` still ships the net floor and every default is byte-identical.
+  No net will be retrained or added; work shifts to the authored book and the
+  deterministic ladder until `american_instinct()` is non-inferior to
+  `american()`, at which point the default flips and the nets are deleted. At
+  the time of this decision, the net floor's paired worth is +0.389 plain /
+  +0.466 PD IMPs/board (BBA anchor `bc64fc7a`). See
+  [docs/ml-opt-out.md](docs/ml-opt-out.md) for the plan.
 - **Our weak jump overcall to `2M` now starts at 4 points, and partner
   still reads it as 5+ (2026-12-01).** `defense.weak_jump_overcall_points`
   is 4 and `defense.weak_jump_overcall_read_points` is `Some(5)`: the
