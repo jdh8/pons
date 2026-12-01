@@ -540,6 +540,27 @@ the 17+ opener passes with two or more of their major, and bids `3NT` on
 a stopper only with a singleton or void; game in the other major on five
 and at most two trumps stays first.  `(2♦) X` keeps round 7's `3NT` (it
 gained there).  Read at `1♣ (2M) X -` in `bucket.node.*.txt`.
+
+**Read 2026-12-01** (pueue task 76, snapshot `e333a4a3`, seed
+1796118312632016540, 409,600 boards per arm per cell). IMPs a board, 95%
+CI in brackets:
+
+| Pair | Fired | Plain none | Plain both | PD none | PD both |
+| --- | --- | --- | --- | --- | --- |
+| `strawberry` vs `before` | 0.03% / 0.02% | +0.0002 [±0.0003] | +0.0003 [±0.0003] | +0.0005 [±0.0003] | +0.0005 [±0.0003] |
+| `strawberry` vs `advanced` | 17.8% / 17.9% | −0.0277 [±0.0071] | −0.0354 [±0.0091] | −0.0502 [±0.0081] | −0.0549 [±0.0105] |
+
+- **Non-inferior at none, a plain win at both; PD a win in both.** All
+  105 / 82 divergent boards are opener's call over `1♣ (2♥) X -` or
+  `1♣ (2♠) X -`, so the scope held. The sit against round 7's `3NT`:
+  over `(2♥)` +47 / +40 plain on 48 / 38 boards (+74 / +78 PD), over
+  `(2♠)` +53 / +93 on 52 / 40 (+102 / +140). The sit against a `3♣`
+  rebid, 5 / 4 boards, is flat (+1 / +2).
+- Smaller a board than round 7's loss suggested: there `3NT` cost
+  −2.2 / −3.9 a board (−144 / −212 on 66 / 54 boards); here the sit gains
+  +1.0 / +1.7 a board (+100 / +133 on 100 / 78). Different seeds, so not
+  paired.
+- **Where the system stands:** −0.028 / −0.035 plain behind `advanced`.
 - Full bucket list: `ab-results/strawberry-weak-jump-drive/bucket.node.full.*.txt`
   (the runner's `--top 60` cuts the winners).
 - **Where the system stands**: −0.026 / −0.036 plain behind `advanced`.

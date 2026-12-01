@@ -179,6 +179,16 @@
 #       strawberry-double-sit \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-double-sit
 #
+# MEASURED 2026-12-01 (pueue 76, snapshot e333a4a3; seed
+# 1796118312632016540; 409,600 bd/cell).  IMPs/board none / both:
+#
+#   strawberry vs before    plain +0.0002 / +0.0003  PD +0.0005 / +0.0005
+#                           (non-inferior / win; PD win); fired 0.03% / 0.02%
+#   strawberry vs advanced  plain -0.0277 / -0.0354  PD -0.0502 / -0.0549
+#
+# Every divergent board is opener's sit at 1♣ (2♥/2♠) X -: vs round 7's
+# 3NT +47 / +40 over (2♥), +53 / +93 over (2♠).
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.
