@@ -322,7 +322,7 @@ fn direct_minor_weak_jump_is_exactly_one_club_two_diamonds() {
 
     let over_1c = [call(1, Strain::Clubs)];
     let weak_six = "T9.84.KQJ875.A97"; // 10 HCP, exactly six diamonds
-    let too_weak_six = "T9.84.JT9875.Q97"; // below the 5-point floor
+    let too_weak_six = "T9.84.T98765.J97"; // below the 4-point floor
     let five = "T9.842.KQJ87.A97";
     let strong_six = "T9.Q4.AQJ987.K87"; // exactly 12 HCP
     let seven = "T9.8.KQJ8754.A97";
@@ -829,10 +829,12 @@ fn weak_jump_read_floor_and_seven_card_arm() {
         best_call_with(&bid_only, &over_1d, six_light).0,
         call(2, Strain::Hearts)
     );
+    let mut five = read;
+    five.defense.weak_jump_overcall_points = 5;
     assert_ne!(
-        best_call_with(&Agreements::default(), &over_1d, six_light).0,
+        best_call_with(&five, &over_1d, six_light).0,
         call(2, Strain::Hearts),
-        "below the default floor of 5"
+        "below floor 5"
     );
     let partner = crate::bidding::american::american(&read)
         .bind()

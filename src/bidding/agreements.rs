@@ -2461,21 +2461,24 @@ pub struct DefenseKnobs {
     pub direct_minor_weak_jump_overcall: bool,
     /// The point floor of both weak single jumps (`2M`, `(1♣) 2♦`)
     ///
-    /// **5 by default** (8 until 2026-11-30).  A lower floor lets the
-    /// six-card hand that would otherwise pass jump instead; BBA jumps on six
-    /// cards and 5–7 HCP (BBA anchor `bc64fc7a`, lead 6).  Floor 5 won plain
-    /// against floor 8 in all four cells, +0.0012 to +0.0030 IMPs/board; see
-    /// `scripts/ab-weak-jump-floor.sh`.
+    /// **4 by default** (8 until 2026-11-30, 5 until 2026-12-01).  A lower
+    /// floor lets the six-card hand that would otherwise pass jump instead;
+    /// BBA jumps on six cards and 5–7 HCP (BBA anchor `bc64fc7a`, lead 6).
+    /// Floor 5 won plain against floor 8 in all four cells, +0.0012 to
+    /// +0.0030 IMPs/board (`scripts/ab-weak-jump-floor.sh`); floor 4 wins
+    /// only with partner reading 5
+    /// ([`weak_jump_overcall_read_points`](Self::weak_jump_overcall_read_points)).
     pub weak_jump_overcall_points: u8,
     /// The point floor partner *reads* on the weak single jumps
     ///
-    /// **`None` by default**: the reading is the bidding floor,
-    /// [`weak_jump_overcall_points`](Self::weak_jump_overcall_points).
+    /// **`Some(5)` by default** (since 2026-12-01; `None` reads the
+    /// bidding floor, [`weak_jump_overcall_points`](Self::weak_jump_overcall_points)).
     /// `Some(n)` keeps the jump's trigger at that floor but declares and
     /// projects `points(n..)`, so advancer competes as over the `n` floor.
     /// Floor 4 washed against 5 because advancer, reading the lower floor,
-    /// stopped raising (`scripts/ab-weak-jump-floor4.sh`); this arm keeps
-    /// the new jumps and the old raises.  Knob-on, the reading is an
+    /// stopped raising (`scripts/ab-weak-jump-floor4.sh`); floor 4 read as 5
+    /// keeps the new jumps and the old raises and won plain against floor 5
+    /// (`scripts/ab-weak-jump-read-floor.sh`).  Knob-on, the reading is an
     /// approximation of the live gate ([`reads_as`](crate::bidding::constraint::reads_as)).
     pub weak_jump_overcall_read_points: Option<u8>,
     /// A seven-card suit below the double jump's HCP floor makes the weak
@@ -3499,8 +3502,8 @@ impl Default for DefenseKnobs {
             overcall_discipline: true,
             direct_weak_jump_overcall: true,
             direct_minor_weak_jump_overcall: true,
-            weak_jump_overcall_points: 5,
-            weak_jump_overcall_read_points: None,
+            weak_jump_overcall_points: 4,
+            weak_jump_overcall_read_points: Some(5),
             weak_jump_seven_card: false,
             double_jump_overcall: true,
             overcall_four_card: false,

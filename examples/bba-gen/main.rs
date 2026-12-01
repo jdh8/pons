@@ -2776,13 +2776,14 @@ struct Args {
     #[arg(long, default_value_t = 0)]
     ns_responsive_overcall_hcp: u8,
 
-    /// Point floor of the weak single-jump overcalls (default 5; see
+    /// Point floor of the weak single-jump overcalls (default 4; see
     /// `defense.weak_jump_overcall_points`).
-    #[arg(long, default_value_t = 5)]
+    #[arg(long, default_value_t = 4)]
     ns_weak_jump_overcall_points: u8,
 
-    /// Point floor partner reads on the weak single jumps (default: the
-    /// bidding floor; see `defense.weak_jump_overcall_read_points`).
+    /// Point floor partner reads on the weak single jumps (default 5; see
+    /// `defense.weak_jump_overcall_read_points`).  The old default is
+    /// `--ns-weak-jump-overcall-points 5 --ns-weak-jump-overcall-read-points 5`.
     #[arg(long)]
     ns_weak_jump_overcall_read_points: Option<u8>,
 
@@ -3812,7 +3813,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.defense.responsive_overcall_deny_three = args.ns_responsive_overcall_deny_three;
     agreements.defense.responsive_overcall_hcp_floor = args.ns_responsive_overcall_hcp;
     agreements.defense.weak_jump_overcall_points = args.ns_weak_jump_overcall_points;
-    agreements.defense.weak_jump_overcall_read_points = args.ns_weak_jump_overcall_read_points;
+    if let Some(n) = args.ns_weak_jump_overcall_read_points {
+        agreements.defense.weak_jump_overcall_read_points = Some(n);
+    }
     agreements.defense.weak_jump_seven_card = args.ns_weak_jump_seven_card;
     agreements.defense.double_jump_overcall = !args.no_ns_double_jump_overcall;
     agreements.defense.advance_sohl_forced = !args.no_ns_advance_sohl_forced;

@@ -366,6 +366,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Our weak jump overcall to `2M` now starts at 4 points, and partner
+  still reads it as 5+ (2026-12-01).** `defense.weak_jump_overcall_points`
+  is 4 and `defense.weak_jump_overcall_read_points` is `Some(5)`: the
+  light six-card hand jumps, and advancer competes as over the old floor.
+  Measured vs BBA against floor 5: plain +0.0002 to +0.0007 IMPs/board
+  (two cells CI-clear), PD non-inferior. In `bba-gen`, the read flag now
+  applies only when given; the old default is
+  `--ns-weak-jump-overcall-points 5 --ns-weak-jump-overcall-read-points 5`.
 - **Advancing our takeout double of a weak two no longer converts it on
   weakness (2026-12-01).** `defense.advance_sohl_forced` is on by default:
   only a trump stack (four of theirs, two top honors, 6+ HCP) passes; every
