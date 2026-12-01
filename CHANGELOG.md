@@ -56,8 +56,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     two only **measured 2026-12-01 a plain win in all four cells vs BBA
     (+0.0010 to +0.0030 IMPs/board); PD −0.004 to −0.009, recorded.** The
     gated form is the knob, default-on since 2026-12-01 (see Changed).
-- **Strawberry round 11: a sweep of responder's weak-outlet floors over
-  `1♣ (2♦♥♠)`, measurement queued (2026-12-01).** Rounds 8 (the borrowed
+- **Strawberry round 11: responder's weak outlets over `1♣ (2♦♥♠)` are
+  floored in points, 6 for the natural escape and 7 for the `2NT` relay
+  (2026-12-02).** Measured vs BBA, four arms against the house floors (5
+  and 6 HCP): all wash. Points 6 / 7 is the only arm positive on both
+  scores (plain +0.0002 / +0.0001 IMPs/board none / both, PD +0.0003 /
+  +0.0002); higher floors in HCP, or 7 / 8 in points, lean negative on
+  plain (−0.0001 to −0.0004). The points floor adds outlets on long-suit
+  hands below the HCP floor and drops few. Rounds 8 (the borrowed
   lane three points up) and 9 (Rubinsohl) are reverted and parked on
   `park/strawberry-rubinsohl`: the first tied round 6, the second lost to
   it. The natural two-level escape (5 HCP) and the `2NT` relay (6 HCP) get

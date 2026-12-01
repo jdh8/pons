@@ -706,6 +706,28 @@ two (7 / 8), each in HCP and in points (jdh8 left the gauge open).  One
 task, five arms on one seed: `base` and one snapshot per arm.  Read each arm
 against `base` in `bucket.node.ARM.VUL.txt`, by responder's first call.
 
+*Read 2026-12-02* (pueue 79, snapshot `70628cae`, seed
+1796154330902793103).  Every arm is a wash, non-inferior in both cells;
+IMPs/board none / both:
+
+| Arm | Floors (natural, relay) | Fired | Plain | PD |
+| --- | --- | --- | --- | --- |
+| h67 | 6, 7 HCP | 146 / 141 | −0.0002 / −0.0001 | +0.0001 / +0.0002 |
+| **p67** | **6, 7 points** | 80 / 74 | **+0.0002 / +0.0001** | **+0.0003 / +0.0002** |
+| h78 | 7, 8 HCP | 311 / 301 | −0.0004 / −0.0004 | +0.0003 / +0.0005 |
+| p78 | 7, 8 points | 197 / 181 | −0.0003 / −0.0004 | +0.0002 / +0.0002 |
+
+By responder's first call (plain / PD IMPs, none then both): the HCP arms
+and p78 only take outlets away.  A pass where `base` made the natural
+escape costs plain in every one (h67 −39 / −79, h78 −81 / −138, p78 −33 /
+−102), and a pass over the relay is plain-flat to negative but PD-positive
+(h78 −85 / −21 plain, +167 / +256 PD): the doubling artifact the PD column
+always shows when we stop bidding.  p67 moves both ways.  A points floor
+keeps the long-suit hands below 5 or 6 HCP, so it adds outlets where `base`
+passed: natural +31 / +14, relay +38 / +61 plain.  The hands it drops cost
+little (−8 / −21).  **p67 becomes `WEAK_OUTLETS` (jdh8, 2026-12-02)**, on
+a wash: the lane's floors in points, the gauge the book uses elsewhere.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The

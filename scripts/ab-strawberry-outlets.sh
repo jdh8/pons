@@ -30,6 +30,20 @@
 # 0.002 IMPs/board.  Strawberry is not the default, so nothing ships here:
 # the winning floors become the constant.
 #
+# MEASURED 2026-12-02 (pueue 79, snapshot 70628cae; seed
+# 1796154330902793103; 409,600 bd/cell).  IMPs/board none / both vs base,
+# every arm non-inferior:
+#
+#   h67  plain -0.0002 / -0.0001  PD +0.0001 / +0.0002  fired 146 / 141
+#   p67  plain +0.0002 / +0.0001  PD +0.0003 / +0.0002  fired  80 /  74
+#   h78  plain -0.0004 / -0.0004  PD +0.0003 / +0.0005  fired 311 / 301
+#   p78  plain -0.0003 / -0.0004  PD +0.0002 / +0.0002  fired 197 / 181
+#
+# A wash.  The HCP arms and p78 only pass where base bid; the lost natural
+# escapes cost plain in each.  p67 alone adds outlets (long suits below the
+# HCP floor): natural +31 / +14, relay +38 / +61 plain where base passed.
+# p67 became WEAK_OUTLETS (jdh8, 2026-12-02).
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}

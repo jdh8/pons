@@ -122,9 +122,11 @@ pub fn strawberry_book(agreements: &Agreements) -> System {
 /// Responder's weak-outlet floors under `1♣ (2♦♥♠)`: the natural two-level
 /// suit and the `2NT` relay, each `(hcp, points)` as
 /// `competition.natural_floor` and `competition.relay_floor`.  `None` grafts
-/// the house's own (5 and 6 HCP).  Round 11 sweeps them opposite the 17+
-/// opener, one snapshot per arm (`scripts/ab-strawberry-outlets.sh`).
-const WEAK_OUTLETS: Option<[(u8, u8); 2]> = None;
+/// the house's own (5 and 6 HCP).  Round 11 swept them opposite the 17+
+/// opener, one snapshot per arm (`scripts/ab-strawberry-outlets.sh`): 6 and
+/// 7 points, no HCP floor, the only arm positive on plain and PD (jdh8,
+/// 2026-12-02).
+const WEAK_OUTLETS: Option<[(u8, u8); 2]> = Some([(0, 6), (0, 7)]);
 
 fn book(agreements: &Agreements) -> System {
     let house = american::book(agreements);
