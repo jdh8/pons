@@ -560,6 +560,39 @@ the floor behind a dialled call reads it three points light.  Round 7's
 the double first.  Rubinsohl, the book's structure, is still owed as a
 challenger.
 
+**Read 2026-12-01** (pueue task 72, snapshot `4efd7dac` on `fbb10dd9`,
+seed 1796086467136472242 — a different seed from round 9's — 409,600
+boards per arm per cell). IMPs a board, 95% CI in brackets:
+
+| Pair | Fired | Plain none | Plain both | PD none | PD both |
+| --- | --- | --- | --- | --- | --- |
+| `strawberry` vs `before` | 0.43% / 0.41% | −0.0006 [±0.0012] | −0.0002 [±0.0015] | +0.0017 [±0.0013] | +0.0027 [±0.0016] |
+| `strawberry` vs `advanced` | 17.8% / 17.8% | −0.0281 [±0.0071] | −0.0407 [±0.0091] | −0.0552 [±0.0082] | −0.0603 [±0.0105] |
+
+- **Plain non-inferior in both cells, PD a win in both.** Plain lower
+  bounds are −0.0018 / −0.0017 (above −δ = −0.002); not a plain win, so
+  it ties round 6 (`fbb10dd9`) on the verdict scorer rather than beating
+  it. By overcall, plain none / both (PD none / both): `(2♦)` +87 / −77
+  (+356 / +404); `(2♥)` −48 / −24 (+273 / +274); `(2♠)` −305 / +30
+  (+60 / +433).
+- **Extra passes where round 6 acted** (924 / 879 boards): −134 / +258
+  plain, +443 / +1,015 PD. Every divergence is on responder's first call
+  over the overcall (the call the dial moves); the dial makes responder
+  pass more (the natural floor is 8 HCP), and PD likes it much more than
+  plain. Across both cells together, the extra passes cost −213 plain
+  over `(2♦)` and are +16 over `(2♠)`.
+- **The `2NT` relay is the loss** (364 / 349 boards): −183 / −253 plain,
+  −168 / −277 PD — across both cells together, −249 plain over `(2♥)`
+  and −168 over `(2♠)`. The dialled relay starts at 9 HCP, and the relay
+  answers' readings are not dialled.
+- **Other first-call movers:** double (143 / 131 boards) is −108 / −46
+  plain, +200 / +270 PD; natural `2♥`/`2♠` is +169 / +16 plain,
+  +243 / +174 PD.
+- **Where the system stands:** −0.028 / −0.041 plain behind `advanced`
+  on this seed. Full bucket lists:
+  `ab-results/strawberry-weak-jump-shift/bucket.node.full.*.txt` and
+  `bucket.lane.*.txt`.
+
 **Round 9, queued 2026-12-01** (same runner, `BEFORE_SHA` `fbb10dd9`, two
 challengers on one seed: `ab-results/strawberry-rubinsohl-weak/` and
 `ab-results/strawberry-rubinsohl-strong/`, 409,600 boards per arm per

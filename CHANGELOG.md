@@ -61,14 +61,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from 6 HCP. Two arms are queued against round 6: these weak transfers,
   and one keeping them to 11+.
 - **Strawberry round 8: the borrowed weak-jump lane three points up,
-  measurement queued (2026-11-30).** Round 6 grafted the house
-  `1NT (2♦♥♠)` Transfer Lebensohl under `1♣ (2♦♥♠)` with its gates figured
-  opposite 15–17. Now the graft is dialled by three points: opener's points
-  measure three more and responder's three fewer, so the transfers ask 12+
-  and the weak outlets reach 11. Readings are unchanged. New
-  `Rules::with_strength_dial` scopes the profile's strength dial to one
-  table, and `Trie::dial_subtree` / `Trie::dial_fallbacks` apply it to a
-  subtree before a graft. `american()` is untouched.
+  measured vs BBA: plain non-inferior, PD a win (2026-12-01).** Round 6
+  grafted the house `1NT (2♦♥♠)` Transfer Lebensohl under `1♣ (2♦♥♠)` with
+  its gates figured opposite 15–17. Now the graft is dialled by three
+  points: opener's points measure three more and responder's three fewer,
+  so the transfers ask 12+ and the weak outlets reach 11. Readings are
+  unchanged. Against `fbb10dd9` on 0.4% of boards (none / both), it scores
+  −0.0006 [±0.0012] / −0.0002 [±0.0015] IMPs a board plain and +0.0017
+  [±0.0013] / +0.0027 [±0.0016] PD, tying round 6 rather than beating it
+  on plain; the movement is in extra passes where round 6 acted and in the
+  dialled `2NT` relay. New `Rules::with_strength_dial` scopes the
+  profile's strength dial to one table, and `Trie::dial_subtree` /
+  `Trie::dial_fallbacks` apply it to a subtree before a graft.
+  `american()` is untouched.
 - **Strawberry round 7: the strong opener drives to game over their weak
   jump, measured vs BBA: non-inferior / a win (2026-12-01).** Over `1♣ (2♦♥♠)` any action of
   responder's is worth game opposite the 17+ leg, yet the borrowed lane let

@@ -134,6 +134,15 @@
 #       strawberry-weak-jump-shift \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-weak-jump-shift
 #
+# MEASURED 2026-12-01 (pueue 72, snapshot 4efd7dac on fbb10dd9; seed
+# 1796086467136472242; 409,600 bd/cell).  IMPs/board none / both:
+#
+#   strawberry vs before    plain -0.0006 / -0.0002  PD +0.0017 / +0.0027
+#                           (non-inferior / non-inferior; PD win); fired
+#                           0.43% / 0.41%; the 2NT relay -183 / -253 plain,
+#                           responder's extra passes -134 / +258
+#   strawberry vs advanced  plain -0.0281 / -0.0407  PD -0.0552 / -0.0603
+#
 # Round 9 (BEFORE_SHA fbb10dd9): Rubinsohl (R41, polish.club `1NT (2x)`) as
 # exact nodes over round 8's graft, two arms on one seed: `weak` (the any-
 # strength transfers on a six-card suit from 6 HCP) and `strong` (11+ only).
