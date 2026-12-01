@@ -22,12 +22,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     plain IMPs a cell), and partner, reading the lower floor, gives it back
     by passing where it raised. The default stays 5.
   - `defense.weak_jump_overcall_read_points` (default `None`, the bidding
-    floor) and `defense.weak_jump_seven_card` (default off), 2026-12-01,
-    measurement queued. The first keeps the jump at its bidding floor but
-    tells partner a higher one, so floor 4 can keep advancer's raises. The
-    second lets a seven-card suit on 0–4 HCP, below the double jump's floor,
-    make the single jump, as BBA does (lead 6: 123 rows, −521 plain).
-    Defaults are byte-identical by construction.
+    floor) and `defense.weak_jump_seven_card` (default off), 2026-12-01.
+    The first keeps the jump at its bidding floor but tells partner a higher
+    one, so floor 4 can keep advancer's raises. The second lets a seven-card
+    suit on 0–4 HCP, below the double jump's floor, make the single jump, as
+    BBA does (lead 6: 123 rows, −521 plain). Defaults are byte-identical by
+    construction. **Measured 2026-12-01 vs BBA: floor 4 read as 5 wins
+    plain** (+0.0002 to +0.0007 IMPs/board, two cells CI-clear, PD
+    non-inferior); every board it moves is a new jump. **The seven-card
+    jump loses plain** (−0.0003 to −0.0010 IMPs/board, two cells CI-clear):
+    its own jumps win, but partner, reading the wider `2M`, stops competing
+    over the ordinary six-card jump.
   - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
     the three level where the cheapest overcall is at the one level
     (`(1♣) 3♥`), instead of overcalling `1♥`. **Measured 2026-11-30: a

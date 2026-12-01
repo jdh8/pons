@@ -25,6 +25,29 @@
 # plain DD is the verdict, PD the guard (against BBA a PD loss is recorded,
 # not a veto); delta = 0.002 IMPs/board.  DD is blind to obstruction.
 #
+# MEASURED 2026-12-01 (pueue 75, worktree at 7938f724; seed
+# 1796108103210490710; 819,200 bd/cell; gate PASSED 8/8).  IMPs/board
+# none / ns / ew / both, vs base:
+#
+#   r5 plain  +0.0003 / +0.0002 / +0.0007 / +0.0005  (CI +-0.0003..0.0004)
+#      PD     +0.0000 / -0.0002 / +0.0004 / +0.0001  all non-inferior
+#      fired  0.05% in every cell
+#   s7 plain  -0.0010 / -0.0005 / -0.0008 / -0.0003  (CI +-0.0005..0.0006)
+#      PD     -0.0001 / +0.0006 / +0.0002 / +0.0008
+#      fired  0.14%..0.16%
+#
+# r5: a plain win (ew and both CI-clear, none and ns positive inside the
+# CI), PD non-inferior.
+# Every divergent board is the jumper's new jump (our 2M vs base's pass):
+# reading 5 removed floor 4's advancer slice entirely.
+#
+# s7: a plain loss (none and ew CI-clear).  The jumper's new seven-card 2M
+# wins +346 / +370 / +456 / +496 plain (~250 bd/cell; by HCP 0/1/2/3/4,
+# summed over cells: -65 / -45 / +371 / +581 / +826), but advancer,
+# reading 2M as 6-7 cards on 0+ HCP, stops competing where base raised
+# (the rest: first divergence an NS call after an unchanged six-card jump, ~950
+# bd/cell): -1125 / -746 / -1076 / -749.  Same mechanism as floor 4.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-weak-jump-read-floor.sh RESULTS_DIR}
