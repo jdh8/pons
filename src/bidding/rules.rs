@@ -343,9 +343,6 @@ pub struct Rules {
     /// Who chooses among the admitted calls, when not the weights
     /// ([`choose_by`][Self::choose_by])
     chooser: Option<Arc<dyn Classifier>>,
-    /// Points added to the profile's strength dial while this table
-    /// classifies ([`with_strength_dial`][Self::with_strength_dial])
-    strength_dial: u8,
 }
 
 impl Rules {
@@ -355,7 +352,6 @@ impl Rules {
         Self {
             rules: Vec::new(),
             chooser: None,
-            strength_dial: 0,
         }
     }
 
@@ -369,7 +365,6 @@ impl Rules {
         Self {
             rules: vec![rule],
             chooser: None,
-            strength_dial: 0,
         }
     }
 
@@ -588,40 +583,6 @@ impl Rules {
         self
     }
 
-    /// Classify this table with every point gate moved by `dial` points
-    ///
-    /// The deviation panel's antisymmetric dial
-    /// ([`ReadingProfile::strength_dial`][crate::bidding::inference::ReadingProfile::strength_dial]),
-    /// scoped to one table: our opener's points measure `dial` more and
-    /// responder's `dial` fewer.  This is how a structure figured opposite one
-    /// opening range is reused opposite a weaker one, e.g. the house
-    /// `1NT (2x)` lane under Strawberry's 11–14 `1♣ (2x)`.  Readings stay
-    /// undialled, as with the profile's dial: the calls disclose the
-    /// authored ranges.  0, the default, leaves the table as authored.
-    #[must_use]
-    pub const fn with_strength_dial(mut self, dial: u8) -> Self {
-        self.strength_dial = dial;
-        self
-    }
-
-    /// The points this table adds to the strength dial
-    #[must_use]
-    pub const fn strength_dial(&self) -> u8 {
-        self.strength_dial
-    }
-
-    /// `context` with this table's dial added, when it has one
-    fn dialled<'a>(&self, context: &Context<'a>) -> Option<Context<'a>> {
-        (self.strength_dial != 0).then(|| {
-            let mut profile = context.decision_profile();
-            profile.reading.strength_dial = profile
-                .reading
-                .strength_dial
-                .saturating_add(self.strength_dial);
-            context.clone().with_profile(profile)
-        })
-    }
-
     /// The classifier that chooses among the admitted calls, if any
     #[must_use]
     pub fn chooser(&self) -> Option<&dyn Classifier> {
@@ -742,8 +703,6 @@ impl Rules {
     /// you bid that" — and "why did you not" for absent calls.
     #[must_use]
     pub fn explain(&self, hand: Hand, context: &Context<'_>) -> Map<(usize, f32)> {
-        let dialled = self.dialled(context);
-        let context = dialled.as_ref().unwrap_or(context);
         let mut best = Map::new();
 
         for (index, rule) in self.rules.iter().enumerate() {
@@ -1527,8 +1486,6 @@ impl CompiledRules {
     #[must_use]
     pub(crate) fn classify(&self, authored: &Rules, hand: Hand, context: &Context<'_>) -> Logits {
         self.assert_compatible(authored);
-        let dialled = authored.dialled(context);
-        let context = dialled.as_ref().unwrap_or(context);
         let mut logits = Logits::new();
         let mut faces = FaceMemo::new();
         for plan in &self.rules {
@@ -1548,8 +1505,6 @@ impl CompiledRules {
         context: &Context<'_>,
     ) -> Map<(usize, f32)> {
         self.assert_compatible(authored);
-        let dialled = authored.dialled(context);
-        let context = dialled.as_ref().unwrap_or(context);
         let mut best = Map::new();
         let mut faces = FaceMemo::new();
         for plan in &self.rules {
@@ -1566,8 +1521,6 @@ impl CompiledRules {
 
 impl Classifier for Rules {
     fn classify(&self, hand: Hand, context: &Context<'_>) -> Logits {
-        let dialled = self.dialled(context);
-        let context = dialled.as_ref().unwrap_or(context);
         let mut logits = Logits::new();
 
         for rule in &self.rules {

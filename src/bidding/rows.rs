@@ -96,7 +96,7 @@ use super::trie::{Classifier, Trie};
 use contract_bridge::auction::{Auction, Call};
 use contract_bridge::{Bid, Level, Strain, Suit};
 use core::fmt;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -290,28 +290,6 @@ impl AuthoringLedger {
             declaration,
             pattern: Arc::new(pattern),
         });
-    }
-
-    /// Point every pattern whose target is a swapped classifier at its
-    /// replacement ([`Trie::dial_subtree`][super::Trie::dial_subtree]), so
-    /// the row metadata still matches the trie by pointer
-    pub(crate) fn retarget(&mut self, swaps: &HashMap<*const (), Arc<dyn Classifier>>) {
-        for slot in &mut self.patterns {
-            let swapped = match &slot.pattern.target {
-                PreservedTarget::Rules(old) => swaps
-                    .get(&Arc::as_ptr(old).cast::<()>())
-                    .map(|new| PreservedTarget::Rules(Arc::clone(new))),
-                PreservedTarget::Computed(old) => swaps
-                    .get(&Arc::as_ptr(old).cast::<()>())
-                    .map(|new| PreservedTarget::Computed(Arc::clone(new))),
-                PreservedTarget::Rebase(_) => None,
-            };
-            if let Some(target) = swapped {
-                let mut pattern = (*slot.pattern).clone();
-                pattern.target = target;
-                slot.pattern = Arc::new(pattern);
-            }
-        }
     }
 
     pub(crate) fn extend(&mut self, other: Self) {

@@ -31,11 +31,10 @@
 //! after the redouble (the forcing pass and the penalty doubles), the
 //! transfer preempts and the gambling `3♠!`/`3NT!`, opener's cue of their
 //! suit, the artificial `2♦!` over a notrump response, Landik over `(1NT)`,
-//! and every overcall above `2♠`.  Over their weak jump to `2♦`/`2♥`/`2♠`
-//! responder plays Rubinsohl ([`rubinsohl_entries`]) with opener's answers
-//! and the strong opener's game drive; `strawberry::book` grafts the house
-//! Transfer Lebensohl from `1NT (2x)` beneath, and its tables answer the
-//! double and the natural `2M` for an opener short of 17.  An ask whose answers are not authored is
+//! and every overcall above `2♠`.  Their weak jump to `2♦`/`2♥`/`2♠` is not
+//! authored here: `strawberry::book` grafts the house Transfer Lebensohl
+//! from `1NT (2x)`, and only the strong opener's game drive over it is
+//! this module's.  An ask whose answers are not authored is
 //! withheld, as in the uncontested chapter.
 
 use super::one_club::{
@@ -950,8 +949,8 @@ fn reopening() -> Rules {
         .rule(Call::Pass, 0, hcp(0..))
 }
 
-/// Opener's cue of their weak jump over a transfer it would otherwise
-/// complete: the strong leg with no stopper
+/// Opener's cue of their weak jump after the `2NT` relay: the strong leg
+/// with no stopper and no five-card major
 const DRIVE_CUE: Alert = Alert("strawberry:drive-cue");
 
 /// Opener's strong leg, which every action of responder's over their weak
@@ -975,6 +974,21 @@ fn drive_over_escape(major: Suit, their: Suit) -> Rules {
         .rule(bid(3, NOTRUMP), 100, strong())
 }
 
+/// A strong opener breaks the `2NT` relay: a five-card major, `3NT` on a
+/// stopper, else the cue (the forced `3♣` could be passed)
+fn break_relay(their: Suit) -> Rules {
+    let mut rules = Rules::new();
+    for (major, weight) in [(Suit::Spades, 132), (Suit::Hearts, 130)] {
+        if major != their {
+            rules = rules.rule(bid(3, major), weight, strong() & len(major, 5..));
+        }
+    }
+    rules
+        .rule(bid(3, NOTRUMP), 120, strong() & stopper_in(their))
+        .rule(bid(3, their), 100, strong())
+        .alert(DRIVE_CUE)
+}
+
 /// Responder over opener's `3NT`: a six-card major plays there
 fn correct(their: Suit) -> Rules {
     let mut rules = Rules::new();
@@ -984,6 +998,16 @@ fn correct(their: Suit) -> Rules {
         }
     }
     rules.rule(Call::Pass, 0, hcp(0..))
+}
+
+/// Responder over opener's forcing `3M` break
+// ponytail: no four-level suit of responder's own; `3NT` is the catch-all.
+fn over_major_break(major: Suit, their: Suit) -> Rules {
+    Rules::new()
+        .rule(bid(4, major), 130, len(major, 3..))
+        .rule(bid(3, NOTRUMP), 120, stopper_in(their))
+        .rule(bid(4, major), 110, len(major, 2..))
+        .rule(bid(3, NOTRUMP), 0, hcp(0..))
 }
 
 /// Responder over the cue: `3NT` on a stopper, else game in the long suit
@@ -1032,16 +1056,15 @@ fn drive_over_double(their: Suit) -> Rules {
     )
 }
 
-/// Their weak jump to `2♦`/`2♥`/`2♠`: the strong opener's game drive over
-/// responder's natural `2M` and double, laid over the borrowed house
-/// Transfer Lebensohl (`strawberry::book` grafts it)
+/// Their weak jump to `2♦`/`2♥`/`2♠`: the strong opener's game drive, laid
+/// over the borrowed house Transfer Lebensohl (`strawberry::book` grafts it)
 ///
 /// Responder's weakest action is worth game opposite 17, so the strong leg
 /// never passes below game.  Exact nodes, which resolve before the grafted
-/// sections; an opener short of 17 falls through to those.  The rest of
-/// responder's calls are Rubinsohl's ([`rubinsohl_entries`]).
-// ponytail: every seat after an opponent acts over the drive (bar their
-// double of the cue) is the floor's.
+/// sections; an opener short of 17 falls through to those.
+// ponytail: the minor transfers' completion and every seat after an
+// opponent acts over the drive (bar their double of the cue) are the
+// floor's.
 fn weak_jump_entries(their: Suit) -> Vec<Entry> {
     let key = format!("P* 1♣ (2{})", Strain::from(their));
     let notrump = bid(3, NOTRUMP);
@@ -1065,6 +1088,33 @@ fn weak_jump_entries(their: Suit) -> Vec<Entry> {
         );
     }
 
+    // The relay.
+    let relay = format!("{key} 2NT -");
+    entries.extend(node(&relay, break_relay(their)));
+    entries.extend(node(&format!("{relay} {notrump} -"), correct(their)));
+    let cue = format!("{relay} {}", bid(3, their));
+    for doubled in ["-", "(X)"] {
+        entries.extend(node(&format!("{cue} {doubled}"), over_drive_cue(their)));
+    }
+    settle(&mut entries, format!("{cue} - {notrump}"));
+    for minor in [Suit::Clubs, Suit::Diamonds] {
+        if minor != their {
+            settle(&mut entries, format!("{cue} - {}", bid(5, minor)));
+        }
+    }
+    for major in MAJORS {
+        if major == their {
+            continue;
+        }
+        let game = bid(4, major);
+        let broken = format!("{relay} {} -", bid(3, major));
+        entries.extend(node(&broken, over_major_break(major, their)));
+        settle(&mut entries, format!("{broken} {game}"));
+        settle(&mut entries, format!("{broken} {notrump}"));
+        settle(&mut entries, format!("{relay} {notrump} - {game}"));
+        settle(&mut entries, format!("{cue} - {game}"));
+    }
+
     // The double.
     let doubled = format!("{key} X -");
     entries.extend(node(&doubled, drive_over_double(their)));
@@ -1074,279 +1124,6 @@ fn weak_jump_entries(their: Suit) -> Vec<Entry> {
             settle(&mut entries, format!("{doubled} {}", bid(4, major)));
         }
     }
-    entries
-}
-
-/// Rubinsohl's weak arm: the HCP from which a six-card suit transfers at
-/// any strength (`2NT!`/`3♣!` to the minors, `3♦!` to hearts over `(2♠)`);
-/// `None` keeps those transfers to the invitational hand
-const WEAK_TRANSFER_HCP: Option<u8> = Some(6);
-
-/// A Rubinsohl transfer, to the suit above the call
-const RUBINSOHL: Alert = Alert("strawberry:rubinsohl-transfer");
-/// Rubinsohl's Stayman: `3♣!` over `(2♦)`, `3♦!` over `(2♥)`, the cue over
-/// `(2♠)`; a game force with four cards in an unbid major
-const RUBINSOHL_STAYMAN: Alert = Alert("strawberry:rubinsohl-stayman");
-/// The top transfer, `3♠!` over `(2♦)`/`(2♥)` and `3♥!` over `(2♠)`: a game
-/// force in clubs, to `3NT` with a stopper or `4♣` without
-const CLUB_FORCE: Alert = Alert("strawberry:rubinsohl-club-force");
-
-/// Responder's calls over `1♣ (2x)` in Rubinsohl
-/// (<https://polish.club/1NT/Competition.html>, which `1C/Competition.md`
-/// borrows: "treat `1♣ (2♣+)` like `1NT (2♣+)`")
-///
-/// `(their, call, target)` for each transfer; `None` for the target of the
-/// top call, the club game force.  The transfers to a major from `(2♦)` and to
-/// spades from `(2♥)` are invitational and up, the others any strength
-/// ([`WEAK_TRANSFER_HCP`]).
-fn rubinsohl_calls(their: Suit) -> (Vec<(Bid, Suit, bool)>, Bid, Bid) {
-    use Suit::{Clubs, Diamonds, Hearts, Spades};
-    let two_nt = bid(2, NOTRUMP);
-    match their {
-        // (transfer, target, any strength), Stayman, club force
-        Diamonds => (
-            vec![
-                (two_nt, Clubs, true),
-                (bid(3, Diamonds), Hearts, false),
-                (bid(3, Hearts), Spades, false),
-            ],
-            bid(3, Clubs),
-            bid(3, Spades),
-        ),
-        Hearts => (
-            vec![
-                (two_nt, Clubs, true),
-                (bid(3, Clubs), Diamonds, true),
-                (bid(3, Hearts), Spades, false),
-            ],
-            bid(3, Diamonds),
-            bid(3, Spades),
-        ),
-        _ => (
-            vec![
-                (two_nt, Clubs, true),
-                (bid(3, Clubs), Diamonds, true),
-                (bid(3, Diamonds), Hearts, true),
-            ],
-            bid(3, Spades),
-            bid(3, Hearts),
-        ),
-    }
-}
-
-/// Responder over `1♣ (2x)`: the double (optional, as the borrowed one), a
-/// natural `2M` to 10, Rubinsohl's transfers and Stayman, `3NT` to play
-fn rubinsohl_responder(their: Suit) -> Rules {
-    let (transfers, stayman, club_force) = rubinsohl_calls(their);
-    let mut rules = Rules::new();
-    for (call, target, any) in transfers {
-        let weight = if MAJORS.contains(&target) { 180 } else { 145 };
-        rules = rules
-            .rule(call, weight, len(target, 5..) & points(11..))
-            .alert(RUBINSOHL);
-        if let (true, Some(floor)) = (any, WEAK_TRANSFER_HCP) {
-            rules = rules
-                .rule(call, 135, len(target, 6..) & hcp(floor..))
-                .alert(RUBINSOHL);
-        }
-    }
-    let four = |major: Suit| len(major, 4..);
-    rules = match their {
-        Suit::Diamonds => rules.rule(stayman, 170, or(MAJORS, 4..) & points(13..)),
-        Suit::Hearts => rules.rule(stayman, 170, four(Suit::Spades) & points(13..)),
-        _ => rules.rule(stayman, 170, four(Suit::Hearts) & points(13..)),
-    }
-    .alert(RUBINSOHL_STAYMAN);
-    rules = rules
-        .rule(club_force, 145, len(Suit::Clubs, 6..) & points(13..))
-        .alert(CLUB_FORCE)
-        .rule(bid(3, NOTRUMP), 150, points(13..) & stopper_in(their))
-        .rule(Call::Double, 155, len(their, 2..=3) & hcp(8..));
-    for major in MAJORS {
-        if (major as u8) > (their as u8) {
-            rules = rules.rule(
-                bid(2, major),
-                140,
-                len(major, 5..) & points(..=10) & hcp(5..),
-            );
-        }
-    }
-    rules.rule(Call::Pass, 0, hcp(0..))
-}
-
-/// Opener over a Rubinsohl transfer to `target`; `any` when it may be weak
-///
-/// A transfer that may be weak is completed below game, so the strong opener
-/// drives: game in a major on three cards, `3NT` on a stopper, else the cue
-/// (to [`over_drive_cue`]).  Opposite an invitational major transfer the
-/// game raise and `3NT` start at 13.
-fn rubinsohl_completion(target: Suit, their: Suit, any: bool) -> Rules {
-    let game = points(if any { 17 } else { 13 }..);
-    let mut rules = Rules::new();
-    if MAJORS.contains(&target) {
-        // Where the cue is below the transfer, the strong leg plays game on
-        // a doubleton rather than complete.
-        rules = rules
-            .rule(bid(4, target), 160, game.clone() & len(target, 3..))
-            .rule(bid(4, target), 105, strong());
-    }
-    rules
-        .rule(bid(3, NOTRUMP), 150, game & stopper_in(their))
-        .rule(bid(3, their), 120, strong())
-        .alert(DRIVE_CUE)
-        .rule(bid(3, target), 100, hcp(0..))
-        .alert(COMPLETION)
-}
-
-/// Responder over opener's completion: the weak and invitational hands pass,
-/// the game force bids game (in a major on six, `3NT` on a stopper)
-fn after_rubinsohl_completion(target: Suit, their: Suit) -> Rules {
-    let force = points(13..);
-    let game = if MAJORS.contains(&target) {
-        bid(4, target)
-    } else {
-        bid(5, target)
-    };
-    Rules::new()
-        .rule(game, 130, force.clone() & len(target, 6..))
-        .rule(bid(3, NOTRUMP), 120, force.clone() & stopper_in(their))
-        .rule(game, 110, force)
-        .rule(Call::Pass, 0, hcp(0..))
-}
-
-/// Opener over Rubinsohl's Stayman: the asked major, `3NT` on a stopper, else
-/// the cue (no major, no stopper); over `(2♠)` the cue is the ask, so the
-/// last resort is the longer minor at four
-fn rubinsohl_stayman_answer(their: Suit, stayman: Bid) -> Rules {
-    let mut rules = Rules::new();
-    for (major, weight) in [(Suit::Hearts, 162), (Suit::Spades, 160)] {
-        if major == their {
-            continue;
-        }
-        let level = if bid(3, major) > stayman { 3 } else { 4 };
-        rules = rules.rule(bid(level, major), weight, len(major, 4..));
-    }
-    rules = rules.rule(bid(3, NOTRUMP), 140, stopper_in(their));
-    if bid(3, their) > stayman {
-        rules.rule(bid(3, their), 100, hcp(0..)).alert(DRIVE_CUE)
-    } else {
-        rules
-            .rule(
-                bid(4, Suit::Diamonds),
-                110,
-                len(Suit::Diamonds, 4..) & len(Suit::Clubs, ..5),
-            )
-            .rule(bid(4, Suit::Clubs), 100, hcp(0..))
-    }
-}
-
-/// Responder over a major shown in answer to Stayman: game in the fit, else
-/// `3NT`
-fn over_stayman_major(major: Suit) -> Rules {
-    Rules::new()
-        .rule(bid(4, major), 130, len(major, 4..))
-        .rule(bid(3, NOTRUMP), 0, hcp(0..))
-}
-
-/// Responder over opener's `4m` after the Stayman cue over `(2♠)`: game in
-/// the minor on three, else `4♥` on five or `3NT` is gone, so the minor
-// ponytail: no slam try; five of the minor is the catch-all.
-fn over_stayman_minor(minor: Suit) -> Rules {
-    Rules::new().rule(bid(5, minor), 0, hcp(0..))
-}
-
-/// Opener over the club game force: `3NT` on a stopper, else `4♣`
-fn club_force_answer(their: Suit) -> Rules {
-    Rules::new()
-        .rule(bid(3, NOTRUMP), 140, stopper_in(their))
-        .rule(bid(4, Suit::Clubs), 100, hcp(0..))
-        .alert(COMPLETION)
-}
-
-/// Rubinsohl over `1♣ (2x)`: responder's table and, for each artificial
-/// call, opener's answer (also when fourth hand doubles it) and responder's
-/// next call
-// ponytail: opener's double or redouble of fourth hand's interference, every
-// slam try, and opener after responder's game-forcing rebid are the floor's.
-fn rubinsohl_entries(their: Suit) -> Vec<Entry> {
-    let key = format!("P* 1♣ (2{})", Strain::from(their));
-    let (transfers, stayman, club_force) = rubinsohl_calls(their);
-    let notrump = bid(3, NOTRUMP);
-    let mut entries = node(&key, rubinsohl_responder(their));
-    let settle = |entries: &mut Vec<Entry>, auction: String| {
-        entries.extend(node(&format!("{auction} -"), pass()));
-    };
-    for (call, target, any) in transfers {
-        for interference in ["-", "(X)"] {
-            entries.extend(node(
-                &format!("{key} {call} {interference}"),
-                rubinsohl_completion(target, their, any),
-            ));
-        }
-        let done = format!("{key} {call} - {} -", bid(3, target));
-        entries.extend(node(&done, after_rubinsohl_completion(target, their)));
-        settle(&mut entries, format!("{done} {notrump}"));
-        let cue = format!("{key} {call} - {}", bid(3, their));
-        entries.extend(node(&format!("{cue} -"), over_drive_cue(their)));
-        settle(&mut entries, format!("{cue} - {notrump}"));
-        entries.extend(node(&format!("{key} {call} - {notrump} -"), correct(their)));
-        for major in MAJORS {
-            if major != their {
-                settle(
-                    &mut entries,
-                    format!("{key} {call} - {notrump} - {}", bid(4, major)),
-                );
-            }
-        }
-        if MAJORS.contains(&target) {
-            settle(&mut entries, format!("{key} {call} - {}", bid(4, target)));
-            settle(&mut entries, format!("{done} {}", bid(4, target)));
-        }
-    }
-    for interference in ["-", "(X)"] {
-        entries.extend(node(
-            &format!("{key} {stayman} {interference}"),
-            rubinsohl_stayman_answer(their, stayman),
-        ));
-        entries.extend(node(
-            &format!("{key} {club_force} {interference}"),
-            club_force_answer(their),
-        ));
-    }
-    let asked = format!("{key} {stayman} -");
-    for major in MAJORS {
-        if major == their {
-            continue;
-        }
-        let level = if bid(3, major) > stayman { 3 } else { 4 };
-        let shown = format!("{asked} {} -", bid(level, major));
-        if level == 3 {
-            entries.extend(node(&shown, over_stayman_major(major)));
-            settle(&mut entries, format!("{shown} {}", bid(4, major)));
-            settle(&mut entries, format!("{shown} {notrump}"));
-        } else {
-            entries.extend(node(&shown, pass()));
-        }
-    }
-    if bid(3, their) > stayman {
-        entries.extend(node(
-            &format!("{asked} {} -", bid(3, their)),
-            over_drive_cue(their),
-        ));
-    } else {
-        for minor in [Suit::Clubs, Suit::Diamonds] {
-            entries.extend(node(
-                &format!("{asked} {} -", bid(4, minor)),
-                over_stayman_minor(minor),
-            ));
-        }
-    }
-    let forced = format!("{key} {club_force} -");
-    entries.extend(node(
-        &format!("{forced} 4♣ -"),
-        over_stayman_minor(Suit::Clubs),
-    ));
-    settle(&mut entries, format!("{forced} {notrump}"));
     entries
 }
 
@@ -1475,7 +1252,6 @@ pub(super) fn package() -> Package {
             entries.extend(two_clubs_entries());
             for their in [Suit::Diamonds, Suit::Hearts, Suit::Spades] {
                 entries.extend(weak_jump_entries(their));
-                entries.extend(rubinsohl_entries(their));
             }
             entries
         },
