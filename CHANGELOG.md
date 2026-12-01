@@ -51,6 +51,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     two only **measured 2026-12-01 a plain win in all four cells vs BBA
     (+0.0010 to +0.0030 IMPs/board); PD −0.004 to −0.009, recorded.** The
     gated form is the knob, default-on since 2026-12-01 (see Changed).
+- **Strawberry round 11: a sweep of responder's weak-outlet floors over
+  `1♣ (2♦♥♠)`, measurement queued (2026-12-01).** Rounds 8 (the borrowed
+  lane three points up) and 9 (Rubinsohl) are reverted and parked on
+  `park/strawberry-rubinsohl`: the first tied round 6, the second lost to
+  it. The natural two-level escape (5 HCP) and the `2NT` relay (6 HCP) get
+  floors one and two points higher, in HCP and in points. New house knob
+  `competition.relay_floor` (default `(6, 0)`, the relay's 6-HCP floor);
+  `american()` is unchanged.
 - **Strawberry round 10: the strong opener sits on responder's double of
   their weak `2♥`/`2♠`, measured vs BBA: plain non-inferior / win, PD a
   win (2026-12-01).** Round 7 had the

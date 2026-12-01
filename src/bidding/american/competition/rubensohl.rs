@@ -247,7 +247,7 @@ pub(crate) fn transfer_lebensohl_responder(
     // 2NT = Lebensohl relay to 3♣: a weak long-suit hand (sign off or correct),
     // same shape as plain Lebensohl (see [`lebensohl_relay_shape`] — any 5-card
     // suit but theirs, with the PD-distilled 6-HCP floor).
-    let long_suit = lebensohl_relay_shape(over);
+    let long_suit = lebensohl_relay_shape(over, agreements);
     rules = rules
         .rule(Bid::new(2, Strain::Notrump), 135, points(..=8) & long_suit)
         .alert(LEBENSOHL_RELAY);
@@ -479,7 +479,7 @@ pub(crate) fn transfer_stayman_2d_responder(gate_4333: bool, agreements: &Agreem
     rules = natural_major_escapes(rules, agreements, None);
     // Relay shape: any 5-card suit but their diamonds, with the PD-distilled
     // 6-HCP floor (see [`lebensohl_relay_shape`]).
-    let long_suit = lebensohl_relay_shape(Suit::Diamonds);
+    let long_suit = lebensohl_relay_shape(Suit::Diamonds, agreements);
     rules = rules
         .rule(Bid::new(2, Strain::Notrump), 135, points(..=8) & long_suit)
         .alert(LEBENSOHL_RELAY);

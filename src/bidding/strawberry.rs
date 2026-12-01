@@ -119,6 +119,13 @@ pub fn strawberry_book(agreements: &Agreements) -> System {
     book(agreements)
 }
 
+/// Responder's weak-outlet floors under `1♣ (2♦♥♠)`: the natural two-level
+/// suit and the `2NT` relay, each `(hcp, points)` as
+/// `competition.natural_floor` and `competition.relay_floor`.  `None` grafts
+/// the house's own (5 and 6 HCP).  Round 11 sweeps them opposite the 17+
+/// opener, one snapshot per arm (`scripts/ab-strawberry-outlets.sh`).
+const WEAK_OUTLETS: Option<[(u8, u8); 2]> = None;
+
 fn book(agreements: &Agreements) -> System {
     let house = american::book(agreements);
     let mut constructive = Constructive::new();
@@ -188,17 +195,27 @@ fn book(agreements: &Agreements) -> System {
     // natural whatever they play over our `1NT`, so with a declared Multi
     // there its leg comes from a house book that reads `1NT (2♦)` as
     // diamonds.
-    // ponytail: every gate is figured opposite 15–17, three points above our
-    // `1♣`; Rubinsohl (the book's) or a shifted structure must beat this.
-    let natural = agreements.decision.their.two_diamonds_multi.then(|| {
-        let mut natural = *agreements;
+    // Every gate is figured opposite 15–17, three points above our `1♣`;
+    // Rubinsohl and the three-point dial both failed to beat it (rounds 8
+    // and 9, `park/strawberry-rubinsohl`).  `WEAK_OUTLETS` re-floors only
+    // responder's weak outlets.
+    let lane = WEAK_OUTLETS.map(|[natural, relay]| {
+        let mut lane = *agreements;
+        lane.competition.natural_floor = natural;
+        lane.competition.relay_floor = relay;
+        lane
+    });
+    let lane_house = lane.map(|lane| american::book(&lane).competitive);
+    let lane = lane.as_ref().unwrap_or(agreements);
+    let natural = lane.decision.their.two_diamonds_multi.then(|| {
+        let mut natural = *lane;
         natural.decision.their.two_diamonds_multi = false;
         american::book(&natural).competitive
     });
     for overcall in [Strain::Diamonds, Strain::Hearts, Strain::Spades] {
         let source = match &natural {
             Some(natural) if overcall == Strain::Diamonds => natural,
-            _ => &house.competitive,
+            _ => lane_house.as_ref().unwrap_or(&house.competitive),
         };
         let jump = Call::Bid(Bid::new(2, overcall));
         for passes in 0..=3 {

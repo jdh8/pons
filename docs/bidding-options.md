@@ -460,6 +460,7 @@ provenance in [convention-tuning.md](convention-tuning.md) and the cited slugs.
 | set_free_bid_floor | 6 | min pts for a natural free bid | [project_free-1nt-range] (floor 6 confirmed) |
 | set_free_1nt_floor | 6 | min pts for a free 1NT | [project_free-1nt-range] (band 6–10, DE-CONFOUNDED ×2; `set_free_1nt_floor` opt-in) |
 | set_natural_floor | (5, 0) | (hcp, pts) floor for natural competitive bids | [project_fallback-competitive-classify] |
+| relay_floor | (6, 0) | (hcp, pts) floor on the weak Lebensohl `2NT` relay; Strawberry round 11 sweeps it under `1♣ (2♦♥♠)` | [strawberry.md](strawberry.md) §6 |
 | set_uvu_x_floor | 9 | pts floor for the UvU double | UvU tuning |
 | set_uvu_cue_floor | 8 | pts floor for the UvU cue | UvU tuning |
 | set_uvu_natural_floor | 6 | pts floor for the UvU natural bid | UvU tuning |

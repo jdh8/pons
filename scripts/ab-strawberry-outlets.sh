@@ -1,0 +1,68 @@
+#!/bin/sh
+# ab-strawberry-outlets.sh — Strawberry round 11: sweep the floors of
+# responder's weak outlets under `1♣ (2♦♥♠)` opposite the 17+ opener
+# (docs/strawberry.md §6), vs BBA on its 2/1 card, none and both.
+#
+# The lane is the house Transfer Lebensohl grafted from `1NT (2x)` (round 6),
+# with round 7's 17+ drive and round 10's sit; rounds 8 (the three-point
+# dial) and 9 (Rubinsohl) are on `park/strawberry-rubinsohl`.  Its weak
+# outlets are the natural two-level suit (5 HCP) and the `2NT` relay (6 HCP),
+# floored for a 15-17 `1NT`, not for an 11-14 or 17+ `1♣`.  `WEAK_OUTLETS`
+# in src/bidding/strawberry.rs re-floors only those two, as `(hcp, points)`
+# pairs.  Strawberry takes no knob, so each arm is a snapshot of this
+# checkout with the constant set, built in a worktree under $R:
+#
+#   base   this checkout (`None`: natural 5 HCP, relay 6 HCP)
+#   h67    natural (6, 0), relay (7, 0)   HCP floors one up
+#   h78    natural (7, 0), relay (8, 0)   two up
+#   p67    natural (0, 6), relay (0, 7)   the same numbers in points
+#   p78    natural (0, 7), relay (0, 8)
+#
+#   ARMS="h67:SHA p67:SHA h78:SHA p78:SHA" BOARDS=409600 \
+#       scripts/queue-ab.sh strawberry-outlets \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-outlets
+#
+# Read each arm against base: the headline, then `bucket.node.ARM.VUL.txt`
+# at responder's first call over the overcall (which outlet moved, and
+# opener's answer), then the HCP-vs-points pair at each step.  Points >= HCP
+# on every hand, so a points floor keeps more of the long-suit hands.  Verdict
+# per docs/measurement.md: plain DD is the verdict, PD the guard; delta =
+# 0.002 IMPs/board.  Strawberry is not the default, so nothing ships here:
+# the winning floors become the constant.
+#
+# Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
+# binaries while this runs.
+R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
+: "${ARMS:?ARMS=\"name:sha ...\"}"
+SHOW=${SHOW:-40}
+BUILD_EXTRA='--example ab-dump-bucket'
+VULS=${VULS:-none both}
+. "$(dirname "$0")/ab-lib.sh"
+SEED_BASE=$(seed_for)
+
+mkdir -p "$R/bin"
+for a in $ARMS; do
+    name=${a%%:*}; sha=${a#*:}
+    out="$R/bin/$name"
+    [ -x "$out" ] && continue
+    wt="$R/wt-$name"
+    [ -d "$wt" ] || git worktree add --detach "$wt" "$sha" >>"$R/log" 2>&1
+    log "build arm $name from $sha in $wt"
+    (cd "$wt" && cargo build --release --features serde --example bba-gen) >>"$R/log" 2>&1 \
+        || { log "FAILED to build arm $name"; exit 1; }
+    cp "$wt/target/release/examples/bba-gen" "$out"
+done
+
+log "=== strawberry-outlets start, sha=$SHA, arms=$ARMS, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
+for vul in $VULS; do
+    arm base "$vul" --our-floor strawberry
+    for a in $ARMS; do
+        name=${a%%:*}
+        # Subshell: bash-as-sh keeps a prefix assignment past a function call.
+        (BBA_GEN=$(realpath "$R/bin/$name") arm "$name" "$vul" --our-floor strawberry)
+        diffpair "$name" base "$vul"
+        target/release/examples/ab-dump-bucket "$R/$name-$vul" "$R/base-$vul" \
+            --by node --top 200 >"$R/bucket.node.$name.$vul.txt"
+    done
+done
+log "=== strawberry-outlets done"

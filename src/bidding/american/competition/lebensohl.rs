@@ -268,7 +268,7 @@ pub(super) fn unbid_major(over: Suit) -> Option<Suit> {
 }
 
 /// The 2NT-relay shape over their `over` overcall: a 5+ suit (not their suit)
-/// with 6+ HCP.
+/// above `agreements.competition.relay_floor` (6+ HCP by default).
 ///
 /// The 6-HCP floor is PD-distilled. A perfect-defense gate (relay only when
 /// sampled double-dummy says our 3-level line out-scores defending) declines
@@ -277,7 +277,10 @@ pub(super) fn unbid_major(over: Suit) -> Option<Suit> {
 /// gate's IMPs/board gain over relaying every 5-card suit (A/B, lebensohl-ab,
 /// `--pd-relay`). Adverse-suit length/honors were *not* predictive; overall
 /// weakness is the driver.
-pub(super) fn lebensohl_relay_shape(over: Suit) -> Cons<impl Constraint + Clone> {
+pub(super) fn lebensohl_relay_shape(
+    over: Suit,
+    agreements: &Agreements,
+) -> Cons<impl Constraint + Clone + use<>> {
     let five = |s: Suit| len(s, 5..);
     let any5 = match over {
         Suit::Clubs => five(Suit::Diamonds) | five(Suit::Hearts) | five(Suit::Spades),
@@ -285,7 +288,8 @@ pub(super) fn lebensohl_relay_shape(over: Suit) -> Cons<impl Constraint + Clone>
         Suit::Hearts => five(Suit::Clubs) | five(Suit::Diamonds) | five(Suit::Spades),
         Suit::Spades => five(Suit::Clubs) | five(Suit::Diamonds) | five(Suit::Hearts),
     };
-    any5 & hcp(6..)
+    let (h, p) = agreements.competition.relay_floor;
+    any5 & hcp(h..) & points(p..)
 }
 
 /// Responder's plain-Lebensohl actions after our `1NT` and a natural 2-level
@@ -373,7 +377,7 @@ pub(crate) fn lebensohl_responder(over: Suit, agreements: &Agreements) -> Rules 
     // outranks this relay, so above-the-overcall suits are still bid naturally;
     // balanced weak hands pass. See [`lebensohl_relay_shape`] for the 6+/good-5
     // shape and the PD-distilled 6-HCP floor on the 5-card arm.
-    let long_suit = lebensohl_relay_shape(over);
+    let long_suit = lebensohl_relay_shape(over, agreements);
     rules = rules
         .rule(Bid::new(2, Strain::Notrump), 140, points(..=9) & long_suit)
         .alert(LEBENSOHL_RELAY);

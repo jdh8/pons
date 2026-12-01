@@ -694,6 +694,18 @@ Checked before queueing round 3: `american` is byte-identical to `f61d3699`
 `a7c90606…`); 3,000 self-play boards against the house system pass no
 forcing call; 64 boards against BBA run with the generated card.
 
+**Round 11, queued 2026-12-01** (`scripts/ab-strawberry-outlets.sh`,
+`ab-results/strawberry-outlets/`, 409,600 boards per arm per cell).  jdh8
+parked rounds 8 and 9 on `park/strawberry-rubinsohl` (the dial tied round 6,
+Rubinsohl lost to it; the flip plans are in that branch's last commit), so
+the lane is round 6's graft again, with round 7's drive and round 10's sit.
+The sweep re-floors only responder's two weak outlets, the natural `2M`
+(5 HCP) and the `2NT` relay (6 HCP, now the house knob
+`competition.relay_floor`), through `WEAK_OUTLETS`: one step up (6 / 7) and
+two (7 / 8), each in HCP and in points (jdh8 left the gauge open).  One
+task, five arms on one seed: `base` and one snapshot per arm.  Read each arm
+against `base` in `bucket.node.ARM.VUL.txt`, by responder's first call.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The

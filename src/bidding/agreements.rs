@@ -360,6 +360,13 @@ pub struct CompetitionKnobs {
     /// `4` HCP is too loose: the raises turn negative (overbidding).  One lower
     /// than the relay's `6`, matching the 2X sitting one level lower.
     pub natural_floor: (u8, u8),
+    /// The floor on the weak `2NT` relay to `3♣`, as `(hcp, points)` like
+    /// [`Self::natural_floor`]
+    ///
+    /// **Default `(6, 0)`**, the PD-distilled 6-HCP floor (see
+    /// `lebensohl_relay_shape`).  Strawberry sweeps it opposite its 17+
+    /// opener (`scripts/ab-strawberry-outlets.sh`).
+    pub relay_floor: (u8, u8),
     /// Which Lebensohl package the competitive book carries
     ///
     /// Section 5 of the competitive book; default [`LebensohlStyle::Transfer`].
@@ -2198,6 +2205,7 @@ impl Default for CompetitionKnobs {
             nt_high_overcall_x_leave_in_unless_unfavourable: true,
             direct_3nt_stopper: true,
             natural_floor: (5, 0),
+            relay_floor: (6, 0),
             lebensohl_style: LebensohlStyle::Transfer,
             lebensohl_signoff_raise: Some((24, 23)),
             defense_2c_landy_cues: false,

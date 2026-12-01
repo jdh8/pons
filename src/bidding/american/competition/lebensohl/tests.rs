@@ -35,6 +35,24 @@ fn lebensohl_weak_long_suit_relays_then_completes() {
 }
 
 #[test]
+fn relay_floor_moves_the_weak_relay() {
+    // The 6-HCP six-club hand relays at the default (6, 0); a 7-HCP floor
+    // takes the relay away from it.
+    let responder = [call(1, Strain::Notrump), call(2, Strain::Diamonds)];
+    let hand = "J2.43.32.KQ9876";
+    let mut seven = Agreements::default();
+    seven.competition.relay_floor = (7, 0);
+    assert_eq!(
+        best_call_with(&Agreements::default(), &responder, hand).0,
+        call(2, Strain::Notrump)
+    );
+    assert_ne!(
+        best_call_with(&seven, &responder, hand).0,
+        call(2, Strain::Notrump)
+    );
+}
+
+#[test]
 fn lebensohl_weak_bids_natural_two_level() {
     // A weak hand with 5 hearts bids natural 2♥ (below 2NT), to play.
     let auction = [call(1, Strain::Notrump), call(2, Strain::Diamonds)];
