@@ -28,6 +28,27 @@
 # PD loss is recorded, not a veto); delta = 0.002 IMPs/board.  DD is blind
 # to obstruction.
 #
+# MEASURED 2026-12-02 (pueue 78, worktree at f7a82240; seed
+# 1796139650487390681; 819,200 bd/cell; gate PASSED 12/12).  base is
+# floor 5 (the default before b4756521).  IMPs/board none / ns / ew / both:
+#
+#   r5 vs base    plain  +0.0003 / +0.0001 / +0.0005 / +0.0002  (CI +-0.0004)
+#                 PD     +0.0000 / -0.0002 / +0.0002 / -0.0001
+#                 fired  0.05..0.06%
+#   s7 vs base    plain  +0.0005 / +0.0005 / +0.0006 / +0.0006  (CI +-0.0003..4)
+#                 PD     +0.0003 / +0.0003 / +0.0004 / +0.0004
+#                 fired  0.03..0.04%
+#   r5s7 vs r5    plain  +0.0005 / +0.0005 / +0.0006 / +0.0006
+#                 PD     +0.0003 / +0.0003 / +0.0004 / +0.0004
+#
+# r5: non-inferior 4/4 (ew a win), the second seed of the shipped default.
+# s7: a plain win 4/4, every cell CI-clear, PD a win 4/4; it stacks on r5
+# unchanged.  Every divergent board is the jumper's new seven-card jump
+# (the rest is empty; ~50 a cell are 2D over 1C).  Plain by HCP, a cell:
+# 0-1 HCP 25 bd, +18 / +4 / +26 / +13 (PD +2 / -13 / +5 / -7); 2-4 HCP
+# ~260 bd, +363 / +370 / +429 / +469.  Hiding the seven from advancer's
+# reading kept the jumps' gain and removed pueue 75's advancer loss.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-weak-jump-seven-hidden.sh RESULTS_DIR}

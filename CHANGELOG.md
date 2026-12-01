@@ -33,7 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     jump loses plain** (−0.0003 to −0.0010 IMPs/board, two cells CI-clear):
     its own jumps win, but partner, reading the wider `2M`, stops competing
     over the ordinary six-card jump. Since then the seven-card jump reads as
-    the six-card one, so partner's reading is unchanged; re-measure queued.
+    the six-card one, so partner's reading is unchanged. **Re-measured
+    2026-12-02: a plain win in all four cells** (+0.0005 to +0.0006
+    IMPs/board, every cell CI-clear; PD +0.0003 to +0.0004, also a win),
+    the same on top of floor 4 read as 5. A second seed of floor 4 read as
+    5 is non-inferior in all four cells. The seven-card jump stays opt-in
+    pending the default decision.
   - `defense.double_jump_overcall`: a seven-card suit with 5–10 HCP jumps to
     the three level where the cheapest overcall is at the one level
     (`(1♣) 3♥`), instead of overcalling `1♥`. **Measured 2026-11-30: a
