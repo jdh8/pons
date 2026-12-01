@@ -1099,8 +1099,10 @@ impl<E: Constraint, R: Constraint> Constraint for ReadsAs<E, R> {
 ///
 /// Soundness caveat: with the knob **off** the two sides agree exactly and the
 /// projection contract holds.  Knob-**on**, the reading is an approximation of
-/// the live gate (the disclosable-floor compromise) — acceptable for an
-/// opt-in arm whose A/B must vindicate it, not for a default-on conversion.
+/// the live gate (the disclosable-floor compromise) — acceptable once an A/B
+/// vindicates it, opt-in or default.  The default weak jump overcalls ship
+/// on it: floor 4 read as 5 and the seven-card jump read as six
+/// (`defense.weak_jump_overcall_read_points`, `defense.weak_jump_seven_card`).
 pub fn reads_as(
     evaluated: Cons<impl Constraint + Clone>,
     reading: Cons<impl Constraint + Clone>,
