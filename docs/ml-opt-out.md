@@ -262,8 +262,8 @@ versus 7.62 in `2M`: `2M` on 2+ cards beat pass by about 8 IMPs a board, and
 responder's own 6-card suit with a major singleton or void gained about as
 much. Selected on ladder pass-outs, this is a design input, not a verdict.
 
-Default-off `instinct.doubled_rebid_runout` in `src/bidding/instinct.rs`
-(`set_doubled_rebid_runout`, `bba-gen --ns-doubled-rebid-runout`) adds natural
+`instinct.doubled_rebid_runout` in `src/bidding/instinct.rs`
+(`set_doubled_rebid_runout`, `bba-gen --no-ns-doubled-rebid-runout`) adds natural
 runouts (`2M` preference, `3M` limit raise, own 5–7-card suits; opener passes
 or bids `4M` over `3M` on 14+ points; `2NT`, redouble, and strong-opener moves
 omitted). Under §4 this is the first kind of change—a ladder rule the net arm
@@ -282,8 +282,9 @@ isolation 4/4. Pooled: 467/3,276,800 fired, +3,050 plain / +3,252 PD
 lower runouts +298. Only negative lane: third-seat `1♠` (28, −28 plain / −54
 PD, noise). ~1/3 of `bc64fc7a` pass-out loss (−0.0022 none / −0.0029 both,
 other seed); rest is omitted lines (`2NT`, redouble, strong opener moving) plus
-unavoidable losses. Stays opt-in, default off (jdh8's call); ladder-only
-(`american()` untouched; flip owes seeded `smoke-default` byte-identity).
+unavoidable losses. Default on since 2026-12-02 (jdh8's call); ladder-only, so
+`american()` is untouched, with the seeded `smoke-default` byte-identity
+queued (`scripts/smoke-identity.sh`).
 
 ## 6. The flip
 

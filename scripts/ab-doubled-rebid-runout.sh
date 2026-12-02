@@ -17,8 +17,8 @@
 # double-dummy on the 120 minor boards, `2m` doubled takes 5.99 tricks and
 # `2M` 7.62; the preference beats the pass by about 8 IMPs a board.
 #
-#   base    --our-floor american-instinct
-#   runout  the same, plus --ns-doubled-rebid-runout: `2M` on two-plus cards,
+#   base    --our-floor american-instinct --no-ns-doubled-rebid-runout
+#   runout  --our-floor american-instinct: `2M` on two-plus cards,
 #           a long suit of responder's own when short in the major, `3M` on
 #           the three-card limit raise, pass on five of the minor; opener
 #           passes the runout and accepts the limit raise on 14+ points
@@ -42,7 +42,9 @@
 # 367 wins and 72 losses.  By first call against base's pass (plain): 2S 182
 # boards +1204, 2H 96 +635, 2D 42 +363, 3C 30 +244, 3S 16 +144, 3H 11 +120.
 # The only negative lane is the third-seat 1S opening (28 boards, -28).
-# The knob stays opt-in; the default flip is jdh8's call.
+# Default on since 2026-12-02 (jdh8).  Run with the knob as an opt-in
+# `--ns-doubled-rebid-runout` on arm; the flags below are the post-flip
+# spelling.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -56,8 +58,8 @@ SEED_BASE=$(seed_for)
 log "=== doubled-rebid-runout A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
-    arm runout "$vul" --our-floor american-instinct --ns-doubled-rebid-runout
+    arm base "$vul" --our-floor american-instinct --no-ns-doubled-rebid-runout
+    arm runout "$vul" --our-floor american-instinct
     gatepair runout base "$vul" \
         || log "isolation gate runout vs base ($vul) FAILED, scoring anyway"
     diffpair runout base "$vul"

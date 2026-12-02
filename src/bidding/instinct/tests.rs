@@ -3943,9 +3943,9 @@ fn expected_score_sums_the_trick_distribution() {
     );
 }
 
-fn doubled_rebid_runout_on() -> Agreements {
+fn doubled_rebid_runout(on: bool) -> Agreements {
     let mut agreements = Agreements::default();
-    agreements.instinct.doubled_rebid_runout = true;
+    agreements.instinct.doubled_rebid_runout = on;
     agreements
 }
 
@@ -3994,7 +3994,7 @@ fn doubled_minor_rebid_is_keyed_on_the_exact_prefix() {
 
 #[test]
 fn doubled_rebid_runout_prefers_the_major_or_runs() {
-    let on = doubled_rebid_runout_on();
+    let on = doubled_rebid_runout(true);
     // `1♠ - 1NT - 2♣ (X)`, the anchor's most common lane.
     let clubs = doubled_rebid(1, Strain::Spades, Strain::Clubs);
     for (hand, expected) in [
@@ -4030,17 +4030,18 @@ fn doubled_rebid_runout_prefers_the_major_or_runs() {
         assert_eq!(got, expected, "responder {hand}");
     }
 
-    // Off (the default), the ladder passes the double out, void and all.
+    // Off, the ladder passes the double out, void and all.
+    let off = doubled_rebid_runout(false);
     for hand in ["J7.AQ9432.JT932.", "7.AQ9432.JT93.82"] {
-        let (got, floor) = american_floored(&clubs, hand);
+        let (got, floor) = american_floored_with(&off, &clubs, hand);
         assert!(floor);
-        assert_eq!(got, Call::Pass, "default {hand}");
+        assert_eq!(got, Call::Pass, "off {hand}");
     }
 }
 
 #[test]
 fn opener_passes_the_doubled_rebid_runout_and_accepts_the_limit_raise() {
-    let on = doubled_rebid_runout_on();
+    let on = doubled_rebid_runout(true);
     let after = |bid: Call, lho: Call| {
         let mut auction = doubled_rebid(0, Strain::Spades, Strain::Clubs);
         auction.extend([bid, lho]);
@@ -4093,7 +4094,7 @@ fn opener_passes_the_doubled_rebid_runout_and_accepts_the_limit_raise() {
 fn doubled_rebid_runout_is_inert_under_the_net_floor() {
     // The node is contested, so the shipped system's net answers there and
     // never consults these rules: byte-identical logits with the knob on.
-    let (on, off) = (doubled_rebid_runout_on(), Agreements::default());
+    let (on, off) = (doubled_rebid_runout(true), doubled_rebid_runout(false));
     let responder = doubled_rebid(1, Strain::Spades, Strain::Clubs);
     let mut opener = doubled_rebid(0, Strain::Spades, Strain::Clubs);
     opener.extend([call(2, Strain::Spades), Call::Pass]);

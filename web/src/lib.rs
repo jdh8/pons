@@ -1771,7 +1771,7 @@ static SETTINGS: &[Setting] = &[
     toggle("advancer_xx_runout", FLOOR, "", true, set_advancer_xx_runout, advancer_xx_runout),
     toggle("forcing_ceiling_read", FLOOR, "", true, set_forcing_ceiling_read, forcing_ceiling_read),
     toggle("doubler_xx_runout", FLOOR, "", true, set_doubler_xx_runout, doubler_xx_runout),
-    toggle("doubled_rebid_runout", FLOOR, "after 1M - 1NT - 2m (X): prefer 2M or run to a long suit", false, set_doubled_rebid_runout, doubled_rebid_runout),
+    toggle("doubled_rebid_runout", FLOOR, "after 1M - 1NT - 2m (X): prefer 2M or run to a long suit", true, set_doubled_rebid_runout, doubled_rebid_runout),
     // Inference (auction reading)
     gated("their_multi_reading", INFERENCE, "Read their Multi as 6+♥ or 6+♠", true, set_their_multi_reading, their_multi_reading, "opponent:notrump_defense=woolsey"),
     toggle("nt_invite_inference", INFERENCE, "", true, set_nt_invite, nt_invite),

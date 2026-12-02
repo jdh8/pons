@@ -6071,8 +6071,8 @@ pub struct InstinctKnobs {
     /// minor; opener passes the runout and accepts the limit raise on 14+
     /// points.  Off, the ladder passes the double out on every hand.
     /// **Inert under the shipped net floor:** the node is contested, so the
-    /// net answers there.  Default off, A/B owed
-    /// (`scripts/ab-doubled-rebid-runout.sh`).
+    /// net answers there.  Default on since 2026-12-02: won 4/4 on the ladder
+    /// arm against BBA (`scripts/ab-doubled-rebid-runout.sh`).
     pub doubled_rebid_runout: bool,
 }
 
@@ -6082,7 +6082,7 @@ impl Default for InstinctKnobs {
             competitive_rebid: true,
             reopening_notrump: true,
             doubler_xx_runout: true,
-            doubled_rebid_runout: false,
+            doubled_rebid_runout: true,
         }
     }
 }

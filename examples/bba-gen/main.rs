@@ -2836,13 +2836,13 @@ struct Args {
     #[arg(long, default_value_t = false)]
     no_ns_doubler_run: bool,
 
-    /// Author responder's runout from opener's doubled minor rebid (default
-    /// off): over `1M - 1NT - 2m (X)` responder prefers `2M` on two-plus cards
-    /// or runs to a long suit, instead of passing the penalty double out.
+    /// Disable responder's runout from opener's doubled minor rebid (default
+    /// on): over `1M - 1NT - 2m (X)` responder passes the penalty double out
+    /// instead of preferring `2M` on two-plus cards or running to a long suit.
     /// Ladder rules, so inert under the net floor; measure with `--our-floor
     /// american-instinct`.
     #[arg(long, default_value_t = false)]
-    ns_doubled_rebid_runout: bool,
+    no_ns_doubled_rebid_runout: bool,
 
     /// Disable the doubled-1NT runout (default on): after `1NT (X)`, a weak
     /// responder sits for `1NTx` instead of escaping to its long suit
@@ -3327,7 +3327,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     // complete, independently buildable seat configuration.
     let mut agreements = Agreements::default();
     agreements.instinct.doubler_xx_runout = !args.no_ns_doubler_run;
-    agreements.instinct.doubled_rebid_runout = args.ns_doubled_rebid_runout;
+    agreements.instinct.doubled_rebid_runout = !args.no_ns_doubled_rebid_runout;
     agreements.decision.eval_auction = !args.no_ns_eval_auction;
     agreements.decision.eval_shape = args.ns_eval_shape;
     agreements.decision.blind_inference = args.ns_blind_inference;
