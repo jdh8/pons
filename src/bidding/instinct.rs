@@ -599,6 +599,19 @@ pub struct InstinctProfile {
     /// drives to a doubled game (`1X (1Y) - (1Z) X - 2m (2Z) 3m (X) …`).  Off
     /// restores the blind raise ladder for the A/B.
     pub rein_advance_raise: bool,
+    /// Advance partner's takeout double over their redouble
+    ///
+    /// **Default off, A/B owed** (`scripts/ab-redoubled-takeout-runout.sh`).
+    /// Off, the ladder reads partner's double as live only after RHO's pass
+    /// (`… (bid) X -`), so over `… (bid) X (XX)` the advancer takes the
+    /// unforced pass, the doubler passes too, and they play a redoubled
+    /// partscore: 737 boards at the BBA anchor `bc64fc7a`, of which they made
+    /// 651.  On, the advancer bids over the redouble exactly as over a pass
+    /// (cheapest four-card suit, the notrump escape, a trump stack still
+    /// sits), except that four small trumps no longer settle for defending.
+    /// **Inert under the shipped net floor:** [`forced`] keeps the strict
+    /// reading, so the net answers there.
+    pub redoubled_takeout_runout: bool,
     /// Veto a floored suit bid nobody has the cards for — the **phantom-suit
     /// rail**
     ///
@@ -901,6 +914,7 @@ impl Default for InstinctProfile {
             two_over_one_slam_strength: true,
             keycard_minors: true,
             rein_advance_raise: true,
+            redoubled_takeout_runout: false,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
             their_2nt_double_veto: true,
@@ -958,6 +972,7 @@ impl InstinctProfile {
             two_over_one_slam_strength: false,
             keycard_minors: false,
             rein_advance_raise: false,
+            redoubled_takeout_runout: true,
             new_suit_veto: true,
             their_3nt_pull_veto: false,
             their_2nt_double_veto: false,
@@ -1707,18 +1722,40 @@ fn leave_in_uvu_penalty() -> Cons<impl Constraint + Clone> {
 /// doubles of notrump or of game-level contracts read as penalty, not as a
 /// request to act.
 fn advancing_a_double_now(context: &Context<'_>) -> bool {
+    advancing_a_double_over(context, Call::Pass)
+}
+
+/// Partner doubled their low suit bid and RHO answered with `rho`
+fn advancing_a_double_over(context: &Context<'_>, rho: Call) -> bool {
     let auction = context.auction();
     let n = auction.len();
     n >= 2
-        && auction[n - 1] == Call::Pass
+        && auction[n - 1] == rho
         && auction[n - 2] == Call::Double
         && context
             .last_bid()
             .is_some_and(|bid| bid.strain.suit().is_some() && bid.level.get() <= 3)
 }
 
-/// [`advancing_a_double_now`] as a hand-ignoring [`Constraint`] for the ladder
+/// Partner's double was redoubled and the
+/// [`redoubled_takeout_runout`][InstinctProfile::redoubled_takeout_runout]
+/// agreement makes us advance it all the same
+fn advancing_a_redoubled_double_now(context: &Context<'_>) -> bool {
+    pinned(context).redoubled_takeout_runout && advancing_a_double_over(context, Call::Redouble)
+}
+
+/// [`advancing_a_double_now`] as a hand-ignoring [`Constraint`] for the
+/// ladder, which also advances over their redouble under
+/// [`redoubled_takeout_runout`][InstinctProfile::redoubled_takeout_runout]
 fn advancing_a_double() -> Cons<impl Constraint + Clone> {
+    pred(|_: Hand, context: &Context<'_>| {
+        advancing_a_double_now(context) || advancing_a_redoubled_double_now(context)
+    })
+}
+
+/// RHO passed partner's double: the settle floor may defend, which it never
+/// does over a redouble
+fn double_passed_to_us() -> Cons<impl Constraint + Clone> {
     pred(|_: Hand, context: &Context<'_>| advancing_a_double_now(context))
 }
 
@@ -5556,7 +5593,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         .rule(
             Call::Pass,
             135,
-            settle_floor() & advancing_a_double() & doubled_suit_length(),
+            settle_floor() & double_passed_to_us() & doubled_suit_length(),
         )
         // Forced: 3NT to play with game values and their suits stopped.
         .rule(

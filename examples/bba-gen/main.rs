@@ -2416,6 +2416,14 @@ struct Args {
     #[arg(long, default_value_t = false)]
     no_ns_rein_advance_raise: bool,
 
+    /// Advance partner's takeout double over their redouble (default off; see
+    /// `InstinctProfile::redoubled_takeout_runout`): over `… (bid) X (XX)` the
+    /// advancer bids as over a pass instead of passing the redouble out.
+    /// Ladder rules, so inert under the net floor; measure with `--our-floor
+    /// american-instinct`.
+    #[arg(long, default_value_t = false)]
+    ns_redoubled_takeout_runout: bool,
+
     /// Disable opener's authored raise of a Cachalot X transfer when LHO
     /// competes over it (default-on; Cachalot only; see
     /// `competition.cachalot_contested_x`).
@@ -3518,6 +3526,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.decision.instinct.two_over_one_slam_strength =
         !args.no_ns_two_over_one_slam_strength;
     agreements.decision.instinct.rein_advance_raise = !args.no_ns_rein_advance_raise;
+    agreements.decision.instinct.redoubled_takeout_runout = args.ns_redoubled_takeout_runout;
     // The competitive book.  `--uvu-x-floor` / `--uvu-cue-floor` still ride
     // inside the UvU gate, as they did as cells; the difference is that a
     // gated-off floor now stays at the shipped default instead of keeping

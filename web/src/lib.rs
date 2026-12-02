@@ -1158,6 +1158,7 @@ knob!(set_two_over_one_force, two_over_one_force, decision.two_over_one_force: b
 knob!(set_one_nt_runout, one_nt_runout, decision.instinct.one_nt_runout: bool);
 knob!(set_one_nt_runout_universal, one_nt_runout_universal, decision.instinct.one_nt_runout_universal: bool);
 knob!(set_settle_floor, settle_floor, decision.instinct.settle_floor: bool);
+knob!(set_redoubled_takeout_runout, redoubled_takeout_runout, decision.instinct.redoubled_takeout_runout: bool);
 knob!(set_penalize_escape_stack, penalize_escape_stack, decision.instinct.penalize_escape_stack: bool);
 knob!(set_penalize_escape_values, penalize_escape_values, decision.instinct.penalize_escape_values: bool);
 knob!(set_uvu_encircle, uvu_encircle, decision.instinct.uvu_encircle: bool);
@@ -1750,6 +1751,7 @@ static SETTINGS: &[Setting] = &[
     toggle("one_nt_runout", FLOOR, "", true, set_one_nt_runout, one_nt_runout),
     gated("one_nt_runout_universal", FLOOR, "", true, set_one_nt_runout_universal, one_nt_runout_universal, "one_nt_runout"),
     toggle("settle_floor", FLOOR, "", true, set_settle_floor, settle_floor),
+    toggle("redoubled_takeout_runout", FLOOR, "advance partner's takeout double over their redouble", false, set_redoubled_takeout_runout, redoubled_takeout_runout),
     toggle("rubens_advances", FLOOR, "", false, set_rubens_advances, rubens_advances),
     toggle("floor_rkcb", FLOOR, "", true, set_floor_rkcb, floor_rkcb),
     // One radio family, not two checkboxes: the old redwood/kickback toggles let

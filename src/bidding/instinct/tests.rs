@@ -4112,3 +4112,78 @@ fn doubled_rebid_runout_is_inert_under_the_net_floor() {
         );
     }
 }
+
+fn redoubled_takeout_runout(on: bool) -> Agreements {
+    let mut agreements = Agreements::default();
+    agreements.decision.instinct.redoubled_takeout_runout = on;
+    agreements
+}
+
+/// `1♣ (X) - (2♥) X (XX)`: opener's takeout double of `2♥` is redoubled, the
+/// anchor `bc64fc7a`'s shape for a redoubled partscore passed out.
+fn redoubled_takeout() -> [Call; 6] {
+    [
+        call(1, Strain::Clubs),
+        Call::Double,
+        Call::Pass,
+        call(2, Strain::Hearts),
+        Call::Double,
+        Call::Redouble,
+    ]
+}
+
+#[test]
+fn redoubled_takeout_runout_advances_over_the_redouble() {
+    let (on, off) = (
+        redoubled_takeout_runout(true),
+        redoubled_takeout_runout(false),
+    );
+    let auction = redoubled_takeout();
+    for (hand, expected) in [
+        ("J863.T9632.J.964", call(2, Strain::Spades)), // the anchor's hand
+        ("964.85.97432.J52", call(3, Strain::Diamonds)), // a bust still runs
+        ("9643.8752.974.J2", call(2, Strain::Spades)), // four small trumps do not sit
+        ("964.8752.974.J52", call(2, Strain::Notrump)), // nowhere to go: the escape
+        ("96.KQ982.974.J52", Call::Pass),              // the trump stack sits
+    ] {
+        let (got, floor) = american_floored_with(&on, &auction, hand);
+        assert!(floor, "1♣ (X) - (2♥) X (XX) is floor territory");
+        assert_eq!(got, expected, "advancer {hand}");
+        // Off, the ladder passes the redouble out on every hand.
+        assert_eq!(
+            american_floored_with(&off, &auction, hand).0,
+            Call::Pass,
+            "off {hand}",
+        );
+    }
+    // Over a pass nothing changes: four small trumps still defend.
+    let mut passed = auction;
+    passed[5] = Call::Pass;
+    for agreements in [&on, &off] {
+        assert_eq!(
+            american_floored_with(agreements, &passed, "9643.8752.974.J2").0,
+            Call::Pass,
+        );
+    }
+}
+
+#[test]
+fn redoubled_takeout_runout_is_inert_under_the_net_floor() {
+    // `forced` keeps the strict reading (`X -`), so over the redouble the
+    // shipped system's net answers and never consults the ladder.
+    let (on, off) = (
+        redoubled_takeout_runout(true),
+        redoubled_takeout_runout(false),
+    );
+    let auction = redoubled_takeout();
+    assert!(!forced(
+        &Context::new(RelativeVulnerability::NONE, &auction).with_profile(on.decision)
+    ));
+    for hand in ["J863.T9632.J.964", "964.85.97432.J52", "96.KQ982.974.J52"] {
+        assert_eq!(
+            system_call(&on, &auction, hand).1,
+            system_call(&off, &auction, hand).1,
+            "{hand}",
+        );
+    }
+}

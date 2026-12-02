@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Opt-in ladder knob `decision.instinct.redoubled_takeout_runout` for
+  `… (bid) X (XX)` (2026-12-02), measurement queued.** It defaults to off
+  (default system byte-identical) and is wired to `InstinctProfile`,
+  `set_redoubled_takeout_runout`, and `bba-gen --ns-redoubled-takeout-runout`.
+  The ladder read partner's takeout double as live only after RHO's pass, so
+  over a redouble the advancer passed, the doubler passed, and the opponents
+  played a redoubled partscore: 737 boards of 409,600 in the net-versus-ladder
+  diff at anchor `bc64fc7a`, +8,147 plain IMPs for the net, 651 of them made.
+  On, the advancer bids over the redouble as over a pass (cheapest four-card
+  suit, the notrump escape); a trump stack still sits, four small trumps no
+  longer defend. The rule is inert under the shipped net floor (pinned by
+  `redoubled_takeout_runout_is_inert_under_the_net_floor`); the ladder-arm A/B
+  is `scripts/ab-redoubled-takeout-runout.sh`.
 - **Ladder runout knob `instinct.doubled_rebid_runout` for
   `1M - 1NT - 2m (X)` (2026-12-02), won 4/4 on the ladder arm, default on.**
   It shipped default off, flipped on after the A/B below, and is wired to `InstinctKnobs`,

@@ -283,7 +283,10 @@ doubled there on a further 856 (+8,339, +9.74 a board).
 
 **Proposed order of work.**
 
-1. Class A: author the run from a redoubled takeout double (advancer bids as
+1. **Authored 2026-12-02, A/B queued**
+   (`decision.instinct.redoubled_takeout_runout`, default off,
+   `scripts/ab-redoubled-takeout-runout.sh`).
+   Class A: author the run from a redoubled takeout double (advancer bids as
    if the redouble were a pass; failing that, the doubler runs). A ladder rule
    the net arm never runs, so it follows the first row of the §4 ship table.
    Largest per-board swing, smallest rule.
