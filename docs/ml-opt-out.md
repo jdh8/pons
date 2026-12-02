@@ -272,6 +272,19 @@ runner `scripts/ab-doubled-rebid-runout.sh` runs four 819,200-board cells
 against BBA (both arms `--our-floor american-instinct`, plain double-dummy
 verdict, perfect-defense guard; queued 2026-12-02).
 
+**Measured 2026-12-02: won 4/4.** At `6f19265c` (819,200/cell vs BBA, seed
+1796174861692141965, `--our-floor american-instinct`), plain/PD IMPs/board (95%
+CI): none/ew +0.0008 ±0.0002 / +0.0009 ±0.0002 (118 each; +5.65, +5.75
+plain/fired); ns/both +0.0010 ±0.0003 / +0.0011 ±0.0003 (116 +7.39, 115 +7.37);
+isolation 4/4. Pooled: 467/3,276,800 fired, +3,050 plain / +3,252 PD
+(367W/72L). First call vs pass (plain): `2♠` 182/+1,204, `2♥` 96/+635, `2♦`
+42/+363, `3♣` 30/+244, `3♠` 16/+144, `3♥` 11/+120 (limit raises never lost); 72
+lower runouts +298. Only negative lane: third-seat `1♠` (28, −28 plain / −54
+PD, noise). ~1/3 of `bc64fc7a` pass-out loss (−0.0022 none / −0.0029 both,
+other seed); rest is omitted lines (`2NT`, redouble, strong opener moving) plus
+unavoidable losses. Stays opt-in, default off (jdh8's call); ladder-only
+(`american()` untouched; flip owes seeded `smoke-default` byte-identity).
+
 ## 6. The flip
 
 **Gate.** A fresh-seed A/B against BBA: `american_instinct()` with the flip

@@ -32,6 +32,18 @@
 # knob is default off, and on it is inert under the net floor
 # (`doubled_rebid_runout_is_inert_under_the_net_floor`).
 #
+# MEASURED 2026-12-02 at 6f19265c (pueue 82, SEED_BASE=1796174861692141965,
+# 819200 bd/arm/vul): WON 4/4, plain and PD.  IMPs/board, 95% CI, plain / PD:
+#   none  +0.0008 +-0.0002 / +0.0009 +-0.0002   118 fired, +5.65 / fired
+#   ns    +0.0010 +-0.0003 / +0.0011 +-0.0003   116 fired, +7.39 / fired
+#   ew    +0.0008 +-0.0002 / +0.0009 +-0.0002   118 fired, +5.75 / fired
+#   both  +0.0010 +-0.0003 / +0.0011 +-0.0003   115 fired, +7.37 / fired
+# Gate PASSED in all four cells.  Pooled 467 fired, +3050 plain / +3252 PD,
+# 367 wins and 72 losses.  By first call against base's pass (plain): 2S 182
+# boards +1204, 2H 96 +635, 2D 42 +363, 3C 30 +244, 3S 16 +144, 3H 11 +120.
+# The only negative lane is the third-seat 1S opening (28 boards, -28).
+# The knob stays opt-in; the default flip is jdh8's call.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-doubled-rebid-runout.sh RESULTS_DIR}

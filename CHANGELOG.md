@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Opt-in ladder runout knob `instinct.doubled_rebid_runout` for
-  `1M - 1NT - 2m (X)` (2026-12-02), measurement queued.** It defaults to off
+  `1M - 1NT - 2m (X)` (2026-12-02), won 4/4 on the ladder arm.** It defaults to off
   (default system byte-identical) and is wired to `InstinctKnobs`,
   `set_doubled_rebid_runout`, and `bba-gen --ns-doubled-rebid-runout`. In
   `src/bidding/instinct.rs`, responder bids `2M` with two or more cards in the
@@ -25,8 +25,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the doubled rebid on 65 non-vulnerable and 66 vulnerable table-boards,
   costing −444 / −594 plain IMPs (−469 / −587 perfect-defense) versus 14 / 12
   (+40 / +38 plain) on the net arm. The rules are inert under the shipped net
-  floor (pinned by `doubled_rebid_runout_is_inert_under_the_net_floor`), and
-  a ladder-arm A/B is queued in `scripts/ab-doubled-rebid-runout.sh`.
+  floor (pinned by `doubled_rebid_runout_is_inert_under_the_net_floor`).
+  Measured 2026-12-02 at `6f19265c` (819,200 boards/cell vs BBA, seed
+  1796174861692141965, `--our-floor american-instinct`, `scripts/ab-doubled-
+  rebid-runout.sh`), runout minus base in plain/PD IMPs/board (95% CI): none
+  +0.0008 ±0.0002 / +0.0009 ±0.0002, ns +0.0010 ±0.0003 / +0.0011 ±0.0003, ew
+  +0.0008 ±0.0002 / +0.0009 ±0.0002, both +0.0010 ±0.0003 / +0.0011 ±0.0003.
+  Won 4/4 on plain and PD (every lower bound above zero, isolation passed 4/4;
+  467 of 3,276,800 boards fired, +3,050 plain / +3,252 PD IMPs, 367 wins vs 72
+  losses). Default stays off pending jdh8's decision; the rule is ladder-only
+  so `american()` is unaffected, and flipping default-on owes a seeded `smoke-
+  default` byte-identity check of `american()`.
 - **Three opt-in defensive knobs for the BBA anchor `bc64fc7a`'s leads 6–8
   (2026-11-29), measurements queued.** Defaults are byte-identical.
   - `defense.weak_jump_overcall_points` (default 8): the point floor of the
