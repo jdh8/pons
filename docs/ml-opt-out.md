@@ -220,6 +220,79 @@ the worst lane is `1NT (X)` opened in third seat at −0.0007, and our doubled
 The four candidate bullets that follow this subsection predate this worklist;
 items 1 and 2 above cut across all of them and come first.
 
+### Worklist item 1 traced: the ladder's doubles (2026-12-02)
+
+**Scope and method.** The 11,010 boards of the `bc64fc7a` net-versus-ladder
+diff (409,600 boards, vulnerabilities none and both) where the net passes and
+the ladder doubles: +28,768 plain / +51,414 PD for the net. Read off
+`diff.floor.{none,both}.jsonl` in the anchor snapshot with an ad hoc script,
+classifying each board by doubler's earlier calls, partner's earlier calls,
+doubler's HCP, level doubled, and how the ladder's auction ended. A trace, not
+a measurement: boards where both floors double are not in the diff.
+
+**The rule.** By their shape these are one ladder rule (inferred from the
+hands, not probed rule by rule), the generic takeout double in
+`src/bidding/instinct.rs` (weight 90): their live bid is
+at most the three level, short in their suits, 12+ HCP, takeout shape, no
+penalty latch. It does not check whether the doubler has already shown those
+values, whether partner has shown anything, or how high partner must answer.
+Doubler's HCP across the 11,010 boards: 12 to 14 on 6,884 (+19,096 plain),
+15 to 17 on 3,367 (+8,232), and 18+ on 757 (+1,436).
+
+**The double is not left in.** The ladder's double ends as the final contract
+on only 1,009 boards, which are a wash (+244 plain, −65 PD). The other 10,001
+boards are worth +28,524 plain. The loss is in what the double sets off, not
+in the penalty.
+
+**Class A: redoubled and left in.** On 737 boards (6.7%) BBA redoubles and all
+three other seats pass, leaving them in a redoubled partscore: +8,147 plain
+(+11.05/board, net wins 651), 28% of the lane's plain worth and +0.0199
+IMPs/board across the whole cell set. PD is −1,073 only because PD drops a
+real double from a making contract. Example: `1NT 2♣ X - 2♥ X XX - - -` (both
+vulnerable, +18 plain), where we overcalled `2♣`, doubled `2♥`, and nobody ran
+from `2♥` redoubled. Of the 8,147 IMPs, 5,857 are on doubles by a hand that
+had already acted with partner silent. The ladder has a redouble runout in one
+auction only, `(1NT) X (XX) - -` (`instinct.doubler_xx_runout`). This is a
+missing rule, not a judgement call: after our takeout double is redoubled,
+someone must bid.
+
+**Classes B to D (redoubled boards excluded).**
+
+| Class | Boards | Plain | PD | Plain per board fired |
+| :--- | ---: | ---: | ---: | ---: |
+| B. doubler already acted, partner silent, 12 to 14 HCP | 3,413 | +7,645 | +15,884 | +2.24 |
+| B. same, 15 to 16 HCP | 1,641 | +3,091 | +8,254 | +1.88 |
+| B. same, 17+ HCP | 1,395 | +2,641 | +8,809 | +1.89 |
+| C. doubler already acted, partner acted too | 2,089 | +4,372 | +11,706 | +2.09 |
+| D. doubler's first action | 1,735 | +2,872 | +7,834 | +1.66 |
+
+Class B is the opener's reopening double and the overcaller's second double: a
+minimum that has already bid its hand doubles again, and a partner who could
+not act the first time must answer one level higher. Within B at 12 to 14 HCP,
+the three-level doubles are 1,683 boards for +5,372 plain / +10,984 PD; the
+two-level ones are 1,305 boards for +1,544 / +3,490, and the balancing
+two-level double after we opened is the one cell where the ladder is right
+(327 boards, −75 plain).
+
+**After the double (all 11,010 boards).** Their side passes and partner bids
+on 7,693 boards (+16,473 plain, +45,009 PD); their side acts and partner
+passes on 2,159 (+11,884, +6,025; this holds the redoubles); everyone passes
+on 1,118 (+449). In the net's auction they declare on 8,581 boards; in the
+ladder's we declare instead on 5,863 (+12,397 plain, +45,976 PD) and are
+doubled there on a further 856 (+8,339, +9.74 a board).
+
+**Proposed order of work.**
+
+1. Class A: author the run from a redoubled takeout double (advancer bids as
+   if the redouble were a pass; failing that, the doubler runs). A ladder rule
+   the net arm never runs, so it follows the first row of the §4 ship table.
+   Largest per-board swing, smallest rule.
+2. Class B at the three level: require extra values (a floor to be tuned, 15
+   or 16 HCP as the first probe) for a second-round double when partner has
+   not acted and must answer at the three level or higher. Knob, A/B on the
+   ladder arm.
+3. Classes C and D only if 1 and 2 hold: no single shape stands out there.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the
