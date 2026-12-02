@@ -4968,6 +4968,69 @@ fn doubler_xx_runout() -> Cons<impl Constraint + Clone> {
     pred(|_: Hand, context: &Context<'_>| doubler_xx_runout_now(context))
 }
 
+/// The major we opened and the minor rebid they doubled, when the auction is
+/// `P* 1M - 1NT - 2m (X)` plus exactly `extra` calls
+///
+/// Their double is for penalty: the doubler passed over `1M` and sits behind
+/// opener's minor, which may be three cards long.  At the BBA anchor
+/// `bc64fc7a` the doubler held five or six of the minor on 118 of 131 boards.
+fn doubled_minor_rebid(auction: &[Call], extra: usize) -> Option<(Suit, Suit)> {
+    let (open, opening) = opening_bid(auction)?;
+    if auction.len() != open + 6 + extra || opening.level.get() != 1 {
+        return None;
+    }
+    let major = opening
+        .strain
+        .suit()
+        .filter(|suit| matches!(suit, Suit::Hearts | Suit::Spades))?;
+    let Call::Bid(rebid) = auction[open + 4] else {
+        return None;
+    };
+    let minor = rebid
+        .strain
+        .suit()
+        .filter(|suit| matches!(suit, Suit::Clubs | Suit::Diamonds))?;
+    (rebid.level.get() == 2
+        && auction[open + 1] == Call::Pass
+        && auction[open + 2] == Call::Bid(Bid::new(1, Strain::Notrump))
+        && auction[open + 3] == Call::Pass
+        && auction[open + 5] == Call::Double)
+        .then_some((major, minor))
+}
+
+/// Responder's turn over `1M - 1NT - 2m (X)` for this major and minor
+/// ([`doubled_minor_rebid`])
+fn doubled_rebid_runout(major: Suit, minor: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |_: Hand, context: &Context<'_>| {
+        doubled_minor_rebid(context.auction(), 0) == Some((major, minor))
+    })
+}
+
+/// Opener's turn after responder bid over `1M - 1NT - 2m (X)`: the major and
+/// responder's bid ([`doubled_minor_rebid`])
+fn opener_after_doubled_rebid_runout_now(context: &Context<'_>) -> Option<(Suit, Bid)> {
+    let auction = context.auction();
+    let (major, _) = doubled_minor_rebid(auction, 2)?;
+    match auction[auction.len() - 2] {
+        Call::Bid(bid) => Some((major, bid)),
+        _ => None,
+    }
+}
+
+/// [`opener_after_doubled_rebid_runout_now`] as a hand-ignoring [`Constraint`]
+fn opener_after_doubled_rebid_runout() -> Cons<impl Constraint + Clone> {
+    pred(|_: Hand, context: &Context<'_>| opener_after_doubled_rebid_runout_now(context).is_some())
+}
+
+/// Responder jumped to `3M` over `1M - 1NT - 2m (X)`: the three-card limit
+/// raise, which opener may accept
+fn opener_after_doubled_rebid_limit(major: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |_: Hand, context: &Context<'_>| {
+        opener_after_doubled_rebid_runout_now(context)
+            == Some((major, Bid::new(3, Strain::from(major))))
+    })
+}
+
 /// We opened the strong notrump of `nt_level` and partner just transferred with
 /// the call `from` — the cue to complete the transfer
 fn partner_transferred_now(context: &Context<'_>, from: Bid, nt_level: u8) -> bool {
@@ -5708,6 +5771,79 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     doubler_xx_runout() & len(suit, 6..),
                 );
         }
+    }
+
+    // Responder's runout from opener's doubled minor rebid (`1M - 1NT - 2m (X)`,
+    // default off; `InstinctKnobs::doubled_rebid_runout`).  The double is a
+    // penalty double behind a minor that may be three cards long, and without
+    // these rules the ladder passes it out on every hand.  Priced double-dummy
+    // on the 120 boards the ladder passed out at the BBA anchor `bc64fc7a`:
+    // `2m` doubled took 5.99 tricks on average and `2M` 7.62; the preference
+    // on two-plus cards beat the pass by 8 IMPs a board, and with a singleton
+    // or void in the major a six-card suit of responder's own did the same.
+    // Five of the minor sits.  Weights sit above the natural raise (120) so a
+    // ten-count prefers the major to raising the doubled minor, and below the
+    // game milestones (140).
+    // ponytail: no invitational `2NT` and no redouble; add them if the A/B's
+    // worst boards ask.
+    if agreements.instinct.doubled_rebid_runout {
+        for major in [Suit::Hearts, Suit::Spades] {
+            for minor in [Suit::Clubs, Suit::Diamonds] {
+                let run = doubled_rebid_runout(major, minor) & len(minor, ..5);
+                rules = rules
+                    // The preference: a known seven-card fit, undoubled.
+                    .rule(
+                        Bid::new(2, Strain::from(major)),
+                        125,
+                        run.clone() & len(major, 2..),
+                    )
+                    // The three-card limit raise that went through `1NT`.
+                    .rule(
+                        Bid::new(3, Strain::from(major)),
+                        132,
+                        run.clone() & len(major, 3..) & hcp(10..=12),
+                    );
+                for own in [Suit::Clubs, Suit::Diamonds, Suit::Hearts, Suit::Spades] {
+                    if own == major || own == minor {
+                        continue;
+                    }
+                    let level = if (own as u8) > (minor as u8) { 2 } else { 3 };
+                    let bid = Bid::new(level, Strain::from(own));
+                    let bonus = i16::from(own == Suit::Hearts);
+                    // Responder's own suit: seven cards always, six when short
+                    // in the major, and five at the two level when short in
+                    // both of opener's suits.
+                    rules = rules
+                        .rule(bid, 130 + bonus, run.clone() & len(own, 7..))
+                        .rule(
+                            bid,
+                            128 + bonus,
+                            run.clone() & len(own, 6..) & len(major, ..2),
+                        );
+                    if level == 2 {
+                        rules = rules.rule(
+                            bid,
+                            126 + bonus,
+                            run.clone() & len(own, 5..) & len(major, ..2) & len(minor, ..4),
+                        );
+                    }
+                }
+            }
+            // Opener accepts the limit raise on 14+ points, as in the
+            // undoubled book (`1M - 1NT - 2m - 3M -`).
+            let strain = Strain::from(major);
+            rules = rules.rule(
+                Bid::new(4, strain),
+                160,
+                opener_after_doubled_rebid_limit(major) & points(14..) & level_available(4, strain),
+            );
+        }
+        // Otherwise opener passes the runout: responder has placed the
+        // contract.  Outranks the natural raise and the game milestones, as
+        // the `1NT` runout's pass does.
+        // ponytail: always pass; an 18-count moving over the preference is
+        // deferred.
+        rules = rules.rule(Call::Pass, 155, opener_after_doubled_rebid_runout());
     }
 
     // Runout, the values end: responder redoubles to play 1NT-XX rather than

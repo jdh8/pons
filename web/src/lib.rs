@@ -1164,6 +1164,7 @@ knob!(set_uvu_encircle, uvu_encircle, decision.instinct.uvu_encircle: bool);
 knob!(set_advancer_xx_runout, advancer_xx_runout, decision.instinct.advancer_xx_runout: bool);
 knob!(set_forcing_ceiling_read, forcing_ceiling_read, decision.instinct.forcing_ceiling_read: bool);
 knob!(set_doubler_xx_runout, doubler_xx_runout, instinct.doubler_xx_runout: bool);
+knob!(set_doubled_rebid_runout, doubled_rebid_runout, instinct.doubled_rebid_runout: bool);
 knob!(set_negative_double_shape, negative_double_shape, competition.negative_double_shape: american::NegativeDoubleShape);
 knob!(set_lebensohl_style, lebensohl_style, competition.lebensohl_style: american::LebensohlStyle);
 // The forced 3♣ completion's alert (reads as a puppet, not clubs).  Off
@@ -1770,6 +1771,7 @@ static SETTINGS: &[Setting] = &[
     toggle("advancer_xx_runout", FLOOR, "", true, set_advancer_xx_runout, advancer_xx_runout),
     toggle("forcing_ceiling_read", FLOOR, "", true, set_forcing_ceiling_read, forcing_ceiling_read),
     toggle("doubler_xx_runout", FLOOR, "", true, set_doubler_xx_runout, doubler_xx_runout),
+    toggle("doubled_rebid_runout", FLOOR, "after 1M - 1NT - 2m (X): prefer 2M or run to a long suit", false, set_doubled_rebid_runout, doubled_rebid_runout),
     // Inference (auction reading)
     gated("their_multi_reading", INFERENCE, "Read their Multi as 6+♥ or 6+♠", true, set_their_multi_reading, their_multi_reading, "opponent:notrump_defense=woolsey"),
     toggle("nt_invite_inference", INFERENCE, "", true, set_nt_invite, nt_invite),

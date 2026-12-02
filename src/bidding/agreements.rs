@@ -6042,9 +6042,9 @@ impl Default for GameForceKnobs {
 /// The deterministic floor's build-time knobs
 ///
 /// The floor's *other* knobs are read while it classifies and live in
-/// `InstinctProfile` alongside the rest of the decision half; these three are
-/// read inside [`instinct`][crate::bidding::instinct()]'s table builder, so
-/// they are baked into the ladder that comes back.
+/// `InstinctProfile` alongside the rest of the decision half; these are read
+/// inside [`instinct`][crate::bidding::instinct()]'s table builder, so they
+/// are baked into the ladder that comes back.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct InstinctKnobs {
     /// Author the competitive long-suit rebid
@@ -6062,6 +6062,18 @@ pub struct InstinctKnobs {
     /// and this rule is never consulted.  It still gates the rule for the
     /// instinct-floored system and, with the rail on, the rail's doubler arm.
     pub doubler_xx_runout: bool,
+    /// Author responder's runout from opener's doubled minor rebid
+    ///
+    /// `1M - 1NT - 2m (X)`: their double is for penalty behind a minor that
+    /// may be three cards long.  Responder gives preference to `2M` on two or
+    /// more cards, runs to a long suit of their own when short in the major,
+    /// jumps to `3M` on the three-card limit raise, and sits on five of the
+    /// minor; opener passes the runout and accepts the limit raise on 14+
+    /// points.  Off, the ladder passes the double out on every hand.
+    /// **Inert under the shipped net floor:** the node is contested, so the
+    /// net answers there.  Default off, A/B owed
+    /// (`scripts/ab-doubled-rebid-runout.sh`).
+    pub doubled_rebid_runout: bool,
 }
 
 impl Default for InstinctKnobs {
@@ -6070,6 +6082,7 @@ impl Default for InstinctKnobs {
             competitive_rebid: true,
             reopening_notrump: true,
             doubler_xx_runout: true,
+            doubled_rebid_runout: false,
         }
     }
 }

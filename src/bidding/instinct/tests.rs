@@ -3942,3 +3942,172 @@ fn expected_score_sums_the_trick_distribution() {
         "the upper tail folds into thirteen tricks, got {folded}"
     );
 }
+
+fn doubled_rebid_runout_on() -> Agreements {
+    let mut agreements = Agreements::default();
+    agreements.instinct.doubled_rebid_runout = true;
+    agreements
+}
+
+/// `P* 1M - 1NT - 2m (X)` with `passes` leading passes
+fn doubled_rebid(passes: usize, major: Strain, minor: Strain) -> Vec<Call> {
+    let mut auction = vec![Call::Pass; passes];
+    auction.extend([
+        call(1, major),
+        Call::Pass,
+        call(1, Strain::Notrump),
+        Call::Pass,
+        call(2, minor),
+        Call::Double,
+    ]);
+    auction
+}
+
+#[test]
+fn doubled_minor_rebid_is_keyed_on_the_exact_prefix() {
+    let key = |auction: &[Call], extra| doubled_minor_rebid(auction, extra);
+    for passes in 0..=3 {
+        let auction = doubled_rebid(passes, Strain::Spades, Strain::Clubs);
+        assert_eq!(key(&auction, 0), Some((Suit::Spades, Suit::Clubs)));
+        assert_eq!(key(&auction, 2), None);
+        let mut ran = auction.clone();
+        ran.extend([call(2, Strain::Spades), Call::Pass]);
+        assert_eq!(key(&ran, 2), Some((Suit::Spades, Suit::Clubs)));
+    }
+    // Not a major rebid, not an undoubled rebid, not a minor opening, not an
+    // overcalled `1NT`.
+    assert_eq!(
+        key(&doubled_rebid(0, Strain::Spades, Strain::Hearts), 0),
+        None
+    );
+    let mut undoubled = doubled_rebid(0, Strain::Hearts, Strain::Diamonds);
+    *undoubled.last_mut().expect("non-empty") = Call::Pass;
+    assert_eq!(key(&undoubled, 0), None);
+    assert_eq!(
+        key(&doubled_rebid(0, Strain::Diamonds, Strain::Clubs), 0),
+        None
+    );
+    let mut overcalled = doubled_rebid(0, Strain::Spades, Strain::Diamonds);
+    overcalled[1] = call(2, Strain::Clubs);
+    assert_eq!(key(&overcalled, 0), None);
+}
+
+#[test]
+fn doubled_rebid_runout_prefers_the_major_or_runs() {
+    let on = doubled_rebid_runout_on();
+    // `1♠ - 1NT - 2♣ (X)`, the anchor's most common lane.
+    let clubs = doubled_rebid(1, Strain::Spades, Strain::Clubs);
+    for (hand, expected) in [
+        ("J7.AQ9432.JT932.", call(2, Strain::Spades)), // 2 ♠ beat a six-card suit
+        ("75.J963.AJ943.73", call(2, Strain::Spades)), // the doubleton preference
+        ("T3.K93.AKT982.53", call(2, Strain::Spades)),
+        ("K74.J963.A943.73", call(2, Strain::Spades)), // three small-ish, 8 HCP
+        ("K74.QJ63.A943.73", call(3, Strain::Spades)), // the 10–12 limit raise
+        ("7.AQ9432.JT93.82", call(2, Strain::Hearts)), // short ♠: the six-card suit
+        ("7.K8432.AT932.82", call(2, Strain::Hearts)), // 5-5: hearts first
+        ("7.K843.AT932.832", call(2, Strain::Diamonds)), // five cards, short in both
+        ("72.8.AQT9432.832", call(2, Strain::Diamonds)), // seven cards, always
+        ("7.K843.AT93.8432", Call::Pass),              // 1=4=4=4: nowhere to go
+        ("72.K84.A93.87432", Call::Pass),              // five clubs sit
+    ] {
+        let (got, floor) = american_floored_with(&on, &clubs, hand);
+        assert!(floor, "1♠ - 1NT - 2♣ (X) is floor territory");
+        assert_eq!(got, expected, "responder {hand}");
+    }
+
+    // `1♥ - 1NT - 2♦ (X)`: clubs are a three-level suit, so six cards run and
+    // five do not.
+    let diamonds = doubled_rebid(0, Strain::Hearts, Strain::Diamonds);
+    for (hand, expected) in [
+        ("A43.72..QJT98653", call(3, Strain::Clubs)), // eight cards, always
+        ("A43.72.J2.QJT986", call(2, Strain::Hearts)), // six, but two hearts
+        ("A43.7.82.QJT9865", call(3, Strain::Clubs)),
+        ("A43.7.832.QJT986", call(3, Strain::Clubs)),
+        ("A432.7.832.QJT98", Call::Pass),
+    ] {
+        let (got, floor) = american_floored_with(&on, &diamonds, hand);
+        assert!(floor, "1♥ - 1NT - 2♦ (X) is floor territory");
+        assert_eq!(got, expected, "responder {hand}");
+    }
+
+    // Off (the default), the ladder passes the double out, void and all.
+    for hand in ["J7.AQ9432.JT932.", "7.AQ9432.JT93.82"] {
+        let (got, floor) = american_floored(&clubs, hand);
+        assert!(floor);
+        assert_eq!(got, Call::Pass, "default {hand}");
+    }
+}
+
+#[test]
+fn opener_passes_the_doubled_rebid_runout_and_accepts_the_limit_raise() {
+    let on = doubled_rebid_runout_on();
+    let after = |bid: Call, lho: Call| {
+        let mut auction = doubled_rebid(0, Strain::Spades, Strain::Clubs);
+        auction.extend([bid, lho]);
+        auction
+    };
+    let minimum = "KQT42.T5.KQ8.KJT"; // 15 HCP, 5332: the three-card rebid
+    let maximum = "AKJ42.A5.K8.KJT4"; // 19 HCP
+    for (auction, hand, expected) in [
+        // The preference and the runout are passed, even by a maximum and
+        // even doubled again.
+        (
+            after(call(2, Strain::Spades), Call::Pass),
+            minimum,
+            Call::Pass,
+        ),
+        (
+            after(call(2, Strain::Spades), Call::Pass),
+            maximum,
+            Call::Pass,
+        ),
+        (
+            after(call(2, Strain::Spades), Call::Double),
+            minimum,
+            Call::Pass,
+        ),
+        (
+            after(call(2, Strain::Hearts), Call::Pass),
+            minimum,
+            Call::Pass,
+        ),
+        // The limit raise: game on 14+ points, else pass.
+        (
+            after(call(3, Strain::Spades), Call::Pass),
+            minimum,
+            call(4, Strain::Spades),
+        ),
+        (
+            after(call(3, Strain::Spades), Call::Pass),
+            "KQT42.T5.Q98.KJT",
+            Call::Pass,
+        ),
+    ] {
+        let (got, floor) = american_floored_with(&on, &auction, hand);
+        assert!(floor, "{auction:?} is floor territory");
+        assert_eq!(got, expected, "opener {hand} after {auction:?}");
+    }
+}
+
+#[test]
+fn doubled_rebid_runout_is_inert_under_the_net_floor() {
+    // The node is contested, so the shipped system's net answers there and
+    // never consults these rules: byte-identical logits with the knob on.
+    let (on, off) = (doubled_rebid_runout_on(), Agreements::default());
+    let responder = doubled_rebid(1, Strain::Spades, Strain::Clubs);
+    let mut opener = doubled_rebid(0, Strain::Spades, Strain::Clubs);
+    opener.extend([call(2, Strain::Spades), Call::Pass]);
+    for (auction, hand) in [
+        (&responder, "J7.AQ9432.JT932."),
+        (&responder, "7.AQ9432.JT93.82"),
+        (&responder, "K74.QJ63.A943.73"),
+        (&opener, "KQT42.T5.KQ8.KJT"),
+        (&opener, "AKJ42.A5.K8.KJT4"),
+    ] {
+        assert_eq!(
+            system_call(&on, auction, hand).1,
+            system_call(&off, auction, hand).1,
+            "{hand} at {auction:?}",
+        );
+    }
+}

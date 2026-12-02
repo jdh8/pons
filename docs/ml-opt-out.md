@@ -191,6 +191,32 @@ current evidence points.
   [one-notrump-competitive.md](one-notrump-competitive.md) and
   [competitive-book.md](competitive-book.md).
 
+### First lane: the doubled minor rebid (traced 2026-12-02)
+
+Since `b7aec33a` disclosed a semiforcing `1NT`, BBA doubles the minor rebid in
+`1M - 1NT - 2m (X)` for penalty. With no preference rule, `american_instinct()`
+passed every hand, including voids; at `bc64fc7a` (2026-11-29, 204,800 boards
+per vulnerability) it was passed out in the doubled rebid on 65 non-vulnerable
+and 66 vulnerable table-boards (10 / 5 at `4592d0a3`; net arm 14 / 12, +40 /
++38 plain), losing −444 / −594 plain IMPs (−469 / −587 perfect-defense). The
+doubler held 5–6 in the minor on 118 of the 131 boards and opener three on 45,
+explaining the untraced −163 / −212 plain IMP ladder-arm paired-window loss.
+
+On the 120 minor-rebid pass-outs, `2m` doubled took 5.99 double-dummy tricks
+versus 7.62 in `2M`: `2M` on 2+ cards beat pass by about 8 IMPs a board, and
+responder's own 6-card suit with a major singleton or void gained about as
+much. Selected on ladder pass-outs, this is a design input, not a verdict.
+
+Default-off `instinct.doubled_rebid_runout` in `src/bidding/instinct.rs`
+(`set_doubled_rebid_runout`, `bba-gen --ns-doubled-rebid-runout`) adds natural
+runouts (`2M` preference, `3M` limit raise, own 5–7-card suits; opener passes
+or bids `4M` over `3M` on 14+ points; `2NT`, redouble, and strong-opener moves
+omitted). Under §4 this is the first kind of change—a ladder rule the net arm
+never runs (`doubled_rebid_runout_is_inert_under_the_net_floor`). The queued
+runner `scripts/ab-doubled-rebid-runout.sh` runs four 819,200-board cells
+against BBA (both arms `--our-floor american-instinct`, plain double-dummy
+verdict, perfect-defense guard; queued 2026-12-02).
+
 ## 6. The flip
 
 **Gate.** A fresh-seed A/B against BBA: `american_instinct()` with the flip
