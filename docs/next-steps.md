@@ -3,9 +3,10 @@
 **Direction change, 2026-12-02: ML is frozen** ([ml-opt-out.md](ml-opt-out.md)).
 The ranking below was produced for the shipping arm and is kept as written.
 Items waiting on a retrain (item 5, and every "re-open when a new net" clause
-under *Parked big ideas*) are closed as retrain work. The next ranking still
-needs to be built from the net-versus-ladder lane list in
-[ml-opt-out.md](ml-opt-out.md) §4.
+under *Parked big ideas*) are closed as retrain work. The campaign's ranking
+is the net-versus-ladder worklist in [ml-opt-out.md](ml-opt-out.md) §5 (read
+2026-12-02): the ladder's doubles first, then its three-level overbids, then
+its passes.
 
 **Ranked 2026-09-26, item 2 re-read 2026-09-30, 2026-10-03, 2026-10-06,
 2026-10-10, 2026-10-16, 2026-10-23 and 2026-10-27** from the two current anchors — BBA shipping arm at

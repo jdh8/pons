@@ -144,8 +144,8 @@ phase, and lane. Its output is the worklist: the lanes where the net beats the
 ladder, ranked by IMPs. `scripts/floor-lanes.sh` runs both steps on an anchor
 snapshot and writes the worklist to `lanes.floor.txt` in that snapshot.
 `scripts/anchor.sh` calls `scripts/floor-lanes.sh`, so every re-anchor
-refreshes the file. The first worklist, from the `bc64fc7a` dumps, was queued
-on 2026-12-02.
+refreshes the file. The first worklist, from the `bc64fc7a` dumps, was read on
+2026-12-02 (§5).
 
 **Ship rules by kind of change.** The default system is still `american()`,
 so its ship rules remain in force. What changes is which arm a campaign change
@@ -164,8 +164,63 @@ ladder pair follows the ordinary rules.
 
 ## 5. Candidate lanes
 
-These lanes are unranked until the §4 worklist is generated; they are where the
-current evidence points.
+### The first worklist (`bc64fc7a`, read 2026-12-02)
+
+`scripts/floor-lanes.sh` bucketed the net-minus-ladder direct A/B of the BBA
+anchor `bc64fc7a` by first divergent call into `lanes.floor.txt` in snapshot
+`ab-results/anchor/2026-11-29-bc64fc7a/`: 102,650 divergent boards of 409,600
+(vulnerabilities none and both pooled), +0.3894 plain / +0.4656 PD per board,
+matching the ledger. ON is the net, so positive numbers are IMPs the ladder
+gives up; our side made the first divergent call on every board, and all
+figures below are IMPs/board over all 409,600.
+
+The worth is shaped by the move, not by the lane. The lanes are diffuse: at
+depth 2 the largest lane, `1♦ (1♥)` opened in first seat, is +0.0066, under 2%
+of the total; no single auction prefix is worth a campaign.
+
+| move | boards | plain | PD |
+| --- | ---: | ---: | ---: |
+| net acts, ladder passes | 41,632 | +0.2021 | +0.0885 |
+| net passes, ladder acts | 38,948 | +0.1381 | +0.3213 |
+| net bids, ladder doubles | 4,520 | +0.0226 | +0.0229 |
+| net bids higher | 4,752 | +0.0134 | +0.0051 |
+| net bids lower | 9,305 | +0.0068 | +0.0141 |
+| net doubles, ladder bids | 3,493 | +0.0065 | +0.0137 |
+
+Ranked worklist:
+
+1. **The ladder's doubles.** Pair "net passes, ladder doubles": 11,010 boards,
+   +0.0702 plain, +0.1255 PD (net wins 6,291, loses 3,485). The largest single
+   pair: 18% of plain worth and 27% of PD worth. A discipline fix (remove or
+   gate doubles), cheap to try.
+2. **The ladder's three-level overbids.** Net passes where the ladder bids
+   `3♠` (5,214 boards, +0.0196 plain, +0.0465 PD), `3♥` (2,914, +0.0114,
+   +0.0232), or `3♦` (1,732, +0.0066, +0.0143).
+3. **The ladder's passes.** Net bids where the ladder passes; largest pairs,
+   plain: `4♠` +0.0199, `3♥` +0.0160, `2♠` +0.0147, `3♦` +0.0136, `3♣` +0.0116,
+   `2♦` +0.0095, `2♥` +0.0091, `4♥` +0.0091, `3♠` +0.0086, `3NT` +0.0084,
+   `5♥` +0.0083. This is the missing competitive raise and the missing
+   advance. Caveat: the whole "net acts, ladder passes" move is +0.2021 plain
+   but only +0.0885 PD, and its "net doubles, ladder passes" pair is +0.0387
+   plain but +0.0008 PD (8,772 boards), so the net's own doubles are not worth
+   copying.
+
+Where to look, by phase and opening (depth-1 lanes): defensive +0.2162,
+competitive +0.1733; nothing constructive, by construction (the net floors
+only the contested and defensive books). They open one of a suit: +0.0888 in
+first seat, +0.0408 in second, +0.0305 in third. We open and they interfere:
+after our `1♣`/`1♦` +0.1003 across seats one to three, after our `1♥`/`1♠`
++0.0380; minor openings trail 2.6 times as much as majors. Their `1NT` +0.0138,
+their weak twos (first seat) +0.0142.
+
+The bottom of the lane table (where the ladder beats the net) is noise-sized:
+the worst lane is `1NT (X)` opened in third seat at −0.0007, and our doubled
+`1NT` in any of the first three seats sums to −0.0014.
+
+The four candidate bullets that follow this subsection predate this worklist;
+items 1 and 2 above cut across all of them and come first.
+
+### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the
   overcaller's or doubler's rebid. The ladder arm's #1 bucket in every anchor.
