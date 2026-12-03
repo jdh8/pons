@@ -350,8 +350,14 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    existed), this run is +0.0278, but the seeds differ and the gate's projected
    +0.0005/board is below what the two runs can resolve between them; the
    gate's own gain stays unmeasured, and what is confirmed is the shipped
-   default as a whole. The seeded `smoke-default` byte-identity across the flip
-   (control `a6677991`) is queued.
+   default as a whole.
+   The seeded `smoke-default` byte-identity across the flip passed on
+   2026-12-03 (`scripts/smoke-identity.sh`, pueue 85, output
+   `ab-results/smoke-identity-a6677991`): `IDENTICAL` over 400,000 boards (seed
+   1), candidate snapshot `974f61bf` (tree of commit `708b54d4`) against
+   control `a6677991`, so `american()` (the shipped default system) is
+   byte-identical across the default flip (non-inferiority proof for the
+   shipped system).
 2. **Authored 2026-12-03, opt-in, A/B queued**: Class B at the three level.
    Added `decision.instinct.second_double_floor: Option<u8>` (default `None`,
    byte-identical; `bba-gen --ns-second-double-floor HCP`, no web toggle).

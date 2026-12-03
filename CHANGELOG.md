@@ -81,7 +81,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the first run's +0.0266/board (seed 1796214426642422299, pre-sit), +0.0278
   uses a new seed and the projected +0.0005/board gate gain is unresolvable
   between runs; the gate stays unmeasured, while the shipped default is
-  confirmed. The `smoke-default` byte-identity (control `a6677991`) is queued.
+  confirmed.
+  The seeded `smoke-default` byte-identity across the flip passed on 2026-12-03
+  (`scripts/smoke-identity.sh`, `ab-results/smoke-identity-a6677991`, pueue 85):
+  `IDENTICAL` over 400,000 boards (seed 1), candidate snapshot `974f61bf` (tree
+  of commit `708b54d4`) against control `a6677991`, proving `american()`
+  byte-identical across the flip (non-inferiority for the shipped system).
 - **Ladder runout knob `instinct.doubled_rebid_runout` for
   `1M - 1NT - 2m (X)` (2026-12-02), won 4/4 on the ladder arm, default on.**
   It shipped default off, flipped on after the A/B below, and is wired to `InstinctKnobs`,
