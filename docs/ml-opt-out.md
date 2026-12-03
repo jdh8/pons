@@ -380,8 +380,9 @@ lower runouts +298. Only negative lane: third-seat `1♠` (28, −28 plain / −
 PD, noise). ~1/3 of `bc64fc7a` pass-out loss (−0.0022 none / −0.0029 both,
 other seed); rest is omitted lines (`2NT`, redouble, strong opener moving) plus
 unavoidable losses. Default on since 2026-12-02 (jdh8's call); ladder-only, so
-`american()` is untouched, with the seeded `smoke-default` byte-identity
-queued (`scripts/smoke-identity.sh`).
+`american()` is untouched: the seeded `smoke-default` byte-identity passed
+(`scripts/smoke-identity.sh`, control `c7774e35`, 400,000 boards, seed 1:
+identical; the candidate tree also carries the class A knob, default off).
 
 ## 6. The flip
 

@@ -66,7 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   losses). **Default on since 2026-12-02 (jdh8)**; the harness flag is now
   `bba-gen --no-ns-doubled-rebid-runout`. The rule is ladder-only, so
   `american()` is unaffected; the seeded `smoke-default` byte-identity check
-  of `american()` across the flip is queued (`scripts/smoke-identity.sh`).
+  of `american()` across the flip passed (`scripts/smoke-identity.sh`,
+  control `c7774e35`, 400,000 boards, seed 1: identical).
 - **Three opt-in defensive knobs for the BBA anchor `bc64fc7a`'s leads 6–8
   (2026-11-29), measurements queued.** Defaults are byte-identical.
   - `defense.weak_jump_overcall_points` (default 8): the point floor of the
