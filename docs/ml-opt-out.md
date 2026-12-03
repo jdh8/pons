@@ -283,13 +283,34 @@ doubled there on a further 856 (+8,339, +9.74 a board).
 
 **Proposed order of work.**
 
-1. **Authored 2026-12-02, A/B queued**
+1. **Authored and measured 2026-12-02, plain win 4/4, opt-in**
    (`decision.instinct.redoubled_takeout_runout`, default off,
    `scripts/ab-redoubled-takeout-runout.sh`).
    Class A: author the run from a redoubled takeout double (advancer bids as
    if the redouble were a pass; failing that, the doubler runs). A ladder rule
    the net arm never runs, so it follows the first row of the §4 ship table.
    Largest per-board swing, smallest rule.
+
+   **Measured 2026-12-02: won 4/4 on plain, lost 4/4 on PD.** At `d7f3ec01`
+   (819,200 boards/cell vs BBA, `--our-floor american-instinct`), plain gains
+   +0.0227 to +0.0309 IMPs/board (+87,138 on 16,848/3,276,800 boards; 10,917
+   wins, 5,141 losses); PD loses 4/4 (−0.0147 to −0.0240, −62,365), recorded,
+   not a veto, because `ns_score_bid` scores making contracts undoubled while
+   pricing failing escapes doubled. All 16,848 part directly over `X (XX)` (no
+   opener gate): 16,837 runouts over base pass and 11 (three deals across
+   cells) changing a base bid, notably `1♣ (X) 1♥ (1♠) X (XX)` passing instead
+   of `2♣` (−18 to −19/cell). Both phases gain (competitive 4,885, +36,134;
+   defensive 11,963, +51,004), and all redoubled levels (one 9,129, +39,947;
+   two 5,059, +34,862; three 2,649, +12,369). Suit escapes gain +79,648 on
+   13,699 (`1♦` wash: 310, −24); NT gains +7,530 plain / −24,182 PD on 3,138
+   (`1NT` +2,472, `2NT` +700, `3NT` +4,358 / −14,552 PD, plain-positive at
+   every strength band despite near-yarborough −19 to −21 outliers). By length
+   in their redoubled suit: NT 0-4 +9,060 (2,532), 5 −1,075 (501), 6 −455
+   (105); suit 0-2 +39,536 (4,673), 3 +30,401 (5,303), 4 +9,818 (3,089), 5 −162
+   (605), 6 +55 (29). Running with 5+ of their trumps loses about 1,640 plain
+   IMPs over 1,240 boards, an unauthored "sit with five" lead worth about
+   +0.0005 IMPs/board. Inert under the shipped net floor; flipping the default
+   is jdh8's call.
 2. Class B at the three level: require extra values (a floor to be tuned, 15
    or 16 HCP as the first probe) for a second-round double when partner has
    not acted and must answer at the three level or higher. Knob, A/B on the

@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Opt-in ladder knob `decision.instinct.redoubled_takeout_runout` for
-  `… (bid) X (XX)` (2026-12-02), measurement queued.** It defaults to off
+  `… (bid) X (XX)` (2026-12-02), won 4/4 on plain, opt-in.** It defaults to off
   (default system byte-identical) and is wired to `InstinctProfile`,
   `set_redoubled_takeout_runout`, and `bba-gen --ns-redoubled-takeout-runout`.
   The ladder read partner's takeout double as live only after RHO's pass, so
@@ -22,6 +22,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer defend. The rule is inert under the shipped net floor (pinned by
   `redoubled_takeout_runout_is_inert_under_the_net_floor`); the ladder-arm A/B
   is `scripts/ab-redoubled-takeout-runout.sh`.
+  Measured 2026-12-02 at `d7f3ec01` (tree of commit `e386a1e8`, pueue 84,
+  `scripts/ab-redoubled-takeout-runout.sh`, 819,200 boards/cell vs BBA, seed
+  1796214426642422299, both arms `--our-floor american-instinct`, runout minus
+  base). Plain / PD DD IMPs/board (95% CI): none +0.0238 ±0.0015 (4,199 fired,
+  0.51%, +4.65/fired) / −0.0147 ±0.0012; ns +0.0227 ±0.0016 (4,286, +4.33) /
+  −0.0185 ±0.0013; ew +0.0309 ±0.0019 (4,147, +6.11) / −0.0189 ±0.0014; both
+  +0.0289 ±0.0019 (4,216, +5.62) / −0.0240 ±0.0015. Won 4/4 plain (delta
+  0.002); PD loss 4/4 is recorded, not a veto, because `ns_score_bid`
+  (`docs/measurement.md`) scores making contracts undoubled regardless of X/XX
+  while pricing failing escapes doubled, erasing the penalty the rule avoids,
+  whereas against BBA real doubles and redoubles are already in plain. Pooled
+  (3,276,800 boards): 16,848 divergent, +87,138 plain / −62,365 PD IMPs (10,917
+  wins vs 5,141 losses plain). Running with five or more of their trumps loses
+  about 1,640 plain IMPs over 1,240 boards, leaving an unauthored "sit with
+  five" gate worth about +0.0005 IMPs/board. Inert under the shipped net floor
+  (`american()` untouched); default stays off pending jdh8.
 - **Ladder runout knob `instinct.doubled_rebid_runout` for
   `1M - 1NT - 2m (X)` (2026-12-02), won 4/4 on the ladder arm, default on.**
   It shipped default off, flipped on after the A/B below, and is wired to `InstinctKnobs`,

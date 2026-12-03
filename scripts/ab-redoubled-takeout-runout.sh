@@ -32,6 +32,21 @@
 # untouched by construction: the knob is default off, and on it is inert
 # under the net floor (`redoubled_takeout_runout_is_inert_under_the_net_floor`).
 #
+# MEASURED 2026-12-02 at d7f3ec01 (tree of e386a1e8; pueue 84,
+# SEED_BASE=1796214426642422299, 819200 bd/arm/vul): WON 4/4 on plain, LOST
+# 4/4 on PD (recorded, not a veto: the PD scorer prices base's making
+# redoubled contract undoubled and every failing escape doubled).
+# IMPs/board, 95% CI, plain / PD:
+#   none  +0.0238 +-0.0015 / -0.0147 +-0.0012   4199 fired, +4.65 / fired
+#   ns    +0.0227 +-0.0016 / -0.0185 +-0.0013   4286 fired, +4.33 / fired
+#   ew    +0.0309 +-0.0019 / -0.0189 +-0.0014   4147 fired, +6.11 / fired
+#   both  +0.0289 +-0.0019 / -0.0240 +-0.0015   4216 fired, +5.62 / fired
+# Pooled 16848 divergent, +87138 plain / -62365 PD, 10917 wins and 5141
+# losses.  Every one parts at our call over `X (XX)`.  Suit escapes 13699
+# boards +79648 plain; notrump escapes 3138 boards +7530 (3NT 1520 +4358).
+# The leak is running with 5+ of their trumps: 1240 boards, -1637 plain.
+# Stays opt-in; the default flip is jdh8's call.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-redoubled-takeout-runout.sh RESULTS_DIR}
