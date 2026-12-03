@@ -322,11 +322,80 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    (`scripts/ab-redoubled-takeout-runout.sh
    ab-results/redoubled-takeout-runout-sit5`) and seeded `smoke-default`
    byte-identity (`scripts/smoke-identity.sh`, control `a6677991`).
-2. Class B at the three level: require extra values (a floor to be tuned, 15
-   or 16 HCP as the first probe) for a second-round double when partner has
-   not acted and must answer at the three level or higher. Knob, A/B on the
-   ladder arm.
+2. **Authored 2026-12-03, opt-in, A/B queued**: Class B at the three level.
+   Added `decision.instinct.second_double_floor: Option<u8>` (default `None`,
+   byte-identical; `bba-gen --ns-second-double-floor HCP`, no web toggle).
+   `Some(n)` requires `n` HCP of both generic takeout-double rules when the
+   doubler has made a non-pass call, partner has only passed, and their live
+   bid is at the three level (`Some(38)` never doubles there); first-action,
+   two-level, and active-partner doubles are unchanged. Queued
+   `scripts/ab-second-double-floor.sh` (`--our-floor american-instinct` vs BBA,
+   819,200 boards/cell, four vul cells, one seed): `base`, `f15`, `f16`, and
+   `never` (38). Plain DD is the verdict, PD the guard; default stays off until
+   read. `f16` minus `f15` isolates the 15 HCP band; `never` minus `f16`
+   isolates 16+, bounding the lane (all-level +1.88, +1.89 vs +2.24/board).
 3. Classes C and D only if 1 and 2 hold: no single shape stands out there.
+
+### Worklist item 2 traced: the ladder's three-level overbids (2026-12-03)
+
+**Scope and method.** Boards of the `bc64fc7a` net-versus-ladder diff
+(409,600 boards, vulnerabilities none and both) whose first divergent call is
+the net's pass against the ladder's `3♠`, `3♥`, or `3♦`: 9,860 boards,
++15,368 plain / +34,389 PD for the net. By call: `3♠` 5,214 (+8,019 /
++19,033), `3♥` 2,914 (+4,659 / +9,486), `3♦` 1,732 (+2,690 / +5,870).
+Vulnerable 5,185 boards, +10,445 plain (+2.01/board); non-vulnerable 4,675,
++4,923 (+1.05). Read off `diff.floor.{none,both}.jsonl` with an ad hoc
+script, classed by who had bid the suit before. A trace, not a measurement;
+the firing rules are inferred from the shape, not probed.
+
+| Class | Boards | Plain | PD | Plain/board |
+| --- | ---: | ---: | ---: | ---: |
+| Reraise: bidder named, partner raised | 4,755 | +7,704 | +17,291 | +1.62 |
+| Rebid: bidder named, partner did not | 3,005 | +5,206 | +11,060 | +1.73 |
+| Raise: partner named, bidder had not | 1,740 | +2,052 | +4,783 | +1.18 |
+| New suit | 360 | +406 | +1,255 | +1.13 |
+
+**Reraise.** The bidder holds exactly five on 3,717 boards (+6,092 plain):
+five facing a single raise. By true combined fit: eight trumps 3,172, +6,442
+(+2.03/board); nine 1,367, +1,293 (+0.95); ten 202, −88. Law of Total Tricks
+reading: the three level on eight trumps loses, nine is marginal, ten is
+right. RHO passed on 2,533 boards (+4,722; net wins 1,473, loses 475): nobody
+pushed us, e.g. `(1♦) 1♠ - 2♠ - 3♠`, overcaller `QJ852.J2.KQJ.982`, partner
+raises to `4♠`. Of these, 1,557 are passed out in three (+2,763) and on 673
+our side bids on (+1,248). RHO bid on 1,619 (+1,854, +1.15/board); RHO
+doubled on 603 (+1,128). Largest cells: RHO passed, they opened, bidder 10 to
+11 HCP (overcaller reraising) 937 boards, +2,092; RHO passed, we opened, 12
+to 14 HCP 518, +1,236; RHO bid, we opened, 12 to 14 HCP 453, +1,182.
+
+**Rebid.** Partner was silent on 2,819 of the 3,005 boards (+5,081 plain).
+The bidder holds six on 2,627 (+4,963), seven on 378 (+243). By true combined
+fit: six trumps 51 boards, +385 (+7.55/board); seven 554, +2,300 (+4.15);
+eight 1,494, +2,711 (+1.81); nine 843, −99; ten 63, −91. The bidder's first
+call was at the two level (a weak two or two-level overcall, rebid at three)
+on 1,960 boards, +4,504 plain; with RHO bidding in front of the rebid 1,289,
++3,391 (+2.63/board). First call at the one level: 1,044 boards, +693. When
+RHO had bid and the opponents then double or bid on: 1,168 boards, +3,025.
+Example: `2♥ (X) - (2♠) 3♥`, opener `8.AQT765.K92.842`. The ladder already
+demands seven cards or a good six (two of the top three honors) for this
+rebid (`instinct.competitive_rebid`); the trace says a good six facing a
+silent partner is still not enough.
+
+**Raise and new suits.** Raise with three-card support: 1,605 boards, +1,964;
+with 10 to 12 HCP 1,178, +1,138 (+0.97/board). No sharp shape; leave until
+the first two are read.
+
+**Proposed order of work.** Each a knob with an A/B on the ladder arm; none
+authored yet.
+
+1. Rebid: a hand whose first call was at the two level does not rebid its
+   suit at the three level facing a silent partner without a seventh card.
+   Largest per-board loss, narrowest trigger.
+2. Reraise: bidding three over partner's single raise needs a sixth trump
+   (a nine-card fit in expectation); with five it passes, or doubles if it
+   has the values. Split the uncontested step (RHO passed), where `3M` may be
+   meant as a game try, from the contested one, and probe which ladder rule
+   fires before authoring.
+3. Raise and new suits only if 1 and 2 hold.
 
 ### Candidates from the anchor buckets
 

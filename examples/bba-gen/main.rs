@@ -682,6 +682,13 @@ struct Args {
     #[arg(long, default_value = "0", value_name = "off|LEVELS")]
     ns_law_raise: String,
 
+    /// HCP floor for a second takeout double facing a silent partner at the
+    /// three level (`InstinctProfile::second_double_floor`, crate default
+    /// off); `38` never doubles there.  The arms of
+    /// `scripts/ab-second-double-floor.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_second_double_floor: Option<u8>,
+
     /// Turn OFF the rail that vetoes our silent side's bids over their `2NT`
     /// opening auction on 7 HCP or fewer (`InstinctProfile::their_2nt_bid_veto`,
     /// crate default on).  The `plain` arm of `scripts/ab-2nt-bid-veto.sh`.
@@ -3528,6 +3535,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
         !args.no_ns_two_over_one_slam_strength;
     agreements.decision.instinct.rein_advance_raise = !args.no_ns_rein_advance_raise;
     agreements.decision.instinct.redoubled_takeout_runout = !args.no_ns_redoubled_takeout_runout;
+    agreements.decision.instinct.second_double_floor = args.ns_second_double_floor;
     // The competitive book.  `--uvu-x-floor` / `--uvu-cue-floor` still ride
     // inside the UvU gate, as they did as cells; the difference is that a
     // gated-off floor now stays at the shipped default instead of keeping

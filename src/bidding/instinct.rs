@@ -616,6 +616,21 @@ pub struct InstinctProfile {
     /// **Inert under the shipped net floor:** [`forced`] keeps the strict
     /// reading, so the net answers there.
     pub redoubled_takeout_runout: bool,
+    /// HCP floor for a second takeout double facing a silent partner at the
+    /// three level
+    ///
+    /// **Default `None`** (no floor; A/B owed,
+    /// `scripts/ab-second-double-floor.sh`).  The generic takeout double asks
+    /// only for shortness and 12 HCP (or 17 points, any shape), whoever has
+    /// already shown what.  `Some(n)` demands `n` HCP of either double when
+    /// we have already made a non-pass call, partner has only passed, and
+    /// their live bid is at the three level: a minimum that has bid its hand
+    /// no longer doubles a partner who could not act a level lower into
+    /// answering at the three level.  Class B of the ladder's doubles
+    /// (`docs/ml-opt-out.md` §5): at the BBA anchor `bc64fc7a` the 12 to 14
+    /// HCP three-level slice is 1,683 boards of 409,600 and +5,372 plain IMPs
+    /// for the net, which passes.  `Some(38)` never doubles there.
+    pub second_double_floor: Option<u8>,
     /// Veto a floored suit bid nobody has the cards for — the **phantom-suit
     /// rail**
     ///
@@ -919,6 +934,7 @@ impl Default for InstinctProfile {
             keycard_minors: true,
             rein_advance_raise: true,
             redoubled_takeout_runout: true,
+            second_double_floor: None,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
             their_2nt_double_veto: true,
@@ -977,6 +993,7 @@ impl InstinctProfile {
             keycard_minors: false,
             rein_advance_raise: false,
             redoubled_takeout_runout: false,
+            second_double_floor: None,
             new_suit_veto: true,
             their_3nt_pull_veto: false,
             their_2nt_double_veto: false,
@@ -1950,6 +1967,32 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
                 .iter()
                 .rposition(|&call| call != Call::Pass)
                 .is_some_and(|index| (context.auction().len() - index) % 2 == 1)
+    })
+}
+
+/// A takeout double here clears the
+/// [`second_double_floor`][InstinctProfile::second_double_floor]
+///
+/// The floor binds only when we have already made a non-pass call, partner
+/// has only passed, and their live bid is at the three level.
+fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        let Some(floor) = pinned(context).second_double_floor else {
+            return true;
+        };
+        let auction = context.auction();
+        let len = auction.len();
+        let seat = |offset| {
+            auction
+                .iter()
+                .enumerate()
+                .filter(move |(index, _)| (len - index) % 4 == offset)
+                .map(|(_, &call)| call)
+        };
+        let binds = context.last_bid().is_some_and(|bid| bid.level.get() == 3)
+            && seat(0).any(|call| call != Call::Pass)
+            && seat(2).all(|call| call == Call::Pass);
+        !binds || raw_hcp(hand) >= floor
     })
 }
 
@@ -7166,12 +7209,16 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 & hcp(12..)
                 & not_penalty_latched()
                 & takeout_double_shape_ok(agreements.defense)
-                & !minimum_reraise_blocked(),
+                & !minimum_reraise_blocked()
+                & second_double_floor_ok(),
         )
         .rule(
             Call::Double,
             80,
-            their_live_bid_at_most(3) & points(17..) & not_penalty_latched(),
+            their_live_bid_at_most(3)
+                & points(17..)
+                & not_penalty_latched()
+                & second_double_floor_ok(),
         )
         // Penalty latch: double their runout for penalty on a trump stack instead
         // of takeout on shortness.  Weight matches the runout penalty doubles.

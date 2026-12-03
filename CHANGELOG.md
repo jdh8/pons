@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Ladder knob `decision.instinct.second_double_floor` for silent-partner
+  three-level doubles (2026-12-03), default off, A/B owed.** `Option<u8>`,
+  default `None` (byte-identical); `bba-gen --ns-second-double-floor HCP`, no
+  web toggle. Gates generic takeout doubles (shortness in their suits, 12 HCP,
+  weight 90; any shape, 17 points, weight 80) on `n` HCP when doubler made a
+  non-pass call, partner only passed, and their live bid is at the three level
+  (`Some(38)` never doubles there); first-action, two-level, and active-partner
+  doubles unchanged. On `1♦ (1♠) - (3♠)`, `6.KJ83.AQ92.K743` (13 HCP) doubles
+  off and passes at `Some(15)`; 16 HCP still doubles. Targets class B
+  (`docs/ml-opt-out.md` §5, anchor `bc64fc7a`, 409,600 boards, net vs ladder):
+  12 to 14 HCP at the three level is 1,683 boards (+5,372 plain / +10,984 PD
+  IMPs for the net, which passes); all-level 15 to 16 and 17+ HCP lose +1.88,
+  +1.89 vs +2.24/board. Queued `scripts/ab-second-double-floor.sh`. Test:
+  `second_double_floor_gates_only_the_silent_partner_three_level_double`.
 - **Ladder knob `decision.instinct.redoubled_takeout_runout` for
   `… (bid) X (XX)` (2026-12-02), won 4/4 on plain, default on.** It shipped
   default off, flipped on after the A/B below, and is wired to `InstinctProfile`,

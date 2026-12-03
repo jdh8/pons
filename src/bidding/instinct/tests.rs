@@ -4189,3 +4189,62 @@ fn redoubled_takeout_runout_is_inert_under_the_net_floor() {
         );
     }
 }
+
+#[test]
+fn second_double_floor_gates_only_the_silent_partner_three_level_double() {
+    let floor = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.second_double_floor = floor;
+        agreements
+    };
+    let (off, fifteen) = (floor(None), floor(Some(15)));
+    // `1♦ (1♠) - (3♠)`: opener has bid, partner passed, the answer is at the
+    // three level or higher.
+    let second = [
+        call(1, Strain::Diamonds),
+        call(1, Strain::Spades),
+        Call::Pass,
+        call(3, Strain::Spades),
+    ];
+    let minimum = "6.KJ83.AQ92.K743"; // 13 HCP, perfect shape
+    let extras = "6.KQ83.AQ92.AJ43"; // 16 HCP
+    assert_eq!(
+        american_floored_with(&off, &second, minimum).0,
+        Call::Double
+    );
+    assert_eq!(
+        american_floored_with(&fifteen, &second, minimum).0,
+        Call::Pass
+    );
+    assert_eq!(
+        american_floored_with(&fifteen, &second, extras).0,
+        Call::Double
+    );
+    // A first action, a two-level double, and a partner who acted are free.
+    let first = [call(3, Strain::Spades)];
+    let low = [
+        call(1, Strain::Diamonds),
+        call(1, Strain::Spades),
+        Call::Pass,
+        call(2, Strain::Spades),
+    ];
+    let partnered = [
+        call(1, Strain::Diamonds),
+        Call::Pass,
+        call(1, Strain::Hearts),
+        call(3, Strain::Spades),
+    ];
+    for auction in [&first[..], &low, &partnered] {
+        assert_eq!(
+            american_floored_with(&fifteen, auction, minimum).0,
+            american_floored_with(&off, auction, minimum).0,
+            "{auction:?}",
+        );
+    }
+    for auction in [&first[..], &low] {
+        assert_eq!(
+            american_floored_with(&fifteen, auction, minimum).0,
+            Call::Double
+        );
+    }
+}
