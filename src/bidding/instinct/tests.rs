@@ -4198,6 +4198,10 @@ fn second_double_floor_gates_only_the_silent_partner_three_level_double() {
         agreements
     };
     let (off, fifteen) = (floor(None), floor(Some(15)));
+    assert_eq!(
+        Agreements::default().decision.instinct.second_double_floor,
+        Some(18),
+    );
     // `1♦ (1♠) - (3♠)`: opener has bid, partner passed, the answer is at the
     // three level or higher.
     let second = [

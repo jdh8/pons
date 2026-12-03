@@ -619,8 +619,12 @@ pub struct InstinctProfile {
     /// HCP floor for a second takeout double facing a silent partner at the
     /// three level
     ///
-    /// **Default `None`** (no floor; A/B owed,
-    /// `scripts/ab-second-double-floor.sh`).  The generic takeout double asks
+    /// **Default `Some(18)`** (jdh8, 2026-12-04; `None` is no floor).  The
+    /// A/B (`scripts/ab-second-double-floor.sh`, ladder vs BBA, 819,200
+    /// boards per cell) won 4/4 on plain and PD at 15, at 16 and at never;
+    /// by the doubler's HCP every band through 17 gains in all four cells
+    /// and 18 and up lose when we are not vulnerable.  18 itself was read
+    /// off the never arm, not run.  The generic takeout double asks
     /// only for shortness and 12 HCP (or 17 points, any shape), whoever has
     /// already shown what.  `Some(n)` demands `n` HCP of either double when
     /// we have already made a non-pass call, partner has only passed, and
@@ -934,7 +938,7 @@ impl Default for InstinctProfile {
             keycard_minors: true,
             rein_advance_raise: true,
             redoubled_takeout_runout: true,
-            second_double_floor: None,
+            second_double_floor: Some(18),
             new_suit_veto: false,
             their_3nt_pull_veto: true,
             their_2nt_double_veto: true,

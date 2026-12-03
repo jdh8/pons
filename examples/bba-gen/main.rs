@@ -684,7 +684,7 @@ struct Args {
 
     /// HCP floor for a second takeout double facing a silent partner at the
     /// three level (`InstinctProfile::second_double_floor`, crate default
-    /// off); `38` never doubles there.  The arms of
+    /// 18); `0` is no floor, `38` never doubles there.  The arms of
     /// `scripts/ab-second-double-floor.sh`.
     #[arg(long, value_name = "HCP")]
     ns_second_double_floor: Option<u8>,
@@ -3535,7 +3535,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
         !args.no_ns_two_over_one_slam_strength;
     agreements.decision.instinct.rein_advance_raise = !args.no_ns_rein_advance_raise;
     agreements.decision.instinct.redoubled_takeout_runout = !args.no_ns_redoubled_takeout_runout;
-    agreements.decision.instinct.second_double_floor = args.ns_second_double_floor;
+    if let Some(floor) = args.ns_second_double_floor {
+        agreements.decision.instinct.second_double_floor = Some(floor);
+    }
     // The competitive book.  `--uvu-x-floor` / `--uvu-cue-floor` still ride
     // inside the UvU gate, as they did as cells; the difference is that a
     // gated-off floor now stays at the shipped default instead of keeping

@@ -358,7 +358,7 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    control `a6677991`, so `american()` (the shipped default system) is
    byte-identical across the default flip (non-inferiority proof for the
    shipped system).
-2. **Authored 2026-12-03, opt-in, A/B read 2026-12-04**: Class B at the three level.
+2. **Authored 2026-12-03, won 4/4, default `Some(18)` since 2026-12-04**: Class B at the three level.
    Added `decision.instinct.second_double_floor: Option<u8>` (default `None`,
    byte-identical; `bba-gen --ns-second-double-floor HCP`, no web toggle).
    `Some(n)` requires `n` HCP of both generic takeout-double rules when the
@@ -404,9 +404,14 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    (9,737), ew +0.0226±0.0018/+0.0630±0.0024 (11,996), both
    +0.0460±0.0020/+0.0855±0.0026 (10,074); a vulnerability-split floor (`never`
    when vulnerable) would add about +0.001/board in vulnerable cells and was
-   not built. Default stays `None` (`american()` untouched; knob is
-   ladder-only); the default flip and value (18 recommended, 16 highest arm run
-   directly) are jdh8's decision.
+   not built.
+   **Flipped 2026-12-04 (jdh8): default `Some(18)`.** The 17 band is what
+   separates a floor of 18 from 17, and it gained in all four cells (none
+   +0.0008±0.0005, ns +0.0034±0.0006, ew +0.0009±0.0006, both
+   +0.0039±0.0007), on one seed and below δ when not vulnerable. `bba-gen
+   --ns-second-double-floor 0` restores no floor. Owed: the seeded
+   `smoke-default` byte-identity of `american()` across the flip
+   (`scripts/smoke-identity.sh`, queued), then the re-anchor (§10).
 3. Classes C and D only if 1 and 2 hold: no single shape stands out there.
 
 ### Worklist item 2 traced: the ladder's three-level overbids (2026-12-03)

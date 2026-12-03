@@ -19,7 +19,8 @@
 # per board (+1.88, +1.89 against +2.24), so strength may not be the fix:
 # the `never` arm bounds the lane.
 #
-#   base   --our-floor american-instinct (the default: no floor)
+#   base   … --ns-second-double-floor 0 (no floor; the default until
+#          2026-12-04, when the run below used the bare flags)
 #   f15    … --ns-second-double-floor 15
 #   f16    … --ns-second-double-floor 16
 #   never  … --ns-second-double-floor 38 (no such double at all)
@@ -33,8 +34,8 @@
 # parts at our pass where base doubles a three-level bid.  f16 minus f15 is
 # the 15-HCP band; never minus f16 is 16+.  Verdict per docs/measurement.md
 # and docs/ml-opt-out.md §4: plain DD is the verdict, PD the guard;
-# delta = 0.002 IMPs/board.  `american()` is untouched by construction: the
-# default is `None`.
+# delta = 0.002 IMPs/board.  `american()` is checked by the seeded
+# `smoke-default` identity (`scripts/smoke-identity.sh`).
 #
 # MEASURED 2026-12-04 at 73b79994 (tree of 980097c8; pueue 87,
 # SEED_BASE=1796303001198478868, 819200 bd/arm/vul): all three arms WON 4/4
@@ -64,7 +65,7 @@
 # The best single floor is 18, not run as an arm; off `never` it reads
 #   none +0.0200 / +0.0664, ns +0.0397 / +0.0779,
 #   ew   +0.0226 / +0.0630, both +0.0460 / +0.0855.
-# Default stays `None`; the flip and its value are jdh8's call.
+# Default `Some(18)` since 2026-12-04 (jdh8).
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -78,7 +79,7 @@ SEED_BASE=$(seed_for)
 log "=== second-double-floor A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    arm base "$vul" --our-floor american-instinct --ns-second-double-floor 0
     for floor in 15 16; do
         arm "f$floor" "$vul" --our-floor american-instinct --ns-second-double-floor "$floor"
         diffpair "f$floor" base "$vul"

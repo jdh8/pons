@@ -10,9 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Ladder knob `decision.instinct.second_double_floor` for silent-partner
-  three-level doubles (2026-12-03), default off, won 4/4, flip owed.** `Option<u8>`,
-  default `None` (byte-identical); `bba-gen --ns-second-double-floor HCP`, no
-  web toggle. Gates generic takeout doubles (shortness in their suits, 12 HCP,
+  three-level doubles (2026-12-03), won 4/4, default `Some(18)`.** `Option<u8>`;
+  it shipped default `None` and flipped to `Some(18)` on 2026-12-04 (jdh8)
+  after the A/B below; `bba-gen --ns-second-double-floor HCP` (`0` is no
+  floor), no web toggle. Gates generic takeout doubles (shortness in their suits, 12 HCP,
   weight 90; any shape, 17 points, weight 80) on `n` HCP when doubler made a
   non-pass call, partner only passed, and their live bid is at the three level
   (`Some(38)` never doubles there); first-action, two-level, and active-partner
@@ -31,8 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +0.0208, both +0.0475. Arms nested exactly, and doubler HCP bands gained in
   all four cells through 17 HCP while 18+ lost when not vulnerable. Derived
   floor 18 (not run directly) read +0.0200 to +0.0460 plain across cells.
-  Default remains `None` pending jdh8 (18 recommended, 16 highest arm run
-  directly).
+  The default is `Some(18)` from 2026-12-04 (jdh8): the ladder passes these
+  doubles on 17 HCP or fewer. The seeded `smoke-default` identity of
+  `american()` across the flip is queued.
 - **Ladder knob `decision.instinct.redoubled_takeout_runout` for
   `… (bid) X (XX)` (2026-12-02), won 4/4 on plain, default on.** It shipped
   default off, flipped on after the A/B below, and is wired to `InstinctProfile`,
