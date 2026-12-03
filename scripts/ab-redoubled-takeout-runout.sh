@@ -49,6 +49,21 @@
 # trumps added after this run; the flags below are the post-flip spelling
 # (the run above used the opt-in `--ns-redoubled-takeout-runout` on arm).
 #
+# MEASURED 2026-12-03 at 7841b0af (tree of 708b54d4; pueue 84 again, results
+# ab-results/redoubled-takeout-runout-sit5, SEED_BASE=1796282372375227025,
+# 819200 bd/arm/vul): the shipped default (runout + the five-trump sit) WON
+# 4/4 on plain, LOST 4/4 on PD (recorded, as above).  Plain / PD:
+#   none  +0.0250 +-0.0015 / -0.0149 +-0.0012   4005 fired, +5.11 / fired
+#   ns    +0.0233 +-0.0016 / -0.0183 +-0.0013   4127 fired, +4.62 / fired
+#   ew    +0.0324 +-0.0018 / -0.0183 +-0.0014   3928 fired, +6.76 / fired
+#   both  +0.0305 +-0.0019 / -0.0230 +-0.0015   4039 fired, +6.19 / fired
+# Pooled 16099 divergent, +91077 plain / -61099 PD, 10838 wins and 4542
+# losses.  Every one parts at our call over `X (XX)`; none runs with 5+ of
+# their trumps.  Suit escapes 13494 boards +81241 plain; notrump escapes 2597
+# boards +9860 (3NT 1479 +5252).  The sit also passes 8 boards (two deals)
+# where base bid 1S on five spades: -24 plain.  The sit's own gain (+0.0005
+# projected) is below what two seeds resolve.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-redoubled-takeout-runout.sh RESULTS_DIR}

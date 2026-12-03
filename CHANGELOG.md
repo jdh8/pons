@@ -61,10 +61,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - (2♥) X (XX)` now passes instead of bidding `2♠` (five small hearts).
   `bba-gen --no-ns-redoubled-takeout-runout` replaces
   `--ns-redoubled-takeout-runout`, the web toggle defaults on, and `american()`
-  is unaffected (ladder-only, inert under the shipped net floor). The
-  confirmation A/B of the shipped default against the knob off and the seeded
-  `smoke-default` byte-identity across the flip (control `a6677991`) are
-  queued.
+  is unaffected (ladder-only, inert under the shipped net floor).
+  **Confirmed 2026-12-03 on a fresh seed: won 4/4 on plain.** Ran
+  `scripts/ab-redoubled-takeout-runout.sh` (pueue 84, snapshot `7841b0af`, tree
+  of `708b54d4`, dir `ab-results/redoubled-takeout-runout-sit5`, seed
+  1796282372375227025, 819,200/cell vs BBA, `--our-floor american-instinct`,
+  `runout` default minus `base` `--no-ns-redoubled-takeout-runout`). Plain / PD
+  IMPs/board (95% CI; fired, plain/fired): none +0.0250 ±0.0015 / −0.0149
+  ±0.0012 (4,005, +5.11), ns +0.0233 ±0.0016 / −0.0183 ±0.0013 (4,127, +4.62),
+  ew +0.0324 ±0.0018 / −0.0183 ±0.0014 (3,928, +6.76), both +0.0305 ±0.0019 /
+  −0.0230 ±0.0015 (4,039, +6.19); delta 0.002; PD lost 4/4 (recorded, not a
+  veto; same scorer artifact, real doubles vs BBA are in plain). Pooled over
+  3,276,800 boards: 16,099 divergent (all directly over `X (XX)`), +91,077
+  plain / −61,099 PD (+0.0278 plain/board; 10,838 wins, 4,542 losses). No
+  divergent board has advancer act with five or more of their trumps: the sit
+  holds. Side effect: 8 boards (two deals across the four cells) where default
+  passes with five trumps and base bid `1♠` on five spades (`(1♦) X (XX)`,
+  `(1♥) X (XX)`), net −24 plain / −14 PD (negligible, not acted on). Against
+  the first run's +0.0266/board (seed 1796214426642422299, pre-sit), +0.0278
+  uses a new seed and the projected +0.0005/board gate gain is unresolvable
+  between runs; the gate stays unmeasured, while the shipped default is
+  confirmed. The `smoke-default` byte-identity (control `a6677991`) is queued.
 - **Ladder runout knob `instinct.doubled_rebid_runout` for
   `1M - 1NT - 2m (X)` (2026-12-02), won 4/4 on the ladder arm, default on.**
   It shipped default off, flipped on after the A/B below, and is wired to `InstinctKnobs`,

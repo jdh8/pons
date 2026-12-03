@@ -317,11 +317,41 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    honors; four still run; a trump stack still sits. Trace: running on five or
    more lost 1,637 plain IMPs over 1,240 boards (notrump 606, −1,530; suit 634,
    −107), projecting about +0.0005 IMPs/board (unmeasured). Ladder-only, inert
-   under the shipped net floor (`american()` unaffected). Owed and queued:
-   fresh-seed confirmation A/B of default vs. off
-   (`scripts/ab-redoubled-takeout-runout.sh
-   ab-results/redoubled-takeout-runout-sit5`) and seeded `smoke-default`
-   byte-identity (`scripts/smoke-identity.sh`, control `a6677991`).
+   under the shipped net floor (`american()` unaffected).
+
+   **Confirmed 2026-12-03: the shipped default won 4/4 on plain.** Ran
+   `scripts/ab-redoubled-takeout-runout.sh` (pueue 84, snapshot `7841b0af`,
+   tree of commit `708b54d4`, output `ab-results/redoubled-takeout-runout-sit5`,
+   fresh seed 1796282372375227025, 819,200 boards/cell vs BBA, both arms
+   `--our-floor american-instinct`; arm `runout` is the shipped default,
+   runout plus the five-trump sit, minus arm `base`
+   `--no-ns-redoubled-takeout-runout`). Plain / PD IMPs per board (95% CI;
+   fired count, plain IMPs/fired): none +0.0250 ±0.0015 / −0.0149 ±0.0012
+   (4,005, +5.11), ns +0.0233 ±0.0016 / −0.0183 ±0.0013 (4,127, +4.62), ew
+   +0.0324 ±0.0018 / −0.0183 ±0.0014 (3,928, +6.76), both +0.0305 ±0.0019 /
+   −0.0230 ±0.0015 (4,039, +6.19); delta 0.002. PD lost 4/4, recorded and not a
+   veto (same scorer artifact as the first run; against BBA the real doubles
+   are already in plain). Pooled over 3,276,800 boards: 16,099 divergent,
+   +91,077 plain / −61,099 PD IMPs, 10,838 wins and 4,542 losses on plain,
+   +0.0278 plain/board; all 16,099 part at our call directly over `X (XX)`. By
+   phase: competitive 4,697 boards (+37,059 plain), defensive 11,402 (+54,018).
+   By redoubled level: one 8,650 boards (+40,962), two 4,901 (+37,413), three
+   2,548 (+12,702). By escape kind: suit escapes 13,494 boards (+81,241 plain /
+   −39,530 PD), notrump escapes 2,597 (+9,860 plain / −21,555 PD; 3NT 1,479
+   boards, +5,252 / −13,900). By advancer's length in their redoubled suit:
+   notrump escapes 0-4 only (2,597 boards); suit escapes 0-2 4,765 boards
+   (+38,039), three 5,489 (+32,199), four 3,240 (+11,003). No divergent board
+   has advancer act with five or more of their trumps: the sit holds. Side
+   effect of the sit: on 8 boards (two deals repeated across the four cells)
+   the default passes with five of their trumps where base already bid `1♠` on
+   a five-card spade suit (`(1♦) X (XX)` and `(1♥) X (XX)`), net −24 plain /
+   −14 PD; negligible, noted as an interaction, not acted on. Against the first
+   run's pooled +0.0266/board (seed 1796214426642422299, before the sit
+   existed), this run is +0.0278, but the seeds differ and the gate's projected
+   +0.0005/board is below what the two runs can resolve between them; the
+   gate's own gain stays unmeasured, and what is confirmed is the shipped
+   default as a whole. The seeded `smoke-default` byte-identity across the flip
+   (control `a6677991`) is queued.
 2. **Authored 2026-12-03, opt-in, A/B queued**: Class B at the three level.
    Added `decision.instinct.second_double_floor: Option<u8>` (default `None`,
    byte-identical; `bba-gen --ns-second-double-floor HCP`, no web toggle).
