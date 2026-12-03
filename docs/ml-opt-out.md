@@ -358,7 +358,7 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    control `a6677991`, so `american()` (the shipped default system) is
    byte-identical across the default flip (non-inferiority proof for the
    shipped system).
-2. **Authored 2026-12-03, opt-in, A/B queued**: Class B at the three level.
+2. **Authored 2026-12-03, opt-in, A/B read 2026-12-04**: Class B at the three level.
    Added `decision.instinct.second_double_floor: Option<u8>` (default `None`,
    byte-identical; `bba-gen --ns-second-double-floor HCP`, no web toggle).
    `Some(n)` requires `n` HCP of both generic takeout-double rules when the
@@ -370,6 +370,43 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    `never` (38). Plain DD is the verdict, PD the guard; default stays off until
    read. `f16` minus `f15` isolates the 15 HCP band; `never` minus `f16`
    isolates 16+, bounding the lane (all-level +1.88, +1.89 vs +2.24/board).
+   **Read 2026-12-04: all three arms won 4/4 on plain and PD; default flip owed
+   to jdh8.** `scripts/ab-second-double-floor.sh` (pueue 87, snapshot
+   `73b79994`, tree of commit `980097c8`, `SEED_BASE=1796303001198478868`,
+   `ab-results/second-double-floor`) ran ladder
+   (`--our-floor american-instinct`) against BBA over 819,200 boards/arm/cell
+   (none, ns, ew, both; ns = we vulnerable), testing `f15`, `f16`, and `never`
+   (38) against `base` at delta 0.002 IMPs/board. Plain/PD IMPs/board (95% CI,
+   fired): `f15` none +0.0162±0.0012/+0.0429±0.0018 (7,035), ns
+   +0.0279±0.0014/+0.0487±0.0020 (5,757), ew +0.0181±0.0014/+0.0417±0.0019
+   (7,166), both +0.0318±0.0016/+0.0537±0.0021 (6,001); `f16` none
+   +0.0181±0.0014/+0.0520±0.0020 (8,783), ns +0.0328±0.0016/+0.0598±0.0022
+   (7,232), ew +0.0201±0.0016/+0.0500±0.0021 (8,909), both
+   +0.0376±0.0017/+0.0657±0.0023 (7,491); `never` none
+   +0.0169±0.0017/+0.0728±0.0024 (13,677), ns +0.0404±0.0020/+0.0863±0.0027
+   (11,204), ew +0.0208±0.0019/+0.0708±0.0026 (14,091), both
+   +0.0475±0.0021/+0.0962±0.0028 (11,684). Every divergent board parted at our
+   pass where `base` doubled a three-level bid (0 exceptions of 109,030
+   divergent rows), and the arms nested exactly (`f15` matched `never` on 12 to
+   14 HCP doublers), so any floor could be read off `never` by doubler HCP.
+   Pooled on `never` (50,656 boards, +102,823 plain, +267,156 PD), per-board
+   plain/PD by HCP was 12-14 +2.97/+5.90 (25,959), 15 +1.85/+5.14 (6,456), 16
+   +1.49/+4.69 (5,923), 17 +1.40/+4.90 (5,254), 18 -0.03/+4.06 (3,570), and 19+
+   -0.63/+3.66 (3,494); by opener, neither side stood out (they opened 28,452
+   at +2.18 plain/board; we opened 22,204 at +1.84). Per cell on plain, the 15,
+   16, and 17 bands each gained in all four cells clear of zero; 18 lost not
+   vulnerable (none -0.0012±0.0004, ew -0.0006±0.0005) and gained vulnerable
+   (ns +0.0007±0.0005, both +0.0010±0.0005); 19+ lost not vulnerable (none
+   -0.0019, ew -0.0012) and was flat vulnerable (ns -0.0001, both +0.0005, each
+   ±0.0005). Strength was thus the fix through 17 HCP. Best single floor was 18
+   (pass on 17 or fewer), not run directly, read off `never` as plain/PD: none
+   +0.0200±0.0016/+0.0664±0.0023 (11,785), ns +0.0397±0.0018/+0.0779±0.0025
+   (9,737), ew +0.0226±0.0018/+0.0630±0.0024 (11,996), both
+   +0.0460±0.0020/+0.0855±0.0026 (10,074); a vulnerability-split floor (`never`
+   when vulnerable) would add about +0.001/board in vulnerable cells and was
+   not built. Default stays `None` (`american()` untouched; knob is
+   ladder-only); the default flip and value (18 recommended, 16 highest arm run
+   directly) are jdh8's decision.
 3. Classes C and D only if 1 and 2 hold: no single shape stands out there.
 
 ### Worklist item 2 traced: the ladder's three-level overbids (2026-12-03)

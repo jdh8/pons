@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Ladder knob `decision.instinct.second_double_floor` for silent-partner
-  three-level doubles (2026-12-03), default off, A/B owed.** `Option<u8>`,
+  three-level doubles (2026-12-03), default off, won 4/4, flip owed.** `Option<u8>`,
   default `None` (byte-identical); `bba-gen --ns-second-double-floor HCP`, no
   web toggle. Gates generic takeout doubles (shortness in their suits, 12 HCP,
   weight 90; any shape, 17 points, weight 80) on `n` HCP when doubler made a
@@ -23,6 +23,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   IMPs for the net, which passes); all-level 15 to 16 and 17+ HCP lose +1.88,
   +1.89 vs +2.24/board. Queued `scripts/ab-second-double-floor.sh`. Test:
   `second_double_floor_gates_only_the_silent_partner_three_level_double`.
+  **A/B read 2026-12-04:** `scripts/ab-second-double-floor.sh` (819,200 boards
+  per arm per vulnerability cell, ladder vs BBA,
+  `ab-results/second-double-floor`) won 4/4 on plain and PD for `f15`, `f16`,
+  and `never` against `base`. Plain IMPs/board for `f16` were none +0.0181, ns
+  +0.0328, ew +0.0201, both +0.0376; for `never`, none +0.0169, ns +0.0404, ew
+  +0.0208, both +0.0475. Arms nested exactly, and doubler HCP bands gained in
+  all four cells through 17 HCP while 18+ lost when not vulnerable. Derived
+  floor 18 (not run directly) read +0.0200 to +0.0460 plain across cells.
+  Default remains `None` pending jdh8 (18 recommended, 16 highest arm run
+  directly).
 - **Ladder knob `decision.instinct.redoubled_takeout_runout` for
   `… (bid) X (XX)` (2026-12-02), won 4/4 on plain, default on.** It shipped
   default off, flipped on after the A/B below, and is wired to `InstinctProfile`,
