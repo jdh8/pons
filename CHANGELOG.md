@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Opt-in ladder knob `decision.instinct.redoubled_takeout_runout` for
-  `… (bid) X (XX)` (2026-12-02), won 4/4 on plain, opt-in.** It defaults to off
-  (default system byte-identical) and is wired to `InstinctProfile`,
+- **Ladder knob `decision.instinct.redoubled_takeout_runout` for
+  `… (bid) X (XX)` (2026-12-02), won 4/4 on plain, default on.** It shipped
+  default off, flipped on after the A/B below, and is wired to `InstinctProfile`,
   `set_redoubled_takeout_runout`, and `bba-gen --ns-redoubled-takeout-runout`.
   The ladder read partner's takeout double as live only after RHO's pass, so
   over a redouble the advancer passed, the doubler passed, and the opponents
@@ -38,6 +38,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   about 1,640 plain IMPs over 1,240 boards, leaving an unauthored "sit with
   five" gate worth about +0.0005 IMPs/board. Inert under the shipped net floor
   (`american()` untouched); default stays off pending jdh8.
+  **Default on since 2026-12-03 (jdh8), with a five-trump sit.** Holding five
+  or more of their trumps, advancer passes at weight 135 (settle floor),
+  whatever the honors; four still run; a trump stack (four with two top honors)
+  still sits. In the A/B trace, running on five or more lost 1,637 plain IMPs
+  over 1,240 boards (notrump 606, −1,530; suit 634, −107), projecting about
+  +0.0005 IMPs/board (unmeasured). Anchor hand `J863.T9632.J.964` over `1♣ (X)
+  - (2♥) X (XX)` now passes instead of bidding `2♠` (five small hearts).
+  `bba-gen --no-ns-redoubled-takeout-runout` replaces
+  `--ns-redoubled-takeout-runout`, the web toggle defaults on, and `american()`
+  is unaffected (ladder-only, inert under the shipped net floor). The
+  confirmation A/B of the shipped default against the knob off and the seeded
+  `smoke-default` byte-identity across the flip (control `a6677991`) are
+  queued.
 - **Ladder runout knob `instinct.doubled_rebid_runout` for
   `1M - 1NT - 2m (X)` (2026-12-02), won 4/4 on the ladder arm, default on.**
   It shipped default off, flipped on after the A/B below, and is wired to `InstinctKnobs`,

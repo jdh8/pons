@@ -283,8 +283,8 @@ doubled there on a further 856 (+8,339, +9.74 a board).
 
 **Proposed order of work.**
 
-1. **Authored and measured 2026-12-02, plain win 4/4, opt-in**
-   (`decision.instinct.redoubled_takeout_runout`, default off,
+1. **Authored and measured 2026-12-02, plain win 4/4, default on 2026-12-03**
+   (`decision.instinct.redoubled_takeout_runout`,
    `scripts/ab-redoubled-takeout-runout.sh`).
    Class A: author the run from a redoubled takeout double (advancer bids as
    if the redouble were a pass; failing that, the doubler runs). A ladder rule
@@ -311,6 +311,17 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    IMPs over 1,240 boards, an unauthored "sit with five" lead worth about
    +0.0005 IMPs/board. Inert under the shipped net floor; flipping the default
    is jdh8's call.
+
+   **Default on since 2026-12-03 (jdh8's call), gated.** Holding five or more
+   of their trumps, advancer passes at weight 135 (settle floor), whatever the
+   honors; four still run; a trump stack still sits. Trace: running on five or
+   more lost 1,637 plain IMPs over 1,240 boards (notrump 606, −1,530; suit 634,
+   −107), projecting about +0.0005 IMPs/board (unmeasured). Ladder-only, inert
+   under the shipped net floor (`american()` unaffected). Owed and queued:
+   fresh-seed confirmation A/B of default vs. off
+   (`scripts/ab-redoubled-takeout-runout.sh
+   ab-results/redoubled-takeout-runout-sit5`) and seeded `smoke-default`
+   byte-identity (`scripts/smoke-identity.sh`, control `a6677991`).
 2. Class B at the three level: require extra values (a floor to be tuned, 15
    or 16 HCP as the first probe) for a second-round double when partner has
    not acted and must answer at the three level or higher. Knob, A/B on the

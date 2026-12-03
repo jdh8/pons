@@ -1751,7 +1751,7 @@ static SETTINGS: &[Setting] = &[
     toggle("one_nt_runout", FLOOR, "", true, set_one_nt_runout, one_nt_runout),
     gated("one_nt_runout_universal", FLOOR, "", true, set_one_nt_runout_universal, one_nt_runout_universal, "one_nt_runout"),
     toggle("settle_floor", FLOOR, "", true, set_settle_floor, settle_floor),
-    toggle("redoubled_takeout_runout", FLOOR, "advance partner's takeout double over their redouble", false, set_redoubled_takeout_runout, redoubled_takeout_runout),
+    toggle("redoubled_takeout_runout", FLOOR, "advance partner's takeout double over their redouble", true, set_redoubled_takeout_runout, redoubled_takeout_runout),
     toggle("rubens_advances", FLOOR, "", false, set_rubens_advances, rubens_advances),
     toggle("floor_rkcb", FLOOR, "", true, set_floor_rkcb, floor_rkcb),
     // One radio family, not two checkboxes: the old redwood/kickback toggles let

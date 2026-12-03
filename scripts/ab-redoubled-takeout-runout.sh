@@ -15,8 +15,8 @@
 # `bc64fc7a` the net-versus-ladder diff holds 737 such boards of 409,600
 # (none + both): +8,147 plain for the net, +11.05 a board, they made 651.
 #
-#   base    --our-floor american-instinct
-#   runout  the same, plus --ns-redoubled-takeout-runout: the advancer bids
+#   base    --our-floor american-instinct --no-ns-redoubled-takeout-runout
+#   runout  --our-floor american-instinct (the default): the advancer bids
 #           over the redouble as over a pass (cheapest four-card suit, the
 #           notrump escape; a trump stack still sits, four small trumps no
 #           longer defend)
@@ -29,7 +29,7 @@
 # never runs): plain DD is the verdict, PD the guard (PD drops a real double
 # from a making contract, so expect PD to understate this one; against BBA a
 # PD loss is recorded, not a veto); delta = 0.002 IMPs/board.  `american()` is
-# untouched by construction: the knob is default off, and on it is inert
+# untouched by construction: the knob is inert
 # under the net floor (`redoubled_takeout_runout_is_inert_under_the_net_floor`).
 #
 # MEASURED 2026-12-02 at d7f3ec01 (tree of e386a1e8; pueue 84,
@@ -45,7 +45,9 @@
 # losses.  Every one parts at our call over `X (XX)`.  Suit escapes 13699
 # boards +79648 plain; notrump escapes 3138 boards +7530 (3NT 1520 +4358).
 # The leak is running with 5+ of their trumps: 1240 boards, -1637 plain.
-# Stays opt-in; the default flip is jdh8's call.
+# Default on since 2026-12-03 (jdh8), with a sit on five or more of their
+# trumps added after this run; the flags below are the post-flip spelling
+# (the run above used the opt-in `--ns-redoubled-takeout-runout` on arm).
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -59,8 +61,8 @@ SEED_BASE=$(seed_for)
 log "=== redoubled-takeout-runout A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
-    arm runout "$vul" --our-floor american-instinct --ns-redoubled-takeout-runout
+    arm base "$vul" --our-floor american-instinct --no-ns-redoubled-takeout-runout
+    arm runout "$vul" --our-floor american-instinct
     diffpair runout base "$vul"
 done
 log "=== redoubled-takeout-runout A/B done"

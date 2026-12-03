@@ -601,14 +601,18 @@ pub struct InstinctProfile {
     pub rein_advance_raise: bool,
     /// Advance partner's takeout double over their redouble
     ///
-    /// **Default off, A/B owed** (`scripts/ab-redoubled-takeout-runout.sh`).
+    /// **Default on** (won 4/4 on plain against BBA on the ladder arm,
+    /// `scripts/ab-redoubled-takeout-runout.sh`; the five-trump sit below was
+    /// added after that run).
     /// Off, the ladder reads partner's double as live only after RHO's pass
     /// (`… (bid) X -`), so over `… (bid) X (XX)` the advancer takes the
     /// unforced pass, the doubler passes too, and they play a redoubled
     /// partscore: 737 boards at the BBA anchor `bc64fc7a`, of which they made
     /// 651.  On, the advancer bids over the redouble exactly as over a pass
     /// (cheapest four-card suit, the notrump escape, a trump stack still
-    /// sits), except that four small trumps no longer settle for defending.
+    /// sits), except that four small trumps no longer settle for defending;
+    /// five or more of their trumps still sit, whatever the honors (running
+    /// from those lost 1,637 plain IMPs over 1,240 boards in the A/B).
     /// **Inert under the shipped net floor:** [`forced`] keeps the strict
     /// reading, so the net answers there.
     pub redoubled_takeout_runout: bool,
@@ -914,7 +918,7 @@ impl Default for InstinctProfile {
             two_over_one_slam_strength: true,
             keycard_minors: true,
             rein_advance_raise: true,
-            redoubled_takeout_runout: false,
+            redoubled_takeout_runout: true,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
             their_2nt_double_veto: true,
@@ -972,7 +976,7 @@ impl InstinctProfile {
             two_over_one_slam_strength: false,
             keycard_minors: false,
             rein_advance_raise: false,
-            redoubled_takeout_runout: true,
+            redoubled_takeout_runout: false,
             new_suit_veto: true,
             their_3nt_pull_veto: false,
             their_2nt_double_veto: false,
@@ -5594,6 +5598,14 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             Call::Pass,
             135,
             settle_floor() & double_passed_to_us() & doubled_suit_length(),
+        )
+        // Over their redouble (`redoubled_takeout_runout`) four trumps run, but
+        // five or more sit: the escape has nowhere better to play.
+        .rule(
+            Call::Pass,
+            135,
+            pred(|_: Hand, context: &Context<'_>| advancing_a_redoubled_double_now(context))
+                & doubled_suit_len(5..=13),
         )
         // Forced: 3NT to play with game values and their suits stopped.
         .rule(

@@ -4140,11 +4140,13 @@ fn redoubled_takeout_runout_advances_over_the_redouble() {
     );
     let auction = redoubled_takeout();
     for (hand, expected) in [
-        ("J863.T9632.J.964", call(2, Strain::Spades)), // the anchor's hand
+        ("J863.T963.J2.964", call(2, Strain::Spades)), // the anchor's hand, a heart shorter
+        ("J863.T9632.J.964", Call::Pass),              // the anchor's hand: five trumps sit
         ("964.85.97432.J52", call(3, Strain::Diamonds)), // a bust still runs
         ("9643.8752.974.J2", call(2, Strain::Spades)), // four small trumps do not sit
         ("964.8752.974.J52", call(2, Strain::Notrump)), // nowhere to go: the escape
         ("96.KQ982.974.J52", Call::Pass),              // the trump stack sits
+        ("964.87532.97.J52", Call::Pass),              // five small trumps sit
     ] {
         let (got, floor) = american_floored_with(&on, &auction, hand);
         assert!(floor, "1♣ (X) - (2♥) X (XX) is floor territory");
