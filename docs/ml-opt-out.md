@@ -416,7 +416,8 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    1), candidate snapshot `e87af985` (tree of commit `9285a501`) against
    control `039ca570`, so `american()` (the shipped default system) is
    byte-identical across the default flip (non-inferiority proof for the
-   shipped system). Owed: the re-anchor (§10).
+   shipped system). The re-anchor at `9285a501` is read below ("The second
+   worklist") and in §10.
 3. Classes C and D only if 1 and 2 hold: no single shape stands out there.
 
 ### Worklist item 2 traced: the ladder's three-level overbids (2026-12-03)
@@ -547,6 +548,36 @@ unavoidable losses. Default on since 2026-12-02 (jdh8's call); ladder-only, so
 (`scripts/smoke-identity.sh`, control `c7774e35`, 400,000 boards, seed 1:
 identical; the candidate tree also carries the class A knob, default off).
 
+### The second worklist (`9285a501`, read 2026-12-05)
+
+The three ladder defaults (`decision.instinct.doubled_rebid_runout`
+`b4d0ed2f`, `decision.instinct.redoubled_takeout_runout` with the five-trump
+sit `708b54d4`, and `decision.instinct.second_double_floor = Some(18)`
+`9285a501`) cut the net floor's paired worth (`diff.floor.*`) from +0.389 /
++0.466 at the 2026-12-02 baseline to +0.330 plain / +0.410 PD, closing 0.059
+plain / 0.056 PD (15% / 12% of baseline). Cells are +0.3038 ±0.0124 (none,
+25.06% fired) and +0.3572 ±0.0154 (both, 23.07% fired) plain, +0.3390
+±0.0141 / +0.4801 ±0.0177 PD, across 98,579 divergent boards of 409,600 (was
+102,650). On the paired `9285a501` − `bc64fc7a` window, `american_instinct()`
+gained +0.0575 ±0.0054 / +0.0856 ±0.0069 plain (+0.072 pooled; 6,720 / 6,271
+fired) and +0.0486 ±0.0062 / +0.0498 ±0.0076 PD (+0.049 pooled), `win` both;
+instinct minus shipping is +0.063 plain / +0.057 PD, matching the floor
+drop.
+
+In `lanes.floor.txt` (net minus ladder over all 409,600 boards, plain / PD),
+the "net passes, ladder doubles" pair fell from 11,010 boards (+0.0702 /
++0.1255) to 7,922 (+0.0338 / +0.0878): halved on plain, still the largest
+single pair. Move totals are "net acts, ladder passes" at 41,045 boards,
++0.1897 / +0.0773 (was +0.2021 / +0.0885, now 57% of plain worth), and "net
+passes, ladder acts" at 36,074 boards, +0.0989 / +0.2813 (was +0.1381 /
++0.3213); by phase, defensive is +0.1827 and competitive +0.1478 plain.
+Worklist item 2 (three-level overbids where net passes) is untouched and
+next: ladder `3♠` is 5,216 boards, +0.0195 / +0.0465 (was 5,214, +0.0196 /
++0.0465), `3♥` 2,957 (+0.0115 / +0.0234), and `3♦` 1,754 (+0.0057 /
++0.0127). Lanes remain diffuse, with net bids where ladder passes
+essentially unchanged (`4♠` +0.0213, `3♥` +0.0151, `2♠` +0.0138, `3♦`
++0.0117, `3♣` +0.0096 plain).
+
 ## 6. The flip
 
 **Gate.** A fresh-seed A/B against BBA: `american_instinct()` with the flip
@@ -637,3 +668,4 @@ Each decision has a reversible proposed default; work proceeds on the default.
 | date | sha | paired worth, plain / PD | note |
 | --- | --- | --- | --- |
 | 2026-11-29 | `bc64fc7a` | +0.389 / +0.466 | baseline at the decision |
+| 2026-12-05 | `9285a501` | +0.330 / +0.410 | after the doubled-rebid runout, the redoubled-takeout runout and the second-double floor; instinct window +0.072 / +0.049 paired |

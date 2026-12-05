@@ -552,6 +552,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bba-gen`, `--ns-double-jump-overcall` becomes
   `--no-ns-double-jump-overcall`.
 
+- **BBA re-anchor (2026-12-05, `9285a501`)**: 204,800 boards/vul/arm vs BBA
+  (`ab-results/anchor/2026-12-05-9285a501/`, 100.00% replay / 0 mismatches,
+  38 min on zoo, 105 new DD tables). Pooled plain / PD headlines:
+  `american_instinct()` −0.737 / −0.787 (was −0.869 / −0.892 at `bc64fc7a`)
+  and `american()` −0.092 / +0.008 (was −0.110 / +0.023). Net floor paired
+  worth (`diff.floor.*`) drops from +0.389 / +0.466 to +0.330 / +0.410 plain
+  / PD (closing 0.059 / 0.056, 15% / 12%, on the three ladder-only
+  defaults). Paired `9285a501` − `bc64fc7a` window: instinct +0.0575 ±0.0054
+  / +0.0856 ±0.0069 plain (+0.072 pooled) and +0.0486 ±0.0062 / +0.0498
+  ±0.0076 PD (+0.049 pooled), `win` both; shipping +0.0101 ±0.0035 / +0.0073
+  ±0.0043 plain (`win` both) and −0.0038 ±0.0036 / −0.0120 ±0.0046 PD (`loss`
+  both; recorded and not a veto against BBA, reconciliation vs summed ship
+  A/Bs owed). See [docs/bba-gap-campaign.md](docs/bba-gap-campaign.md).
 - **BEN Tier-S re-anchor (2026-11-29, `bc64fc7a`)**: shipping `american()`
   scores **−0.719 plain / −0.433 perfect-defense IMPs/board** against BEN
   v0.8.8.4 Tier S (none −0.591 / −0.263, both −0.848 / −0.604), 20,000
