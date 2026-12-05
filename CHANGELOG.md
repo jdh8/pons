@@ -34,7 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   floor 18 (not run directly) read +0.0200 to +0.0460 plain across cells.
   The default is `Some(18)` from 2026-12-04 (jdh8): the ladder passes these
   doubles on 17 HCP or fewer. The seeded `smoke-default` identity of
-  `american()` across the flip is queued.
+  `american()` across the flip passed on 2026-12-05 (400,000 boards, seed 1,
+  control `039ca570`): the shipped default system is unchanged by the flip.
 - **Ladder knob `decision.instinct.redoubled_takeout_runout` for
   `… (bid) X (XX)` (2026-12-02), won 4/4 on plain, default on.** It shipped
   default off, flipped on after the A/B below, and is wired to `InstinctProfile`,

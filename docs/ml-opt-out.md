@@ -409,9 +409,14 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    separates a floor of 18 from 17, and it gained in all four cells (none
    +0.0008±0.0005, ns +0.0034±0.0006, ew +0.0009±0.0006, both
    +0.0039±0.0007), on one seed and below δ when not vulnerable. `bba-gen
-   --ns-second-double-floor 0` restores no floor. Owed: the seeded
-   `smoke-default` byte-identity of `american()` across the flip
-   (`scripts/smoke-identity.sh`, queued), then the re-anchor (§10).
+   --ns-second-double-floor 0` restores no floor.
+   The seeded `smoke-default` byte-identity across the flip passed on
+   2026-12-05 (`scripts/smoke-identity.sh`, pueue 89, output
+   `ab-results/smoke-identity-039ca570`): `IDENTICAL` over 400,000 boards (seed
+   1), candidate snapshot `e87af985` (tree of commit `9285a501`) against
+   control `039ca570`, so `american()` (the shipped default system) is
+   byte-identical across the default flip (non-inferiority proof for the
+   shipped system). Owed: the re-anchor (§10).
 3. Classes C and D only if 1 and 2 hold: no single shape stands out there.
 
 ### Worklist item 2 traced: the ladder's three-level overbids (2026-12-03)
