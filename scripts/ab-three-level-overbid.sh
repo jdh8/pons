@@ -50,6 +50,34 @@
 # rules in contested auctions; `american()` is checked by the seeded
 # `smoke-default` identity (`scripts/smoke-identity.sh`) if a default flips.
 #
+# MEASURED 2026-12-05 at a50b65e2 (tree of the 8eba28b3 change; pueue 1,
+# SEED_BASE=1796458569661253619, 819200 bd/arm/vul).  IMPs/board vs base,
+# 95% CI, plain / PD (fired):
+#   r7     none +0.0013 +-0.0010 / +0.0110 +-0.0013  (6473)  win / win
+#          ns   +0.0073 +-0.0012 / +0.0209 +-0.0015  (6190)  win / win
+#          ew   +0.0036 +-0.0012 / +0.0134 +-0.0015  (6522)  win / win
+#          both +0.0102 +-0.0014 / +0.0238 +-0.0017  (6191)  win / win
+#   rnever none -0.0016 +-0.0012 / +0.0097 +-0.0014  (7919)  LOSS / win
+#          ns   +0.0042 +-0.0014 / +0.0199 +-0.0017  (7614)  win / win
+#          ew   +0.0009 +-0.0014 / +0.0125 +-0.0017  (7957)  non-inf / win
+#          both +0.0075 +-0.0016 / +0.0236 +-0.0018  (7615)  win / win
+#   law    none +0.0106 +-0.0016 / +0.0509 +-0.0021 (20463)  win / win
+#          ns   +0.0348 +-0.0019 / +0.0834 +-0.0025 (18185)  win / win
+#          ew   +0.0182 +-0.0018 / +0.0586 +-0.0024 (20392)  win / win
+#          both +0.0392 +-0.0020 / +0.0869 +-0.0026 (18022)  win / win
+#   fnever none +0.0054 +-0.0017 / +0.0490 +-0.0022 (23436)  win / win
+#          ns   +0.0320 +-0.0020 / +0.0851 +-0.0026 (20727)  win / win
+#          ew   +0.0141 +-0.0019 / +0.0579 +-0.0026 (23334)  win / win
+#          both +0.0376 +-0.0021 / +0.0899 +-0.0027 (20544)  win / win
+# r7 and law WON 4/4 on plain and PD; each beats its `never` arm on plain in
+# every cell, so the seventh card and the known ninth trump are worth bidding.
+# First divergent call, pooled over the cells (base -> arm, boards, plain):
+#   r7   pass 21579 boards +25573; DOUBLE 3797 boards -7205 (base 3♣/3♦ -> X)
+#   law  pass 73376 boards +79910; double 3452 boards +4285
+# The r7 double branch is a leak: a blocked minor rebid (`2♦` / `2♣` first
+# call) falls to the generic takeout double of their two-level bid, which
+# `second_double_floor` does not gate (three level only).
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-three-level-overbid.sh RESULTS_DIR}

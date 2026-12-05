@@ -691,15 +691,15 @@ struct Args {
 
     /// Suit length for a three-level rebid of a suit first bid at the two
     /// level, facing a silent partner
-    /// (`InstinctProfile::silent_rebid_length`, crate default off); `14`
-    /// never rebids there.  An arm of `scripts/ab-three-level-overbid.sh`.
+    /// (`InstinctProfile::silent_rebid_length`, crate default 7); `0` is no
+    /// demand, `14` never rebids there.  An arm of `scripts/ab-three-level-overbid.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_silent_rebid_length: Option<u8>,
 
     /// Known combined trumps for a minimum to bid our own raised suit again
     /// at the three level in a contested auction
-    /// (`InstinctProfile::reraise_fit`, crate default off); `9` is the Law,
-    /// `14` never.  An arm of `scripts/ab-three-level-overbid.sh`.
+    /// (`InstinctProfile::reraise_fit`, crate default 9, the Law); `0` is no
+    /// demand, `14` never.  An arm of `scripts/ab-three-level-overbid.sh`.
     #[arg(long, value_name = "TRUMPS")]
     ns_reraise_fit: Option<u8>,
 

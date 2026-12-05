@@ -161,9 +161,12 @@ fn minimum_doubler_does_not_over_raise_a_forced_advance() {
     assert_eq!(best(&advanced, minimum), Call::Pass);
     assert_eq!(best(&advanced, maximum), call(3, Strain::Diamonds));
 
-    // Off: the blind raise ladder returns (the A/B baseline).
+    // Off: the blind raise ladder returns (the A/B baseline).  The
+    // `reraise_fit` gate would also stop it (four trumps opposite a forced
+    // advance read as four is eight), so it goes too.
     let mut agreements = Agreements::default();
     agreements.decision.instinct.rein_advance_raise = false;
+    agreements.decision.instinct.reraise_fit = None;
     assert_eq!(
         best_with(&agreements, &advanced, minimum),
         call(3, Strain::Diamonds)
@@ -284,6 +287,8 @@ fn competitive_rebid_shows_the_long_suit() {
     );
 
     // The overcaller's rebid path fires too — we personally bid the suit.
+    // Seven cards: after a two-level overcall facing a silent partner a six
+    // stays home (`silent_rebid_length`, default 7).
     let overcall = [
         call(1, Strain::Hearts),
         call(2, Strain::Diamonds),
@@ -292,6 +297,10 @@ fn competitive_rebid_shows_the_long_suit() {
         Call::Pass,
     ];
     assert_eq!(
+        best_with(&on, &overcall, "K5.A4.AKJT983.63"),
+        call(3, Strain::Diamonds)
+    );
+    assert_ne!(
         best_with(&on, &overcall, "K5.A54.AKJT98.63"),
         call(3, Strain::Diamonds)
     );
@@ -4263,7 +4272,7 @@ fn silent_rebid_length_gates_only_the_two_level_first_call() {
     let (off, seven) = (length(None), length(Some(7)));
     assert_eq!(
         Agreements::default().decision.instinct.silent_rebid_length,
-        None,
+        Some(7),
     );
     let three_hearts = call(3, Strain::Hearts);
     // `2♥ (X) - (2♠)`: the weak two has shown its six cards and partner
@@ -4323,7 +4332,7 @@ fn reraise_fit_gates_only_a_minimum_bidding_its_own_raised_suit_again() {
         agreements
     };
     let (off, law) = (fit(None), fit(Some(9)));
-    assert_eq!(Agreements::default().decision.instinct.reraise_fit, None);
+    assert_eq!(Agreements::default().decision.instinct.reraise_fit, Some(9));
     let three_hearts = call(3, Strain::Hearts);
     let three_spades = call(3, Strain::Spades);
     // `1♥ (2♣) 2♥ (-)`: five trumps facing a single raise is an eight-card

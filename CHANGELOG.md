@@ -11,29 +11,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Two ladder knobs for contested three-level overbids:
   `decision.instinct.silent_rebid_length` and `decision.instinct.reraise_fit`
-  (2026-12-05), both default `None` (measurement owed).** Both are `Option<u8>`
-  on `InstinctProfile` (`american_instinct()`, contested auctions only, no web
-  toggle; worklist item 2 of `docs/ml-opt-out.md` §5). No user impact by
-  default: with both `None`, the ladder is unchanged by construction.
-  `silent_rebid_length` (`bba-gen --ns-silent-rebid-length CARDS`) additionally
-  demands `n` cards for `instinct.competitive_rebid` at the three level when our
-  first non-pass call was a two-level bid of that suit (weak two or two-level
-  overcall) and partner has only passed (`Some(7)` demands a seventh card,
-  `Some(14)` never rebids there; one-level first calls and active partner
-  unaffected). `reraise_fit` (`bba-gen --ns-reraise-fit TRUMPS`) gates the raise
-  ladder's three-level rung when the player to act has personally bid the suit
-  and an opponent has made a non-pass call: own length plus partner's minimum
-  shown length (`Inferences` reading) must reach `n`, with a 17-point escape
-  matching `rein_advance_raise` (`Some(9)` is Law of Total Tricks, `Some(14)`
-  leaves only 17-point hands; first raises, two- and four-level rungs, and
-  uncontested auctions unaffected). Shared refactor in `src/bidding/instinct.rs`
-  extracts `seat_calls` (shared with the second-double floor) and unifies the
-  rein and reraise predicate on three-level-plus raise rungs. Queued
-  `scripts/smoke-identity.sh` (`smoke-default` identity of `american()` against
-  `6df853a5`) ahead of `scripts/ab-three-level-overbid.sh` (819,200
-  boards/arm/cell, four vulnerability cells, arms `base`, `r7`, `rnever`, `law`,
-  `fnever`). Tests: `silent_rebid_length_gates_only_the_two_level_first_call`,
-  `reraise_fit_gates_only_a_minimum_bidding_its_own_raised_suit_again`.
+  (2026-12-05), won 4/4, default on (`Some(7)` / `Some(9)`).** Both are
+  `Option<u8>` on `InstinctProfile` (`american_instinct()`, contested only, no
+  web toggle; `docs/ml-opt-out.md` §5 item 2; ladder rules). User impact: the
+  ladder now passes a 6-card rebid after a 2-level first call facing a silent
+  partner, and a minimum (under 17 points) no longer bids its own raised suit
+  again at the 3-level in competition on <9 known trumps. `silent_rebid_length`
+  (`bba-gen --ns-silent-rebid-length CARDS`, `0` = off) demands `n` cards for
+  `instinct.competitive_rebid` at the 3-level after a 2-level first non-pass
+  bid of that suit (weak two or 2-level overcall) with partner silent (`Some(7)`
+  = 7th card, `Some(14)` = never; 1-level calls and active partner unaffected).
+  `reraise_fit` (`--ns-reraise-fit TRUMPS`, `0` = off) gates the 3-level raise
+  rung when the bidder personally bid the suit and an opponent acted: own
+  length plus partner's `Inferences` minimum must reach `n`, with a 17-point
+  escape matching `rein_advance_raise` (`Some(9)` = Law of Total Tricks,
+  `Some(14)` = 17+ only; first raises, 2-/4-level rungs, uncontested
+  unaffected). `src/bidding/instinct.rs` extracts `seat_calls` (with
+  `second_double_floor`) and unifies the rein/reraise 3+-level predicate.
+  Measured 2026-12-05 (`scripts/ab-three-level-overbid.sh`, pueue 1, `a50b65e2`,
+  `SEED_BASE=1796458569661253619`, `ab-results/three-level-overbid`,
+  `--our-floor american-instinct` vs BBA, 819,200 boards/arm/cell vs `base`,
+  delta 0.002 IMPs/board; 95% CI, plain/PD): `r7` (`7`): none +0.0013 ±0.0010 /
+  +0.0110 ±0.0013, ns +0.0073 ±0.0012 / +0.0209 ±0.0015, ew +0.0036 ±0.0012 /
+  +0.0134 ±0.0015, both +0.0102 ±0.0014 / +0.0238 ±0.0017; `law` (`9`): none
+  +0.0106 ±0.0016 / +0.0509 ±0.0021, ns +0.0348 ±0.0019 / +0.0834 ±0.0025, ew
+  +0.0182 ±0.0018 / +0.0586 ±0.0024, both +0.0392 ±0.0020 / +0.0869 ±0.0026
+  (both won 4/4 plain and PD). Never arms (`rnever`/`fnever`, `14`) trailed
+  their lighter arm on plain in every cell (`rnever` lost none plain at -0.0016
+  ±0.0012; `fnever` won 4/4 below `law`), so the 7th card and known 9th trump
+  are worth bidding. Leak in `r7`: blocked minor rebids after `2♦`/`2♣` fall to
+  the generic takeout double of their 2-level bid (3,797 boards, -7,205 plain
+  IMPs pooled), outside `second_double_floor` (3-level only); gating it is next.
+  `smoke-default` of `american()` (both off) passed `IDENTICAL` over 400,000
+  boards (seed 1) vs `6df853a5` (`ab-results/smoke-identity-6df853a5`);
+  post-flip vs `8eba28b3` (pueue 4, `ab-results/smoke-identity-8eba28b3`) is
+  queued. Tests: `silent_rebid_length_gates_only_the_two_level_first_call`,
+  `reraise_fit_gates_only_a_minimum_bidding_its_own_raised_suit_again`; updated
+  `minimum_doubler_does_not_over_raise_a_forced_advance` and
+  `competitive_rebid_shows_the_long_suit`.
 - **Ladder knob `decision.instinct.second_double_floor` for silent-partner
   three-level doubles (2026-12-03), won 4/4, default `Some(18)`.** `Option<u8>`;
   it shipped default `None` and flipped to `Some(18)` on 2026-12-04 (jdh8)

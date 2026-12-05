@@ -481,7 +481,7 @@ authored yet (items 1 and 2 authored 2026-12-05, below).
    fires before authoring.
 3. Raise and new suits only if 1 and 2 hold.
 
-### Worklist item 2 authored: two gates (2026-12-05)
+### Worklist item 2 authored and shipped: two gates (2026-12-05)
 
 Probing (`probe-decision`, `PROBE_FLOOR=instinct`) found the rules in
 `american_instinct()`: the rebid is `instinct.competitive_rebid` (3-level on 7
@@ -507,9 +507,10 @@ plain/bd), 7: 145 (+186/+364), 8: 13 (-42/-7); 1-level: 6: 654 (+317/+1,452,
 length (plain): 5 cards 3,646 (+6,033: RHO pass 1,939/+3,722, bid 1,328/+1,383,
 X 379/+928), 6: 245 (+68), 4: 474 (+940), 3 (raiser): 296 (+580), 7+: 10 (+2).
 
-Both knobs (`Option<u8>`, default `None`/off, contested only, no web toggle) are
-on `InstinctProfile` (`decision.instinct.*`); `src/bidding/instinct.rs` shares
-`seat_calls` (second-double floor) and one rein/reraise 3+-level raise predicate.
+Both knobs (`Option<u8>`, defaults `Some(7)` / `Some(9)`, `0` restores no
+demand, contested only, no web toggle) are on `InstinctProfile`
+(`decision.instinct.*`); `src/bidding/instinct.rs` shares `seat_calls`
+(second-double floor) and one rein/reraise 3+-level raise predicate.
 
 - `silent_rebid_length` (`--ns-silent-rebid-length CARDS`): `Some(n)` demands
   `n` cards for `instinct.competitive_rebid` after a 2-level first non-pass bid
@@ -527,20 +528,34 @@ on `InstinctProfile` (`decision.instinct.*`); `src/bidding/instinct.rs` shares
   `(1♥) 1♠ (X) 2♠ (3♥) - -` `A52.QT84.A9.8532` passes (`3♠` off),
   `A852.QT8.A9.8532` (4 spades) bids `3♠`.
 
-Queued 2026-12-05 (`scripts/queue-ab.sh three-level-overbid` runs
-`scripts/ab-three-level-overbid.sh` into `ab-results/three-level-overbid`) after
-`scripts/smoke-identity.sh` (`smoke-default` of `american()` vs `6df853a5`).
-Ladder (`--our-floor american-instinct`) vs BBA, 819,200 boards/arm/cell, four
-cells (none, ns, ew, both), shared seed; nested arms `base` (off), `r7` (`7`),
-`rnever` (`14`), `law` (`9`), `fnever` (`14`); `rnever` minus `r7` isolates
-7-card rebids, `fnever` minus `law` isolates known 9-card fits. Band `rnever`
-by length, RHO bid in front, weak two vs 2-level overcall; band `fnever` by own
-length, RHO's call (pass/bid/double: uncontested vs contested), who opened,
-opener/overcaller vs raiser, points (10-12, 13-14, 15-16) for the 17-pt escape.
-Plain DD verdict, PD guard, delta 0.002 IMPs/board; defaults off until read.
+Measured 2026-12-05 (`scripts/ab-three-level-overbid.sh`, pueue 1, `a50b65e2`,
+`SEED_BASE=1796458569661253619`, `ab-results/three-level-overbid`), ladder
+(`--our-floor american-instinct`) vs BBA, 819,200 boards/arm/cell vs `base`,
+delta 0.002 IMPs/board (95% CI, plain/PD, fired in parens; ns = we vulnerable):
 
-Left out until these two are read (as planned): first raises with 3-card
-support (1,961 boards, +2,245 plain, no sharp shape) and new suits.
+| Arm | none | ns | ew | both | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `r7` (`7`) | +0.0013 ±0.0010 / +0.0110 ±0.0013 (6,473) | +0.0073 ±0.0012 / +0.0209 ±0.0015 (6,190) | +0.0036 ±0.0012 / +0.0134 ±0.0015 (6,522) | +0.0102 ±0.0014 / +0.0238 ±0.0017 (6,191) | Won 4/4 plain & PD |
+| `rnever` (`14`) | -0.0016 ±0.0012 / +0.0097 ±0.0014 (7,919) | +0.0042 ±0.0014 / +0.0199 ±0.0017 | +0.0009 ±0.0014 / +0.0125 ±0.0017 | +0.0075 ±0.0016 / +0.0236 ±0.0018 | None plain LOSS; ew non-inf |
+| `law` (`9`) | +0.0106 ±0.0016 / +0.0509 ±0.0021 (20,463) | +0.0348 ±0.0019 / +0.0834 ±0.0025 (18,185) | +0.0182 ±0.0018 / +0.0586 ±0.0024 (20,392) | +0.0392 ±0.0020 / +0.0869 ±0.0026 (18,022) | Won 4/4 plain & PD |
+| `fnever` (`14`) | +0.0054 ±0.0017 / +0.0490 ±0.0022 | +0.0320 ±0.0020 / +0.0851 ±0.0026 | +0.0141 ±0.0019 / +0.0579 ±0.0026 | +0.0376 ±0.0021 / +0.0899 ±0.0027 | Won 4/4, below `law` plain |
+
+Each lighter arm beat its never arm on plain in every cell: the 7th card and
+known 9th trump are worth bidding. Pooled first divergent call (plain IMPs):
+`r7` passes vs `base` 3-bid on 21,579 boards (+25,573) and doubles vs 3♣/3♦/3♥
+on 3,797 (-7,205); `law` passes 73,376 (+79,910) and doubles 3,452 (+4,285).
+The `r7` double branch is a leak: blocked minor rebids after `2♦`/`2♣` fall to
+the generic takeout double of their 2-level bid, outside `second_double_floor`
+(3-level only). Defaults flipped 2026-12-05 (jdh8) to `Some(7)` / `Some(9)`
+(updated `minimum_doubler_does_not_over_raise_a_forced_advance` and
+`competitive_rebid_shows_the_long_suit`). `smoke-default` of `american()`
+(both off) passed `IDENTICAL` over 400,000 boards (seed 1) vs `6df853a5`
+(`ab-results/smoke-identity-6df853a5`); post-flip vs `8eba28b3` (pueue 4,
+`ab-results/smoke-identity-8eba28b3`) is queued.
+
+Next: gate `r7`'s 2-level takeout-double leak. Left out (as planned): first
+raises with 3-card support (1,961 boards, +2,245 plain, no sharp shape) and
+new suits.
 
 ### Candidates from the anchor buckets
 

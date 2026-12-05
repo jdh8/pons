@@ -638,8 +638,10 @@ pub struct InstinctProfile {
     /// Suit length for rebidding at the three level a suit we first bid at
     /// the two level, facing a silent partner
     ///
-    /// **Default `None`** (no extra demand), under measurement
-    /// (`scripts/ab-three-level-overbid.sh`).  The competitive rebid
+    /// **Default `Some(7)`** (jdh8, 2026-12-05; `None` or `Some(0)` is no
+    /// extra demand).  The A/B (`scripts/ab-three-level-overbid.sh`, ladder
+    /// vs BBA, 819,200 boards per cell) won 4/4 on plain and PD at 7, and 7
+    /// beat 14 on plain in every cell.  The competitive rebid
     /// ([`InstinctKnobs::competitive_rebid`][crate::bidding::agreements::InstinctKnobs::competitive_rebid])
     /// takes the three level on seven cards or a good six (two of the top
     /// three honors).  `Some(n)` demands `n` cards when our first non-pass
@@ -653,8 +655,10 @@ pub struct InstinctProfile {
     /// Known combined trumps for bidding our own raised suit again at the
     /// three level in a contested auction
     ///
-    /// **Default `None`** (no demand), under measurement
-    /// (`scripts/ab-three-level-overbid.sh`).  The raise ladder's
+    /// **Default `Some(9)`** (jdh8, 2026-12-05; `None` or `Some(0)` is no
+    /// demand).  The A/B (`scripts/ab-three-level-overbid.sh`, ladder vs
+    /// BBA, 819,200 boards per cell) won 4/4 on plain and PD at 9, and 9
+    /// beat 14 on plain in every cell.  The raise ladder's
     /// three-level rung asks for three-card support and 10 points, and it
     /// reads partner's raise of *our* suit as a suit to raise: an opener or
     /// overcaller with five trumps and a minimum bids `3M` over partner's
@@ -970,8 +974,8 @@ impl Default for InstinctProfile {
             rein_advance_raise: true,
             redoubled_takeout_runout: true,
             second_double_floor: Some(18),
-            silent_rebid_length: None,
-            reraise_fit: None,
+            silent_rebid_length: Some(7),
+            reraise_fit: Some(9),
             new_suit_veto: false,
             their_3nt_pull_veto: true,
             their_2nt_double_veto: true,
@@ -1031,8 +1035,8 @@ impl InstinctProfile {
             rein_advance_raise: false,
             redoubled_takeout_runout: false,
             second_double_floor: None,
-            silent_rebid_length: Some(7),
-            reraise_fit: Some(9),
+            silent_rebid_length: None,
+            reraise_fit: None,
             new_suit_veto: true,
             their_3nt_pull_veto: false,
             their_2nt_double_veto: false,
@@ -5805,7 +5809,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // the double already showed our values, so a minimum re-raise double-counts
         // them into a doubled game.  A genuine maximum (17+ points) still competes.
         //
-        // The three-level rung also answers to `reraise_fit` (default off): the
+        // The three-level rung also answers to `reraise_fit` (default 9): the
         // suit partner "bid" may be our own, raised, and a minimum bidding it
         // again needs the trumps for the level.
         for (level, threshold) in [(2u8, 6u8), (3, 10), (4, 13)] {
