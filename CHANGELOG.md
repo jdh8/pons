@@ -9,6 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Two ladder knobs for contested three-level overbids:
+  `decision.instinct.silent_rebid_length` and `decision.instinct.reraise_fit`
+  (2026-12-05), both default `None` (measurement owed).** Both are `Option<u8>`
+  on `InstinctProfile` (`american_instinct()`, contested auctions only, no web
+  toggle; worklist item 2 of `docs/ml-opt-out.md` §5). No user impact by
+  default: with both `None`, the ladder is unchanged by construction.
+  `silent_rebid_length` (`bba-gen --ns-silent-rebid-length CARDS`) additionally
+  demands `n` cards for `instinct.competitive_rebid` at the three level when our
+  first non-pass call was a two-level bid of that suit (weak two or two-level
+  overcall) and partner has only passed (`Some(7)` demands a seventh card,
+  `Some(14)` never rebids there; one-level first calls and active partner
+  unaffected). `reraise_fit` (`bba-gen --ns-reraise-fit TRUMPS`) gates the raise
+  ladder's three-level rung when the player to act has personally bid the suit
+  and an opponent has made a non-pass call: own length plus partner's minimum
+  shown length (`Inferences` reading) must reach `n`, with a 17-point escape
+  matching `rein_advance_raise` (`Some(9)` is Law of Total Tricks, `Some(14)`
+  leaves only 17-point hands; first raises, two- and four-level rungs, and
+  uncontested auctions unaffected). Shared refactor in `src/bidding/instinct.rs`
+  extracts `seat_calls` (shared with the second-double floor) and unifies the
+  rein and reraise predicate on three-level-plus raise rungs. Queued
+  `scripts/smoke-identity.sh` (`smoke-default` identity of `american()` against
+  `6df853a5`) ahead of `scripts/ab-three-level-overbid.sh` (819,200
+  boards/arm/cell, four vulnerability cells, arms `base`, `r7`, `rnever`, `law`,
+  `fnever`). Tests: `silent_rebid_length_gates_only_the_two_level_first_call`,
+  `reraise_fit_gates_only_a_minimum_bidding_its_own_raised_suit_again`.
 - **Ladder knob `decision.instinct.second_double_floor` for silent-partner
   three-level doubles (2026-12-03), won 4/4, default `Some(18)`.** `Option<u8>`;
   it shipped default `None` and flipped to `Some(18)` on 2026-12-04 (jdh8)

@@ -689,6 +689,20 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_second_double_floor: Option<u8>,
 
+    /// Suit length for a three-level rebid of a suit first bid at the two
+    /// level, facing a silent partner
+    /// (`InstinctProfile::silent_rebid_length`, crate default off); `14`
+    /// never rebids there.  An arm of `scripts/ab-three-level-overbid.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_silent_rebid_length: Option<u8>,
+
+    /// Known combined trumps for a minimum to bid our own raised suit again
+    /// at the three level in a contested auction
+    /// (`InstinctProfile::reraise_fit`, crate default off); `9` is the Law,
+    /// `14` never.  An arm of `scripts/ab-three-level-overbid.sh`.
+    #[arg(long, value_name = "TRUMPS")]
+    ns_reraise_fit: Option<u8>,
+
     /// Turn OFF the rail that vetoes our silent side's bids over their `2NT`
     /// opening auction on 7 HCP or fewer (`InstinctProfile::their_2nt_bid_veto`,
     /// crate default on).  The `plain` arm of `scripts/ab-2nt-bid-veto.sh`.
@@ -3537,6 +3551,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.decision.instinct.redoubled_takeout_runout = !args.no_ns_redoubled_takeout_runout;
     if let Some(floor) = args.ns_second_double_floor {
         agreements.decision.instinct.second_double_floor = Some(floor);
+    }
+    if args.ns_silent_rebid_length.is_some() {
+        agreements.decision.instinct.silent_rebid_length = args.ns_silent_rebid_length;
+    }
+    if args.ns_reraise_fit.is_some() {
+        agreements.decision.instinct.reraise_fit = args.ns_reraise_fit;
     }
     // The competitive book.  `--uvu-x-floor` / `--uvu-cue-floor` still ride
     // inside the UvU gate, as they did as cells; the difference is that a

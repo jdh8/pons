@@ -635,6 +635,37 @@ pub struct InstinctProfile {
     /// HCP three-level slice is 1,683 boards of 409,600 and +5,372 plain IMPs
     /// for the net, which passes.  `Some(38)` never doubles there.
     pub second_double_floor: Option<u8>,
+    /// Suit length for rebidding at the three level a suit we first bid at
+    /// the two level, facing a silent partner
+    ///
+    /// **Default `None`** (no extra demand), under measurement
+    /// (`scripts/ab-three-level-overbid.sh`).  The competitive rebid
+    /// ([`InstinctKnobs::competitive_rebid`][crate::bidding::agreements::InstinctKnobs::competitive_rebid])
+    /// takes the three level on seven cards or a good six (two of the top
+    /// three honors).  `Some(n)` demands `n` cards when our first non-pass
+    /// call was a two-level bid of the suit (a weak two, a two-level
+    /// overcall) and partner has only passed: the hand has shown its six
+    /// cards once, and partner could not raise.  Worklist item 2 of the
+    /// ladder's overbids (`docs/ml-opt-out.md` §5): at the BBA anchor
+    /// `9285a501` the six-card slice is 1,863 boards of 409,600 and +4,291
+    /// plain IMPs for the net, which passes.  `Some(14)` never rebids there.
+    pub silent_rebid_length: Option<u8>,
+    /// Known combined trumps for bidding our own raised suit again at the
+    /// three level in a contested auction
+    ///
+    /// **Default `None`** (no demand), under measurement
+    /// (`scripts/ab-three-level-overbid.sh`).  The raise ladder's
+    /// three-level rung asks for three-card support and 10 points, and it
+    /// reads partner's raise of *our* suit as a suit to raise: an opener or
+    /// overcaller with five trumps and a minimum bids `3M` over partner's
+    /// single raise, and a raiser bids again on three.  `Some(n)` demands
+    /// that our length plus the length partner has shown reach `n` when we
+    /// have personally bid the suit and an opponent has acted; 17 points
+    /// still bid.  `Some(9)` is the Law of Total Tricks, `Some(14)` never
+    /// reraises on a minimum.  Worklist item 2 (`docs/ml-opt-out.md` §5):
+    /// at the anchor `9285a501` the reraise is 4,671 boards of 409,600 and
+    /// +7,623 plain IMPs for the net, which passes.
+    pub reraise_fit: Option<u8>,
     /// Veto a floored suit bid nobody has the cards for — the **phantom-suit
     /// rail**
     ///
@@ -939,6 +970,8 @@ impl Default for InstinctProfile {
             rein_advance_raise: true,
             redoubled_takeout_runout: true,
             second_double_floor: Some(18),
+            silent_rebid_length: None,
+            reraise_fit: None,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
             their_2nt_double_veto: true,
@@ -998,6 +1031,8 @@ impl InstinctProfile {
             rein_advance_raise: false,
             redoubled_takeout_runout: false,
             second_double_floor: None,
+            silent_rebid_length: Some(7),
+            reraise_fit: Some(9),
             new_suit_veto: true,
             their_3nt_pull_veto: false,
             their_2nt_double_veto: false,
@@ -1821,11 +1856,6 @@ fn partner_advanced_our_double_now(context: &Context<'_>) -> bool {
         })
 }
 
-/// [`partner_advanced_our_double_now`] as a hand-ignoring [`Constraint`]
-fn partner_advanced_our_double() -> Cons<impl Constraint + Clone> {
-    pred(|_: Hand, context: &Context<'_>| partner_advanced_our_double_now(context))
-}
-
 /// The `rein_advance_raise` agreement is silencing a minimum's *second* action
 /// over partner's forced advance of our double — a constraint to `&`-negate into
 /// the takeout-double rule (the separate 17+ rule keeps the maximum doubling).
@@ -1985,19 +2015,61 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
             return true;
         };
         let auction = context.auction();
-        let len = auction.len();
-        let seat = |offset| {
-            auction
-                .iter()
-                .enumerate()
-                .filter(move |(index, _)| (len - index) % 4 == offset)
-                .map(|(_, &call)| call)
-        };
         let binds = context.last_bid().is_some_and(|bid| bid.level.get() == 3)
-            && seat(0).any(|call| call != Call::Pass)
-            && seat(2).all(|call| call == Call::Pass);
+            && seat_calls(auction, 0).any(|call| call != Call::Pass)
+            && seat_calls(auction, 2).all(|call| call == Call::Pass);
         !binds || raw_hcp(hand) >= floor
     })
+}
+
+/// The calls one seat has made, oldest first: `offset` 0 is the player to
+/// act, 1 RHO, 2 partner, 3 LHO
+fn seat_calls(auction: &[Call], offset: usize) -> impl Iterator<Item = Call> + '_ {
+    let len = auction.len();
+    auction
+        .iter()
+        .enumerate()
+        .filter(move |(index, _)| (len - index) % 4 == offset)
+        .map(|(_, &call)| call)
+}
+
+/// A three-level rebid of `suit` here clears the
+/// [`silent_rebid_length`][InstinctProfile::silent_rebid_length]
+///
+/// The demand binds only when our first non-pass call was a two-level bid of
+/// `suit` and partner has only passed.
+fn silent_rebid_ok(suit: Suit) -> Cons<impl Constraint + Clone> {
+    let first = Call::Bid(Bid::new(2, Strain::from(suit)));
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let Some(length) = pinned(context).silent_rebid_length else {
+            return true;
+        };
+        let auction = context.auction();
+        let binds = seat_calls(auction, 0).find(|&call| call != Call::Pass) == Some(first)
+            && seat_calls(auction, 2).all(|call| call == Call::Pass);
+        !binds || hand[suit].len() >= usize::from(length)
+    })
+}
+
+/// A three-level raise of `suit` on a minimum here clears the
+/// [`reraise_fit`][InstinctProfile::reraise_fit]
+///
+/// The demand binds only when the player to act has personally bid `suit`
+/// (so partner's bid of it, the raise ladder's anchor, was a raise or we are
+/// the raiser bidding again) and an opponent has made a non-pass call.
+fn reraise_fit_ok(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(fit) = pinned(context).reraise_fit else {
+        return true;
+    };
+    let auction = context.auction();
+    let strain = Strain::from(suit);
+    let binds = seat_calls(auction, 0)
+        .any(|call| matches!(call, Call::Bid(bid) if bid.strain == strain))
+        && seat_calls(auction, 1)
+            .chain(seat_calls(auction, 3))
+            .any(|call| call != Call::Pass);
+    let shown = context.inferences().partner().length(suit).min;
+    !binds || hand[suit].len() + usize::from(shown) >= usize::from(fit)
 }
 
 /// The strain is still biddable at or below the given level
@@ -5732,17 +5804,26 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // rung when partner's suit was a forced advance of *our* takeout double:
         // the double already showed our values, so a minimum re-raise double-counts
         // them into a doubled game.  A genuine maximum (17+ points) still competes.
+        //
+        // The three-level rung also answers to `reraise_fit` (default off): the
+        // suit partner "bid" may be our own, raised, and a minimum bidding it
+        // again needs the trumps for the level.
         for (level, threshold) in [(2u8, 6u8), (3, 10), (4, 13)] {
             let raise = partner_suit_is(suit)
                 & partner_shown_len(suit, 3..)
                 & min_level_is(level, strain)
                 & support(3..)
                 & points(threshold..);
-            rules = if agreements.decision.instinct.rein_advance_raise && level >= 3 {
+            rules = if level >= 3 {
+                let reined = agreements.decision.instinct.rein_advance_raise;
+                let minimum_may_raise = pred(move |hand: Hand, context: &Context<'_>| {
+                    !(reined && partner_advanced_our_double_now(context))
+                        && (level != 3 || reraise_fit_ok(suit, hand, context))
+                });
                 rules.rule(
                     Bid::new(level, strain),
                     120,
-                    raise & (!partner_advanced_our_double() | points(17..)),
+                    raise & (minimum_may_raise | points(17..)),
                 )
             } else {
                 rules.rule(Bid::new(level, strain), 120, raise)
@@ -7161,7 +7242,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     & len(suit, 6..)
                     & (len(suit, 7..) | top_honors(suit, 2..))
                     & !they_bid(strain)
-                    & not_penalty_latched(),
+                    & not_penalty_latched()
+                    & silent_rebid_ok(suit),
             );
         }
     }

@@ -4252,3 +4252,137 @@ fn second_double_floor_gates_only_the_silent_partner_three_level_double() {
         );
     }
 }
+
+#[test]
+fn silent_rebid_length_gates_only_the_two_level_first_call() {
+    let length = |length| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.silent_rebid_length = length;
+        agreements
+    };
+    let (off, seven) = (length(None), length(Some(7)));
+    assert_eq!(
+        Agreements::default().decision.instinct.silent_rebid_length,
+        None,
+    );
+    let three_hearts = call(3, Strain::Hearts);
+    // `2♥ (X) - (2♠)`: the weak two has shown its six cards and partner
+    // passed.
+    let weak_two = [
+        call(2, Strain::Hearts),
+        Call::Double,
+        Call::Pass,
+        call(2, Strain::Spades),
+    ];
+    let good_six = "8.AQT765.K92.842";
+    let seven_cards = "8.AQT7652.K92.84";
+    assert_eq!(
+        american_floored_with(&off, &weak_two, good_six),
+        (three_hearts, true)
+    );
+    assert_eq!(
+        american_floored_with(&seven, &weak_two, good_six).0,
+        Call::Pass
+    );
+    assert_eq!(
+        american_floored_with(&seven, &weak_two, seven_cards).0,
+        three_hearts
+    );
+    assert_eq!(
+        american_floored_with(&length(Some(14)), &weak_two, seven_cards).0,
+        Call::Pass
+    );
+    // A one-level first call and a partner who acted are free.
+    let opened = [
+        call(1, Strain::Hearts),
+        call(1, Strain::Spades),
+        Call::Pass,
+        call(2, Strain::Spades),
+    ];
+    let partnered = [
+        call(2, Strain::Hearts),
+        Call::Double,
+        Call::Redouble,
+        call(2, Strain::Spades),
+    ];
+    assert_eq!(
+        american_floored_with(&seven, &opened, "8.AQT765.K92.A42").0,
+        three_hearts
+    );
+    assert_eq!(
+        american_floored_with(&seven, &partnered, good_six).0,
+        american_floored_with(&off, &partnered, good_six).0,
+    );
+}
+
+#[test]
+fn reraise_fit_gates_only_a_minimum_bidding_its_own_raised_suit_again() {
+    let fit = |fit| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.reraise_fit = fit;
+        agreements
+    };
+    let (off, law) = (fit(None), fit(Some(9)));
+    assert_eq!(Agreements::default().decision.instinct.reraise_fit, None);
+    let three_hearts = call(3, Strain::Hearts);
+    let three_spades = call(3, Strain::Spades);
+    // `1♥ (2♣) 2♥ (-)`: five trumps facing a single raise is an eight-card
+    // fit.
+    let raised = [
+        call(1, Strain::Hearts),
+        call(2, Strain::Clubs),
+        call(2, Strain::Hearts),
+        Call::Pass,
+    ];
+    let minimum = "JT.AK843.T4.AT73";
+    assert_eq!(
+        american_floored_with(&off, &raised, minimum),
+        (three_hearts, true)
+    );
+    assert_eq!(american_floored_with(&law, &raised, minimum).0, Call::Pass);
+    // A sixth trump makes nine, and 17 points bid on five.
+    assert_eq!(
+        american_floored_with(&law, &raised, "K4.AKJ432.Q94.73").0,
+        three_hearts
+    );
+    assert_eq!(
+        american_floored_with(&fit(Some(14)), &raised, "K4.AKJ432.Q94.73").0,
+        Call::Pass
+    );
+    assert_eq!(
+        american_floored_with(&law, &raised, "A4.AKJ43.KQ4.T73").0,
+        three_hearts
+    );
+    // The raiser bidding again: `(1♥) 1♠ (X) 2♠ (3♥) - -`.
+    let raiser = [
+        call(1, Strain::Hearts),
+        call(1, Strain::Spades),
+        Call::Double,
+        call(2, Strain::Spades),
+        call(3, Strain::Hearts),
+        Call::Pass,
+        Call::Pass,
+    ];
+    assert_eq!(
+        american_floored_with(&off, &raiser, "A52.QT84.A9.8532").0,
+        three_spades
+    );
+    assert_eq!(
+        american_floored_with(&law, &raiser, "A52.QT84.A9.8532").0,
+        Call::Pass
+    );
+    assert_eq!(
+        american_floored_with(&law, &raiser, "A852.QT8.A9.8532").0,
+        three_spades
+    );
+    // A first raise is free: `(1♦) 1♠ (3♦)`.
+    let first = [
+        call(1, Strain::Diamonds),
+        call(1, Strain::Spades),
+        call(3, Strain::Diamonds),
+    ];
+    assert_eq!(
+        american_floored_with(&law, &first, "A52.QT8.A92.8532").0,
+        three_spades
+    );
+}

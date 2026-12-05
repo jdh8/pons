@@ -469,7 +469,7 @@ with 10 to 12 HCP 1,178, +1,138 (+0.97/board). No sharp shape; leave until
 the first two are read.
 
 **Proposed order of work.** Each a knob with an A/B on the ladder arm; none
-authored yet.
+authored yet (items 1 and 2 authored 2026-12-05, below).
 
 1. Rebid: a hand whose first call was at the two level does not rebid its
    suit at the three level facing a silent partner without a seventh card.
@@ -480,6 +480,67 @@ authored yet.
    meant as a game try, from the contested one, and probe which ladder rule
    fires before authoring.
 3. Raise and new suits only if 1 and 2 hold.
+
+### Worklist item 2 authored: two gates (2026-12-05)
+
+Probing (`probe-decision`, `PROBE_FLOOR=instinct`) found the rules in
+`american_instinct()`: the rebid is `instinct.competitive_rebid` (3-level on 7
+cards or a good 6 with two top-three honors), and the reraise is not a special
+rule but the generic 3-level raise rung (partner's last suit, 3-card support,
+10 points, weight 120), which reads partner's raise of our suit as a suit to
+raise (5-trump minimums bid `3M` over a raise; 3-trump raisers bid again).
+
+Trace re-read on the `9285a501` BBA anchor (409,600 boards, none/both; net
+minus ladder, plain DD / PD; trace only) for net pass vs ladder `3♦`/`3♥`/`3♠`:
+
+| Class | Boards | Plain DD | PD |
+| --- | ---: | ---: | ---: |
+| Reraise (bidder and partner bid suit) | 4,671 | +7,623 | +17,154 |
+| Rebid (bidder bid it, partner did not) | 2,949 | +4,885 | +10,377 |
+| Raise (partner bid it, bidder did not) | 1,961 | +2,245 | +5,301 |
+| New suit | 346 | +290 | +1,028 |
+| Total | 9,927 | +15,043 | +33,860 |
+
+Rebid, silent partner, 2-level first call: 6 cards 1,863 (+4,291/+7,839, +2.30
+plain/bd), 7: 145 (+186/+364), 8: 13 (-42/-7); 1-level: 6: 654 (+317/+1,452,
++0.48), 7: 76 (+70/+200), scoping the gate to 2-level calls. Reraise by own
+length (plain): 5 cards 3,646 (+6,033: RHO pass 1,939/+3,722, bid 1,328/+1,383,
+X 379/+928), 6: 245 (+68), 4: 474 (+940), 3 (raiser): 296 (+580), 7+: 10 (+2).
+
+Both knobs (`Option<u8>`, default `None`/off, contested only, no web toggle) are
+on `InstinctProfile` (`decision.instinct.*`); `src/bidding/instinct.rs` shares
+`seat_calls` (second-double floor) and one rein/reraise 3+-level raise predicate.
+
+- `silent_rebid_length` (`--ns-silent-rebid-length CARDS`): `Some(n)` demands
+  `n` cards for `instinct.competitive_rebid` after a 2-level first non-pass bid
+  of that suit (weak two/overcall) with partner silent (`Some(7)` = 7th card,
+  `Some(14)` = never; 1-level/active partner unaffected). `2♥ (X) - (2♠)` at
+  `Some(7)`: `8.AQT765.K92.842` passes (`3♥` off); `8.AQT7652.K92.84` bids `3♥`.
+- `reraise_fit` (`--ns-reraise-fit TRUMPS`): `Some(n)` demands own length plus
+  partner's shown minimum (`Inferences`) reach `n` on the 3-level raise rung
+  when the bidder personally bid the suit and an opponent made a non-pass call;
+  17 points still bid (same escape as `rein_advance_raise`). `Some(9)` = Law of
+  Total Tricks, `Some(14)` = 17+ only; first raises, 2-/4-level rungs, and
+  uncontested auctions unaffected (sandwich `1♠` reading 4+ counts as 4).
+  `1♥ (2♣) 2♥ -` at `Some(9)`: `JT.AK843.T4.AT73` passes (`3♥` off),
+  `K4.AKJ432.Q94.73` (6 trumps) and `A4.AKJ43.KQ4.T73` (17 HCP) bid `3♥`;
+  `(1♥) 1♠ (X) 2♠ (3♥) - -` `A52.QT84.A9.8532` passes (`3♠` off),
+  `A852.QT8.A9.8532` (4 spades) bids `3♠`.
+
+Queued 2026-12-05 (`scripts/queue-ab.sh three-level-overbid` runs
+`scripts/ab-three-level-overbid.sh` into `ab-results/three-level-overbid`) after
+`scripts/smoke-identity.sh` (`smoke-default` of `american()` vs `6df853a5`).
+Ladder (`--our-floor american-instinct`) vs BBA, 819,200 boards/arm/cell, four
+cells (none, ns, ew, both), shared seed; nested arms `base` (off), `r7` (`7`),
+`rnever` (`14`), `law` (`9`), `fnever` (`14`); `rnever` minus `r7` isolates
+7-card rebids, `fnever` minus `law` isolates known 9-card fits. Band `rnever`
+by length, RHO bid in front, weak two vs 2-level overcall; band `fnever` by own
+length, RHO's call (pass/bid/double: uncontested vs contested), who opened,
+opener/overcaller vs raiser, points (10-12, 13-14, 15-16) for the 17-pt escape.
+Plain DD verdict, PD guard, delta 0.002 IMPs/board; defaults off until read.
+
+Left out until these two are read (as planned): first raises with 3-card
+support (1,961 boards, +2,245 plain, no sharp shape) and new suits.
 
 ### Candidates from the anchor buckets
 
