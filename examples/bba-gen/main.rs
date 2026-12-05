@@ -689,6 +689,14 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_second_double_floor: Option<u8>,
 
+    /// HCP floor for a two-level bidder's takeout double of their two-level
+    /// bid, facing a silent partner
+    /// (`InstinctProfile::two_level_double_floor`, crate default none); `38`
+    /// never doubles there.  The arms of
+    /// `scripts/ab-two-level-double-floor.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_two_level_double_floor: Option<u8>,
+
     /// Suit length for a three-level rebid of a suit first bid at the two
     /// level, facing a silent partner
     /// (`InstinctProfile::silent_rebid_length`, crate default 7); `0` is no
@@ -3551,6 +3559,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.decision.instinct.redoubled_takeout_runout = !args.no_ns_redoubled_takeout_runout;
     if let Some(floor) = args.ns_second_double_floor {
         agreements.decision.instinct.second_double_floor = Some(floor);
+    }
+    if args.ns_two_level_double_floor.is_some() {
+        agreements.decision.instinct.two_level_double_floor = args.ns_two_level_double_floor;
     }
     if args.ns_silent_rebid_length.is_some() {
         agreements.decision.instinct.silent_rebid_length = args.ns_silent_rebid_length;

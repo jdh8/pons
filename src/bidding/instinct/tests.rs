@@ -4263,6 +4263,65 @@ fn second_double_floor_gates_only_the_silent_partner_three_level_double() {
 }
 
 #[test]
+fn two_level_double_floor_gates_only_the_silent_partner_two_level_bidder() {
+    let floor = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.two_level_double_floor = floor;
+        agreements
+    };
+    let (off, fifteen) = (floor(None), floor(Some(15)));
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .two_level_double_floor,
+        None,
+    );
+    // `(1♠) 2♦ (2♠) - -`: the overcaller has shown its suit, partner passed,
+    // and the seventh-card demand blocks `3♦`.
+    let leak = [
+        call(1, Strain::Spades),
+        call(2, Strain::Diamonds),
+        call(2, Strain::Spades),
+        Call::Pass,
+        Call::Pass,
+    ];
+    let minimum = "6.K83.AQJ932.K74"; // 13 HCP
+    let extras = "6.KQ3.AQJ932.AJ4"; // 17 HCP
+    assert_eq!(american_floored_with(&off, &leak, minimum).0, Call::Double);
+    assert_eq!(
+        american_floored_with(&fifteen, &leak, minimum).0,
+        Call::Pass
+    );
+    assert_eq!(
+        american_floored_with(&fifteen, &leak, extras).0,
+        Call::Double
+    );
+    // A one-level first call and a partner who acted are free.
+    let one_level = [
+        call(1, Strain::Clubs),
+        call(1, Strain::Diamonds),
+        call(1, Strain::Spades),
+        Call::Pass,
+        call(2, Strain::Spades),
+    ];
+    let partnered = [
+        call(1, Strain::Spades),
+        call(2, Strain::Diamonds),
+        Call::Pass,
+        call(2, Strain::Hearts),
+        call(2, Strain::Spades),
+    ];
+    for auction in [&one_level[..], &partnered] {
+        assert_eq!(
+            american_floored_with(&fifteen, auction, minimum).0,
+            american_floored_with(&off, auction, minimum).0,
+            "{auction:?}",
+        );
+    }
+}
+
+#[test]
 fn silent_rebid_length_gates_only_the_two_level_first_call() {
     let length = |length| {
         let mut agreements = Agreements::default();

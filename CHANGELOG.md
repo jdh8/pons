@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Ladder knob `decision.instinct.two_level_double_floor` for silent-partner
+  two-level doubles (2026-12-05), default `None` (no floor; byte-identical).**
+  `Option<u8>` on `InstinctProfile` (`american_instinct()`), exposed via
+  `bba-gen --ns-two-level-double-floor HCP` (no web toggle). Inside
+  `second_double_floor_ok`, `Some(n)` requires `n` HCP of both generic
+  takeout-double rules (weights 90 and 80 in `src/bidding/instinct.rs`) when
+  our first non-pass call was a two-level suit bid (overcall or weak two),
+  partner has only passed, and their live bid is at the two level (`Some(38)`
+  never doubles there). One-level first calls, an active partner, first-action
+  doubles, and three-level doubles (`second_double_floor`) are unaffected.
+  Targets the leak of `silent_rebid_length` (`Some(7)`): blocking the six-card
+  three-level rebid drops hands into the two-level takeout double instead of
+  passing (3,797 boards, -7,205 plain / -6,283 PD in `r7` of
+  `scripts/ab-three-level-overbid.sh`). User impact: none until the default
+  flips (default `None`); when set, a two-level overcaller facing a silent
+  partner passes instead of doubling their two-level bid on less than `n` HCP.
+  Queued `scripts/ab-two-level-double-floor.sh` (pueue 6, snapshot `c13267c7`,
+  log `ab-results/two-level-double-floor.log`, `base` vs `never` = 38). Test:
+  `two_level_double_floor_gates_only_the_silent_partner_two_level_bidder`.
 - **Two ladder knobs for contested three-level overbids:
   `decision.instinct.silent_rebid_length` and `decision.instinct.reraise_fit`
   (2026-12-05), won 4/4, default on (`Some(7)` / `Some(9)`).** Both are

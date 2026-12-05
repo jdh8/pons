@@ -635,6 +635,23 @@ pub struct InstinctProfile {
     /// HCP three-level slice is 1,683 boards of 409,600 and +5,372 plain IMPs
     /// for the net, which passes.  `Some(38)` never doubles there.
     pub second_double_floor: Option<u8>,
+    /// HCP floor for a two-level bidder's takeout double of their two-level
+    /// bid, facing a silent partner
+    ///
+    /// **Default `None`** (no floor), under measurement
+    /// (`scripts/ab-two-level-double-floor.sh`).  `Some(n)` demands `n` HCP
+    /// of either generic takeout double when our first non-pass call was a
+    /// two-level suit bid (a two-level overcall, a weak two), partner has
+    /// only passed, and their live bid is at the two level: the hand has
+    /// shown its suit and its values, and partner could not act.
+    /// [`second_double_floor`][Self::second_double_floor] covers the three
+    /// level only, so once
+    /// [`silent_rebid_length`][Self::silent_rebid_length] blocks the
+    /// six-card three-level rebid the hand falls to this double instead of
+    /// passing: 3,797 boards of 3,276,800 and −7,205 plain IMPs in that
+    /// knob's A/B, losing in every HCP band (`docs/ml-opt-out.md` §5).
+    /// `Some(38)` never doubles there.
+    pub two_level_double_floor: Option<u8>,
     /// Suit length for rebidding at the three level a suit we first bid at
     /// the two level, facing a silent partner
     ///
@@ -974,6 +991,7 @@ impl Default for InstinctProfile {
             rein_advance_raise: true,
             redoubled_takeout_runout: true,
             second_double_floor: Some(18),
+            two_level_double_floor: None,
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
             new_suit_veto: false,
@@ -1035,6 +1053,7 @@ impl InstinctProfile {
             rein_advance_raise: false,
             redoubled_takeout_runout: false,
             second_double_floor: None,
+            two_level_double_floor: None,
             silent_rebid_length: None,
             reraise_fit: None,
             new_suit_veto: true,
@@ -2013,16 +2032,26 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 ///
 /// The floor binds only when we have already made a non-pass call, partner
 /// has only passed, and their live bid is at the three level.
+///
+/// The [`two_level_double_floor`][InstinctProfile::two_level_double_floor]
+/// binds instead when their live bid is at the two level and our first
+/// non-pass call was a two-level suit bid, partner again silent.
 fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
     pred(|hand: Hand, context: &Context<'_>| {
-        let Some(floor) = pinned(context).second_double_floor else {
-            return true;
-        };
+        let profile = pinned(context);
         let auction = context.auction();
-        let binds = context.last_bid().is_some_and(|bid| bid.level.get() == 3)
-            && seat_calls(auction, 0).any(|call| call != Call::Pass)
-            && seat_calls(auction, 2).all(|call| call == Call::Pass);
-        !binds || raw_hcp(hand) >= floor
+        let first = seat_calls(auction, 0).find(|&call| call != Call::Pass);
+        let two_level_suit = |bid: Bid| bid.level.get() == 2 && bid.strain.suit().is_some();
+        let floor = match context.last_bid().map(|bid| bid.level.get()) {
+            Some(3) if first.is_some() => profile.second_double_floor,
+            Some(2) if matches!(first, Some(Call::Bid(bid)) if two_level_suit(bid)) => {
+                profile.two_level_double_floor
+            }
+            _ => None,
+        };
+        floor.is_none_or(|floor| {
+            raw_hcp(hand) >= floor || seat_calls(auction, 2).any(|call| call != Call::Pass)
+        })
     })
 }
 

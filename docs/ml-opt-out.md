@@ -553,9 +553,79 @@ the generic takeout double of their 2-level bid, outside `second_double_floor`
 (`ab-results/smoke-identity-6df853a5`); post-flip vs `8eba28b3` (pueue 4,
 `ab-results/smoke-identity-8eba28b3`) is queued.
 
-Next: gate `r7`'s 2-level takeout-double leak. Left out (as planned): first
+The `r7` leak is gated by the next subsection. Left out (as planned): first
 raises with 3-card support (1,961 boards, +2,245 plain, no sharp shape) and
 new suits.
+
+### The two-level double leak: authored (2026-12-05)
+
+`silent_rebid_length` (default `Some(7)`) blocks the six-card three-level
+rebid, so those hands fall through to the takeout double of their two-level
+bid instead of passing. Trace of the `r7` arm of
+`scripts/ab-three-level-overbid.sh` (`ab-results/three-level-overbid`,
+3,276,800 boards pooled over four cells): 3,797 boards, -7,205 plain / -6,283
+PD vs the `3x` rebid it replaced. On all 3,797 boards they opened, we
+overcalled at the two level (`2♣` 2,147 boards, -3,397 plain; `2♦` 1,528,
+-3,597; `2♥` 122, -211), partner was silent, and the double was our second
+call. After the double, LHO passes on 3,193 boards (-6,763 plain) and
+redoubles on 237 (-576). Example: `(1NT) 2♦ (X) - (2♥) X` on
+`T6.A87.KQ9832.A9` (base bid `3♦`; -14 IMPs).
+
+| Doubler HCP | Boards | Plain IMPs | IMPs/board |
+| --- | ---: | ---: | ---: |
+| 12-14 | 2,219 | -4,654 | -2.10 |
+| 15-16 | 1,135 | -2,061 | -1.82 |
+| 17+ | 443 | -490 | -1.11 |
+
+| Length in doubled suit | Boards | Plain IMPs |
+| --- | ---: | ---: |
+| 0-1 | 1,042 | -1,755 |
+| 2 | 1,768 | -2,642 |
+| 3-4 | 987 | -2,808 (-2.84/board) |
+
+**Knob.** `decision.instinct.two_level_double_floor: Option<u8>` on
+`InstinctProfile` (`american_instinct()`), default `None` (byte-identical: no
+floor), CLI `bba-gen --ns-two-level-double-floor HCP`, no web toggle.
+Implemented inside `second_double_floor_ok`. `Some(n)` demands `n` HCP of both
+generic takeout-double rules (weights 90 and 80 in `src/bidding/instinct.rs`)
+when (a) our first non-pass call was a two-level suit bid (two-level overcall
+or weak two), (b) partner has only passed, and (c) their live bid is at the
+two level. `Some(38)` never doubles there. One-level first calls, an active
+partner, first-action doubles, and the three level (owned by
+`second_double_floor`) are unaffected. Test:
+`two_level_double_floor_gates_only_the_silent_partner_two_level_bidder`.
+
+**Example (`Some(15)`).** After `(1♠) 2♦ (2♠) - -`: `6.K83.AQJ932.K74` (13
+HCP) passes where no floor doubles; `6.KQ3.AQJ932.AJ4` (17 HCP) still doubles.
+
+**Queued A/B.** `scripts/ab-two-level-double-floor.sh` (ladder
+`--our-floor american-instinct` vs BBA, 819,200 boards/arm/cell, four
+vulnerability cells, one fresh seed), arms `base` and `never` (38). Any floor
+nests inside `never`, so candidate floors are read off `never` by doubler HCP.
+Plain DD is the verdict, PD the guard, delta 0.002 IMPs/board; default stays
+`None` until read. Pueue 6 (snapshot `c13267c7`, log
+`ab-results/two-level-double-floor.log`).
+
+**Wider two-level second doubles (trace only).** Same anchor diff at
+`9285a501` (net minus ladder, 409,600 boards, none + both; net passes while
+ladder doubles a two-level suit bid, doubler already acted, partner silent),
+before `silent_rebid_length` existed (plain / PD for the net):
+
+| First call and seat | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| 2-level suit bid (this knob's scope, pre-leak) | 472 | +899 | +1,479 |
+| We opened 1NT | 702 | +1,425 | +3,892 |
+| They opened, we overcalled 1NT | 388 | +776 | +1,720 |
+| We opened 1-suit, direct (e.g. double of raise) | 732 | +1,576 | +2,435 |
+| We opened 1-suit, pass-out (reopening double) | 432 | +101 | +1,539 |
+| Takeout double, direct seat | 210 | +346 | +646 |
+| Takeout double, pass-out seat | 86 | -31 | +249 |
+
+In the opened 1-suit split, the 12-14 HCP slice is 558 boards (+1,316 plain)
+in direct seat vs 323 boards (-133 plain) in pass-out seat (the ladder is
+right on the reopening double; keep). The remaining rows are candidates for a
+wider two-level floor after this A/B is read; the opener's reopening double
+must stay out of any gate.
 
 ### Candidates from the anchor buckets
 
