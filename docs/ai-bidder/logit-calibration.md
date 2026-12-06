@@ -1269,9 +1269,14 @@ at S1's ~1.4% reach that is ~0.14 IMPs per decision).
    has a lower bound above −δ on both scorers, and its PIT is no worse.
    Otherwise the margin stays a yield heuristic.
 4. **The sampler.** `full` is the recommended M8 sampler iff it fills ≥ 90%
-   at every seam at ≤ 10× `relaxed`'s µs per world and is non-inferior (same
-   δ rule) to both other arms. A seam `full` cannot fill gives no reference:
+   at every seam at ≤ 10× `relaxed`'s **total cost per world** and is
+   non-inferior (same δ rule) to both other arms. Total cost per world is
+   the arm's draw µs per kept world plus the run's mean double-dummy solve
+   time (one solve per world). A seam `full` cannot fill gives no reference:
    read `strict` vs `relaxed` there and claim nothing about the posterior.
+   *Amended by jdh8 2026-12-07, after the S1 reading and before S2 and S3
+   ran. As registered, the limit was on draw µs per world alone; the S1
+   reading below judges both wordings.*
 5. `range` decides nothing; it is the control the record already fails.
 
 Nothing ships from this. The sampler is off the default bidding path (§2),
@@ -1460,16 +1465,18 @@ inside δ = 0.002.
   twice `relaxed`'s cost per world. It is still not calibrated (p < 0.01 on
   both; deciles 8.4% to 10.8%). The readings exclude no `full` world, so what
   separates `strict` from `full` here is the abstention at RHO's pass.
-- **Rule 4, the sampler: fail, and final.** `full` costs 28.4 times `relaxed`
-  per world against the limit of 10, and the rule needs every seam, so S2 and
-  S3 cannot rescue it. On score it is non-inferior to both other arms.
-  **Flag for jdh8:** the limit binds on a cost that does not matter to a
-  double-dummy consumer (67 s of draws beside 9.5 h of solves). The rule was
-  fixed in advance and stands as written; reopening it is jdh8's call.
+- **Rule 4, the sampler: passes at S1 as amended; the verdict waits for S2
+  and S3.** `full` fills 100% and is non-inferior to both other arms on
+  score. Total cost per world is 400.2 µs + 13,575 µs = 13.98 ms against
+  `relaxed`'s 14.1 µs + 13,575 µs = 13.59 ms: 1.03 times, limit 10. Under
+  the wording as registered (draw cost alone) it is 28.4 times and fails,
+  which would have been final. jdh8 amended the rule on 2026-12-07 with this
+  reading in hand, because the draws are 67 s beside 9.5 h of solves; the
+  amendment is post hoc for S1 and ahead of the data for S2 and S3.
 - **Rule 5:** `range` fails as recorded (KS 0.25 / 0.16; PD negative at none).
 
-**Owed.** S2 and S3, queued with the same `SEED_BASE`; they decide rule 3 and
-give rule 2 two more seams. At the measured rate S2 (~5,300 decisions, ~1.35M
+**Owed.** S2 and S3, queued with the same `SEED_BASE`; they decide rules 3
+and 4 and give rule 2 two more seams. At the measured rate S2 (~5,300 decisions, ~1.35M
 solves) and S3 (~5,400 decisions, ~1.4M solves) are about 5 h of solving each;
 `full`'s draw time there is the unknown. Nothing ships from this.
 

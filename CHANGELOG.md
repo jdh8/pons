@@ -42,9 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   passes); the shipped relaxed sampler is score-non-inferior to it (worst
   per-board lower bound −0.00055 at δ = 0.002) but not calibrated (KS 0.1137
   on partner HCP against 0.0063), so the docs keep "relaxed authored-rule
-  conditioning"; margin 0 passes its rule at this seam; the exact arm costs
-  28 times relaxed per world and is not the recommended sampler. S2 and S3
-  are owed.
+  conditioning"; margin 0 passes its rule at this seam. The exact arm costs
+  28 times relaxed per world to draw but 1.03 times once the 13.6 ms solve
+  per world is counted; the sampler rule was amended to total cost per world
+  (jdh8, 2026-12-07, after S1 and before S2 and S3), so it passes at S1 and
+  stays open. S2 and S3 are owed.
   `probe-replay-yield` gains `--trace SUBSTRING`, which explains a `full`
   fill of 0% by tallying what the full bidder calls instead at each
   non-actor call. Probe only; no bidding change.
