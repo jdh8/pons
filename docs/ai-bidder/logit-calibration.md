@@ -1300,7 +1300,7 @@ from the same seed (otherwise `strict` would not be "relaxed at margin 0").
 **Common random numbers.** The three replay arms read one draw stream per
 decision, so every world `strict` keeps is a draw `relaxed` would accept.
 
-**Deviation from measure 2 (flag for jdh8).** The design says the second PIT
+**Deviation from measure 2 (accepted by jdh8, 2026-12-07).** The design says the second PIT
 quantity is "the actor's side's double-dummy tricks in the strain of the book
 call's final contract". Built: for every world, and for the true deal alike,
 the strain is the one the book's call ends in on that world, bid out by the
@@ -1308,8 +1308,7 @@ real bidder (a pass-out scores -1). Taking the strain from the true deal's
 continuation and applying it to every world makes the statistic depend on
 which deal is the true one; that breaks exchangeability, so `full` would no
 longer be uniform by construction and decision rule 1 could fail for a reason
-that has nothing to do with the sampler. Proposed default: keep the per-world
-reading; it is one function (`book_tricks`) to reverse.
+that has nothing to do with the sampler. The per-world reading stands.
 
 **Other build choices.** A decision an arm cannot fill is skipped for that arm
 only, and the true deal is priced for every decision (before, a decision
@@ -1321,13 +1320,13 @@ tests authored calls before the calls the relaxed sampler abstains at; the
 accepted set does not depend on the order, and on the S1 smoke reading it cut
 `full` from 6,624 to 369 µs per kept world.
 
-**S3 swap (flag for jdh8).** S3 must be swapped, per the design's own rule.
+**S3 swap (accepted by jdh8, 2026-12-07).** S3 must be swapped, per the design's own rule.
 The `-m 0` census now prints, per seam key, how often the relaxed sampler
 abstains at each non-actor call. At the registered S3, `1♥ (2♣) 2♥ (3♣)`
 (seed 1, 200,000 deals, 76 decisions), it abstains at none of them: the raise
 is authored, so the seam cannot separate `full` from `relaxed` by abstention.
 `probe-seam-lookahead --scan N` lists the most frequent seams at which a
-non-pass call of the last round is floor-made. Proposed replacement, wired as
+non-pass call of the last round is floor-made. The replacement, wired as
 `s3` in the runner: opener after `1♦ (1♠) - (2♠)` and `1♣ (1♠) - (2♠)`, where
 the advancer's `2♠` is floor-made; the scan puts those seams at 307 and 205.5
 per 100,000 deals (seed 1, 200,000 deals), and the census on seed 2 finds 449
@@ -1379,8 +1378,28 @@ range), and `full` costs 3 to 220 times `relaxed` per world. One auction,
 `1♠ - 2♣ - 2♦ - 2♥ - 3♣ -`, fills under `relaxed` and `strict` and never under
 `full`: our own bidder does not bid it within 5 x 2^20 draws, yet the relaxed
 sampler supplies worlds for it. That is a concrete instance of relaxed
-conditioning accepting an auction the policy does not produce; which call
-fails is untraced (flag).
+conditioning accepting an auction the policy does not produce.
+
+**Trace of the unfilled auction (2026-12-07).** Tracing `1♠ - 2♣ - 2♦ - 2♥ -
+3♣ -` with `probe-replay-yield --trace "1S - 2C - 2D - 2H - 3C"` (the new
+`--trace SUBSTRING` mode deals `strict` worlds for the matching auctions and
+tallies, per non-actor call, what the full bidder calls instead) at seed 42
+across 5 random actor hands x 50 = 250 `strict` worlds shows the full bidder
+reproduces 0 of them. The failing call on all 250 worlds is call #9, opener's
+`3♣`: the bidder calls `3NT` on 228, `4♠` on 14, and `6NT` on 8. The `relaxed`
+sampler abstains at that call because the node `1♠ - 2♣ - 2♦ - 2♥ -` is
+unauthored (`render-book --prefix "1♠ - 2♣ - 2♦ - 2♥"` prints 0 nodes), so the
+call is floor-made and the floor never raises clubs there. Call #4 (LHO's pass
+over `2♣`), also an abstention, misses on 16 of the 250 worlds (the bidder
+acts); every other non-actor call is reproduced. The auction is also
+unreachable one call earlier, at a call no arm tests (the actor's own `2♥`):
+the authored node `1♠ - 2♣ - 2♦ -` has no `2♥` rung and its notrump rungs take
+every hand of 13+ HCP, so it shadows the floor and a game-forcing responder
+never bids the fourth suit (`docs/fourth-suit.md`: the 2/1 tables have no
+fourth-suit rung). This row is "unreachable, not infeasible", the same class
+as the two XYZ rows of the table and not a book defect, and it shows the
+`relaxed` arm's acceptance of an off-policy auction comes entirely from its
+abstention at an unauthored node. The flag is closed.
 
 **Owed.** The three registered runs (S1 first, since a failed harness check
 there would void the others), then the decision rule. Nothing ships from this.

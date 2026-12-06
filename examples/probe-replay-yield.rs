@@ -11,6 +11,10 @@
 //! top-up falls back to ranges; a `full` fill below 100% is an auction exact
 //! conditioning cannot serve at the library's budgets.
 //!
+//! `--trace SUBSTRING` instead explains a `full` fill of 0%: on the auctions
+//! whose label contains `SUBSTRING` it deals `strict` worlds and tallies, per
+//! non-actor call, what the full bidder calls there instead.
+//!
 //! The readings come from the bound system (`Partnership::infer`).  Until
 //! 2026-12-06 this probe read a bare `Context`, whose vacuous readings filled
 //! the range column to 100% by construction.
@@ -219,11 +223,45 @@ fn main() {
     ];
 
     const ARMS: [&str; 4] = ["range", "relaxed", "strict", "full"];
+    let args: Vec<String> = std::env::args().collect();
+    let trace = (args.get(1).map(String::as_str) == Some("--trace")).then(|| args[2].as_str());
     for (label, auction) in auctions {
         let inferences = policy.infer(vul, auction);
         let replay = Replay::new(&policy, actor, AbsoluteVulnerability::NONE, auction);
         let mut rng = StdRng::seed_from_u64(42);
         let seeds = 5;
+        if let Some(wanted) = trace {
+            if !label.contains(wanted) {
+                continue;
+            }
+            let mut misses = std::collections::BTreeMap::<(usize, String), usize>::new();
+            let (mut worlds, mut reproduced) = (0usize, 0usize);
+            for _ in 0..seeds {
+                let hand = full_deal(&mut rng)[actor];
+                let (deals, _) = draw(hand, actor, &mut rng, n, |deal| {
+                    within_ranges(deal, actor, &inferences) && replay.margin(deal, 0.0)
+                });
+                for deal in &deals {
+                    worlds += 1;
+                    let missed = replay.misses(deal);
+                    reproduced += usize::from(missed.is_empty());
+                    for (index, call) in missed {
+                        *misses.entry((index, call.to_string())).or_default() += 1;
+                    }
+                }
+            }
+            println!("{label}: {worlds} strict worlds, {reproduced} the full bidder reproduces");
+            for ((index, call), count) in misses {
+                let abstains = replay.abstentions().any(|step| step == (index, true));
+                println!(
+                    "  call #{} {}{}: the bidder calls {call} on {count} worlds",
+                    index + 1,
+                    auction[index],
+                    if abstains { " (relaxed abstains)" } else { "" }
+                );
+            }
+            continue;
+        }
         let mut kept = [0usize; 4];
         let mut time = [Duration::ZERO; 4];
         for _ in 0..seeds {

@@ -38,6 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reads the bound system's readings instead of a bare `Context` and prints
   `strict` and `full` fill columns. New `examples/common/replay_arms.rs`
   and `scripts/replay-arms.sh`. The registered runs are owed.
+  `probe-replay-yield` gains `--trace SUBSTRING`, which explains a `full`
+  fill of 0% by tallying what the full bidder calls instead at each
+  non-actor call. Probe only; no bidding change.
 - **Ladder knob `decision.instinct.two_level_double_floor` for silent-partner
   two-level doubles (2026-12-05), won 4/4, default `Some(15)` since
   2026-12-06 (shipped `None`, byte-identical, until the A/B below).**

@@ -122,6 +122,20 @@ impl<'a> Replay<'a> {
             select_legal_call(logits, &step.prefix) == step.made
         })
     }
+
+    /// Where [`full`][Self::full] rejects `deal`: `(index in the auction, the
+    /// call the bidder makes there instead)` for every non-actor call it does
+    /// not reproduce
+    pub fn misses(&self, deal: &FullDeal) -> Vec<(usize, Call)> {
+        self.steps
+            .iter()
+            .filter_map(|step| {
+                let logits = self.policy.classify(deal[step.who], step.vul, &step.prefix);
+                let call = select_legal_call(logits, &step.prefix);
+                (call != step.made).then_some((step.prefix.len(), call))
+            })
+            .collect()
+    }
 }
 
 /// `sampler.rs`'s `within_ranges`: LHO, partner and RHO inside their readings

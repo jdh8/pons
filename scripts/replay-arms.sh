@@ -7,7 +7,7 @@
 #       scripts/replay-arms.sh s1 ab-results/replay-arms
 #
 # One fresh SEED_BASE for every seam of the experiment.  Writes
-# OUT_DIR/SEAM.txt.  s3 is the proposed replacement of the registered seam,
+# OUT_DIR/SEAM.txt.  s3 is the replacement of the registered seam,
 # whose raise turned out authored (§4e, "S3 swap").
 set -eu
 cd "$(dirname "$0")/.."
