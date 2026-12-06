@@ -35,6 +35,33 @@
 # rule; `american()` is checked by the seeded `smoke-default` identity
 # (`scripts/smoke-identity.sh`) if the default flips.
 #
+# MEASURED 2026-12-06 at c13267c7 (pueue 6, SEED_BASE=1796501989741103498,
+# 819200 bd/arm/vul): `never` WON 4/4 on plain and 4/4 on PD.  IMPs/board,
+# 95% CI, plain / PD:
+#   never none  +0.0009 +-0.0008 / +0.0039 +-0.0009    3839 fired
+#         ns    +0.0042 +-0.0009 / +0.0095 +-0.0010    3841 fired
+#         ew    +0.0019 +-0.0009 / +0.0046 +-0.0010    3809 fired
+#         both  +0.0060 +-0.0010 / +0.0110 +-0.0011    3816 fired
+# Every divergent board (15305 rows) parts at our pass where base doubles a
+# two-level bid, the doubler's second call after a two-level overcall (2C
+# 9316, 2D 5568, 2H 421); no weak-two or strong-2C opener appears, and the
+# doubler holds 12-17 HCP (2 boards at 18).  Pooled, boards / plain per board
+# / PD per board:
+#   12   3148  +1.41  +1.76      15   2367  +0.26  +1.27
+#   13   3112  +0.82  +0.91      16   1775  +0.02  +1.77
+#   14   3713  +0.70  +1.48      17   1188  +0.28  +3.14
+# 12, 13 and 14 each gain on plain in all four cells.  15+ (5332 boards) is a
+# plain wash split by our vulnerability (none -0.0006 +-0.0004, ew -0.0003
+# +-0.0005, ns +0.0007 +-0.0005, both +0.0014 +-0.0006) that only PD rewards.
+# Floor 15 off `never` (not run as an arm; nesting assumed, not re-verified):
+#   f15   none  +0.0015 +-0.0006 / +0.0021 +-0.0007    2496 fired
+#         ns    +0.0035 +-0.0007 / +0.0059 +-0.0008    2509 fired
+#         ew    +0.0022 +-0.0008 / +0.0024 +-0.0008    2474 fired
+#         both  +0.0046 +-0.0009 / +0.0066 +-0.0009    2494 fired
+# Direct seat 6896 boards +1.03 plain a board, pass-out 8409 +0.42; length in
+# the doubled suit 0-1 3184 +0.58, 2 8025 +0.32, 3+ 4096 +1.51.
+# Recommended floor 15; default stays None until jdh8 flips it.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-two-level-double-floor.sh RESULTS_DIR}

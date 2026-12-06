@@ -25,8 +25,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/ab-three-level-overbid.sh`). User impact: none until the default
   flips (default `None`); when set, a two-level overcaller facing a silent
   partner passes instead of doubling their two-level bid on less than `n` HCP.
-  Queued `scripts/ab-two-level-double-floor.sh` (pueue 6, snapshot `c13267c7`,
-  log `ab-results/two-level-double-floor.log`, `base` vs `never` = 38). Test:
+  `scripts/ab-two-level-double-floor.sh` (`base` vs `never` = 38,
+  `SEED_BASE=1796501989741103498`, `ab-results/two-level-double-floor`).
+  Measured 2026-12-06 (`c13267c7`, pueue 6, 819,200 boards/arm/cell, ladder vs
+  BBA): `never` vs `base` won 4/4 plain / PD: none +0.0009 ±0.0008 / +0.0039
+  ±0.0009, ns +0.0042 ±0.0009 / +0.0095 ±0.0010, ew +0.0019 ±0.0009 / +0.0046
+  ±0.0010, both +0.0060 ±0.0010 / +0.0110 ±0.0011. HCP 12-14 gain everywhere;
+  15+ is a vulnerability-split plain wash. Derived floor 15 plain / PD: none
+  +0.0015 ±0.0006 / +0.0021 ±0.0007, ns +0.0035 ±0.0007 / +0.0059 ±0.0008, ew
+  +0.0022 ±0.0008 / +0.0024 ±0.0008, both +0.0046 ±0.0009 / +0.0066 ±0.0009.
+  Recommended `Some(15)`; default stays `None` pending jdh8. Test:
   `two_level_double_floor_gates_only_the_silent_partner_two_level_bidder`.
 - **Two ladder knobs for contested three-level overbids:
   `decision.instinct.silent_rebid_length` and `decision.instinct.reraise_fit`

@@ -604,13 +604,67 @@ partner, first-action doubles, and the three level (owned by
 **Example (`Some(15)`).** After `(1♠) 2♦ (2♠) - -`: `6.K83.AQJ932.K74` (13
 HCP) passes where no floor doubles; `6.KQ3.AQJ932.AJ4` (17 HCP) still doubles.
 
-**Queued A/B.** `scripts/ab-two-level-double-floor.sh` (ladder
+**The A/B.** `scripts/ab-two-level-double-floor.sh` (ladder
 `--our-floor american-instinct` vs BBA, 819,200 boards/arm/cell, four
 vulnerability cells, one fresh seed), arms `base` and `never` (38). Any floor
 nests inside `never`, so candidate floors are read off `never` by doubler HCP.
 Plain DD is the verdict, PD the guard, delta 0.002 IMPs/board; default stays
 `None` until read. Pueue 6 (snapshot `c13267c7`, log
 `ab-results/two-level-double-floor.log`).
+
+**Measured (2026-12-06): `never` won 4/4; the floor reads as 15.**
+`scripts/ab-two-level-double-floor.sh` (pueue 6, snapshot `c13267c7`,
+`SEED_BASE=1796501989741103498`, `ab-results/two-level-double-floor`) ran
+ladder (`--our-floor american-instinct`) vs BBA over 819,200 boards/arm/cell
+with arms `base` and `never` (`38`), delta 0.002; both `never` and the derived
+floor 15 win 4/4 on plain and on PD.
+
+| Cell | `never` plain / PD (fired) | Floor 15 plain / PD (fired) |
+| --- | --- | --- |
+| none | +0.0009 ±0.0008 / +0.0039 ±0.0009 (3,839) | +0.0015 ±0.0006 / +0.0021 ±0.0007 (2,496) |
+| ns | +0.0042 ±0.0009 / +0.0095 ±0.0010 (3,841) | +0.0035 ±0.0007 / +0.0059 ±0.0008 (2,509) |
+| ew | +0.0019 ±0.0009 / +0.0046 ±0.0010 (3,809) | +0.0022 ±0.0008 / +0.0024 ±0.0008 (2,474) |
+| both | +0.0060 ±0.0010 / +0.0110 ±0.0011 (3,816) | +0.0046 ±0.0009 / +0.0066 ±0.0009 (2,494) |
+
+All 15,305 divergent boards part at our pass where `base` doubles their
+two-level bid, always on the doubler's second call after a two-level overcall
+(`2♣` 9,316, `2♦` 5,568, `2♥` 421) with partner silent and the doubler holding
+12 to 17 HCP (2 boards at 18); no weak-two opener and no strong `2♣` opener
+appears, so those two owed breakdowns are empty.
+
+| Doubler HCP (pooled) | Boards | Plain IMP total | Plain/board | PD/board |
+| --- | ---: | ---: | ---: | ---: |
+| 12 | 3,148 | +4,446 | +1.41 | +1.76 |
+| 13 | 3,112 | +2,561 | +0.82 | +0.91 |
+| 14 | 3,713 | +2,588 | +0.70 | +1.48 |
+| 15 | 2,367 | +623 | +0.26 | +1.27 |
+| 16 | 1,775 | +42 | +0.02 | +1.77 |
+| 17 | 1,188 | +336 | +0.28 | +3.14 |
+
+Doubler HCP 12, 13 and 14 each gain on plain in all four cells; the double
+loses at every strength up to 14 HCP. The 15+ band (5,332 boards, +1,007 plain
+/ +9,879 PD IMP totals) splits by our vulnerability on plain (none -0.0006
+±0.0004, ew -0.0003 ±0.0005, ns +0.0007 ±0.0005, both +0.0014 ±0.0006) while PD
+gains in every cell (none +0.0017 ±0.0005, ns +0.0037 ±0.0006, ew +0.0022
+±0.0006, both +0.0045 ±0.0007): from 15 it is a plain wash that only PD
+rewards, and by house rule a PD-only gain is a doubling artifact, not a reason
+to gate. Floor 15 (pass below 15) beats `never` on plain when we are not
+vulnerable and trails it when we are; floors were read off `never` by HCP with
+no direct floor arm run in this A/B (exact nesting was verified in the
+second-double A/B, not here). Recommended floor: `Some(15)`. Alternative:
+`Some(38)`, which adds +1,007 plain / +9,879 PD IMP totals over 3,276,800
+boards but gives back 0.0006 at none.
+
+Pooled breakdowns (IMP totals except per-board and CI figures): by seat, direct
+(6,896 boards) +7,105 plain (+1.03/board), +13,203 PD; pass-out (8,409) +3,497
+(+0.42/board), +10,581 PD (pass-out at none is -0.0003 ±0.0005 plain). By
+length in the doubled suit: 0-1 (3,184) +1,844 plain (+0.58/board), -741 PD; 2
+(8,025) +2,563 (+0.32/board), +10,309 PD; 3+ (4,096) +6,195 (+1.51/board),
++14,216 PD. By first call: `2♣` (9,316) +3,858 plain (+0.41/board); `2♦`
+(5,568) +6,061 (+1.09/board); `2♥` (421) +683 (+1.62/board).
+
+Default stays `None`; the flip is jdh8's call and owes a `smoke-default`
+identity check of `american()`.
 
 **Wider two-level second doubles (trace only).** Same anchor diff at
 `9285a501` (net minus ladder, 409,600 boards, none + both; net passes while
