@@ -63,8 +63,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   IMPs pooled), outside `second_double_floor` (3-level only); gating it is next.
   `smoke-default` of `american()` (both off) passed `IDENTICAL` over 400,000
   boards (seed 1) vs `6df853a5` (`ab-results/smoke-identity-6df853a5`);
-  post-flip vs `8eba28b3` (pueue 4, `ab-results/smoke-identity-8eba28b3`) is
-  queued. Tests: `silent_rebid_length_gates_only_the_two_level_first_call`,
+  post-flip vs `8eba28b3` (`ab-results/smoke-identity-8eba28b3`, read
+  2026-12-06) returned `MOVED: 2 lines` of 400,000 in the redoubled
+  `1♠ (X) XX (2♥) X - 2♠` lane: board 25623 (`3♠` to `3NT`) and board 281874
+  (`3♠ - 3NT - 4♦` to `4♦`), both still ending in `4♠` undoubled by the same
+  declarer (0 results moved). Which gate moved them is untraced (pattern fits
+  `reraise_fit`), so `american()` lacks a seeded byte-identity proof across
+  the flip; whether this suffices or `american()` should be exempted in that
+  lane is flagged for jdh8. Tests: `silent_rebid_length_gates_only_the_two_level_first_call`,
   `reraise_fit_gates_only_a_minimum_bidding_its_own_raised_suit_again`; updated
   `minimum_doubler_does_not_over_raise_a_forced_advance` and
   `competitive_rebid_shows_the_long_suit`.
