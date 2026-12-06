@@ -665,9 +665,12 @@ length in the doubled suit: 0-1 (3,184) +1,844 plain (+0.58/board), -741 PD; 2
 (5,568) +6,061 (+1.09/board); `2♥` (421) +683 (+1.62/board).
 
 Default flipped to `Some(15)` 2026-12-06 (jdh8); `None` restores no floor.
-The `smoke-default` identity check of `american()` across the flip
-(`scripts/smoke-identity.sh c7b73135`, `ab-results/smoke-identity-c7b73135`)
-is queued.
+The seeded `smoke-default` byte-identity across the flip passed on 2026-12-06
+(`scripts/smoke-identity.sh`, pueue 9, output
+`ab-results/smoke-identity-c7b73135`): `IDENTICAL` over 400,000 boards (seed
+1), candidate snapshot `29b1c9a9` (tree of commit `cd64bb4f`) against control
+`c7b73135`, so `american()` (the shipped default system) is byte-identical
+across the default flip.
 
 **Wider two-level second doubles (trace only).** Same anchor diff at
 `9285a501` (net minus ladder, 409,600 boards, none + both; net passes while

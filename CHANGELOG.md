@@ -45,8 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +0.0015 ±0.0006 / +0.0021 ±0.0007, ns +0.0035 ±0.0007 / +0.0059 ±0.0008, ew
   +0.0022 ±0.0008 / +0.0024 ±0.0008, both +0.0046 ±0.0009 / +0.0066 ±0.0009.
   Default flipped to `Some(15)` 2026-12-06 (jdh8); the `smoke-default`
-  identity of `american()` across the flip vs `c7b73135`
-  (`ab-results/smoke-identity-c7b73135`) is queued. Test:
+  identity of `american()` across the flip vs `c7b73135` passed
+  (`ab-results/smoke-identity-c7b73135`, pueue 9: `IDENTICAL` over 400,000
+  boards, seed 1), so the shipped default system does not move. Test:
   `two_level_double_floor_gates_only_the_silent_partner_two_level_bidder`.
 - **Two ladder knobs for contested three-level overbids:
   `decision.instinct.silent_rebid_length` and `decision.instinct.reraise_fit`
