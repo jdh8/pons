@@ -1192,8 +1192,8 @@ the money. Neither is `M = 8`.
 ## 4e. Strict, full-policy and relaxed replay — design, **owed**
 
 Pre-registered 2026-10-16 for
-[research-method-review.md](../research-method-review.md) §7. Not built, not
-run.
+[research-method-review.md](../research-method-review.md) §7. Built 2026-12-06
+(the last subsection); not run.
 
 **The question.** The shipped sampler (`sample_layouts_replay`, knob
 `rule_accept`, default on) keeps a world when every non-actor's authored call
@@ -1275,20 +1275,115 @@ at S1's ~1.4% reach that is ~0.14 IMPs per decision).
 Nothing ships from this. The sampler is off the default bidding path (§2),
 so the outcomes change doc claims and M8's sampler choice, not a call.
 
-**Build, owed.** No `src/` change: `Bidder::authored_at`,
-`Bidder::tombstoned_at`, `classify` and `table::select_legal_call` are public.
+**Build, done 2026-12-06; runs owed.**
 
-- `examples/probe-seam-lookahead`: an `--arms` list with probe-local accept
-  closures for `strict` and `full` over `fill_deals`, at the library's draw
-  budgets; the `relaxed` arm stays the library call, so it is the shipped
-  code. Add the acceptance counters, the PIT columns and the paired
-  arm-difference rows.
-- `examples/probe-replay-yield`: fix its bare `Context` first (§7: its range
-  fill is vacuous), then add `strict` and `full` fill columns as the no-DD
-  acceptance pre-check over its fifteen auctions.
-- `examples/probe-rollout-label` already keeps independent selection and
-  validation pools from the replay sampler; it is the place to repeat
-  measure 2 at authored nodes beyond the three seams if S1–S3 disagree.
+**What exists.** No `src/` change. `examples/common/replay_arms.rs` holds the
+probe-local accept tests: `Replay` (the non-actor calls of one auction, built
+once per decision), `Replay::margin` (the `rules_accept` of `sampler.rs` with
+its margin exposed; 0 is `strict`), `Replay::full`, `within_ranges`, and
+`draw` (the `sample_with` loop at copies of the private budgets
+`REPLAY_DRAW_CAP` = 50,000,000 and `REPLAY_DRY_LIMIT` = 2^20).
+`examples/probe-seam-lookahead` takes `--arms range,relaxed,strict,full`
+(default all four); `relaxed` stays the library call
+`sample_layouts_replay_with_stats`. The arm Phase 3b of
+`docs/exact-posterior.md` printed as `replay` is now printed as `relaxed`.
+One invocation is one seam; `scripts/replay-arms.sh s1|s2|s3 OUT_DIR` is the
+runner, with `SEED_BASE` shared by every seam.
+
+**Invariants checked on every run.** Two asserts run on every invocation.
+Every decision's true deal must pass `full` (it is a world of the exact
+posterior by construction; a failure means the probe's replay is not the
+walk's bidder). For the first 16 decisions the probe-local margin test at
+3.0 nats under `within_ranges` must deal exactly the worlds the library deals
+from the same seed (otherwise `strict` would not be "relaxed at margin 0").
+
+**Common random numbers.** The three replay arms read one draw stream per
+decision, so every world `strict` keeps is a draw `relaxed` would accept.
+
+**Deviation from measure 2 (flag for jdh8).** The design says the second PIT
+quantity is "the actor's side's double-dummy tricks in the strain of the book
+call's final contract". Built: for every world, and for the true deal alike,
+the strain is the one the book's call ends in on that world, bid out by the
+real bidder (a pass-out scores -1). Taking the strain from the true deal's
+continuation and applying it to every world makes the statistic depend on
+which deal is the true one; that breaks exchangeability, so `full` would no
+longer be uniform by construction and decision rule 1 could fail for a reason
+that has nothing to do with the sampler. Proposed default: keep the per-world
+reading; it is one function (`book_tricks`) to reverse.
+
+**Other build choices.** A decision an arm cannot fill is skipped for that arm
+only, and the true deal is priced for every decision (before, a decision
+either arm starved on was dropped for both). Per-board rows count every other
+board as zero. The paired rows are `relaxed − full`, `strict − relaxed`, and
+`full − strict`, per vulnerability cell and overall. The KS p-value is the
+asymptotic Kolmogorov series with Stephens' small-sample correction. `Replay`
+tests authored calls before the calls the relaxed sampler abstains at; the
+accepted set does not depend on the order, and on the S1 smoke reading it cut
+`full` from 6,624 to 369 µs per kept world.
+
+**S3 swap (flag for jdh8).** S3 must be swapped, per the design's own rule.
+The `-m 0` census now prints, per seam key, how often the relaxed sampler
+abstains at each non-actor call. At the registered S3, `1♥ (2♣) 2♥ (3♣)`
+(seed 1, 200,000 deals, 76 decisions), it abstains at none of them: the raise
+is authored, so the seam cannot separate `full` from `relaxed` by abstention.
+`probe-seam-lookahead --scan N` lists the most frequent seams at which a
+non-pass call of the last round is floor-made. Proposed replacement, wired as
+`s3` in the runner: opener after `1♦ (1♠) - (2♠)` and `1♣ (1♠) - (2♠)`, where
+the advancer's `2♠` is floor-made; the scan puts those seams at 307 and 205.5
+per 100,000 deals (seed 1, 200,000 deals), and the census on seed 2 finds 449
+decisions in 100,000 deals (0.45%) with the `2♠` abstaining on 100% of them,
+so 1,200,000 deals give about 5,400 decisions. S1 already carries one abstention: RHO's final pass after
+`1M - 2M` abstains on 100% of decisions and no other call does.
+
+**Sizes from the census.** S2, `1NT (X)`: 615 decisions in 200,000 deals
+(0.31%), every non-actor call authored; 1,700,000 deals for 5,000 decisions.
+S1 stays at the registered 600,000 deals.
+
+**Smoke readings (not verdicts).** Seed 1, M = 8, S1. At 20,000 deals (335
+decisions): all four arms fill 100% and both asserts pass. At 2,000 deals (31
+decisions, after the call reordering): draws per kept world 4.3 / 8.8 / 22.1 /
+30.4 and µs per kept world 2.5 / 13.3 / 22.0 / 369.3 for `range` / `relaxed` /
+`strict` / `full`; 0.00% of `full` worlds fall outside the readings. `full` at
+28 times `relaxed`'s cost per world is above decision rule 4's 10x limit if it
+holds at M = 64.
+
+**No-DD pre-check.** `examples/probe-replay-yield` now reads the bound
+system's readings (`Partnership::infer`) instead of a bare `Context`, closing
+the item in §7 ("A keyless `Context` before `ev_all`...") for this probe only;
+`examples/ab-lebensohl` is untouched. Its `range` column is no longer 100% by
+construction, and its RNG stream changed, so earlier yields are not
+comparable. Four fill columns (n = 50 worlds, 5 random actor hands per
+auction, seed 42; fill %, then µs per kept world in parentheses):
+
+| auction | range | relaxed | strict | full |
+| --- | --- | --- | --- | --- |
+| `1♥ (2♣) ?` | 100.0 (32) | 100.0 (86) | 100.0 (164) | 100.0 (375) |
+| `1NT (X) ?` | 80.0 (1,163) | 80.0 (3,864) | 80.0 (5,639) | 80.0 (12,759) |
+| `(1NT) 2♣ (2♥) ?` | 81.2 (526) | 80.0 (2,455) | 80.0 (2,245) | 80.0 (7,432) |
+| `1♥ (1♠) - (2♠) 3♥ - ?` | 100.0 (311) | 100.0 (508) | 100.0 (777) | 100.0 (27,435) |
+| `1NT - 2♦ - 2♥ - ?` | 100.0 (6) | 100.0 (9) | 100.0 (12) | 100.0 (337) |
+| `1♠ - 2♣ - 2♦ - 2♥ - 3♣ - ?` | 100.0 (91) | 100.0 (117) | 100.0 (200) | **0.0** |
+| `2NT - 3♣ - 3♠ - 4NT - 5♥ - ?` | 100.0 (3) | 100.0 (792) | 100.0 (722) | 100.0 (175,008) |
+| #1 `1♠ - 2♣ - 2♦ - 3♦` | 100.0 (16) | 100.0 (17) | 100.0 (20) | 100.0 (656) |
+| #2 `1♠ - 2♣ - 2♦ - 3♠` | 100.0 (3) | 100.0 (12) | 100.0 (17) | 100.0 (596) |
+| #3 `1♦ - 1♠ - 1NT - 2♣ - 2♦ - 2NT` | 100.0 (14) | 100.0 (20) | 100.0 (34) | 100.0 (1,102) |
+| #3 `1♦ - 1♠ - 1NT - 2NT` (unreachable under XYZ) | 100.0 (1) | 0.0 | 0.0 | 0.0 |
+| #4 `1♦ - 1♠ - 1NT - 2♣ - 3♠` (unreachable under XYZ) | 100.0 (9) | 0.0 | 0.0 | 0.0 |
+| #5 `2♠ - 2NT - 3♠` | 100.0 (306) | 80.0 (2,564) | 80.0 (8,959) | 40.0 (43,027) |
+| #6 `2♣ - 2♦ - 2♠ - 3♠` | 100.0 (2) | 100.0 (3) | 100.0 (5) | 100.0 (649) |
+| #7 `1NT - 2NT - 3♣ - 3♦` | 100.0 (60) | 100.0 (88) | 100.0 (183) | 100.0 (4,666) |
+
+`1NT (X)` no longer starves the replay arms relative to `range` (all four fill
+the same four of five hands; the earlier 40% was read against a vacuous
+range), and `full` costs 3 to 220 times `relaxed` per world. One auction,
+`1♠ - 2♣ - 2♦ - 2♥ - 3♣ -`, fills under `relaxed` and `strict` and never under
+`full`: our own bidder does not bid it within 5 x 2^20 draws, yet the relaxed
+sampler supplies worlds for it. That is a concrete instance of relaxed
+conditioning accepting an auction the policy does not produce; which call
+fails is untraced (flag).
+
+**Owed.** The three registered runs (S1 first, since a failed harness check
+there would void the others), then the decision rule. Nothing ships from this.
 
 ## 5. Doc drift corrected
 
@@ -1744,7 +1839,8 @@ context, which makes its "range fill" column meaningless as a baseline (a
 vacuous reading fills 100% by construction) — the "replay fill" column and the
 ratio's *direction* survive. **Default: leave both.** The Lebensohl verdict was
 taken and its re-measure is a separate decision; fix the context in the same
-change that re-measures it.
+change that re-measures it. *(`probe-replay-yield` fixed 2026-12-06 with the
+§4e build; `ab-lebensohl` still stands as flagged.)*
 
 **`bba-score --score pd` prices with `ns_score_bid`, not `ns_score_pd`.**
 `examples/bba-score/main.rs:158` maps the reached contract down to its `Bid`

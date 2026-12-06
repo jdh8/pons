@@ -15,6 +15,8 @@ pub mod mass;
 #[allow(dead_code)]
 pub mod oracle;
 #[allow(dead_code)]
+pub mod replay_arms;
+#[allow(dead_code)]
 pub mod rollout;
 #[cfg(test)]
 mod tests;

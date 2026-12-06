@@ -830,6 +830,12 @@ of the flipped default.
   `american_v8`, `american_mean`, `american_floor`), their `--our-floor`
   names, `PONS_FLOOR_WEIGHTS`, and the retrain scripts.
 - The `InstinctProfile` knobs that only gate a `neural_floor.rs` stage.
+- **The proposal hook** ([ai-bidder/logit-calibration.md](ai-bidder/logit-calibration.md) §4, 2026-09-03):
+  v6 softmax at fitted temperature on admissible calls (weight is precedence,
+  not odds); only `probe-book-vs-net`, `probe-rollout-label`, `dump-teacher`
+  relabel read it and go too. Our bidder needs none (deterministic 0/1, `full`
+  replay, §4e). Others (BBA, BEN, human): opponent side-table census P(actual |
+  predicted, node), not a second `Rule::weight` column; deferred (no consumer).
 - Docs and repo instructions: archive `docs/ai-bidder/`, except the BBA
   reverse-engineering notes (`bba-*.md`), which remain reference material and
   move up a level; remove the `ai-bidder` skill, the learned-floor iron rule in

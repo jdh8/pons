@@ -2,20 +2,35 @@
 //! before any DD A/B of
 //! [`rule_accept`][field@pons::bidding::ReadingProfile::rule_accept].
 //!
-//! Fills `n` layouts per auction both ways; `replay fill` far below `range fill`
-//! (ratio « 1) flags an auction where rule-replay starves and the ev.rs top-up
-//! falls back to ranges.  Use it to tune the sampler's `MARGIN`.
+//! Fills `n` layouts per auction four ways — the arms of
+//! `docs/ai-bidder/logit-calibration.md` §4e, of which this is the no-DD
+//! acceptance pre-check: `range` (`sample_layouts`), `relaxed` (the shipped
+//! `sample_layouts_replay`), `strict` (relaxed at margin 0) and `full` (every
+//! non-actor call is the full bidder's own).  A `relaxed` fill far below the
+//! `range` fill flags an auction where rule-replay starves and the ev.rs
+//! top-up falls back to ranges; a `full` fill below 100% is an auction exact
+//! conditioning cannot serve at the library's budgets.
+//!
+//! The readings come from the bound system (`Partnership::infer`).  Until
+//! 2026-12-06 this probe read a bare `Context`, whose vacuous readings filled
+//! the range column to 100% by construction.
+//!
+//! The actor's hand is a random thirteen cards, not one that bid the actor's
+//! own calls, so a fill here is a yield, not a posterior.
 
 use contract_bridge::auction::{Call, RelativeVulnerability};
 use contract_bridge::deck::full_deal;
-use contract_bridge::{Bid, Level, Seat, Strain};
+use contract_bridge::{AbsoluteVulnerability, Bid, Level, Seat, Strain};
 use pons::american;
-use pons::bidding::context::Context;
-use pons::bidding::inference::Inferences;
 use pons::bidding::sampler::{sample_layouts, sample_layouts_replay};
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 use std::time::{Duration, Instant};
+
+#[path = "common/mod.rs"]
+#[allow(dead_code)]
+mod common;
+use common::replay_arms::{Replay, draw, within_ranges};
 
 fn bid(level: u8, strain: Strain) -> Call {
     Call::Bid(Bid {
@@ -203,41 +218,58 @@ fn main() {
         ),
     ];
 
+    const ARMS: [&str; 4] = ["range", "relaxed", "strict", "full"];
     for (label, auction) in auctions {
-        let context = Context::new(vul, auction);
-        let inferences = Inferences::read(&context);
+        let inferences = policy.infer(vul, auction);
+        let replay = Replay::new(&policy, actor, AbsoluteVulnerability::NONE, auction);
         let mut rng = StdRng::seed_from_u64(42);
         let seeds = 5;
-        let (mut range_sum, mut replay_sum) = (0usize, 0usize);
-        let (mut range_time, mut replay_time) = (Duration::ZERO, Duration::ZERO);
+        let mut kept = [0usize; 4];
+        let mut time = [Duration::ZERO; 4];
         for _ in 0..seeds {
             let hand = full_deal(&mut rng)[actor];
-            let start = Instant::now();
-            let r = sample_layouts(hand, actor, &inferences, &mut rng, n).len();
-            range_time += start.elapsed();
-            let start = Instant::now();
-            let p =
-                sample_layouts_replay(hand, actor, &policy, vul, auction, &inferences, &mut rng, n)
-                    .len();
-            replay_time += start.elapsed();
-            range_sum += r;
-            replay_sum += p;
-        }
-        let range = 100.0 * range_sum as f64 / (seeds * n) as f64;
-        let replay = 100.0 * replay_sum as f64 / (seeds * n) as f64;
-        let ratio = if range > 0.0 { replay / range } else { 0.0 };
-        // Cost per *kept* world — what a weighted dealer (Phase 1c) would cut.
-        let per = |time: Duration, kept: usize| {
-            if kept == 0 {
-                f64::INFINITY
-            } else {
-                time.as_secs_f64() * 1e6 / kept as f64
+            for arm in 0..4 {
+                let start = Instant::now();
+                kept[arm] += match arm {
+                    0 => sample_layouts(hand, actor, &inferences, &mut rng, n).len(),
+                    1 => sample_layouts_replay(
+                        hand,
+                        actor,
+                        &policy,
+                        vul,
+                        auction,
+                        &inferences,
+                        &mut rng,
+                        n,
+                    )
+                    .len(),
+                    2 => draw(hand, actor, &mut rng, n, |deal| {
+                        within_ranges(deal, actor, &inferences) && replay.margin(deal, 0.0)
+                    })
+                    .0
+                    .len(),
+                    _ => draw(hand, actor, &mut rng, n, |deal| replay.full(deal))
+                        .0
+                        .len(),
+                };
+                time[arm] += start.elapsed();
             }
-        };
-        println!(
-            "{label:40}  range fill {range:5.1}% {:8.0}µs/world   replay fill {replay:5.1}% {:9.0}µs/world   ratio {ratio:4.2}",
-            per(range_time, range_sum),
-            per(replay_time, replay_sum)
-        );
+        }
+        // Cost per *kept* world — what a weighted dealer (Phase 1c) would cut.
+        let cells: Vec<String> = (0..4)
+            .map(|arm| {
+                let per = if kept[arm] == 0 {
+                    f64::INFINITY
+                } else {
+                    time[arm].as_secs_f64() * 1e6 / kept[arm] as f64
+                };
+                format!(
+                    "{} {:5.1}% {per:9.0}µs",
+                    ARMS[arm],
+                    100.0 * kept[arm] as f64 / (seeds * n) as f64
+                )
+            })
+            .collect();
+        println!("{label:40}  {}", cells.join("   "));
     }
 }
