@@ -657,8 +657,9 @@ pub struct InstinctProfile {
     /// HCP floor for any other second takeout double of their two-level bid,
     /// facing a silent partner
     ///
-    /// **Default `None`** (no floor; measurement owed,
-    /// `scripts/ab-wide-two-level-double-floor.sh`).  `Some(n)` demands `n`
+    /// **Default `None`** (no floor).  `Some(38)` won 4/4 vs BBA, but the
+    /// suit overcaller's and the doubler's classes lose, so the scope is too
+    /// broad (`scripts/ab-wide-two-level-double-floor.sh`).  `Some(n)` demands `n`
     /// HCP of either generic takeout double when we have already made a
     /// non-pass call other than a two-level suit bid (that first call is
     /// [`two_level_double_floor`][Self::two_level_double_floor]'s), partner

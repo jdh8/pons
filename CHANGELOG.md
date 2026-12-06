@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Add `decision.instinct.wide_two_level_double_floor` (2026-12-07,
-  measurement queued).** `Option<u8>` on `InstinctProfile` (default `None`,
+- **Add `decision.instinct.wide_two_level_double_floor` (2026-12-07, won 4/4,
+  default `None`).** `Option<u8>` on `InstinctProfile` (default `None`,
   byte-identical to before) in `american_instinct()`; CLI
   `bba-gen --ns-wide-two-level-double-floor HCP`, no web toggle. In
   `second_double_floor_ok`, `Some(n)` demands `n` HCP of both generic
@@ -29,6 +29,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `wide_two_level_double_floor_spares_the_opener_reopening_double`. Runner:
   `scripts/ab-wide-two-level-double-floor.sh` (pueue
   `wide-two-level-double-floor`). User impact: none; defaults unchanged.
+  Measured 2026-12-07 (pueue 11, `05a25d4f`, `SEED_BASE=1796584208288915937`,
+  `ab-results/wide-two-level-double-floor`, 819,200 boards/arm/cell, ladder vs
+  BBA, delta 0.002): `never` (`38`) vs `base` won 4/4 plain and 4/4 PD over
+  39,811 divergent boards: none +0.0015 ±0.0013 / +0.0219 ±0.0016 (10,273), ns
+  +0.0128 ±0.0015 / +0.0354 ±0.0019 (9,778), ew +0.0059 ±0.0015 /
+  +0.0260 ±0.0018 (10,055), both +0.0175 ±0.0017 / +0.0390 ±0.0020 (9,705).
+  Direct 1-suit openings (+21,189 plain; 12-18 HCP gain, 19+ wash) and 1NT
+  openings/overcalls (direct/pass-out: +5,915/+4,527/+3,123/+1,990 plain) gain;
+  one-level suit overcalls and doubles lose (-5,880 plain / +21,147 PD, 15,568
+  boards; no floor 15-19 rescues them). Read off `never`, scoping to direct
+  one-of-a-suit openings and 1NT first calls at floor 19 gives plain none
+  +0.0061 ±0.0010, ns +0.0135 ±0.0012, ew +0.0087 ±0.0012, both +0.0166 ±0.0013
+  (+36,818 plain / +75,053 PD, 23,025 boards). Default stays `None` (no user
+  impact); narrowing (not yet coded) at floor 19 owes a fresh-seed direct arm.
 - **Replay-conditioning comparison harness (2026-12-06).** Probes only: no
   library change, no bidding change, and no user impact on bidding.
   `probe-seam-lookahead` gains `--arms range,relaxed,strict,full` for the

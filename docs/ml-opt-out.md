@@ -722,7 +722,7 @@ passes where no floor doubles; `6.KQ83.AQ92.AJ43` (16 HCP) still doubles.
 After `1♦ (2♠) - -`, the 13-count still doubles (exempt seat).
 
 **The A/B.** Queued through pueue as `wide-two-level-double-floor` via
-`scripts/ab-wide-two-level-double-floor.sh` (verdict owed): ladder
+`scripts/ab-wide-two-level-double-floor.sh` (pueue 11, read below): ladder
 (`--our-floor american-instinct`) vs BBA, 819,200 boards per arm per cell,
 four vulnerability cells, one fresh seed, arms `base` and `never` (`38`),
 results in `ab-results/wide-two-level-double-floor`. Any floor nests inside
@@ -736,6 +736,71 @@ floor may not fit every class, in which case the knob needs a scope (a code
 change flagged for the maintainer, not guessed). Plain double-dummy is the
 verdict, perfect defense (PD) the guard, delta 0.002 IMPs/board. Default
 stays `None` until the A/B is read and the maintainer (jdh8) decides.
+
+**Measured (2026-12-07): `never` won 4/4, but two of the five classes lose.**
+Pueue 11 (`scripts/ab-wide-two-level-double-floor.sh`, snapshot `05a25d4f`,
+`SEED_BASE=1796584208288915937`, `ab-results/wide-two-level-double-floor`),
+ladder (`--our-floor american-instinct`) vs BBA, 819,200 boards/arm/cell, four
+vulnerability cells (one deal set), delta 0.002 IMPs/board. Plain double dummy
+(plain) is the verdict, perfect defense (PD) the guard (a PD-only gain is by
+house rule a doubling artifact). `never` vs `base`, plain / PD IMPs/board
+(95% CI, fired): none +0.0015 ±0.0013 / +0.0219 ±0.0016 (10,273); ns
++0.0128 ±0.0015 / +0.0354 ±0.0019 (9,778); ew +0.0059 ±0.0015 /
++0.0260 ±0.0018 (10,055); both +0.0175 ±0.0017 / +0.0390 ±0.0020 (9,705): win
+4/4 plain, 4/4 PD. All 39,811 divergent boards part at our pass where `base`
+doubles a two-level suit bid, partner silent; none is opener's pass-out
+reopening double and none follows a two-level suit first call.
+
+Classes pooled over four cells (+ = pass better; dir = direct, po = pass-out):
+
+|Class|Boards|Plain (per bd)|PD|Plain none/ns/ew/both|
+|---|---:|---:|---:|---|
+|1-suit open, dir|11,699|+21,189 (+1.81)|+31,462|+3,335/+5,778/+4,743/+7,333|
+|1NT open, dir|3,086|+5,915 (+1.92)|+16,261|+751/+1,978/+1,032/+2,154|
+|1NT open, po|2,379|+4,527 (+1.90)|+11,497|+690/+1,391/+856/+1,590|
+|1NT overcall, dir|1,874|+3,123 (+1.67)|+7,725|+400/+997/+606/+1,120|
+|1NT overcall, po|5,205|+1,990 (+0.38)|+12,121|-416/+1,056/-181/+1,531|
+|1-suit overcall, dir|1,664|-277 (-0.17)|+2,442|-265/+59/-198/+127|
+|1-suit overcall, po|895|-890 (-0.99)|+699|-290/-95/-381/-124|
+|Double, dir|6,722|+89 (+0.01)|+10,314|-900/+287/-252/+954|
+|Double, po|6,287|-4,802 (-0.76)|+7,692|-2,113/-996/-1,361/-332|
+
+By HCP: opener direct gains in all four cells at every HCP 12-18 (12: 1,962
+boards +2.75/bd; 13: 2,010 +2.00; 14: 2,347 +2.13; 15: 676 +1.68; 16: 914
++2.42; 17: 996 +1.73; 18: 1,576 +1.14); 19+ is a plain wash (19: 913 boards
++62 total; 20: 209, -113; 21: 96, -23). 1NT opener gains at 15, 16, 17 in both
+seats, all four cells. Pass-out 1NT overcaller (typically `(1♠) 1NT (2♠) - -`)
+loses at 15-16 HCP (2,905 boards, -1,234 plain), gains at 17-18 (2,300,
++3,224). By doubled-suit length: opener direct 0-1 +1.54/bd, 2 +1.52, 3 +2.24,
+4+ +3.42; pass-out doubler with 0-1 cards is where doubling again is most
+right (1,892 boards, -3,636 plain, -2,581 PD). Out-of-gate (one-level suit
+overcaller, doubler; 15,568 boards): `never` plain none -0.0044 ±0.0007, ns
+-0.0009 ±0.0009, ew -0.0027 ±0.0009, both +0.0008 ±0.0010, pooled -5,880 plain
+/ +21,147 PD; no floor 15-19 rescues them on plain (none and ew lose at each).
+
+Candidate scope keeps one-of-a-suit openings (direct) and 1NT first calls
+(opened or overcalled, either seat). Floors nest inside `never`, so plain
+IMPs/board (95% CI) and totals are read off `never` (no direct/scoped arm):
+
+|Cell|Floor 19|Floor 18|Never|No po 1NT (19)|
+|---|---:|---:|---:|---:|
+|none|+0.0061 ±0.0010|+0.0059 ±0.0009|+0.0058 ±0.0010|+0.0066 ±0.0009|
+|ns|+0.0135 ±0.0012|+0.0119 ±0.0011|+0.0137 ±0.0012|+0.0123 ±0.0011|
+|ew|+0.0087 ±0.0012|+0.0081 ±0.0011|+0.0086 ±0.0012|+0.0089 ±0.0011|
+|both|+0.0166 ±0.0013|+0.0146 ±0.0012|+0.0168 ±0.0013|+0.0147 ±0.0012|
+|Total|+36,818|+33,131|+36,744|+34,828|
+
+Floor 19 PD (fired): none +0.0180 ±0.0013 (5,959); ns +0.0258 ±0.0015 (5,644);
+ew +0.0197 ±0.0014 (5,827); both +0.0281 ±0.0016 (5,595); +75,053 PD over
+23,025 boards. 1NT holds at most 17 (opener) or 18 (overcaller) HCP, so floor
+19 never doubles after a 1NT first call and frees only opener's 19+: one HCP
+floor fits every kept class. Leaving pass-out 1NT overcaller out too (last
+column) is slightly better not vulnerable, worse vulnerable, and lower total.
+
+Status: default stays `None` (no user impact). Recommended: narrow the gate
+to that scope (code change, not yet made) with floor 19. Because scope and
+floor came from this run's boards, the narrowed gate owes a direct arm on a
+fresh seed before flipping; narrowing and flipping are jdh8's decisions.
 
 ### Candidates from the anchor buckets
 

@@ -46,6 +46,32 @@
 # 0.002 IMPs/board.  A ladder rule; `american()` is checked by the seeded
 # `smoke-default` identity (`scripts/smoke-identity.sh`) if the default flips.
 #
+# MEASURED 2026-12-07 at 05a25d4f (pueue 11, SEED_BASE=1796584208288915937,
+# 819200 bd/arm/vul): `never` WON 4/4 on plain and 4/4 on PD, but two of the
+# five classes lose.  IMPs/board, 95% CI, plain / PD:
+#   never none  +0.0015 +-0.0013 / +0.0219 +-0.0016   10273 fired
+#         ns    +0.0128 +-0.0015 / +0.0354 +-0.0019    9778 fired
+#         ew    +0.0059 +-0.0015 / +0.0260 +-0.0018   10055 fired
+#         both  +0.0175 +-0.0017 / +0.0390 +-0.0020    9705 fired
+# Every divergent board (39811 rows) parts at our pass where base doubles a
+# two-level suit bid, partner silent; no exempt reopening double, no two-level
+# suit first call.  Pooled, boards / plain per board / PD per board:
+#   1-suit opening  direct   11699  +1.81  +2.69
+#   1NT opening     direct    3086  +1.92  +5.27   pass-out  2379  +1.90  +4.83
+#   1NT overcall    direct    1874  +1.67  +4.12   pass-out  5205  +0.38  +2.33
+#   1-suit overcall direct    1664  -0.17  +1.47   pass-out   895  -0.99  +0.78
+#   double          direct    6722  +0.01  +1.53   pass-out  6287  -0.76  +1.22
+# The overcaller and the doubler lose on plain at none and ew at every floor
+# 15-19: they leave the gate.  Opener gains at 12-18 HCP in all four cells and
+# washes at 19+, so one floor, 19, fits what stays (1NT hands hold at most 18).
+# 1-suit opener (direct) + any 1NT first call at 19, read off `never`:
+#   f19   none  +0.0061 +-0.0010 / +0.0180 +-0.0013    5959 fired
+#         ns    +0.0135 +-0.0012 / +0.0258 +-0.0015    5644 fired
+#         ew    +0.0087 +-0.0012 / +0.0197 +-0.0014    5827 fired
+#         both  +0.0166 +-0.0013 / +0.0281 +-0.0016    5595 fired
+# Scope and floor were picked on these boards: the narrowed gate (not coded)
+# owes a direct arm on a fresh seed.  Default stays None; jdh8 decides both.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-wide-two-level-double-floor.sh RESULTS_DIR}
