@@ -892,8 +892,9 @@ Not a trigger: more precision, a faster counter, or a new net input (§2).
 
 The replay arm is itself an approximation of the self-play posterior. The
 comparison that would price it — strict, full-policy and relaxed replay at
-representative seams — is designed and **owed** in
-[logit-calibration.md](ai-bidder/logit-calibration.md) §4e.
+representative seams — is in
+[logit-calibration.md](ai-bidder/logit-calibration.md) §4e: read at S1
+(2026-12-07), **owed** at S2 and S3.
 
 ## 6. Flags
 

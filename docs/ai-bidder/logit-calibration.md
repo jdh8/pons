@@ -1189,11 +1189,11 @@ the money. Neither is `M = 8`.
   selections, which these seven runs contain but do not print. **Flagged**; a
   `--dump-decisions` flag is the cheap way to look.
 
-## 4e. Strict, full-policy and relaxed replay — design, **owed**
+## 4e. Strict, full-policy and relaxed replay — S1 read, S2 and S3 **owed**
 
 Pre-registered 2026-10-16 for
-[research-method-review.md](../research-method-review.md) §7. Built 2026-12-06
-(the last subsection); not run.
+[research-method-review.md](../research-method-review.md) §7. Built 2026-12-06;
+S1 read 2026-12-07 (the last subsection), S2 and S3 queued.
 
 **The question.** The shipped sampler (`sample_layouts_replay`, knob
 `rule_accept`, default on) keeps a world when every non-actor's authored call
@@ -1250,6 +1250,8 @@ is 600,000 deals (~8,200 decisions). Generator v2, one fresh `SEED_BASE` for
 every arm and seam. Cost at S1: ~257 solves per decision at ~6 ms is ~1.5 s,
 ~3.5 h of main-thread solving, plus `full`'s draw time, which is unknown
 (replay ran to 11 ms per world at `1NT (X)`). Under `scripts/idle-run.sh`.
+*Measured at S1 on zoo, 2026-12-07: 13.6 ms per solve, 9.5 h of solving for
+9,833 decisions; the ~6 ms was another box's rate.*
 
 **Decision rule**, fixed before any run. δ = 0.002 IMPs/board (house value;
 at S1's ~1.4% reach that is ~0.14 IMPs per decision).
@@ -1401,8 +1403,75 @@ as the two XYZ rows of the table and not a book defect, and it shows the
 `relaxed` arm's acceptance of an off-policy auction comes entirely from its
 abstention at an unauthored node. The flag is closed.
 
-**Owed.** The three registered runs (S1 first, since a failed harness check
-there would void the others), then the decision rule. Nothing ships from this.
+**S1 reading (2026-12-07).** pueue 10, `scripts/replay-arms.sh s1`, snapshot
+`b003f84c`, `SEED_BASE=1796546730`, 600,000 deals, M = 64; output
+`ab-results/replay-arms/s1.txt`. 9,833 seam decisions (1.64% of deals; the
+design expected ~8,200). Both asserts held. The relaxed sampler abstains at
+RHO's final pass on 100% of decisions and at no other call, as predicted.
+
+| arm | filled | draws / world | µs / world | KS partner HCP (p) | KS book tricks (p) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `range` | 100.0% | 3.4 | 2.0 | 0.2467 (0.0000) | 0.1582 (0.0000) |
+| `relaxed` | 100.0% | 8.8 | 14.1 | 0.1137 (0.0000) | 0.0627 (0.0000) |
+| `strict` | 100.0% | 25.3 | 28.0 | 0.0302 (0.0000) | 0.0168 (0.0079) |
+| `full` | 100.0% | 35.2 | 400.2 | 0.0063 (0.8248) | 0.0084 (0.4853) |
+
+0.00% of `full` worlds fall outside the readings: the readings are sound at
+this seam. Cost: 2,527,081 solves; draw 67.1 s, solve 34,305.9 s, price
+1,010.6 s. That is 13.6 ms per solve on zoo (8 cores / 16 threads), and the
+draws of all four arms together are 0.2% of the solve time.
+
+Gate rule (both scorers, 0.25 IMP), true-deal gain per board over the book's
+call, plain DD / PD, ± 95%:
+
+| arm | fired (none / both) | vul none | vul both |
+| --- | ---: | --- | --- |
+| `range` | 1,578 / 1,954 | +0.00031 ± 0.00078 / −0.00047 ± 0.00089 | +0.00265 ± 0.00126 / +0.00076 ± 0.00147 |
+| `relaxed` | 858 / 993 | +0.00109 ± 0.00072 / +0.00166 ± 0.00081 | +0.00263 ± 0.00104 / +0.00318 ± 0.00117 |
+| `strict` | 757 / 899 | +0.00093 ± 0.00074 / +0.00160 ± 0.00083 | +0.00261 ± 0.00106 / +0.00316 ± 0.00119 |
+| `full` | 623 / 769 | +0.00097 ± 0.00072 / +0.00151 ± 0.00081 | +0.00226 ± 0.00103 / +0.00266 ± 0.00115 |
+
+Paired differences per board (4,544 decisions at none, 5,289 at both):
+
+| pair | same call | vul none | vul both |
+| --- | ---: | --- | --- |
+| `relaxed − full` | 82.9% | +0.00013 ± 0.00063 / +0.00015 ± 0.00070 | +0.00037 ± 0.00088 / +0.00052 ± 0.00100 |
+| `strict − relaxed` | 83.9% | −0.00016 ± 0.00058 / −0.00006 ± 0.00065 | −0.00002 ± 0.00086 / −0.00002 ± 0.00097 |
+| `full − strict` | 91.7% | +0.00004 ± 0.00043 / −0.00009 ± 0.00048 | −0.00035 ± 0.00058 / −0.00050 ± 0.00067 |
+
+The worst lower bound in the table is −0.00117 (`full − strict`, both, PD),
+inside δ = 0.002.
+
+- **Rule 1, harness: pass.** `full` fills 100% and its PIT is uniform on both
+  quantities (p 0.82 and 0.49 against 0.01). The probe is sound, so S2 and S3
+  may run.
+- **Rule 2, the doc claim: fail at S1, on calibration only.** The score half
+  holds: `relaxed − full` has every lower bound above −δ (worst −0.00055).
+  The calibration half does not: `relaxed`'s KS distance is 18 times `full`'s
+  on partner HCP and 7.5 times on book tricks, against a limit of 2. Its
+  partner-HCP PIT deciles climb from 5.1% to 14.1%, so the real raiser holds
+  more than the relaxed worlds give them: the 3-nat margin admits raises the
+  bidder makes only on stronger hands. The docs keep "relaxed authored-rule
+  conditioning". The measured gap at S1 is a posterior tilted toward weak
+  raises that costs no measurable score through the gate rule.
+- **Rule 3, the margin: passes at S1; the verdict waits for S2 and S3.**
+  `strict` fills 100%, `strict − relaxed` is within δ on both scorers (worst
+  lower bound −0.00099), and its PIT is nearer uniform on both quantities, at
+  twice `relaxed`'s cost per world. It is still not calibrated (p < 0.01 on
+  both; deciles 8.4% to 10.8%). The readings exclude no `full` world, so what
+  separates `strict` from `full` here is the abstention at RHO's pass.
+- **Rule 4, the sampler: fail, and final.** `full` costs 28.4 times `relaxed`
+  per world against the limit of 10, and the rule needs every seam, so S2 and
+  S3 cannot rescue it. On score it is non-inferior to both other arms.
+  **Flag for jdh8:** the limit binds on a cost that does not matter to a
+  double-dummy consumer (67 s of draws beside 9.5 h of solves). The rule was
+  fixed in advance and stands as written; reopening it is jdh8's call.
+- **Rule 5:** `range` fails as recorded (KS 0.25 / 0.16; PD negative at none).
+
+**Owed.** S2 and S3, queued with the same `SEED_BASE`; they decide rule 3 and
+give rule 2 two more seams. At the measured rate S2 (~5,300 decisions, ~1.35M
+solves) and S3 (~5,400 decisions, ~1.4M solves) are about 5 h of solving each;
+`full`'s draw time there is the unknown. Nothing ships from this.
 
 ## 5. Doc drift corrected
 

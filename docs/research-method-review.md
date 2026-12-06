@@ -127,9 +127,9 @@ The wording that called replay "the self-play posterior" was corrected
 
 - **Owed:** the strict / full-policy / relaxed comparison, pre-registered in
   [logit-calibration.md](ai-bidder/logit-calibration.md) §4e (three seams,
-  acceptance, PIT calibration, paired true-deal gain, decision at δ). It
-  needs `probe-seam-lookahead` arms and a fix to `probe-replay-yield`'s bare
-  `Context` first.
+  acceptance, PIT calibration, paired true-deal gain, decision at δ). Built
+  2026-12-06; S1 read 2026-12-07 (relaxed is score-non-inferior to the exact
+  posterior but not calibrated to it); S2 and S3 are queued.
 - Use calibrated likelihoods if adding probabilistic opponent conditioning;
   retain the actual-deal judge and static-remap controls.
 

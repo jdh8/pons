@@ -37,7 +37,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   abstention census in `-m 0`, and `--scan N`. `probe-replay-yield` now
   reads the bound system's readings instead of a bare `Context` and prints
   `strict` and `full` fill columns. New `examples/common/replay_arms.rs`
-  and `scripts/replay-arms.sh`. The registered runs are owed.
+  and `scripts/replay-arms.sh`. **S1 read 2026-12-07** (seed 1796546730,
+  600,000 deals, 9,833 decisions): the exact arm's PIT is uniform (harness
+  passes); the shipped relaxed sampler is score-non-inferior to it (worst
+  per-board lower bound −0.00055 at δ = 0.002) but not calibrated (KS 0.1137
+  on partner HCP against 0.0063), so the docs keep "relaxed authored-rule
+  conditioning"; margin 0 passes its rule at this seam; the exact arm costs
+  28 times relaxed per world and is not the recommended sampler. S2 and S3
+  are owed.
   `probe-replay-yield` gains `--trace SUBSTRING`, which explains a `full`
   fill of 0% by tallying what the full bidder calls instead at each
   non-actor call. Probe only; no bidding change.

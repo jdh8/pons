@@ -67,7 +67,7 @@
 //! book.
 //!
 //! Heavy: one double-dummy solve per sampled world (arms × `--layouts` + 1
-//! per decision, ≈ 7 ms each).  One invocation is one seam: pass S2 or S3 of
+//! per decision, ≈ 14 ms each on zoo, 8 cores).  One invocation is one seam: pass S2 or S3 of
 //! §4e as its own `--seam`.
 
 use clap::Parser;
