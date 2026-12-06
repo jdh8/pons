@@ -654,24 +654,22 @@ pub struct InstinctProfile {
     /// knob's A/B, losing in every HCP band (`docs/ml-opt-out.md` §5).
     /// `Some(38)` never doubles there; `None` is no floor.
     pub two_level_double_floor: Option<u8>,
-    /// HCP floor for any other second takeout double of their two-level bid,
-    /// facing a silent partner
+    /// HCP floor for the second takeout double of their two-level bid by a
+    /// one-of-a-suit opener or a `1NT` bidder, facing a silent partner
     ///
-    /// **Default `None`** (no floor).  `Some(38)` won 4/4 vs BBA, but the
-    /// suit overcaller's and the doubler's classes lose, so the scope is too
-    /// broad (`scripts/ab-wide-two-level-double-floor.sh`).  `Some(n)` demands `n`
-    /// HCP of either generic takeout double when we have already made a
-    /// non-pass call other than a two-level suit bid (that first call is
-    /// [`two_level_double_floor`][Self::two_level_double_floor]'s), partner
-    /// has only passed, and their live bid is at the two level: a one-level
-    /// or `1NT` opener or overcaller, or a takeout doubler, who doubles
-    /// again.  One seat is exempt: the opener of one of a suit in the
-    /// pass-out seat, whose reopening double protects a partner who may be
-    /// sitting on a trap pass.  At the BBA anchor `9285a501` (409,600
-    /// boards) the net passes where the ladder doubles on 2,118 such boards
-    /// for +4,092 plain IMPs, while the exempt reopening double is 432
-    /// boards and a wash (`docs/ml-opt-out.md` §5).  `Some(38)` never
-    /// doubles there.
+    /// **Default `None`** (no floor; measurement of `Some(19)` owed,
+    /// `scripts/ab-wide-two-level-double-floor.sh`).  `Some(n)` demands `n`
+    /// HCP of either generic takeout double when partner has only passed,
+    /// their live bid is at the two level, and either our first non-pass call
+    /// was `1NT` (opened or overcalled, either seat) or we opened one of a
+    /// suit and RHO has just acted.  Opener's reopening double in the
+    /// pass-out seat is free: it protects a partner who may be sitting on a
+    /// trap pass.  So are a one-level suit overcaller and a takeout doubler
+    /// who double again: a first A/B gated them too, and `Some(38)` won 4/4
+    /// vs BBA while those two classes lost 5,880 plain IMPs
+    /// (`docs/ml-opt-out.md` §5).  A two-level suit first call belongs to
+    /// [`two_level_double_floor`][Self::two_level_double_floor].  `Some(38)`
+    /// never doubles there.
     pub wide_two_level_double_floor: Option<u8>,
     /// Suit length for rebidding at the three level a suit we first bid at
     /// the two level, facing a silent partner
@@ -2058,23 +2056,23 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 ///
 /// The [`two_level_double_floor`][InstinctProfile::two_level_double_floor]
 /// binds instead when their live bid is at the two level and our first
-/// non-pass call was a two-level suit bid, partner again silent.  After any
-/// other first call the
+/// non-pass call was a two-level suit bid, partner again silent.  The
 /// [`wide_two_level_double_floor`][InstinctProfile::wide_two_level_double_floor]
-/// binds there, except on the reopening double of a one-of-a-suit opener in
-/// the pass-out seat.
+/// binds there when that call was `1NT`, or when we opened one of a suit and
+/// sit in the direct seat.
 fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
     pred(|hand: Hand, context: &Context<'_>| {
         let profile = pinned(context);
         let auction = context.auction();
         let first = seat_calls(auction, 0).find(|&call| call != Call::Pass);
         let two_level_suit = |bid: Bid| bid.level.get() == 2 && bid.strain.suit().is_some();
+        let one_notrump = Call::Bid(Bid::new(1, Strain::Notrump));
         let floor = match context.last_bid().map(|bid| bid.level.get()) {
             Some(3) if first.is_some() => profile.second_double_floor,
             Some(2) if matches!(first, Some(Call::Bid(bid)) if two_level_suit(bid)) => {
                 profile.two_level_double_floor
             }
-            Some(2) if first.is_some() && !suit_opener_in_pass_out_seat(auction) => {
+            Some(2) if first == Some(one_notrump) || suit_opener_in_direct_seat(auction) => {
                 profile.wide_two_level_double_floor
             }
             _ => None,
@@ -2085,9 +2083,9 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
     })
 }
 
-/// The player to act opened one of a suit and passing now ends the auction
-fn suit_opener_in_pass_out_seat(auction: &[Call]) -> bool {
-    auction.last() == Some(&Call::Pass)
+/// The player to act opened one of a suit and RHO has just acted
+fn suit_opener_in_direct_seat(auction: &[Call]) -> bool {
+    auction.last() != Some(&Call::Pass)
         && opening_bid(auction).is_some_and(|(index, bid)| {
             (auction.len() - index).is_multiple_of(4)
                 && bid.level.get() == 1

@@ -4395,10 +4395,63 @@ fn wide_two_level_double_floor_spares_the_opener_reopening_double() {
         Call::Pass,
     ];
     let overcall = "6.KQ3.AQJ932.AJ4"; // 17 HCP
-    assert_eq!(
-        american_floored_with(&floor(Some(38)), &two_level, overcall).0,
-        Call::Double
-    );
+    // A one-level suit overcaller and a takeout doubler are free too:
+    // `(1♣) 1♦ (1♠) - (2♠)` and `(1♠) X (2♠) - -`.
+    let overcaller = [
+        call(1, Strain::Clubs),
+        call(1, Strain::Diamonds),
+        call(1, Strain::Spades),
+        Call::Pass,
+        call(2, Strain::Spades),
+    ];
+    let doubler = [
+        call(1, Strain::Spades),
+        Call::Double,
+        call(2, Strain::Spades),
+        Call::Pass,
+        Call::Pass,
+    ];
+    let never = floor(Some(38));
+    for (auction, hand) in [
+        (&two_level[..], overcall),
+        (&overcaller, "6.KQ3.AQ932.AJ42"), // 16 HCP
+        (&doubler, extras),
+    ] {
+        assert_eq!(
+            american_floored_with(&never, auction, hand).0,
+            Call::Double,
+            "{auction:?}",
+        );
+    }
+    // A `1NT` first call is gated in both seats, opened or overcalled:
+    // `1NT (2♠) - -` and `(1♠) 1NT (2♠) - -`.
+    let opened = [
+        call(1, Strain::Notrump),
+        call(2, Strain::Spades),
+        Call::Pass,
+        Call::Pass,
+    ];
+    let overcalled = [
+        call(1, Strain::Spades),
+        call(1, Strain::Notrump),
+        call(2, Strain::Spades),
+        Call::Pass,
+        Call::Pass,
+    ];
+    let balanced = "K9.A93.K53.AQJ63"; // 17 HCP
+    let nineteen = floor(Some(19));
+    for auction in [&opened[..], &overcalled] {
+        assert_eq!(
+            american_floored_with(&off, auction, balanced).0,
+            Call::Double,
+            "{auction:?}",
+        );
+        assert_eq!(
+            american_floored_with(&nineteen, auction, balanced).0,
+            Call::Pass,
+            "{auction:?}",
+        );
+    }
 }
 
 #[test]

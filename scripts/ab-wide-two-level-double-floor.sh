@@ -1,13 +1,32 @@
 #!/bin/sh
-# ab-wide-two-level-double-floor.sh — an HCP floor for every other second
-# takeout double of their two-level bid, facing a silent partner
+# ab-wide-two-level-double-floor.sh — an HCP floor for the second takeout
+# double of their two-level bid by a one-of-a-suit opener (direct seat) or a
+# 1NT bidder, facing a silent partner
 # (`decision.instinct.wide_two_level_double_floor`) on the ladder arm, vs BBA,
 # four cells, plain DD + perfect defense from one solve.  Arms are sequential
 # and share one persistent fresh seed.
 #
-#   BOARDS=819200 scripts/queue-ab.sh wide-two-level-double-floor \
+#   BOARDS=819200 scripts/queue-ab.sh wide-two-level-double-floor-19 \
 #       scripts/ab-wide-two-level-double-floor.sh \
-#       ab-results/wide-two-level-double-floor
+#       ab-results/wide-two-level-double-floor-19
+#
+# ROUND 2 (queued 2026-12-07, verdict owed): the narrowed gate, run directly.
+#
+#   base    … (no floor, the default)
+#   f19     … --ns-wide-two-level-double-floor 19
+#
+# Round 1 (below) picked the scope and the floor off its own boards; this is
+# the confirmation on a fresh seed.  Predicted plain: none +0.0061, ns
+# +0.0135, ew +0.0087, both +0.0166.  Read: fired per cell; check that every
+# divergent board parts at our pass where base doubles a two-level suit bid,
+# that our first call was 1NT or a one-of-a-suit opening with RHO just acting,
+# and that the doubler holds at most 18 HCP.  Same classes by HCP as round 1;
+# read the pass-out 1NT overcaller apart (15-16 HCP lost there, 17-18 gained).
+# Verdict as in round 1.  A default flip is jdh8's and owes
+# `scripts/smoke-identity.sh`.
+#
+# ROUND 1 (2026-12-07, the wide gate at 05a25d4f; check that commit out to
+# rerun it).  It also gated the one-level suit overcaller and the doubler.
 #
 # Why.  `two_level_double_floor` (default 15, scripts/ab-two-level-double-floor.sh)
 # gates the double only after a two-level suit first call.  The anchor diff at
@@ -69,8 +88,8 @@
 #         ns    +0.0135 +-0.0012 / +0.0258 +-0.0015    5644 fired
 #         ew    +0.0087 +-0.0012 / +0.0197 +-0.0014    5827 fired
 #         both  +0.0166 +-0.0013 / +0.0281 +-0.0016    5595 fired
-# Scope and floor were picked on these boards: the narrowed gate (not coded)
-# owes a direct arm on a fresh seed.  Default stays None; jdh8 decides both.
+# Scope and floor were picked on these boards, so round 2 runs the narrowed
+# gate on a fresh seed.  Default stays None until jdh8 flips it.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -85,7 +104,7 @@ log "=== wide-two-level-double-floor A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, 
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
     arm base "$vul" --our-floor american-instinct
-    arm never "$vul" --our-floor american-instinct --ns-wide-two-level-double-floor 38
-    diffpair never base "$vul"
+    arm f19 "$vul" --our-floor american-instinct --ns-wide-two-level-double-floor 19
+    diffpair f19 base "$vul"
 done
 log "=== wide-two-level-double-floor A/B done"

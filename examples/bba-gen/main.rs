@@ -697,10 +697,10 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_two_level_double_floor: Option<u8>,
 
-    /// HCP floor for any other second takeout double of their two-level bid
-    /// facing a silent partner, the reopening double of a one-of-a-suit
-    /// opener excepted (`InstinctProfile::wide_two_level_double_floor`,
-    /// crate default none); `38` never doubles there.  The arms of
+    /// HCP floor for the second takeout double of their two-level bid, facing
+    /// a silent partner, by a one-of-a-suit opener in the direct seat or a
+    /// `1NT` bidder (`InstinctProfile::wide_two_level_double_floor`, crate
+    /// default none); `38` never doubles there.  The arms of
     /// `scripts/ab-wide-two-level-double-floor.sh`.
     #[arg(long, value_name = "HCP")]
     ns_wide_two_level_double_floor: Option<u8>,

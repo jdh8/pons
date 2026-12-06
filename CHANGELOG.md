@@ -42,7 +42,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one-of-a-suit openings and 1NT first calls at floor 19 gives plain none
   +0.0061 ±0.0010, ns +0.0135 ±0.0012, ew +0.0087 ±0.0012, both +0.0166 ±0.0013
   (+36,818 plain / +75,053 PD, 23,025 boards). Default stays `None` (no user
-  impact); narrowing (not yet coded) at floor 19 owes a fresh-seed direct arm.
+  impact); the narrowed gate at floor 19 owes a fresh-seed direct arm.
+  Narrowed 2026-12-07: dropped the one-level suit overcaller and the takeout
+  doubler doubling again (both lost in the first A/B). The gate now binds only
+  when partner has only passed, their live bid is at the two level, and either
+  our first non-pass call was `1NT` (opened or overcalled, either seat) or we
+  opened one of a suit in the direct seat (RHO has just acted). Default stays
+  `None` (default bidding unchanged; no user impact) pending confirmation A/B
+  `wide-two-level-double-floor-19` (`base` vs `f19`, fresh seed).
 - **Replay-conditioning comparison harness (2026-12-06).** Probes only: no
   library change, no bidding change, and no user impact on bidding.
   `probe-seam-lookahead` gains `--arms range,relaxed,strict,full` for the

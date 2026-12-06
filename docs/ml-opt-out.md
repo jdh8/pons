@@ -798,9 +798,30 @@ floor fits every kept class. Leaving pass-out 1NT overcaller out too (last
 column) is slightly better not vulnerable, worse vulnerable, and lower total.
 
 Status: default stays `None` (no user impact). Recommended: narrow the gate
-to that scope (code change, not yet made) with floor 19. Because scope and
+to that scope (done below) with floor 19. Because scope and
 floor came from this run's boards, the narrowed gate owes a direct arm on a
 fresh seed before flipping; narrowing and flipping are jdh8's decisions.
+
+**Narrowed (2026-12-07, jdh8).** Dropped one-level suit overcaller and takeout
+doubler doubling again (lost in first A/B). `wide_two_level_double_floor` now
+binds only when partner has only passed, their live bid is at the two level,
+and either (a) our first non-pass call was `1NT` (opened or overcalled, either
+seat) or (b) we opened one of a suit in the direct seat (RHO has just acted);
+`Some(38)` never doubles there. Still free: opener's pass-out reopening double
+(`1♦ (2♠) - -`), two-level suit first calls (`two_level_double_floor`, default
+`Some(15)`), the three level (`second_double_floor`, default `Some(18)`),
+first-action doubles, partner-acted auctions. At `Some(19)`, `1NT (2♠) - -`
+and `(1♠) 1NT (2♠) - -` with `K9.A93.K53.AQJ63` (17 HCP) pass where no floor
+doubles. Test `wide_two_level_double_floor_spares_the_opener_reopening_double`
+adds the overcaller, the doubler, and both `1NT` auctions. Queued confirmation
+A/B via pueue as `wide-two-level-double-floor-19` (verdict owed; scope and
+floor set on first run's boards): `scripts/ab-wide-two-level-double-floor.sh`,
+arms `base` and `f19` (`--ns-wide-two-level-double-floor 19`), ladder vs BBA,
+in `ab-results/wide-two-level-double-floor-19`, 819,200 boards/arm/cell, four
+vulnerability cells, fresh seed. Predicted plain IMPs/board (first run): none
++0.0061, ns +0.0135, ew +0.0087, both +0.0166; read pass-out `1NT` overcaller
+apart. Plain double dummy verdict, perfect defense guard, delta 0.002; default
+stays `None` until jdh8 decides; a flip owes `scripts/smoke-identity.sh`.
 
 ### Candidates from the anchor buckets
 
