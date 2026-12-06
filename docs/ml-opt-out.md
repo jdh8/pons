@@ -693,6 +693,48 @@ right on the reopening double; keep). The remaining rows are candidates for a
 wider two-level floor after this A/B is read; the opener's reopening double
 must stay out of any gate.
 
+**The wide floor (2026-12-07).** The new `Option<u8>` knob
+`decision.instinct.wide_two_level_double_floor` on `InstinctProfile`
+(`american_instinct()`, default `None` = no floor, byte-identical to before;
+CLI `bba-gen --ns-wide-two-level-double-floor HCP`, no web toggle) gates both
+generic takeout-double rules (weights 90 and 80 in `src/bidding/instinct.rs`)
+inside `second_double_floor_ok`. `Some(n)` demands `n` HCP when we already
+made a non-pass call other than a two-level suit bid, partner has only
+passed, and their live bid is at the two level (`Some(38)` never doubles
+there). That covers a one-level suit opener in the direct seat (e.g.
+`1♦ (1♠) - (2♠)`), a `1NT` opener, a `1NT` overcaller, a one-level suit
+overcaller, and a takeout doubler doubling again. The one exemption is a
+one-of-a-suit opener in the pass-out seat (e.g. `1♦ (2♠) - -`): that
+reopening double protects a partner who may hold a trap pass, and the trace
+says the ladder is right there (12-14 HCP slice: 323 boards, -133 plain;
+tested by `wide_two_level_double_floor_spares_the_opener_reopening_double`).
+The trace table has no row for a one-level suit overcaller's second double;
+the knob includes that class anyway and the A/B will read it as its own
+class. Unaffected: two-level suit first calls (`two_level_double_floor`,
+default `Some(15)`), the three level (`second_double_floor`, default
+`Some(18)`), first-action doubles, any auction where partner has acted, and
+penalty-latch doubles.
+
+**Example (`Some(15)`).** After `1♦ (1♠) - (2♠)`, `6.KJ83.AQ92.K743` (13 HCP)
+passes where no floor doubles; `6.KQ83.AQ92.AJ43` (16 HCP) still doubles.
+After `1♦ (2♠) - -`, the 13-count still doubles (exempt seat).
+
+**The A/B.** Queued through pueue as `wide-two-level-double-floor` via
+`scripts/ab-wide-two-level-double-floor.sh` (verdict owed): ladder
+(`--our-floor american-instinct`) vs BBA, 819,200 boards per arm per cell,
+four vulnerability cells, one fresh seed, arms `base` and `never` (`38`),
+results in `ab-results/wide-two-level-double-floor`. Any floor nests inside
+`never`, so candidate floors are read off `never` by doubler HCP. Results
+will be read by class (first call: `1NT` opening, `1NT` overcall,
+one-of-a-suit opening, one-level suit overcall, or double, crossed with
+direct versus pass-out seat), then by doubler HCP and length in the doubled
+suit within each class. A class that loses leaves the gate. A `1NT` opener
+holds 15-17 HCP, so only floors of 16, 17, and `never` bind there; one HCP
+floor may not fit every class, in which case the knob needs a scope (a code
+change flagged for the maintainer, not guessed). Plain double-dummy is the
+verdict, perfect defense (PD) the guard, delta 0.002 IMPs/board. Default
+stays `None` until the A/B is read and the maintainer (jdh8) decides.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the

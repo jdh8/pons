@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.wide_two_level_double_floor` (2026-12-07,
+  measurement queued).** `Option<u8>` on `InstinctProfile` (default `None`,
+  byte-identical to before) in `american_instinct()`; CLI
+  `bba-gen --ns-wide-two-level-double-floor HCP`, no web toggle. In
+  `second_double_floor_ok`, `Some(n)` demands `n` HCP of both generic
+  takeout-double rules (weights 90 and 80, `src/bidding/instinct.rs`) when we
+  made a non-pass call other than a two-level suit bid, partner only passed,
+  and their live bid is at the two level (`Some(38)` never doubles there):
+  direct-seat one-level suit opener (`1♦ (1♠) - (2♠)`), `1NT` opener or
+  overcaller, one-level suit overcaller, and takeout doubler doubling again.
+  Exempts a one-of-a-suit opener in the pass-out seat (`1♦ (2♠) - -`),
+  protecting a partner who may hold a trap pass. Unaffected: two-level suit
+  first calls (`two_level_double_floor`, `Some(15)`), three level
+  (`second_double_floor`, `Some(18)`), first-action doubles, partner-acted
+  auctions, and penalty-latch doubles. Trace (`docs/ml-opt-out.md` §5,
+  `9285a501`, 409,600 boards, none + both): 2,118 in-scope boards, +4,092
+  plain / +8,942 PD IMPs; exempt row 432 boards, +101 / +1,539. Test:
+  `wide_two_level_double_floor_spares_the_opener_reopening_double`. Runner:
+  `scripts/ab-wide-two-level-double-floor.sh` (pueue
+  `wide-two-level-double-floor`). User impact: none; defaults unchanged.
 - **Replay-conditioning comparison harness (2026-12-06).** Probes only: no
   library change, no bidding change, and no user impact on bidding.
   `probe-seam-lookahead` gains `--arms range,relaxed,strict,full` for the
