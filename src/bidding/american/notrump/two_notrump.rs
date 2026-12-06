@@ -182,8 +182,8 @@ fn after_super_accept(into: Suit, shift: u8) -> Rules {
 /// | Call | Wt | Meaning |
 /// |------|----|---------|
 /// | 6M | 1.3 | Six trumps, 11+ support points (31+ facing 20–21 and a fit) |
-/// | 4NT | 1.2 | Quantitative, five trumps, 10–11 |
-/// | 6NT | 1.2 | Five trumps, 12–13 (`notrump.quantitative_six_notrump`) |
+/// | 4NT | 1.2 | Quantitative, five trumps, 10 (10–11 with `notrump.quantitative_thirty_two` off) |
+/// | 6NT | 1.2 | Five trumps, 11–13 (12–13 with it off; `notrump.quantitative_six_notrump`) |
 /// | 4M | 1.1 | Six trumps, to play |
 /// | 3NT | 1.0 | Choice of games, five trumps, 4–9 |
 /// | Pass | 0.0 | Under game values |

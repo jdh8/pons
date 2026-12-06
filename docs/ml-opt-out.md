@@ -119,7 +119,7 @@ Frozen:
   work, and only if the lane ranking calls for them.
 - No new output-side rails on the policy net (`neural_floor.rs` stages), except
   to repair a shipping regression; any rail lives only until the flip.
-  *Proposed default; decision 2 in §9.*
+  *Decided 2026-12-07; decision 2 in §9.*
 
 Not frozen, because none of these are learned models: the constrained sampler,
 `Inferences`, double-dummy rollouts and `ev.rs`, the BBA book probes, the
@@ -555,9 +555,11 @@ the generic takeout double of their 2-level bid, outside `second_double_floor`
 `MOVED: 2 lines` of 400,000 in the redoubled `1♠ (X) XX (2♥) X - 2♠` lane:
 board 25623 (`3♠` to `3NT`) and board 281874 (`3♠ - 3NT - 4♦` to `4♦`), both
 still ending in `4♠` undoubled by the same declarer (0 results moved). Which
-gate moved them is untraced (pattern fits `reraise_fit`), so `american()`
-lacks a seeded byte-identity proof across the flip; whether this suffices or
-`american()` should be exempted in that lane is flagged for jdh8.
+gate moved them is untraced (the pattern fits `reraise_fit`), so `american()`
+has no seeded byte-identity proof across the flip. jdh8 accepted this on
+2026-12-07: two auctions and no contract or result moved is taken as
+sufficient, `american()` is not exempted in that lane, and the two flipped
+defaults stand.
 
 The `r7` leak is gated by the next subsection. Left out (as planned): first
 raises with 3-card support (1,961 boards, +2,245 plain, no sharp shape) and
@@ -846,7 +848,8 @@ ledger in §10 prices that trade-off.
 **BEN.** BEN is the north star, and as far as
 [ben-gap-campaign.md](ben-gap-campaign.md) records, its series has only ever
 run the shipping arm. Whether the gate also requires a BEN measurement is
-decision 1 in §9.
+decision 1 in §9 (decided 2026-12-07: one paired Tier-F measurement, recorded
+beside the BBA verdict, not a veto).
 
 **What flips.** `american()` and `strawberry()` use the ladder as their floor
 in every phase (matching today's `american_instinct()` and
@@ -906,22 +909,24 @@ arms run it and the flip does not remove it.
   the bilans floor of §5. Each gate (or the batch as a whole) needs its own
   non-inferiority A/B.
 
-When to remove the evaluator relative to the flip is decision 3 in §9. Its gap
+When to remove the evaluator relative to the flip is decision 3 in §9 (decided
+2026-12-07: after the flip). Its gap
 is an order of magnitude smaller than the policy net's, and it does not block
 the flip.
 
 ## 9. Decisions owed to jdh8
 
-Each decision has a reversible proposed default; work proceeds on the default.
+All five were decided by jdh8 on 2026-12-07; none is owed any more.
 
-1. **BEN in the flip gate.** Proposed: one paired Tier-F measurement, recorded
-   beside the BBA verdict, not a veto.
-2. **No new net-only rails.** Proposed: yes, as stated in §3.
-3. **Order of evaluator removal.** Proposed: after the flip.
-4. **`CLAUDE.md` still says "I am learning ML: teach ML concepts".** Proposed:
-   leave it until deletion; the nets still ship and still need to be read.
-5. **The `ai-bidder` skill.** Proposed: keep it as a frozen reference, with a
-   notice, until deletion.
+1. BEN in the flip gate: as proposed. One paired Tier-F measurement,
+   recorded beside the BBA verdict, not a veto.
+2. No new net-only rails: as proposed (yes, as stated in §3).
+3. Order of evaluator removal: as proposed, after the flip.
+4. `CLAUDE.md`'s "I am learning ML: teach ML concepts": deleted on
+   2026-12-07 (the proposal had been to leave it until deletion of the nets;
+   jdh8 chose to delete it now).
+5. The `ai-bidder` skill: as proposed, kept as a frozen reference with a
+   notice until deletion.
 
 ## 10. Ledger
 

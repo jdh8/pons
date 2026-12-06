@@ -120,10 +120,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   2026-12-06) returned `MOVED: 2 lines` of 400,000 in the redoubled
   `1♠ (X) XX (2♥) X - 2♠` lane: board 25623 (`3♠` to `3NT`) and board 281874
   (`3♠ - 3NT - 4♦` to `4♦`), both still ending in `4♠` undoubled by the same
-  declarer (0 results moved). Which gate moved them is untraced (pattern fits
-  `reraise_fit`), so `american()` lacks a seeded byte-identity proof across
-  the flip; whether this suffices or `american()` should be exempted in that
-  lane is flagged for jdh8. Tests: `silent_rebid_length_gates_only_the_two_level_first_call`,
+  declarer (0 results moved). Which gate moved them is untraced (the pattern
+  fits `reraise_fit`), so `american()` has no seeded byte-identity proof
+  across the flip. jdh8 accepted this on 2026-12-07: two auctions and no
+  contract or result moved is taken as sufficient, `american()` is not
+  exempted in that lane, and the two flipped defaults stand. Tests: `silent_rebid_length_gates_only_the_two_level_first_call`,
   `reraise_fit_gates_only_a_minimum_bidding_its_own_raised_suit_again`; updated
   `minimum_doubler_does_not_over_raise_a_forced_advance` and
   `competitive_rebid_shows_the_long_suit`.
@@ -681,8 +682,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   / +0.0856 ±0.0069 plain (+0.072 pooled) and +0.0486 ±0.0062 / +0.0498
   ±0.0076 PD (+0.049 pooled), `win` both; shipping +0.0101 ±0.0035 / +0.0073
   ±0.0043 plain (`win` both) and −0.0038 ±0.0036 / −0.0120 ±0.0046 PD (`loss`
-  both; recorded and not a veto against BBA, reconciliation vs summed ship
-  A/Bs owed). See [docs/bba-gap-campaign.md](docs/bba-gap-campaign.md).
+  both; recorded and not a veto against BBA, reconciled 2026-12-07 vs summed
+  ship A/Bs, which predict PD −0.0018 / −0.0102, mostly the Sohl advance, and
+  plain +0.0115 / +0.0086 against the window's +0.0101 / +0.0073). See
+  [docs/bba-gap-campaign.md](docs/bba-gap-campaign.md).
 - **BEN Tier-S re-anchor (2026-11-29, `bc64fc7a`)**: shipping `american()`
   scores **−0.719 plain / −0.433 perfect-defense IMPs/board** against BEN
   v0.8.8.4 Tier S (none −0.591 / −0.263, both −0.848 / −0.604), 20,000

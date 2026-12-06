@@ -181,11 +181,9 @@ Each was paid for with a real regression or a wrong conclusion.
 
 ## Working with me
 
-I am expert in bridge, math, and low-level programming, and I am **learning
-ML**: teach ML concepts grounded in those (inference = matmuls in Rust;
-softmax/logits live in `src/bidding/array.rs`). Divide big tasks into small
-well-specified chunks for cheaper subagents; keep design and integration in
-the main loop. Repetitive, well-specified edits (the same change across N
+I am expert in bridge, math, and low-level programming. Divide big tasks into
+small well-specified chunks for cheaper subagents; keep design and integration
+in the main loop. Repetitive, well-specified edits (the same change across N
 files, bulk ledger rows) go to `codex exec`, one invocation per file, every
 diff reviewed; Claude subagents are for reasoning, not transcription.
 

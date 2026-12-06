@@ -3752,8 +3752,9 @@ pub struct NotrumpKnobs {
     /// A/B (round 3: −117 to −155 plain IMPs per cell; traced 2026-11-24, the
     /// `3M` reading `2..=3` trumps tips the net about a point earlier).  On,
     /// five trumps bid the notrump ladder of the direct responses a point
-    /// lower (`3NT` 4–9, quantitative `4NT` 10–11, `6NT` 12–13; 14+ stay with
-    /// the floor) and six place `4M`, or `6M` on 11+ support points; opener
+    /// lower (`3NT` 4–9, quantitative `4NT` on 10, `6NT` 11–13; `4NT` 10–11
+    /// and `6NT` 12–13 with `quantitative_thirty_two` off; 14+ stay with the
+    /// floor) and six place `4M`, or `6M` on 11+ support points; opener
     /// passes the `4M`.  **Off by default**: round 1, on the direct bands,
     /// lost 4/4 vs BBA (2026-11-24); round 2 is non-inferior 4/4 with every
     /// point estimate negative (2026-11-25, −26 to −85 plain IMPs per

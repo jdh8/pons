@@ -321,10 +321,39 @@ recorded and is not a veto; the shipped defaults are weak jumps and
 competitive actions, and two of their ship A/Bs already recorded PD losses
 (double jump overcall at ns; Sohl seat gate 4/4). The window's worst PD
 boards are the new jump overcalls (`1♣ 3♦`, `1♥ 3♠`, `1♣ 2♠`) and the Sohl
-`2NT` advance of a doubled weak two (`2♥ X - 2NT - 3♣ X`). Reconciliation
-against the summed ship A/Bs is owed and untraced. Consistency check:
+`2NT` advance of a doubled weak two (`2♥ X - 2NT - 3♣ X`). Consistency check:
 instinct minus shipping over the window is +0.063 plain / +0.057 PD,
 matching the 0.059 / 0.056 drop in the floor's paired worth.
+
+**Reconciled 2026-12-07.** The shipping window `9285a501` minus `bc64fc7a`
+measured (IMPs/board, none / both) plain +0.0101 ±0.0035 / +0.0073 ±0.0043
+and PD −0.0038 ±0.0036 / −0.0120 ±0.0046; the summed ship A/Bs of its six
+defaults (seven rows: the weak jump floor shipped in two steps) predict plain +0.0115 / +0.0086 and PD −0.0018 / −0.0102 (table
+below). Scaled to the window's 204,800 boards per cell, the sum predicts
+plain +2,359 / +1,761 IMPs against +2,067 / +1,485 observed, and PD
+−377 / −2,087 against −774 / −2,458 observed. The residual (window minus
+sum) is plain −0.0014 / −0.0013 and PD −0.0020 / −0.0018; all four fall
+inside the window's own 95% interval, before counting the A/Bs' intervals.
+The PD loss is the Sohl advance's: its ship A/B alone is −1,024 / −1,782 PD
+IMPs at this scale, more than the whole window loss when not vulnerable and
+73% of it at both. The other two contributors at both vulnerable are the
+responsive double (−0.0021) and the double jump overcall (−0.0008); all
+three PD losses were recorded at ship time, and the other four rows are
+PD-positive or flat. Each A/B ran against its own base on its own seed, so
+the sum assumes the defaults add. Nothing unexplained is left in the
+window's PD loss, and no trace is owed.
+
+| Default | Runner script | Plain | PD |
+| --- | --- | --- | --- |
+| strong jump shift at 15 | `ab-strong-jump-shift.sh` (f15 vs base) | +0.0002 / +0.0002 | +0.0003 / +0.0003 |
+| responsive double | `ab-responsive-overcall.sh` (round 2) | +0.0013 / +0.0004 | −0.0000 / −0.0021 |
+| weak jump overcall floor 5 | `ab-weak-jump-floor.sh` (p5 vs base) | +0.0016 / +0.0019 | +0.0011 / +0.0007 |
+| floor 4 read as 5 | `ab-weak-jump-read-floor.sh` and `ab-weak-jump-seven-hidden.sh` (r5, mean of the two seeds) | +0.0003 / +0.0004 | +0.0000 / +0.0000 |
+| seven-card double jump overcall | `ab-double-jump-overcall.sh` | +0.0046 / +0.0041 | +0.0015 / −0.0008 |
+| third-seat-gated forced Sohl advance | `ab-advance-sohl-seat.sh` | +0.0030 / +0.0010 | −0.0050 / −0.0087 |
+| seven-card weak jump read as six | `ab-weak-jump-seven-hidden.sh` (s7) | +0.0005 / +0.0006 | +0.0003 / +0.0004 |
+| **Sum** | | **+0.0115 / +0.0086** | **−0.0018 / −0.0102** |
+| **Window** (`9285a501` minus `bc64fc7a`) | | **+0.0101 ±0.0035 / +0.0073 ±0.0043** | **−0.0038 ±0.0036 / −0.0120 ±0.0046** |
 
 **The `bc64fc7a` window, paired** (`ab-dump-diff` direct A/B at table A,
 `bc64fc7a` − `4592d0a3`, same deals; `diff.window.{american,instinct}.*.txt`
@@ -964,7 +993,7 @@ recomputes a window's reference-relative gain paired, board by board.
 | 11-23 | `a0977ce9` | −0.871 / −0.896 | −0.115 / +0.016 | Three book ships: `rebid.one_club_one_diamond_two_notrump_first` (`6602b8ee`), `notrump.quantitative_thirty_two` (`69eed3af`) and `notrump.two_notrump_super_accept` (`919537f8`). All four arms replay 100.00% / 0 mismatches; 21 new DD tables, 40 minutes on zoo. Shipping cells −0.1217 / −0.1088 plain, +0.0189 / +0.0129 PD; instinct −0.7984 / −0.9444 plain, −0.7341 / −1.0577 PD. **Paired to `0772f1c4`** (`diff.window.*`, table A): shipping +0.0047 ±0.0012 / +0.0063 ±0.0016 plain, +0.0045 ±0.0013 / +0.0059 ±0.0016 PD (`win` 4/4) on 261 / 269 boards fired; instinct the same boards, within 4 IMPs. That is +964 / +1,283 plain IMPs against +832 / +1,135 predicted from the three ship A/Bs (1.16× / 1.13×). Instinct #4 / #5 swap (Constructive / book / round-1 +975 plain); shipping #6 / #7 swap, round-2 +1,821 and round-1 +974. Floor paired worth +0.388 / +0.464 (unchanged). Snapshot `ab-results/anchor/2026-11-23-a0977ce9/`. |
 | 11-25 | `4592d0a3` | −0.867 / −0.890 | −0.111 / +0.021 | Seven round-2 and round-1 book knobs: `response.drury_keycard` 20 (`730e7e94`), `response.choice_of_games_keycard` (`c52b3383`), `rebid.heart_rebid_misfit_pass`, `rebid.minor_rebid_four_card_raise` and `rebid.spade_jump_rebid_invite` (`81215ad1`), `notrump.rebid_checkback_shape_keycard` (`f5ef8210`) and `rebid.heart_rebid_spade_rebid` (`4592d0a3`). All four arms replay 100.00% / 0 mismatches; 22 new DD tables, 40 minutes on zoo. Shipping cells −0.1178 / −0.1042 plain, +0.0238 / +0.0190 PD (none / both). Paired to `a0977ce9`: shipping +0.0019 ±0.0012 / +0.0020 ±0.0016 plain, +0.0023 / +0.0027 PD, a win in all four cells on 359 / 383 boards, but +379 / +414 plain IMPs against +682 / +906 predicted from the seven ship A/Bs (0.56× / 0.46×). Floor paired worth +0.387 plain / +0.464 PD, unchanged. |
 | 11-29 | `bc64fc7a` | −0.869 / −0.892 | −0.110 / +0.023 | Two constructive defaults: `opening.longer_hearts_first` (`fdd51bfa`) and `rebid.semiforcing_notrump` (`b7aec33a`). All four arms replay 100.00% / 0 mismatches; 105 new DD tables, 40 minutes on zoo. Shipping cells −0.1168 / −0.1023 plain, +0.0255 / +0.0211 PD (none / both). Paired to `4592d0a3`: shipping +0.0007 ±0.0008 / +0.0014 ±0.0011 plain, +0.0013 / +0.0017 PD, non-inferior / win plain and win PD on 357 / 394 boards; +149 / +280 plain IMPs against +97 / +126 predicted from the two ship A/Bs (1.5× / 2.2×, inside the CI). Instinct loses the window, −163 / −212 plain. Floor paired worth +0.389 plain / +0.466 PD, unchanged. |
-| 12-05 | `9285a501` | −0.737 / −0.787 | −0.092 / +0.008 | Window since `bc64fc7a`: 6 shipped defaults (strong jump shift at 15 `7c97d0e5`, responsive double `d88b0af3`, weak jump overcall floor 5 then 4 read as 5 `93786d85` / `b4756521`, 7-card double jump overcall `93786d85`, third-seat-gated forced Sohl advance `4c88aa7a`, 7-card weak jump read as 6 `9d3f802d`) and 3 ladder-only defaults (`decision.instinct.doubled_rebid_runout` `b4d0ed2f`, `decision.instinct.redoubled_takeout_runout` with 5-trump sit `708b54d4`, `decision.instinct.second_double_floor = Some(18)` `9285a501`; `american()` byte-identical). 38 min on zoo, 105 new DD tables; all four cells replay 100.00% / 0 mismatches. Cells (none / both): instinct −0.6913 / −0.7818 plain, −0.6345 / −0.9392 PD; shipping −0.0983 / −0.0857 plain, +0.0173 / −0.0010 PD. Paired window (`9285a501` − `bc64fc7a`): instinct +0.0575 ±0.0054 / +0.0856 ±0.0069 plain (+0.072 pooled) and +0.0486 ±0.0062 / +0.0498 ±0.0076 PD (+0.049 pooled), `win` both; shipping +0.0101 ±0.0035 / +0.0073 ±0.0043 plain (`win` both) and −0.0038 ±0.0036 / −0.0120 ±0.0046 PD (`loss` both, recorded and not a veto against BBA; reconciliation vs summed ship A/Bs owed). Instinct buckets reordered: Constructive / book / opening now #1 (−49,963) ahead of Defensive / book / round-1 (−46,920, +15,971 plain), and Constructive / book / round-1 (−16,488) ahead of Defensive / `floor#4` / round-2 (−15,013, was `floor#3`). Floor paired worth +0.330 / +0.410 plain / PD (was +0.389 / +0.466; closed 0.059 / 0.056, 15% / 12%). Snapshot `ab-results/anchor/2026-12-05-9285a501/`. |
+| 12-05 | `9285a501` | −0.737 / −0.787 | −0.092 / +0.008 | Window since `bc64fc7a`: 6 shipped defaults (strong jump shift at 15 `7c97d0e5`, responsive double `d88b0af3`, weak jump overcall floor 5 then 4 read as 5 `93786d85` / `b4756521`, 7-card double jump overcall `93786d85`, third-seat-gated forced Sohl advance `4c88aa7a`, 7-card weak jump read as 6 `9d3f802d`) and 3 ladder-only defaults (`decision.instinct.doubled_rebid_runout` `b4d0ed2f`, `decision.instinct.redoubled_takeout_runout` with 5-trump sit `708b54d4`, `decision.instinct.second_double_floor = Some(18)` `9285a501`; `american()` byte-identical). 38 min on zoo, 105 new DD tables; all four cells replay 100.00% / 0 mismatches. Cells (none / both): instinct −0.6913 / −0.7818 plain, −0.6345 / −0.9392 PD; shipping −0.0983 / −0.0857 plain, +0.0173 / −0.0010 PD. Paired window (`9285a501` − `bc64fc7a`): instinct +0.0575 ±0.0054 / +0.0856 ±0.0069 plain (+0.072 pooled) and +0.0486 ±0.0062 / +0.0498 ±0.0076 PD (+0.049 pooled), `win` both; shipping +0.0101 ±0.0035 / +0.0073 ±0.0043 plain (`win` both) and −0.0038 ±0.0036 / −0.0120 ±0.0046 PD (`loss` both, recorded and not a veto against BBA; reconciled 2026-12-07 vs summed ship A/Bs, which predict −0.0018 / −0.0102 PD (mostly the Sohl advance)). Instinct buckets reordered: Constructive / book / opening now #1 (−49,963) ahead of Defensive / book / round-1 (−46,920, +15,971 plain), and Constructive / book / round-1 (−16,488) ahead of Defensive / `floor#4` / round-2 (−15,013, was `floor#3`). Floor paired worth +0.330 / +0.410 plain / PD (was +0.389 / +0.466; closed 0.059 / 0.056, 15% / 12%). Snapshot `ab-results/anchor/2026-12-05-9285a501/`. |
 
 September 20 shipping cells (204,800 boards each; 95% CIs):
 
