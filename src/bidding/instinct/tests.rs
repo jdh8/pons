@@ -4275,7 +4275,7 @@ fn two_level_double_floor_gates_only_the_silent_partner_two_level_bidder() {
             .decision
             .instinct
             .two_level_double_floor,
-        None,
+        Some(15),
     );
     // `(1♠) 2♦ (2♠) - -`: the overcaller has shown its suit, partner passed,
     // and the seventh-card demand blocks `3♦`.

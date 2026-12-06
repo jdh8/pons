@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Ladder knob `decision.instinct.two_level_double_floor` for silent-partner
-  two-level doubles (2026-12-05), default `None` (no floor; byte-identical).**
+  two-level doubles (2026-12-05), won 4/4, default `Some(15)` since
+  2026-12-06 (shipped `None`, byte-identical, until the A/B below).**
   `Option<u8>` on `InstinctProfile` (`american_instinct()`), exposed via
   `bba-gen --ns-two-level-double-floor HCP` (no web toggle). Inside
   `second_double_floor_ok`, `Some(n)` requires `n` HCP of both generic
@@ -22,9 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Targets the leak of `silent_rebid_length` (`Some(7)`): blocking the six-card
   three-level rebid drops hands into the two-level takeout double instead of
   passing (3,797 boards, -7,205 plain / -6,283 PD in `r7` of
-  `scripts/ab-three-level-overbid.sh`). User impact: none until the default
-  flips (default `None`); when set, a two-level overcaller facing a silent
-  partner passes instead of doubling their two-level bid on less than `n` HCP.
+  `scripts/ab-three-level-overbid.sh`). User impact: on the ladder a
+  two-level overcaller facing a silent partner now passes instead of doubling
+  their two-level bid on less than 15 HCP (`n` HCP under `Some(n)`).
   `scripts/ab-two-level-double-floor.sh` (`base` vs `never` = 38,
   `SEED_BASE=1796501989741103498`, `ab-results/two-level-double-floor`).
   Measured 2026-12-06 (`c13267c7`, pueue 6, 819,200 boards/arm/cell, ladder vs
@@ -34,7 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   15+ is a vulnerability-split plain wash. Derived floor 15 plain / PD: none
   +0.0015 ±0.0006 / +0.0021 ±0.0007, ns +0.0035 ±0.0007 / +0.0059 ±0.0008, ew
   +0.0022 ±0.0008 / +0.0024 ±0.0008, both +0.0046 ±0.0009 / +0.0066 ±0.0009.
-  Recommended `Some(15)`; default stays `None` pending jdh8. Test:
+  Default flipped to `Some(15)` 2026-12-06 (jdh8); the `smoke-default`
+  identity of `american()` across the flip vs `c7b73135`
+  (`ab-results/smoke-identity-c7b73135`) is queued. Test:
   `two_level_double_floor_gates_only_the_silent_partner_two_level_bidder`.
 - **Two ladder knobs for contested three-level overbids:
   `decision.instinct.silent_rebid_length` and `decision.instinct.reraise_fit`

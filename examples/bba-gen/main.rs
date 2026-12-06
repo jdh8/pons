@@ -691,8 +691,8 @@ struct Args {
 
     /// HCP floor for a two-level bidder's takeout double of their two-level
     /// bid, facing a silent partner
-    /// (`InstinctProfile::two_level_double_floor`, crate default none); `38`
-    /// never doubles there.  The arms of
+    /// (`InstinctProfile::two_level_double_floor`, crate default 15); `0` is
+    /// no floor, `38` never doubles there.  The arms of
     /// `scripts/ab-two-level-double-floor.sh`.
     #[arg(long, value_name = "HCP")]
     ns_two_level_double_floor: Option<u8>,

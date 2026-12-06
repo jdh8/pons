@@ -638,7 +638,9 @@ pub struct InstinctProfile {
     /// HCP floor for a two-level bidder's takeout double of their two-level
     /// bid, facing a silent partner
     ///
-    /// **Default `None`** (no floor), under measurement
+    /// **Default `Some(15)`** since 2026-12-06: never doubling there won 4/4
+    /// on plain DD and perfect defense, and 12, 13 and 14 HCP each gained
+    /// in every vulnerability cell while 15 and up washed
     /// (`scripts/ab-two-level-double-floor.sh`).  `Some(n)` demands `n` HCP
     /// of either generic takeout double when our first non-pass call was a
     /// two-level suit bid (a two-level overcall, a weak two), partner has
@@ -650,7 +652,7 @@ pub struct InstinctProfile {
     /// six-card three-level rebid the hand falls to this double instead of
     /// passing: 3,797 boards of 3,276,800 and −7,205 plain IMPs in that
     /// knob's A/B, losing in every HCP band (`docs/ml-opt-out.md` §5).
-    /// `Some(38)` never doubles there.
+    /// `Some(38)` never doubles there; `None` is no floor.
     pub two_level_double_floor: Option<u8>,
     /// Suit length for rebidding at the three level a suit we first bid at
     /// the two level, facing a silent partner
@@ -991,7 +993,7 @@ impl Default for InstinctProfile {
             rein_advance_raise: true,
             redoubled_takeout_runout: true,
             second_double_floor: Some(18),
-            two_level_double_floor: None,
+            two_level_double_floor: Some(15),
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
             new_suit_veto: false,

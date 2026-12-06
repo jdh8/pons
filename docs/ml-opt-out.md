@@ -590,8 +590,9 @@ redoubles on 237 (-576). Example: `(1NT) 2♦ (X) - (2♥) X` on
 | 3-4 | 987 | -2,808 (-2.84/board) |
 
 **Knob.** `decision.instinct.two_level_double_floor: Option<u8>` on
-`InstinctProfile` (`american_instinct()`), default `None` (byte-identical: no
-floor), CLI `bba-gen --ns-two-level-double-floor HCP`, no web toggle.
+`InstinctProfile` (`american_instinct()`), authored default `None`
+(byte-identical: no floor), `Some(15)` since 2026-12-06 (measured below), CLI
+`bba-gen --ns-two-level-double-floor HCP` (`0` is no floor), no web toggle.
 Implemented inside `second_double_floor_ok`. `Some(n)` demands `n` HCP of both
 generic takeout-double rules (weights 90 and 80 in `src/bidding/instinct.rs`)
 when (a) our first non-pass call was a two-level suit bid (two-level overcall
@@ -663,8 +664,10 @@ length in the doubled suit: 0-1 (3,184) +1,844 plain (+0.58/board), -741 PD; 2
 +14,216 PD. By first call: `2♣` (9,316) +3,858 plain (+0.41/board); `2♦`
 (5,568) +6,061 (+1.09/board); `2♥` (421) +683 (+1.62/board).
 
-Default stays `None`; the flip is jdh8's call and owes a `smoke-default`
-identity check of `american()`.
+Default flipped to `Some(15)` 2026-12-06 (jdh8); `None` restores no floor.
+The `smoke-default` identity check of `american()` across the flip
+(`scripts/smoke-identity.sh c7b73135`, `ab-results/smoke-identity-c7b73135`)
+is queued.
 
 **Wider two-level second doubles (trace only).** Same anchor diff at
 `9285a501` (net minus ladder, 409,600 boards, none + both; net passes while
