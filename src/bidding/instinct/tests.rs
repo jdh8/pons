@@ -5000,3 +5000,67 @@ fn three_level_double_floor_gates_every_three_level_takeout_double() {
         american_floored_with(&off, &low, minimum).0,
     );
 }
+
+#[test]
+fn three_level_fit_bids_three_on_the_known_trumps() {
+    let fit = |fit| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.three_level_fit = fit;
+        agreements
+    };
+    let (off, law) = (fit(None), fit(Some(9)));
+    assert_eq!(
+        Agreements::default().decision.instinct.three_level_fit,
+        None
+    );
+    let three_spades = call(3, Strain::Spades);
+    // `(1♥) 1♠ (3♥)`: four spades facing the overcall is a nine-card fit,
+    // whatever the points.
+    let advance = [
+        call(1, Strain::Hearts),
+        call(1, Strain::Spades),
+        call(3, Strain::Hearts),
+    ];
+    let four = "Q743.62.K9872.83";
+    assert_eq!(american_floored_with(&off, &advance, four).0, Call::Pass);
+    assert_eq!(american_floored_with(&law, &advance, four).0, three_spades);
+    // Three spades make eight: short of the Law, enough for the next arm.
+    let three = "Q74.62.K9872.853";
+    assert_eq!(american_floored_with(&law, &advance, three).0, Call::Pass);
+    assert_eq!(
+        american_floored_with(&fit(Some(8)), &advance, three).0,
+        three_spades
+    );
+    // `1♠ (2♥) 2♠ (3♥) - -`: the raiser counts its fourth trump in the
+    // pass-out seat; opener's five facing three are eight and pass.
+    let passout = [
+        call(1, Strain::Spades),
+        call(2, Strain::Hearts),
+        call(2, Strain::Spades),
+        call(3, Strain::Hearts),
+        Call::Pass,
+        Call::Pass,
+    ];
+    assert_eq!(
+        american_floored_with(&off, &passout, "J965.62.Q98.8532").0,
+        Call::Pass
+    );
+    assert_eq!(
+        american_floored_with(&law, &passout, "J965.62.Q98.8532").0,
+        three_spades
+    );
+    assert_eq!(
+        american_floored_with(&law, &passout[..4], "AQ743.62.K98.853").0,
+        Call::Pass
+    );
+    // The two level is not this rule's: the raise ladder still bids it.
+    let low = [
+        call(1, Strain::Hearts),
+        call(1, Strain::Spades),
+        call(2, Strain::Hearts),
+    ];
+    assert_eq!(
+        american_floored_with(&law, &low, four).0,
+        american_floored_with(&off, &low, four).0,
+    );
+}

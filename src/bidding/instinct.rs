@@ -774,6 +774,22 @@ pub struct InstinctProfile {
     /// four-level bid where the ladder passes on 3,469 boards of 409,600,
     /// +13,904 plain / +8,274 PD IMPs for the net.
     pub game_level_fit: Option<u8>,
+    /// Known combined trumps for bidding our suit at the three level over
+    /// their bid
+    ///
+    /// **Default `None`** (the ladder passes without the points; A/B owed,
+    /// `scripts/ab-three-level-fit.sh`).  `Some(n)` bids three of a suit
+    /// they have not bid when their live undoubled bid is a suit bid, three
+    /// is the cheapest level of ours, and our length plus the length partner
+    /// has shown reaches `n`, whatever the points.  `Some(9)` is the Law of
+    /// Total Tricks.  The point-count raise ladder asks ten points for the
+    /// three level and stays above this rule.  `docs/ml-opt-out.md` §5: at
+    /// the anchor `a8db8257` the net bids three of a suit our side has named
+    /// over their live undoubled bid where the ladder passes on 7,418
+    /// boards of 409,600, +9,792 plain / +1,324 PD IMPs for the net; by
+    /// true combined trumps nine is +1.54 plain a board and eight +1.00
+    /// with a PD loss.
+    pub three_level_fit: Option<u8>,
     /// Run from RHO's double of partner's artificial bid to a suit partner
     /// has shown
     ///
@@ -1103,6 +1119,7 @@ impl Default for InstinctProfile {
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
             game_level_fit: None,
+            three_level_fit: None,
             doubled_artificial_runout: false,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
@@ -1171,6 +1188,7 @@ impl InstinctProfile {
             silent_rebid_length: None,
             reraise_fit: None,
             game_level_fit: None,
+            three_level_fit: None,
             doubled_artificial_runout: false,
             new_suit_veto: true,
             their_3nt_pull_veto: false,
@@ -2264,6 +2282,24 @@ fn reraise_fit_ok(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
             .any(|call| call != Call::Pass);
     let shown = context.inferences().partner().length(suit).min;
     !binds || hand[suit].len() + usize::from(shown) >= usize::from(fit)
+}
+
+/// Three of our suit over their live undoubled suit bid clears
+/// [`three_level_fit`][InstinctProfile::three_level_fit]
+///
+/// False while the knob is `None`, unless three is the cheapest level of
+/// the suit, in a suit they bid, and over their notrump.
+fn three_level_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(fit) = pinned(context).three_level_fit else {
+        return false;
+    };
+    let shown = context.inferences().partner().length(suit).min;
+    !context.they_bid(Strain::from(suit))
+        && their_live_undoubled_bid(context).is_some_and(|theirs| theirs.strain.suit().is_some())
+        && context
+            .min_level(Strain::from(suit))
+            .is_some_and(|min| min.get() == 3)
+        && hand[suit].len() + usize::from(shown) >= usize::from(fit)
 }
 
 /// Our suit at `level` over their four-level or higher suit bid clears
@@ -4414,14 +4450,17 @@ fn expected_score(
 /// Their live undoubled bid at the four-level or higher — the trigger half of
 /// [`competitive_gate`]
 fn their_live_game_bid(context: &Context<'_>) -> Option<Bid> {
+    their_live_undoubled_bid(context).filter(|bid| bid.level.get() >= 4)
+}
+
+/// Their live undoubled bid, at any level
+fn their_live_undoubled_bid(context: &Context<'_>) -> Option<Bid> {
     let auction = context.auction();
     let acted = auction.iter().rposition(|&call| call != Call::Pass)?;
     let bid = context.last_bid()?;
     // Undoubled and last acted by an opponent, so that last action *is* the bid.
-    (context.penalty() == Penalty::Undoubled
-        && bid.level.get() >= 4
-        && !(auction.len() - acted).is_multiple_of(2))
-    .then_some(bid)
+    (context.penalty() == Penalty::Undoubled && !(auction.len() - acted).is_multiple_of(2))
+        .then_some(bid)
 }
 
 /// Whether their live bid is structurally natural: their side's first bid, or
@@ -6126,6 +6165,16 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 rules.rule(Bid::new(level, strain), 120, raise)
             };
         }
+
+        // Over their live suit bid the known fit bids three (`three_level_fit`,
+        // default off) on `n` combined trumps, whatever the points and
+        // whoever named the suit.  Below the point-count raises, so a hand
+        // with the values still picks its own level.
+        rules = rules.rule(
+            Bid::new(3, strain),
+            118,
+            pred(move |hand: Hand, context: &Context<'_>| three_level_fit_now(suit, hand, context)),
+        );
 
         // Over their four-level or higher suit bid, the known fit bids on
         // (`game_level_fit`, default off): the four level on `n` combined

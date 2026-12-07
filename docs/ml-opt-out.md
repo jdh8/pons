@@ -1143,6 +1143,77 @@ beaten on plain by a lower arm beyond delta (0.002) is proposed as default; a
 PD loss vs BBA is recorded, not a veto; if none wins 4/4 it stays off and the
 classes are read separately (a winning class is the next knob). Verdict owed.
 
+### The three-level fit: traced and authored (2026-12-08)
+
+**Scope and method.** Mirror of worklist item 2: after three-level gates
+(`silent_rebid_length` 7, `reraise_fit` 9) cut ladder overbids, the third
+worklist noted the other side growing: the net bids at three where the ladder
+passes on 14,414 boards (+22,364 plain / +7,218 PD). An ad hoc script read
+`diff.floor.{none,both}.jsonl` of BBA anchor `a8db8257` (409,600 boards,
+vulnerabilities none and both), net minus ladder. A trace, not a measurement:
+both-pass boards are absent; true trumps count both hands (bidder sees one).
+
+**The slice.** The net bids three of a suit our side named (bidder, partner,
+or both) over their live undoubled bid where the ladder passes: 7,418 boards,
++9,792 plain / +1,324 PD (+0.024 / +0.003 IMPs/board over 409,600), +1.32
+plain a board fired. The two-level twin (1,196 boards, +967 / −386) is small,
+PD-negative, left alone. Nine trumps turns PD positive: Law of Total Tricks.
+
+| True trumps | Boards |  Plain |     PD | Plain/bd |
+| ----------- | -----: | -----: | -----: | -------: |
+| 7 or fewer  |    283 |    −55 |   −564 |    −0.19 |
+| 8           |  2,854 | +2,851 | −1,416 |    +1.00 |
+| 9           |  3,066 | +4,716 | +1,832 |    +1.54 |
+| 10          |  1,074 | +1,789 | +1,064 |    +1.67 |
+| 11 or more  |    141 |   +491 |   +408 |    +3.48 |
+
+| Named by     | Boards |  Plain |     PD |
+| ------------ | -----: | -----: | -----: |
+| Partner only |  3,880 | +5,291 | +2,255 |
+| Both         |  2,326 | +2,927 |   −743 |
+| Bidder only  |  1,212 | +1,574 |   −188 |
+
+By seat: direct 5,531 (+7,815 / +2,241); pass-out 1,887 (+1,977 / −917). By
+vulnerability: none 4,696 (+6,889 / +1,844, +1.47/bd); both 2,722 (+2,903 /
+−520, +1.07). By their live bid: `2♠` 2,436 (+3,090 / +959), `3♣` 1,510
+(+1,344 / −827), `3♦` 1,169 (+1,492 / −108), `2♥` 955 (+1,544 / +1,016), `3♥`
+626 (+1,456 / +49). Bidder HCP: under 12 on 5,631 of 7,418 (0-3: 270; 4-7:
+2,090, +1.24/bd; 8-11: 3,271, +1.48); 12-15: 1,626 (+1.11, PD −1,074).
+
+**Why the ladder passes.** The three-level raise asks three-card support, ten
+points, and (on a minimum) nine known trumps via `reraise_fit`. The preemptive
+raise jumps to game on five trumps and under 6 HCP. A weak hand with four
+trumps for partner's overcall has no three-level bid: no rule bids to the fit.
+
+**Authored (default off).** `decision.instinct.three_level_fit: Option<u8>` on
+`InstinctProfile`, default `None` (byte-identical), no web toggle, CLI
+`bba-gen --ns-three-level-fit TRUMPS`. Under `Some(n)`, over their live
+undoubled suit bid when three is the cheapest level of a suit they have not
+bid, it bids three on `n` known trumps (ours plus partner's shown minimum
+from `Inferences`), regardless of points or who named it. Weight 118, below
+the point-count raise ladder (120), so values for a higher raise still make
+it. Never over notrump, a doubled bid, or a jump. `Some(9)` is the Law, sibling
+of `game_level_fit` (four level on `n`, five on `n + 1`), A/B in flight. At
+`Some(9)`: `(1♥) 1♠ (3♥)` with `Q743.62.K9872.83` (5 HCP, four spades) passes
+off, bids `3♠` on; `Q74.62.K9872.853` (three spades, eight known) passes at 9,
+bids `3♠` at `Some(8)`. Pass-out `1♠ (2♥) 2♠ (3♥) - -` with `J965.62.Q98.8532`
+bids `3♠`; opener's `AQ743.62.K98.853` (5 facing 3-card raise, 8 known) passes.
+`(1♥) 1♠ (2♥)` is unchanged (two level is the raise ladder). Caveats: rule
+counts shown trumps, trace true ones, and partner's shown minimum understates
+the fit, so `Some(9)` fires on fewer boards than nine-plus rows; raising on
+trumps alone is partly obstruction (`docs/measurement.md`: double dummy cannot
+price it), so a wash is not a refutation. Ship rule (ladder rule the net arm
+never runs, §4 row 1): A/B on the ladder arm, `smoke-default` identity of
+`american()` as guard. Test: `three_level_fit_bids_three_on_the_known_trumps`.
+
+**The A/B.** `scripts/ab-three-level-fit.sh` (queued 2026-12-08,
+`three-level-fit`): ladder (`--our-floor american-instinct`) vs BBA, 819,200
+boards/arm/cell, 4 vul cells, one fresh seed, arms `base`, `t10`, `t9`, `t8`,
+results in `ab-results/three-level-fit`. No prediction. Pre-registered in
+runner header: widest arm winning plain 4/4 and not beaten on plain by a
+narrower arm beyond delta (0.002) is proposed as default; PD loss vs BBA is
+recorded, not a veto; else off, worst boards traced by class. Verdict owed.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the

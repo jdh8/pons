@@ -746,6 +746,12 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_three_level_double_floor: Option<u8>,
 
+    /// Known combined trumps for bidding our suit at the three level over
+    /// their live suit bid (`InstinctProfile::three_level_fit`, crate default
+    /// off; 9 is the Law).  An arm of `scripts/ab-three-level-fit.sh`.
+    #[arg(long, value_name = "TRUMPS")]
+    ns_three_level_fit: Option<u8>,
+
     /// Known combined trumps for bidding our suit at the four level over
     /// their four-level or higher suit bid, one more at the five level
     /// (`InstinctProfile::game_level_fit`, crate default off; 10 is the
@@ -3629,6 +3635,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
         agreements.decision.instinct.reraise_fit = args.ns_reraise_fit;
     }
     agreements.decision.instinct.game_level_fit = args.ns_game_level_fit;
+    agreements.decision.instinct.three_level_fit = args.ns_three_level_fit;
     agreements.decision.instinct.three_level_double_floor = args.ns_three_level_double_floor;
     agreements.decision.instinct.doubled_artificial_runout = args.ns_doubled_artificial_runout;
     // The competitive book.  `--uvu-x-floor` / `--uvu-cue-floor` still ride

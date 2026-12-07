@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.three_level_fit` (2026-12-08, default `None`, A/B
+  owed).** Three-level Law-of-Total-Tricks rule on `InstinctProfile` (sibling
+  of `game_level_fit`): under `Some(n)`, over their live undoubled suit bid
+  when three is the cheapest level of a suit they have not bid, bids three of
+  it on `n` known trumps (our length plus partner's shown minimum from
+  `Inferences`), regardless of points or who named the suit; weight 118 below
+  the 120 raise ladder; never over notrump, a doubled bid, or a jump. Traced in
+  `docs/ml-opt-out.md` §5 at anchor `a8db8257` (7,418 of 409,600 boards, +9,792
+  plain / +1,324 PD for the net; nine true trumps +1.54 plain a board, eight
+  +1.00 with a PD loss). CLI `bba-gen --ns-three-level-fit TRUMPS`; no web
+  toggle. Test: `three_level_fit_bids_three_on_the_known_trumps`. A/B queued in
+  `scripts/ab-three-level-fit.sh` (`base` / `t10` / `t9` / `t8`, 819,200 boards
+  per arm per cell vs BBA on `--our-floor american-instinct`). User impact:
+  none; defaults unchanged.
 - **Add `decision.instinct.three_level_double_floor` (2026-12-08, default
   `None`, A/B owed).** New `Option<u8>` knob on `InstinctProfile`; `Some(n)`
   demands `n` raw HCP of either generic takeout double in the ladder whenever
