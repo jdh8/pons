@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Queue the single-dummy bracket over the doubled-1NT runout rail
+  (2026-12-08, verdict owed).** New runner `scripts/ab-one-nt-runout-sd.sh`
+  re-scores the existing dumps of pueue 17 (`ab-results/one-nt-runout-rails`,
+  `rails − base`) and pueue 21 (`ab-results/one-nt-runout-xx9`, `xx9 − base`)
+  with `ab-dump-sd` (blind lead, 16 worlds), reporting plain SD and SD-PD in
+  four vulnerability cells each; no arm is regenerated. Reason: both runs are
+  a plain-DD win with a perfect-defense (PD) loss, and PD is pessimistic
+  around 1NT (double-dummy defenders find the killing lead, and failing
+  contracts are doubled); the single-dummy pair is the tie-break of
+  `docs/measurement.md`. The rule is pre-registered in the runner header.
+  `ab-dump-sd` gains two flags so the blind leader reads the railed arm:
+  `--on-ns-one-nt-runout-rails` and `--on-ns-runout-xx-min HCP`. User impact:
+  none; defaults unchanged.
 - **Measure the doubled-1NT runout rail with the redouble from 9 HCP
   (2026-12-08, plain win 4/4, PD loss in ew / both, stays off; 7 stands).**
   Run: pueue 21, `scripts/ab-one-nt-runout-xx9.sh`, snapshot fec42f86,
