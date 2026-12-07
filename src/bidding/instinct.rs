@@ -284,6 +284,30 @@ pub struct InstinctProfile {
     ///
     /// A/B owed: `scripts/ab-xx-runout-rails.sh` (arms off / rails / dont).
     pub xx_runout_rails: bool,
+    /// Hand the doubled-`1NT` runout nodes to the deterministic ladder
+    ///
+    /// **Default off.**  The responder runout
+    /// ([`one_nt_runout`][Self::one_nt_runout]: the five-plus-card escape, the
+    /// business redouble from [`runout_xx_min`][Self::runout_xx_min] HCP,
+    /// opener's pass of the escape, and the universal layer's balancing
+    /// escape and SOS redouble) lives in the ladder, and under the shipped net
+    /// floor none of its nodes is a [`forced`] rail except opener's turn over
+    /// a `2♦`/`2♥` escape (the transfer rail).  So the net answers
+    /// `1NT (X) ?`, and it sits: on a self-play census it redoubles 1 of 55
+    /// balanced 7-9 counts.  On, [`forced`] also answers `true` at responder's
+    /// first turn over the double, at opener's next turn over responder's
+    /// suit escape or `2NT`, and (while
+    /// [`one_nt_runout_universal`][Self::one_nt_runout_universal] is on) at
+    /// opener's balancing turn `1NT (X) - -`, responder's answer to the SOS
+    /// redouble and opener's turn over that answer.  The rail hands the
+    /// ladder the *whole* decision at each node, so it is off whenever
+    /// `one_nt_runout` is.  A book node at any of these auctions has finite
+    /// mass and shadows the floor, rail included.
+    ///
+    /// The same exact-auction delegation as
+    /// [`xx_runout_rails`][Self::xx_runout_rails], on our side of the table.
+    /// A/B owed: `scripts/ab-one-nt-runout-rails.sh`.
+    pub one_nt_runout_rails: bool,
     /// HCP floor at which a strong-`1NT` responder forces game off the floor
     ///
     /// **Default 9**, an A/B win: plain **+0.0048 IMPs/board** vs BBA, PD wash.
@@ -985,6 +1009,7 @@ impl Default for InstinctProfile {
             latch_style: LatchStyle::Penalty,
             advancer_xx_runout: true,
             xx_runout_rails: false,
+            one_nt_runout_rails: false,
             nt_responder_game_floor: 9,
             suppress_nt_gf_over_double: true,
             correct_3nt_to_major: true,
@@ -1048,6 +1073,7 @@ impl InstinctProfile {
             latch_style: LatchStyle::Optional,
             advancer_xx_runout: false,
             xx_runout_rails: true,
+            one_nt_runout_rails: true,
             nt_responder_game_floor: 10,
             suppress_nt_gf_over_double: false,
             correct_3nt_to_major: false,
@@ -5307,7 +5333,10 @@ const TRANSFERS: [(u8, Bid, Bid); 6] = [
 /// (`keycard_conversation_now`), or — behind
 /// [`xx_runout_rails`][field@InstinctProfile::xx_runout_rails], default off —
 /// a runout node after their business redouble of our penalty double of their
-/// `1NT` (`xx_runout_rail_now`)
+/// `1NT` (`xx_runout_rail_now`), or — behind
+/// [`one_nt_runout_rails`][field@InstinctProfile::one_nt_runout_rails],
+/// default off — a runout node after their double of our `1NT`
+/// (`one_nt_runout_rail_now`)
 ///
 /// Hand-independent — it follows from the calls alone.  The neural safety shell
 /// consults it to decide when to delegate to the deterministic [`instinct()`]
@@ -5350,6 +5379,38 @@ pub fn forced(context: &Context<'_>) -> bool {
             .any(|&(nt_level, from, _)| partner_transferred_now(context, from, nt_level))
         || keycard_conversation_now(context)
         || xx_runout_rail_now(context)
+        || one_nt_runout_rail_now(context)
+}
+
+/// The doubled-`1NT` runout nodes, railed to the ladder
+/// ([`one_nt_runout_rails`][field@InstinctProfile::one_nt_runout_rails],
+/// default off)
+///
+/// Auction-determined like the other [`forced`] arms, and on only while the
+/// ladder carries the runout ([`one_nt_runout`][field@InstinctProfile::one_nt_runout]):
+///
+/// - responder's first turn, `1NT (X) ?`;
+/// - opener's next turn over responder's suit escape or `2NT`, whatever RHO
+///   did (later turns stay the net's);
+/// - with [`one_nt_runout_universal`][field@InstinctProfile::one_nt_runout_universal],
+///   opener's balancing turn `1NT (X) - - ?`, responder's answer to the SOS
+///   redouble, and opener's turn over that answer.
+fn one_nt_runout_rail_now(context: &Context<'_>) -> bool {
+    let profile = pinned(context);
+    if !profile.one_nt_runout_rails || !profile.one_nt_runout {
+        return false;
+    }
+    let opener_next_turn = || {
+        our_one_nt_runout_seat(context, false)
+            .is_some_and(|anchor| context.auction().len() == anchor + 4)
+            && (opener_after_one_nt_runout_now(context) || opener_after_one_nt_minors_now(context))
+    };
+    responder_one_nt_runout_now(context)
+        || opener_next_turn()
+        || (profile.one_nt_runout_universal
+            && (opener_balancing_runout_now(context)
+                || responder_after_opener_sos_now(context)
+                || opener_after_responder_sos_now(context)))
 }
 
 /// The redoubled-penalty-double runout nodes, railed to the ladder

@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.one_nt_runout_rails` (2026-12-07, default off,
+  A/B owed).** `bool` on `InstinctProfile`; off is byte-identical. On,
+  `instinct::forced` also answers `true` at the doubled-`1NT` runout nodes
+  (`1NT (X) ?`, opener's next turn over the escape or `2NT`, and with
+  `one_nt_runout_universal` the balancing turn `1NT (X) - -` and both SOS
+  answers), so the neural shell hands them to the ladder's runout
+  (`one_nt_runout`: five-plus-card escape, business `XX` from
+  `runout_xx_min` HCP). Without it the net answers `1NT (X) ?` and sits (it
+  redoubles 1 of 55 balanced 7-9 counts on a self-play census), so the
+  runout shipped in June is mostly inert in `american()`. CLI: `bba-gen` /
+  `ben-gen --ns-one-nt-runout-rails` and `--ns-runout-xx-min HCP`; no web
+  toggle. Tests: `one_nt_runout_rails_*` in `src/bidding/instinct/tests.rs`.
+  Runner: `scripts/ab-one-nt-runout-rails.sh` (arms `base` / `rails` /
+  `noxx`, `american()` vs BBA, four cells). The lead is the §4e S2 reading
+  (always redoubling beats the net's Pass by +1.46 plain IMPs per pass in
+  self-play, largely an exploit of our own `(1NT) X (XX)` runout) and the
+  `bc64fc7a` anchor's −0.0014 IMPs/board net-minus-ladder on our doubled
+  `1NT`. `american_instinct()` is unaffected. User impact: none; defaults
+  unchanged.
 - **Add `decision.instinct.wide_two_level_double_floor` (2026-12-07, won 4/4,
   default `None`).** `Option<u8>` on `InstinctProfile` (default `None`,
   byte-identical to before) in `american_instinct()`; CLI

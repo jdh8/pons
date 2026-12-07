@@ -240,6 +240,20 @@ struct Args {
     #[arg(long, default_value_t = false)]
     ns_xx_runout_rails: bool,
 
+    /// Turn ON the rails that hand the doubled-`1NT` runout nodes
+    /// (`1NT (X) ?`, opener's next turn, the balancing seat and the SOS
+    /// answers) to the deterministic ladder instead of the net
+    /// (`InstinctProfile::one_nt_runout_rails`, crate default off).  The `on`
+    /// arm of `scripts/ab-one-nt-runout-rails.sh`.
+    #[arg(long, default_value_t = false)]
+    ns_one_nt_runout_rails: bool,
+
+    /// HCP floor of responder's business redouble of a doubled `1NT`
+    /// (`InstinctProfile::runout_xx_min`, crate default 7); 38 means never.
+    /// A ladder rule: under the net floor it needs `--ns-one-nt-runout-rails`.
+    #[arg(long)]
+    ns_runout_xx_min: Option<u8>,
+
     /// Turn OFF the DONT-style runout after their redouble of our penalty `X`
     /// of their 1NT (shipped-on book package; see
     /// `DefenseKnobs::xx_dont_runout`).  While on it shadows
@@ -673,6 +687,10 @@ fn ns_agreements(args: &Args) -> pons::bidding::agreements::Agreements {
     };
 
     agreements.decision.instinct.xx_runout_rails = args.ns_xx_runout_rails;
+    agreements.decision.instinct.one_nt_runout_rails = args.ns_one_nt_runout_rails;
+    if let Some(min) = args.ns_runout_xx_min {
+        agreements.decision.instinct.runout_xx_min = min;
+    }
     agreements.defense.xx_dont_runout = !args.no_ns_xx_dont_runout;
     agreements.defense.xx_dont_major_first = args.ns_xx_dont_major_first.into();
     agreements.defense.nt_overcall_doubled_runout = !args.no_ns_nt_doubled_runout;

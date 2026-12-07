@@ -17,7 +17,9 @@
 //!   strong notrump, a live keycard conversation — partner's 4NT, their
 //!   1430 answer to ours, or their placement over our answer — or, behind the
 //!   default-off `InstinctProfile::xx_runout_rails`, a runout node after their
-//!   business redouble of our penalty double of their `1NT`), it returns the
+//!   business redouble of our penalty double of their `1NT`, or, behind the
+//!   default-off `InstinctProfile::one_nt_runout_rails`, a runout node after
+//!   their double of our `1NT`), it returns the
 //!   deterministic [`instinct()`] answer verbatim.  The net is never trusted
 //!   on the rails; delegating reproduces the already-tested behavior exactly.
 //!   The keycard rail exists because a convention in motion is not judgement:

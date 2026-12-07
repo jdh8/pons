@@ -674,6 +674,20 @@ struct Args {
     #[arg(long, default_value_t = false)]
     ns_xx_runout_rails: bool,
 
+    /// Turn ON the rails that hand the doubled-`1NT` runout nodes
+    /// (`1NT (X) ?`, opener's next turn, the balancing seat and the SOS
+    /// answers) to the deterministic ladder instead of the net
+    /// (`InstinctProfile::one_nt_runout_rails`, crate default off).  The `on`
+    /// arm of `scripts/ab-one-nt-runout-rails.sh`.
+    #[arg(long, default_value_t = false)]
+    ns_one_nt_runout_rails: bool,
+
+    /// HCP floor of responder's business redouble of a doubled `1NT`
+    /// (`InstinctProfile::runout_xx_min`, crate default 7); 38 means never.
+    /// A ladder rule: under the net floor it needs `--ns-one-nt-runout-rails`.
+    #[arg(long)]
+    ns_runout_xx_min: Option<u8>,
+
     /// The Law-raise rail's slack: with four or more trumps for partner's
     /// overcall, the floor raises within the Law of Total Tricks less this
     /// many levels instead of passing (`InstinctProfile::advance_law_raise`,
@@ -3545,6 +3559,10 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.decision.instinct.their_2nt_unusual_veto = args.ns_2nt_unusual_veto;
     agreements.decision.instinct.silent_cue_veto = args.ns_silent_cue_veto;
     agreements.decision.instinct.xx_runout_rails = args.ns_xx_runout_rails;
+    agreements.decision.instinct.one_nt_runout_rails = args.ns_one_nt_runout_rails;
+    if let Some(min) = args.ns_runout_xx_min {
+        agreements.decision.instinct.runout_xx_min = min;
+    }
     agreements.decision.instinct.their_2nt_bid_veto = !args.no_ns_2nt_bid_veto;
     agreements.decision.instinct.their_2nt_short_bid_veto = !args.no_ns_2nt_short_bid_veto;
     agreements.decision.instinct.advance_law_raise = match args.ns_law_raise.as_str() {

@@ -590,6 +590,159 @@ fn xx_runout_rails_leave_the_reading_unchanged() {
     }
 }
 
+fn one_nt_rails() -> Agreements {
+    let mut agreements = Agreements::default();
+    agreements.decision.instinct.one_nt_runout_rails = true;
+    agreements
+}
+
+#[test]
+fn one_nt_runout_rails_are_auction_determined_and_follow_the_runout() {
+    let forced_under = |agreements: &Agreements, auction: &[Call]| {
+        forced(
+            &crate::bidding::american::american(agreements)
+                .bind()
+                .prefixed_context(RelativeVulnerability::NONE, auction),
+        )
+    };
+    let nt = call(1, Strain::Notrump);
+    let spades = call(2, Strain::Spades);
+    let responder = [nt, Call::Double];
+    let opener = [nt, Call::Double, spades, Call::Pass];
+    let balancing = [nt, Call::Double, Call::Pass, Call::Pass];
+    let sos = [
+        nt,
+        Call::Double,
+        Call::Pass,
+        Call::Pass,
+        Call::Redouble,
+        Call::Pass,
+    ];
+    let sos_answer = [
+        nt,
+        Call::Double,
+        Call::Pass,
+        Call::Pass,
+        Call::Redouble,
+        Call::Pass,
+        spades,
+        Call::Pass,
+    ];
+    let nodes: [&[Call]; 5] = [&responder, &opener, &balancing, &sos, &sos_answer];
+
+    // Default off: the net owns every node.
+    for node in nodes {
+        assert!(!forced_under(&Agreements::default(), node), "{node:?}");
+    }
+
+    // On: every runout node goes to the ladder, also behind leading passes.
+    let on = one_nt_rails();
+    for node in nodes {
+        assert!(forced_under(&on, node), "{node:?}");
+        let passed = [&[Call::Pass][..], node].concat();
+        assert!(forced_under(&on, &passed), "{passed:?}");
+    }
+    // Not the doubler's side, not an undoubled 1NT, not after the business
+    // redouble, and not opener's later turns.
+    assert!(!forced_under(&on, &[nt, Call::Double, Call::Pass]));
+    assert!(!forced_under(&on, &[nt, Call::Pass]));
+    assert!(!forced_under(
+        &on,
+        &[nt, Call::Double, Call::Redouble, Call::Pass]
+    ));
+    assert!(!forced_under(
+        &on,
+        &[
+            nt,
+            Call::Double,
+            spades,
+            Call::Pass,
+            Call::Pass,
+            call(3, Strain::Hearts),
+            Call::Pass,
+            Call::Pass,
+        ]
+    ));
+
+    // The rail follows the runout: with the runout off, nothing is railed;
+    // without the universal layer, only responder's and opener's direct nodes.
+    let mut no_runout = one_nt_rails();
+    no_runout.decision.instinct.one_nt_runout = false;
+    for node in nodes {
+        assert!(!forced_under(&no_runout, node), "{node:?}");
+    }
+    let mut direct = one_nt_rails();
+    direct.decision.instinct.one_nt_runout_universal = false;
+    assert!(forced_under(&direct, &responder));
+    assert!(forced_under(&direct, &opener));
+    assert!(!forced_under(&direct, &balancing));
+    assert!(!forced_under(&direct, &sos));
+    assert!(!forced_under(&direct, &sos_answer));
+}
+
+#[test]
+fn one_nt_runout_rails_hand_the_whole_node_to_the_ladder() {
+    let on = one_nt_rails();
+    let off = Agreements::default();
+    let doubled = [call(1, Strain::Notrump), Call::Double];
+
+    // Responder: a weak five-plus suit runs, values redouble, a flat bust sits.
+    for (hand, expected) in [
+        ("QJ763.32.9742.83", call(2, Strain::Spades)), // 4 HCP, five spades
+        ("T9842.3.7.QJ9632", call(2, Strain::Clubs)),  // six clubs over five spades
+        ("K43.KQ5.8642.972", Call::Redouble),          // 8 HCP balanced
+        ("432.J85.K74.9632", Call::Pass),              // 4 HCP, 4-3-3-3
+    ] {
+        let (got, _, floor) = system_call(&on, &doubled, hand);
+        assert!(floor, "1NT (X) is floor territory");
+        assert_eq!(got, expected, "responder {hand}");
+    }
+
+    // Opener passes the escape: responder captains.
+    let escaped = [
+        call(1, Strain::Notrump),
+        Call::Double,
+        call(2, Strain::Spades),
+        Call::Pass,
+    ];
+    let (got, _, floor) = system_call(&on, &escaped, "AQ4.K82.K3.AQ765");
+    assert!(floor, "1NT (X) 2♠ - is floor territory");
+    assert_eq!(got, Call::Pass);
+
+    // Knob off, or on with the runout itself off, the decision is the net's:
+    // byte-identical logits to the shipped system.
+    let values = "K43.KQ5.8642.972";
+    let net_logits = system_call(&off, &doubled, values).1;
+    assert_ne!(system_call(&on, &doubled, values).1, net_logits);
+    let mut no_runout = one_nt_rails();
+    no_runout.decision.instinct.one_nt_runout = false;
+    assert_eq!(system_call(&no_runout, &doubled, values).1, net_logits);
+}
+
+#[test]
+fn one_nt_runout_rails_leave_the_reading_unchanged() {
+    // The runout calls are the ladder's either way; the rail moves who
+    // *answers* the node, never what the answer reads as.
+    use crate::bidding::american::american;
+    let (on, off) = (one_nt_rails(), Agreements::default());
+    let nt = call(1, Strain::Notrump);
+    for auction in [
+        vec![nt, Call::Double, Call::Redouble],
+        vec![nt, Call::Double, call(2, Strain::Spades)],
+        vec![nt, Call::Double, Call::Pass, Call::Pass, Call::Redouble],
+    ] {
+        assert_eq!(
+            american(&on)
+                .bind()
+                .infer(RelativeVulnerability::NONE, &auction),
+            american(&off)
+                .bind()
+                .infer(RelativeVulnerability::NONE, &auction),
+            "reading of {auction:?}",
+        );
+    }
+}
+
 #[test]
 fn redoubled_runouts_read_the_pinned_notrump_defense() {
     let advancer_auction = [call(1, Strain::Notrump), Call::Double, Call::Redouble];

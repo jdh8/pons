@@ -274,6 +274,15 @@ are measured as separate arms of `scripts/ab-xx-runout-rails.sh`.
 | rail | knob | shipped | plain | PD | fired | seed |
 | --- | --- | --- | --- | --- | ---: | --- |
 | *(owed)* XX runouts, forced delegation (exact auction) | `xx_runout_rails` | **off**, A/B owed | — | — | — | — |
+| *(owed)* our doubled-`1NT` runout, forced delegation (exact auctions) | `one_nt_runout_rails` | **off**, A/B owed (`scripts/ab-one-nt-runout-rails.sh`) | — | — | — | — |
+
+`InstinctProfile::one_nt_runout_rails` (2026-12-07) is the same delegation on
+our side of the table: `1NT (X) ?`, opener's next turn, and the universal
+layer's balancing and SOS nodes go to the ladder's runout
+(`one_nt_runout`), which the net floor otherwise leaves inert outside the
+transfer rail. It reuses the 2026-10-19 owner exception by analogy (a runout
+structure the ladder already authors and measured); **flagged for jdh8**, who
+has not ruled on this instance.
 
 ## Per-rail runbook
 
