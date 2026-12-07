@@ -306,7 +306,8 @@ pub struct InstinctProfile {
     ///
     /// The same exact-auction delegation as
     /// [`xx_runout_rails`][Self::xx_runout_rails], on our side of the table.
-    /// A/B owed: `scripts/ab-one-nt-runout-rails.sh`.
+    /// Measured 2026-12-08 vs BBA (`scripts/ab-one-nt-runout-rails.sh`): a
+    /// plain win and a PD loss in all four cells, so it stays off.
     pub one_nt_runout_rails: bool,
     /// HCP floor at which a strong-`1NT` responder forces game off the floor
     ///

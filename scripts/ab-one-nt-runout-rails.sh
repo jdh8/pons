@@ -50,6 +50,38 @@
 # by responder HCP (7, 8, 9, 10+).  The ladder arm (`american_instinct()`)
 # does not move: the rail is inert under the instinct floor.
 #
+# MEASURED 2026-12-08 at 9a8926c4 (pueue 17, SEED_BASE=1796645823091385362,
+# 819200 bd/arm/vul): plain WIN 4/4, PD LOSS 4/4.  Neither pre-registered
+# branch holds, so it is reported, not applied: the knob stays off.
+# IMPs/board, 95% CI, plain / PD:
+#   rails-base  none  +0.0041 +-0.0006 / -0.0007 +-0.0007   1671 fired
+#               ns    +0.0052 +-0.0008 / -0.0010 +-0.0008   1724 fired
+#               ew    +0.0031 +-0.0006 / -0.0024 +-0.0008   1648 fired
+#               both  +0.0039 +-0.0008 / -0.0026 +-0.0009   1687 fired
+#   rails-noxx  none  +0.0035 +-0.0006 / -0.0015 +-0.0004    664 fired
+#               ns    +0.0045 +-0.0007 / -0.0018 +-0.0005    670 fired
+#               ew    +0.0030 +-0.0006 / -0.0025 +-0.0005    668 fired
+#               both  +0.0041 +-0.0007 / -0.0027 +-0.0006    665 fired
+#   noxx-base   none  +0.0006 +-0.0005 / +0.0008 +-0.0006   1480 fired
+#               ns    +0.0007 +-0.0007 / +0.0009 +-0.0008   1541 fired
+#               ew    +0.0000 +-0.0006 / +0.0001 +-0.0007   1503 fired
+#               both  -0.0003 +-0.0007 / +0.0001 +-0.0008   1548 fired
+# All 6730 rails-base divergent boards part at a railed node; 9 of them at
+# the overcaller's next turn after our doubled 1NT overcall (-36 plain): the
+# rail is overcall-aware, as the ladder's runout is.  By first divergent
+# call, pooled, boards / plain per board / PD per board:
+#   responder XX      1967  +4.25  -2.80   (7 HCP 987 +3.05 -2.97, 8 HCP 761
+#                                           +4.80 -2.88, 9 HCP 219 +7.68 -1.79)
+#   responder escape  4600  +1.02  -0.02   (PD +0.31 none, +0.25 ns, -0.28 ew,
+#                                           -0.36 both)
+#   opener next turn   163  +1.77  +0.96
+# `noxx - base` understates the escapes: noxx also drops the net's own
+# redouble (9+ HCP) on 140-167 boards per cell, -738 to -1222 plain / +390 to
+# +728 PD IMPs per cell.  Without those boards it is +0.0016 / +0.0021 /
+# +0.0009 / +0.0012 plain, +0.0003 / +0.0003 / -0.0007 / -0.0008 PD.
+# Unmeasured: the escapes railed with the XX left where the net has it
+# (`--ns-runout-xx-min 9` or 10).
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-one-nt-runout-rails.sh RESULTS_DIR}

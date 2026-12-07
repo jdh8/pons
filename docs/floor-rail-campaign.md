@@ -274,7 +274,7 @@ are measured as separate arms of `scripts/ab-xx-runout-rails.sh`.
 | rail | knob | shipped | plain | PD | fired | seed |
 | --- | --- | --- | --- | --- | ---: | --- |
 | *(owed)* XX runouts, forced delegation (exact auction) | `xx_runout_rails` | **off**, A/B owed | — | — | — | — |
-| *(owed)* our doubled-`1NT` runout, forced delegation (exact auctions) | `one_nt_runout_rails` | **off**, A/B owed (`scripts/ab-one-nt-runout-rails.sh`) | — | — | — | — |
+| our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss 4/4; jdh8's call) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
 
 `InstinctProfile::one_nt_runout_rails` (2026-12-07) is the same delegation on
 our side of the table: `1NT (X) ?`, opener's next turn, and the universal
@@ -283,6 +283,23 @@ layer's balancing and SOS nodes go to the ladder's runout
 transfer rail. It reuses the 2026-10-19 owner exception by analogy (a runout
 structure the ladder already authors and measured); **flagged for jdh8**, who
 has not ruled on this instance.
+
+Pueue 17 (`scripts/ab-one-nt-runout-rails.sh`, snapshot 9a8926c4,
+SEED_BASE=1796645823091385362, `american()` vs BBA, `--filter-1nt --wide-1nt`,
+819,200 boards/arm/cell, `ab-results/one-nt-runout-rails`) tested
+`decision.instinct.one_nt_runout_rails` on doubled-1NT runouts (`1NT (X) ?`,
+opener's turn, balancing, SOS). `rails − base` (none/ns/ew/both,
+1671/1724/1648/1687 fired, 6,730 total) won 4/4 plain (+0.0041 ±0.0006,
++0.0052 ±0.0008, +0.0031 ±0.0006, +0.0039 ±0.0008) and lost 4/4 PD (−0.0007
+±0.0007, −0.0010 ±0.0008, −0.0024 ±0.0008, −0.0026 ±0.0009). Escapes (4,600,
++1.02/−0.02 plain/PD per board) and opener's turn (163, +288/+156 IMPs) gain
+plain; business `XX` (1,967, +4.25/−2.80 per board) drives the PD loss (`rails
+− noxx`, `--ns-runout-xx-min 38`: +0.0035/+0.0045/+0.0030/+0.0041 plain,
+−0.0015/−0.0018/−0.0025/−0.0027 PD; `noxx − base` is
+win/win/non-inferior/non-inferior while stripping the net's 9+ HCP `XX`).
+Neither pre-registered branch held (against BBA, PD loss is recorded, not a
+veto), so it stays off; left to jdh8 to enable, leave off, or queue
+`--ns-one-nt-runout-rails --ns-runout-xx-min 9` (or `10`).
 
 ## Per-rail runbook
 

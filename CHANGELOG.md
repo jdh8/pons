@@ -21,6 +21,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Runner: `scripts/ab-passout-overcaller-double.sh` (arms `base` / `b17`,
   `american_instinct()` vs BBA, four cells; predicted plain about +0.0005
   IMPs/board, PD about −0.0003). User impact: none; defaults unchanged.
+- **Measure `decision.instinct.one_nt_runout_rails` (2026-12-08, plain win
+  4/4, PD loss 4/4, stays off).** Run: pueue 17,
+  `scripts/ab-one-nt-runout-rails.sh`, snapshot 9a8926c4,
+  SEED_BASE=1796645823091385362, `american()` vs BBA, `--filter-1nt
+  --wide-1nt`, 819,200 boards per arm per vulnerability cell; results in
+  `ab-results/one-nt-runout-rails`. The knob hands the doubled-1NT runout
+  nodes (`1NT (X) ?`, opener's next turn, balancing and SOS nodes) from the
+  net floor to the ladder's runout. `rails − base` (IMPs/board, 95% CI, plain
+  DD / perfect defense (PD), fired): none +0.0041 ±0.0006 / −0.0007 ±0.0007
+  (1671), ns +0.0052 ±0.0008 / −0.0010 ±0.0008 (1724), ew +0.0031 ±0.0006 /
+  −0.0024 ±0.0008 (1648), both +0.0039 ±0.0008 / −0.0026 ±0.0009 (1687).
+  Pre-registered rule: default-on needed a plain win or non-inferiority with a
+  PD win in all four cells; a plain loss in any cell meant stays off. Neither
+  branch holds, so the result is reported, not applied; the knob stays off and
+  the decision is jdh8's (project rule for context: against BBA the real
+  doubles are already in plain, so a PD loss is recorded, not a veto). Scope:
+  all 6,730 divergent boards part at a railed node; 9 are at the overcaller's
+  next turn after our doubled 1NT *overcall* (e.g. `(1♥) 1NT (X) 2♦ (2♥) ?`),
+  summing −36 plain IMPs, because the rail is overcall-aware since the
+  ladder's runout is, which the knob's description ("1NT (X)") did not say.
+  Pooled over the four cells by first divergent call (boards, plain / PD IMPs
+  per board fired): responder's business `XX` (ladder redoubles, net passes),
+  1,967 boards, +4.25 plain, −2.80 PD; responder's suit escape (ladder runs,
+  net passes), 4,600 boards, +1.02 plain, −0.02 PD (PD +0.31 / +0.25 per board
+  in none / ns, −0.28 / −0.36 in ew / both); opener's next turn (SOS `XX`,
+  escape, pass), 163 boards, +288 plain IMPs and +156 PD IMPs in total. The
+  plain win is in both halves and the PD loss is the business redouble's: by
+  cell, `XX` is +0.0026 / +0.0031 / +0.0020 / +0.0025 plain and −0.0011 /
+  −0.0014 / −0.0020 / −0.0022 PD IMPs/board. Pooled business `XX` by responder
+  HCP (boards, plain / PD per board): 7 HCP 987, +3.05 / −2.97; 8 HCP 761,
+  +4.80 / −2.88; 9 HCP 219, +7.68 / −1.79; no 10+ HCP board diverges: the
+  net already redoubles there, and on about half the 9 counts. `rails − noxx` (the redouble's own worth,
+  noxx = `--ns-runout-xx-min 38`, 664 to 670 fired per cell): plain +0.0035 /
+  +0.0045 / +0.0030 / +0.0041, PD −0.0015 / −0.0018 / −0.0025 / −0.0027. `noxx
+  − base`: plain +0.0006 / +0.0007 / +0.0000 / −0.0003, PD +0.0008 / +0.0009 /
+  +0.0001 / +0.0001 (win, win, non-inferior, non-inferior on both columns). It
+  understates the escapes: the noxx arm also removes the net's own redouble on
+  140 to 167 boards per cell (9+ HCP), costing −738 to −1,222 plain IMPs per
+  cell and gaining +390 to +728 PD; excluding those boards, the escapes and
+  universal layer are +0.0016 / +0.0021 / +0.0009 / +0.0012 plain and +0.0003
+  / +0.0003 / −0.0007 / −0.0008 PD IMPs/board. Not measured: an arm that rails
+  the escapes and keeps the redouble where the net has it
+  (`--ns-one-nt-runout-rails --ns-runout-xx-min 9` or `10`), proposed, not
+  queued.
+  User impact: none; defaults unchanged.
 - **Add `decision.instinct.one_nt_runout_rails` (2026-12-07, default off,
   A/B owed).** `bool` on `InstinctProfile`; off is byte-identical (the
   pueue 16 `smoke-default` identity vs `5596e164` ran with this knob in the
