@@ -4,8 +4,9 @@
 //!
 //! Fills `n` layouts per auction four ways — the arms of
 //! `docs/ai-bidder/logit-calibration.md` §4e, of which this is the no-DD
-//! acceptance pre-check: `range` (`sample_layouts`), `relaxed` (the shipped
-//! `sample_layouts_replay`), `strict` (relaxed at margin 0) and `full` (every
+//! acceptance pre-check: `range` (`sample_layouts`), `relaxed` (the replay
+//! accept test at the 3-nat margin the library used until 2026-12-07),
+//! `strict` (margin 0, the shipped `sample_layouts_replay`) and `full` (every
 //! non-actor call is the full bidder's own).  A `relaxed` fill far below the
 //! `range` fill flags an auction where rule-replay starves and the ev.rs
 //! top-up falls back to ranges; a `full` fill below 100% is an auction exact
@@ -34,7 +35,7 @@ use std::time::{Duration, Instant};
 #[path = "common/mod.rs"]
 #[allow(dead_code)]
 mod common;
-use common::replay_arms::{Replay, draw, within_ranges};
+use common::replay_arms::{RELAXED_MARGIN, Replay, draw, within_ranges};
 
 fn bid(level: u8, strain: Strain) -> Call {
     Call::Bid(Bid {
@@ -270,7 +271,13 @@ fn main() {
                 let start = Instant::now();
                 kept[arm] += match arm {
                     0 => sample_layouts(hand, actor, &inferences, &mut rng, n).len(),
-                    1 => sample_layouts_replay(
+                    1 => draw(hand, actor, &mut rng, n, |deal| {
+                        within_ranges(deal, actor, &inferences)
+                            && replay.margin(deal, RELAXED_MARGIN)
+                    })
+                    .0
+                    .len(),
+                    2 => sample_layouts_replay(
                         hand,
                         actor,
                         &policy,
@@ -280,11 +287,6 @@ fn main() {
                         &mut rng,
                         n,
                     )
-                    .len(),
-                    2 => draw(hand, actor, &mut rng, n, |deal| {
-                        within_ranges(deal, actor, &inferences) && replay.margin(deal, 0.0)
-                    })
-                    .0
                     .len(),
                     _ => draw(hand, actor, &mut rng, n, |deal| replay.full(deal))
                         .0

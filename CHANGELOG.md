@@ -104,6 +104,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   arm is the recommended M8 sampler under the amended cost rule (it fails
   the rule as registered at S1 and S3). Nothing ships: the shipped sampler
   and its margin are unchanged.
+- **The replay sampler's margin is 0 (2026-12-07, jdh8).**
+  `sample_layouts_replay` now keeps a world only when each non-actor's
+  authored call is a legal argmax of our own policy (ties accepted); it
+  used to accept calls up to 3 nats below the best. Unauthored and
+  tombstoned calls still abstain. Reason: the §4e comparison above (margin
+  0 filled every decision at three seams, was better calibrated at each,
+  and lost no more than δ). Reaches `ev_all` (under `rule_accept`) and the
+  rollout probes; the default bidding path does not sample, and the proof
+  is the seeded `smoke-default` identity against `5596e164`, owed
+  (`ab-results/margin-zero-identity`). `probe-seam-lookahead` and
+  `probe-replay-yield` now draw their `relaxed` arm locally at 3.0 nats and
+  take `strict` from the library. User impact: forecasts from `ev_all`
+  condition more tightly on the auction and draw 1.07 to 4.0 times as many
+  deals per kept world; no call changes.
   `probe-replay-yield` gains `--trace SUBSTRING`, which explains a `full`
   fill of 0% by tallying what the full bidder calls instead at each
   non-actor call. Probe only; no bidding change.

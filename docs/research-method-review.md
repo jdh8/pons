@@ -116,8 +116,9 @@ shipped default in [knobs.rs](../src/bidding/inference/knobs.rs), so the failure
 describes the non-default range path. The counted-reading lane was parked. Its second-seed confirmation shares 91.2% of its deals with the first run (#6), so it is not independent.
 Exact counting of the reading set does not correct the set's conditioning bias.
 
-Replay is also an approximation: `MARGIN = 3.0` allows calls below the best
-legal logit, and `made_plausibly` abstains on unauthored or tombstoned nodes.
+Replay is also an approximation: `MARGIN = 3.0` allowed calls below the best
+legal logit (it is `0.0` since 2026-12-07, after the §4e comparison below),
+and `made_plausibly` abstains on unauthored or tombstoned nodes.
 Scaling finite authored priorities can leave production argmax unchanged but
 change the replay acceptance set. Those priorities are not calibrated call
 likelihoods; see [logit-calibration.md](ai-bidder/logit-calibration.md).
@@ -133,7 +134,8 @@ The wording that called replay "the self-play posterior" was corrected
   and calibrated to it at one (`1NT (X)`, where no call abstains), so the
   wording stays "relaxed authored-rule conditioning". For a future search
   consumer margin 0 replaces the 3-nat margin, and the full-policy arm is
-  the recommended sampler under the cost rule as amended.
+  the recommended sampler under the cost rule as amended. jdh8 set the
+  library margin to 0 the same day.
 - Use calibrated likelihoods if adding probabilistic opponent conditioning;
   retain the actual-deal judge and static-remap controls.
 

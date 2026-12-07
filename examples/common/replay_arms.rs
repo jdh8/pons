@@ -1,12 +1,13 @@
 //! Probe-local accept tests for the replay-conditioning comparison of
-//! `docs/ai-bidder/logit-calibration.md` §4e: the shipped sampler's relaxation
-//! with its margin exposed (`strict` is margin 0), and exact reproduction by
-//! the full bidder (`full`).
+//! `docs/ai-bidder/logit-calibration.md` §4e: the library sampler's accept
+//! test with its margin exposed (`strict` is margin 0, `relaxed` is
+//! [`RELAXED_MARGIN`]), and exact reproduction by the full bidder (`full`).
 //!
-//! Nothing here is on a bidding path.  The shipped `relaxed` arm stays the
-//! library call ([`sample_layouts_replay`][pons::bidding::sampler::sample_layouts_replay]);
-//! [`Replay::margin`] at [`RELAXED_MARGIN`] under [`within_ranges`] is its
-//! twin, and `probe-seam-lookahead` asserts the two deal the same worlds.
+//! Nothing here is on a bidding path.  The library call
+//! ([`sample_layouts_replay`][pons::bidding::sampler::sample_layouts_replay])
+//! has run at margin 0 since 2026-12-07, so it is `strict`'s twin:
+//! `probe-seam-lookahead` asserts that [`Replay::margin`] at 0 under
+//! [`within_ranges`] deals the library's worlds.  `relaxed` is drawn here.
 
 use contract_bridge::auction::{Auction, Call};
 use contract_bridge::deck::fill_deals;
@@ -21,7 +22,7 @@ use rand::Rng;
 pub const REPLAY_DRAW_CAP: usize = 50_000_000;
 /// `sampler.rs`'s private `REPLAY_DRY_LIMIT`
 pub const REPLAY_DRY_LIMIT: usize = 1 << 20;
-/// `sampler.rs`'s private `MARGIN`, in nats
+/// `sampler.rs`'s `MARGIN` until 2026-12-07, in nats: the `relaxed` arm
 pub const RELAXED_MARGIN: f32 = 3.0;
 
 /// One non-actor call of the auction, as the bidder met it

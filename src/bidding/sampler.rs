@@ -14,8 +14,9 @@
 //! not conditioned: [`sample_layouts`] accepts uniformly within the readings,
 //! including worlds on which the bidder would not make these calls, and
 //! [`sample_layouts_replay`][crate::bidding::sampler::sample_layouts_replay]
-//! narrows that only by relaxed replay of the authored rules (within a 3-nat
-//! margin, abstaining off-book).  Neither is the posterior given the auction.
+//! narrows that only by replay of the authored rules (each authored call a
+//! legal argmax, abstaining off-book).  Neither is the posterior given the
+//! auction.
 //!
 //! # Method
 //!
@@ -86,11 +87,14 @@ const REPLAY_DRY_LIMIT: usize = 1 << 20;
 /// How far below its best legal call the policy may rank a player's actual call
 /// and still accept the hand, in nats (the replay sampler's relaxation knob).
 ///
-/// Strict argmax (`0.0`) over-tightens — every committal call becomes an
-/// independent hurdle and the rejection loop starves.  This margin accepts
-/// near-ties, the population the loose range readers approximated.  Tuned for
-/// sampler yield; see the plan.
-const MARGIN: f32 = 3.0;
+/// **`0.0`: strict argmax, ties accepted** (jdh8, 2026-12-07).  It was `3.0`,
+/// tuned for yield on the fear that strict argmax would starve the rejection
+/// loop.  The comparison in `docs/ai-bidder/logit-calibration.md` §4e found
+/// no starvation (margin 0 filled every decision at three seams, at 1.07 to
+/// 4.0 times the draws), better calibration at every seam, and no score loss
+/// beyond δ.  Zero is also invariant to rescaling the rule weights, which are
+/// precedence, not odds.
+const MARGIN: f32 = 0.0;
 
 /// How a batch of sampled worlds was made: the constrained sample against its
 /// fallback tier
@@ -374,8 +378,8 @@ fn rules_accept(
 /// for it; all three accept.  A **pass** replays like any call — the
 /// negative inference the interval ranges cannot express: a candidate whose
 /// best alternative beats the pass is rejected (hard where the pass gate is
-/// `-∞`, e.g. a 12-count at the opening node; soft within [`MARGIN`] of
-/// weight-close alternatives such as a preempt).  A candidate the node
+/// `-∞`, e.g. a 12-count at the opening node; and, at [`MARGIN`] zero, wherever
+/// any alternative such as a preempt outranks the pass).  A candidate the node
 /// rejects wholesale accepts (`-∞ ≥ -∞ − MARGIN`) — the floor-pass worlds
 /// stay in.
 fn made_plausibly(

@@ -895,7 +895,9 @@ comparison that prices it — strict, full-policy and relaxed replay at three
 seams — is in
 [logit-calibration.md](ai-bidder/logit-calibration.md) §4e, read 2026-12-07:
 score-non-inferior to the exact posterior at all three seams, calibrated to
-it at one.
+it at one. The library margin went to 0 the same day (jdh8), so
+`sample_layouts_replay` is now that comparison's `strict` arm; every replay
+number in this document was measured at the old 3-nat margin.
 
 ## 6. Flags
 

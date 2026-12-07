@@ -16,13 +16,14 @@
 //!    each, bid out to pass-out by the real bidder at all four seats and
 //!    scored double dummy.  They are the arms of
 //!    `docs/ai-bidder/logit-calibration.md` §4e:
-//!    - `relaxed` — worlds on which each authored call ranks within the
-//!      sampler's 3-nat margin of the best legal logit, unauthored and
-//!      tombstoned calls abstaining (`sample_layouts_replay`, the shipped
-//!      `rule_accept` default): relaxed authored-rule conditioning, not the
-//!      posterior.  Phase 3b printed this arm as `replay`;
+//!    - `relaxed` — worlds on which each authored call ranks within 3 nats
+//!      of the best legal logit, unauthored and tombstoned calls abstaining
+//!      (what `sample_layouts_replay` shipped until 2026-12-07): relaxed
+//!      authored-rule conditioning, not the posterior.  Phase 3b printed
+//!      this arm as `replay`;
 //!    - `strict` — the same with margin 0: each authored call is a legal
-//!      argmax.  Invariant to rescaling the rungs;
+//!      argmax (`sample_layouts_replay` since 2026-12-07).  Invariant to
+//!      rescaling the rungs;
 //!    - `full` — every non-actor call, authored or not, is the call the full
 //!      bidder makes on that hand; no abstention, no range conjunction.  The
 //!      bidder is deterministic, so this *is* the self-play posterior;
@@ -662,19 +663,9 @@ fn main() {
                             sample_layouts_with_stats(d.hand, d.seat, &inferences, &mut rng, m);
                         (worlds, stats.draws)
                     }
-                    Arm::Relaxed => {
-                        let (worlds, stats) = sample_layouts_replay_with_stats(
-                            d.hand,
-                            d.seat,
-                            &policy,
-                            rel,
-                            &d.prefix,
-                            &inferences,
-                            &mut rng,
-                            m,
-                        );
-                        (worlds, stats.draws)
-                    }
+                    Arm::Relaxed => draw(d.hand, d.seat, &mut rng, m, |deal| {
+                        in_ranges(deal) && replay.margin(deal, RELAXED_MARGIN)
+                    }),
                     Arm::Strict => draw(d.hand, d.seat, &mut rng, m, |deal| {
                         in_ranges(deal) && replay.margin(deal, 0.0)
                     }),
@@ -684,15 +675,18 @@ fn main() {
                 if arm == Arm::Full {
                     out.outside = worlds.iter().filter(|deal| !in_ranges(deal)).count();
                 }
-                // The probe-local accept test at the shipped margin must deal
-                // the library's worlds, or `strict` is not "relaxed at 0".
-                if arm == Arm::Relaxed && i < TWIN_CHECKS {
-                    let twin = draw(
+                // The probe-local accept test at margin 0 must deal the
+                // library's worlds, or the arms are not the sampler's test.
+                if arm == Arm::Strict && i < TWIN_CHECKS {
+                    let twin = sample_layouts_replay_with_stats(
                         d.hand,
                         d.seat,
+                        &policy,
+                        rel,
+                        &d.prefix,
+                        &inferences,
                         &mut StdRng::seed_from_u64(seed),
                         m,
-                        |deal| in_ranges(deal) && replay.margin(deal, RELAXED_MARGIN),
                     );
                     assert!(
                         twin.0 == worlds,

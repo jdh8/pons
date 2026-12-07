@@ -271,9 +271,8 @@ fn reads_a_passed_seat_as_bounded() {
 
 /// A pass at an authored node replays like any call: a candidate the
 /// opening table would have opened cannot stand in for a dealer who
-/// passed (hard rejection — the pass gate is `-∞` on a 13-count).  A
-/// preempt-worthy hand within [`MARGIN`] of the pass would survive: the
-/// soft margin, tuned by A/B, not here.
+/// passed (hard rejection — the pass gate is `-∞` on a 13-count).  At
+/// [`MARGIN`] zero a preempt-worthy hand is rejected too.
 #[test]
 fn replay_rejects_implausible_passers() {
     let policy = crate::american(&crate::bidding::agreements::Agreements::default()).bind();

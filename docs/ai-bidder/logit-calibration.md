@@ -95,7 +95,7 @@ from the number. Files edited this session are cited by function name.
 | precedence | `src/bidding/inference/projection.rs:143-192` | the exclusion fold: `rule.weight() > floor`; `exclude_siblings` skips `*weight <= threshold` |
 | precedence | `src/bidding/rules.rs:582-593` `explain` | earliest rule wins a tie (strict `>` in authored order) |
 | precedence | `src/bidding/rows.rs:1441` `weight_tie_report` (`cfg(test)`) | a tie is reported, never resolved by magnitude |
-| magnitude | `src/bidding/sampler.rs:88` `const MARGIN: f32 = 3.0`, read at `:282` in `made_plausibly` | `logits[made] >= best - MARGIN`; gated at `:264` on `policy.authored_at`. Reached only through `sample_layouts_replay` (via `rules_accept`, `sampler.rs:153`): callers `src/bidding/ev.rs:87` (the search), `examples/probe-replay-yield.rs:220`, `examples/eval-evaluator/main.rs:189`, and the unit test `src/bidding/sampler/tests.rs:219`. Not on the default bidding path. |
+| magnitude | `src/bidding/sampler.rs:88` `const MARGIN: f32 = 3.0` (**`0.0` since 2026-12-07**, §4e closing verdicts), read at `:282` in `made_plausibly` | `logits[made] >= best - MARGIN`; gated at `:264` on `policy.authored_at`. Reached only through `sample_layouts_replay` (via `rules_accept`, `sampler.rs:153`): callers `src/bidding/ev.rs:87` (the search), `examples/probe-replay-yield.rs:220`, `examples/eval-evaluator/main.rs:189`, and the unit test `src/bidding/sampler/tests.rs:219`. Not on the default bidding path. |
 | magnitude | `src/bidding/instinct.rs:3572` `const PASS_DEMOTION: f32 = 3.0`, applied at `:3705` inside `competitive_gate` (`:3669`) | subtracts 3 nats from Pass; doc says "sized in the book's ~3-nat convention". `competitive_gate` is called only from `src/bidding/neural_floor.rs:116` and `:148`, i.e. on the **net's** logits. **The one default-path magnitude consumer**, and it reads the net's scale, not the book's. Never calibrated. |
 | magnitude | `examples/dump-teacher/main.rs:970-976` | masks illegal calls to `-inf`, then softmax: the training target is a softmax of the *teacher's* logits. Under `--teacher american` (`:667`, `:813` build `american_instinct().bind()`; `:666`, `:812` `dutch_instinct()` when the system is Dutch) that would be a softmax over book rungs. Every shipped corpus is `--teacher bba` (`scripts/*.sh` contain only `--teacher bba`), whose labels are one-hot: `examples/common/oracle/mod.rs:1195-1199` `one_hot(call)` is `0.0` for the call and `-inf` elsewhere. |
 | magnitude (monotone) | `src/bidding/rows.rs:1177-1184` `classified()`, at the two stolen-relay transplants `american/defense/gladiator.rs:174` and `american/competition/lebensohl.rs:3598` | classifies with the uncontested table, moves the `2♣` logit onto `X` and sets `2♣` to `-∞` ("X inherits 2♣ exactly"); the reading side is the `rebase` at `gladiator.rs:154` and the reader (`src/bidding/inference/readers/tests.rs:515` `gladiator_stolen_relay_double_is_read_as_the_relay`). One entry relabelled, the rest untouched; ranks preserved, so magnitude-safe. (`classified()` is also used for Context-reading tables in `backstop.rs` and `negative_double.rs`, which transplant nothing.) |
@@ -297,7 +297,9 @@ both, and until a search consumer is live the hard 3-nat `MARGIN` stays,
 documented as a yield heuristic rather than a calibrated quantity. What
 today's sampler conditions on is therefore **relaxed authored-rule
 conditioning**, not the posterior given the auction; §4e pre-registers the
-comparison that would price the gap.
+comparison that would price the gap. *Superseded 2026-12-07: §4e was read
+and `MARGIN` is now `0.0` (strict argmax at authored nodes). The sampler
+still abstains off-book, so it is still not the posterior.*
 
 **The rollout harness.** The KR1 gate for everything above. At a decision
 node take the proposal's **top-k (k = 3)** calls, deterministic (no sampling);
@@ -1670,7 +1672,14 @@ and +0.00002).
   it was proposed). This is a recommendation for a consumer that does not
   exist yet: the shipped `sample_layouts_replay` and its `MARGIN` are
   unchanged, nothing ships, and changing the library default is jdh8's
-  decision (flagged).
+  decision (flagged). **Decided the same day (jdh8, 2026-12-07): `MARGIN`
+  is `0.0`.** The library call is now the `strict` arm; the probes draw
+  `relaxed` locally at 3.0 nats so the comparison stays reproducible, and
+  `probe-seam-lookahead` asserts the library deals `strict`'s worlds. Every
+  reading above was taken with the library at 3.0. The change reaches
+  `ev_all` and the rollout probes only; the proof that no call moves is the
+  seeded `smoke-default` identity against `5596e164`
+  (`ab-results/margin-zero-identity`, verdict owed).
 - **Rule 4, the sampler.** `full` filled 100% at all three seams, was
   non-inferior to both arms everywhere, and costs 1.03 to 1.08 times `relaxed`
   in total per world. It is the recommended M8 sampler, and the only arm whose
