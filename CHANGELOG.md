@@ -73,7 +73,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   passes the doc-claim rule at this seam (worst per-board lower bound
   −0.00014; KS 1.04 and 1.56 times the exact arm's, limit 2), margin 0
   passes (worst lower bound −0.00016), and the exact arm costs 1.03 times
-  relaxed in total per world (2.2 times to draw). S3 is owed.
+  relaxed in total per world (2.2 times to draw). **S3 read 2026-12-07**
+  (`1m (1♠) - (2♠)`, 1,200,000 deals, 5,898 decisions; the raise is
+  floor-made and abstains): the harness passes (p 0.60 / 0.58); the relaxed
+  sampler stays score-non-inferior (worst lower bound −0.00140) but is no
+  better calibrated than the range control (KS 0.4090 on partner HCP against
+  0.0100); margin 0 passes (worst lower bound −0.00075, KS 0.0490); the
+  exact arm costs 1.08 times relaxed in total per world (77 times to draw).
+  **Closing verdicts:** the docs keep "relaxed authored-rule conditioning";
+  margin 0 replaces `MARGIN = 3.0` for a future search consumer; the exact
+  arm is the recommended M8 sampler under the amended cost rule (it fails
+  the rule as registered at S1 and S3). Nothing ships: the shipped sampler
+  and its margin are unchanged.
   `probe-replay-yield` gains `--trace SUBSTRING`, which explains a `full`
   fill of 0% by tallying what the full bidder calls instead at each
   non-actor call. Probe only; no bidding change.

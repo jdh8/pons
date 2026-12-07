@@ -1189,11 +1189,11 @@ the money. Neither is `M = 8`.
   selections, which these seven runs contain but do not print. **Flagged**; a
   `--dump-decisions` flag is the cheap way to look.
 
-## 4e. Strict, full-policy and relaxed replay — S1 and S2 read, S3 **owed**
+## 4e. Strict, full-policy and relaxed replay — read at all three seams
 
 Pre-registered 2026-10-16 for
 [research-method-review.md](../research-method-review.md) §7. Built 2026-12-06;
-S1 and S2 read 2026-12-07 (the last subsections), S3 queued.
+S1, S2 and S3 read 2026-12-07; the closing verdicts are the last subsection.
 
 **The question.** The shipped sampler (`sample_layouts_replay`, knob
 `rule_accept`, default on) keeps a world when every non-actor's authored call
@@ -1567,8 +1567,126 @@ frequent against self-play opponents. Double dummy cannot see how real
 opponents run from or sit a redouble, so this is a lead for the `1NT (X)`
 runout lane (`docs/one-notrump-competitive.md`), not a result.
 
-**Owed.** S3 (pueue 13, same `SEED_BASE`), then the closing verdicts on
-rules 3 and 4.
+**S3 reading (2026-12-07).** pueue 13, `scripts/replay-arms.sh s3`, snapshot
+`070ba067`, `SEED_BASE=1796546730`, 1,200,000 deals, M = 64; output
+`ab-results/replay-arms/s3.txt`. Seam: opener after `1♦ (1♠) - (2♠)` and
+`1♣ (1♠) - (2♠)` (the swapped S3). 5,898 seam decisions (0.49% of deals; the
+census predicted about 5,400). Both asserts held. The relaxed sampler abstains
+at the advancer's `2♠` on 100% of decisions and at no other call, as the
+census said.
+
+| arm | filled | draws / world | µs / world | KS partner HCP (p) | KS book tricks (p) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `range` | 100.0% | 18.0 | 9.4 | 0.4017 (0.0000) | 0.2384 (0.0000) |
+| `relaxed` | 100.0% | 18.4 | 14.1 | 0.4090 (0.0000) | 0.2457 (0.0000) |
+| `strict` | 100.0% | 89.6 | 55.9 | 0.0490 (0.0000) | 0.0279 (0.0002) |
+| `full` | 100.0% | 154.5 | 1,090.7 | 0.0100 (0.5990) | 0.0101 (0.5773) |
+
+0.00% of `full` worlds fall outside the readings: the readings are sound at
+this seam. Cost: 1,515,786 solves; draw 131.4 s, solve 20,881.6 s, price
+786.8 s. That is 13.8 ms per solve (13,776 µs).
+
+Gate rule (both scorers, 0.25 IMP), true-deal gain per board over the book's
+call, plain DD / PD, ± 95%:
+
+| arm | fired (none / both) | vul none | vul both |
+| --- | ---: | ---: | ---: |
+| `range` | 508 / 410 | +0.00110 ± 0.00032 / +0.00007 ± 0.00036 | +0.00027 ± 0.00039 / −0.00056 ± 0.00045 |
+| `relaxed` | 509 / 420 | +0.00113 ± 0.00030 / +0.00003 ± 0.00033 | +0.00062 ± 0.00037 / −0.00041 ± 0.00045 |
+| `strict` | 406 / 283 | +0.00070 ± 0.00028 / +0.00007 ± 0.00030 | +0.00060 ± 0.00029 / +0.00054 ± 0.00034 |
+| `full` | 447 / 289 | +0.00105 ± 0.00030 / +0.00037 ± 0.00032 | +0.00093 ± 0.00033 / +0.00051 ± 0.00035 |
+
+Paired differences per board (2,986 decisions at none, 2,912 at both):
+
+| pair | same call | vul none | vul both |
+| --- | ---: | ---: | ---: |
+| `relaxed − full` | 80.3% | +0.00008 ± 0.00033 / −0.00035 ± 0.00037 | −0.00031 ± 0.00042 / −0.00091 ± 0.00049 |
+| `strict − relaxed` | 81.0% | −0.00043 ± 0.00032 / +0.00004 ± 0.00036 | −0.00002 ± 0.00040 / +0.00095 ± 0.00048 |
+| `full − strict` | 87.8% | +0.00035 ± 0.00026 / +0.00031 ± 0.00028 | +0.00033 ± 0.00031 / −0.00003 ± 0.00035 |
+
+The worst lower bound in the table is −0.00140 (`relaxed − full`, both, PD),
+inside δ = 0.002. Three cells exclude zero: `relaxed − full` at both on PD
+(−0.00091 ± 0.00049: `relaxed` measurably loses to the exact posterior),
+`strict − relaxed` at none on plain (−0.00043 ± 0.00032), and
+`strict − relaxed` at both on PD (+0.00095 ± 0.00048). `full − strict` is
+positive on plain in both cells, with lower bounds just above zero (+0.00009
+and +0.00002).
+
+- **Rule 1, harness: pass.** `full` fills 100% and its PIT is uniform on both
+  quantities (p 0.60 and 0.58 against 0.01).
+- **Rule 2, the doc claim: fail at S3, on calibration only, by far the widest
+  gap of the three seams.** The score half holds: `relaxed − full` has every
+  lower bound above −δ (worst −0.00140, though the PD cell at both is a real
+  loss inside δ). The calibration half fails: `relaxed`'s KS distance is 41
+  times `full`'s on partner HCP and 24 times on book tricks, against a limit
+  of 2. `relaxed` is no better calibrated than `range` here (0.4090 vs 0.4017;
+  18.4 vs 18.0 draws per world): the one informative opposing call, the
+  floor-made `2♠` raise, abstains, and the 3-nat margin on the authored `1♠`
+  overcall and on partner's pass rejects about 2% of range worlds. Partner-HCP PIT
+  deciles fall from 25.5% to 1.2%, so relaxed worlds give partner (the
+  responder who passed over `1♠`) far more than they hold because nothing
+  conditions on the opponents having raised. This tilt is opposite to S1's.
+  The PD gate pays for it: both `range` and `relaxed` have negative PD gain at
+  both vul (−0.00056, −0.00041) where `strict` and `full` are positive
+  (+0.00054, +0.00051).
+- **Rule 3, the margin: passes at S3.** `strict` fills 100%;
+  `strict − relaxed` is within δ on both scorers (worst lower bound −0.00075
+  at none on plain; that cell is a real plain loss inside δ, offset by a PD
+  gain at both), and its PIT is far nearer uniform (0.0490 / 0.0279 against
+  0.4090 / 0.2457), at 4.0 times `relaxed`'s draw cost. `strict` abstains at
+  the same `2♠` as `relaxed` and still recovers most of the calibration, so
+  the gap at this seam is mostly the margin on the authored calls (the
+  overcall and partner's pass), not the abstention. It is still not calibrated
+  (p < 0.01 on both; top decile 6.3% on HCP); that residue is the abstention.
+- **Rule 4, the sampler: passes at S3 as amended.** `full` fills 100% and is
+  non-inferior to both other arms (worst lower bounds: `full − relaxed`
+  −0.00041 at none on plain; `full − strict` −0.00038 at both on PD). Total
+  cost per world is 1,090.7 µs + 13,776 µs = 14.87 ms against `relaxed`'s
+  14.1 µs + 13,776 µs = 13.79 ms: 1.08 times, limit 10. Under the wording as
+  registered (draw cost alone) it is 77 times and fails.
+- **Rule 5:** `range` fails as recorded (KS 0.40 / 0.24; PD negative at both).
+
+**Closing verdicts (2026-12-07).**
+
+| rule | S1 | S2 | S3 | verdict |
+| --- | --- | --- | --- | --- |
+| Rule 1, harness | pass (p 0.82 / 0.49) | pass (0.030 / 0.123) | pass (0.60 / 0.58) | the probe is sound |
+| Rule 2, doc claim | fail (KS ratio 18 / 7.5) | pass (1.04 / 1.56) | fail (41 / 24) | not a validated approximation; wording stays |
+| Rule 3, margin | pass (worst LB −0.00099) | pass (−0.00016) | pass (−0.00075) | `strict` replaces `MARGIN = 3.0` for a future search consumer |
+| Rule 4, sampler (as amended) | pass (1.03×) | pass (1.03×) | pass (1.08×) | `full` is the recommended M8 sampler |
+| Rule 4, as registered (draw cost alone) | fail (28.4×) | pass (2.2×) | fail (77×) | would have failed (for the record) |
+
+- **Rule 2, the doc claim.** `relaxed` is score-non-inferior to the exact
+  posterior at all three seams (worst lower bound −0.00140 against −δ =
+  −0.002) and calibrated to it only where no call abstains and the margin
+  bites little (S2). The docs keep "relaxed authored-rule conditioning". The
+  measured gap is KS up to 0.41 on partner HCP, tilted in opposite directions
+  at S1 and S3; at S3 `relaxed` is indistinguishable from the `range` control.
+- **Rule 3, the margin.** `strict` filled 100% at all three seams, never lost
+  more than δ to `relaxed`, and was better calibrated at every seam on both
+  quantities, at 1.07 to 4.0 times the draw cost (2.0 at S1), which is
+  negligible next to the solve. For a future search consumer, margin 0
+  replaces `MARGIN = 3.0`. It is also invariant to rung rescaling (the reason
+  it was proposed). This is a recommendation for a consumer that does not
+  exist yet: the shipped `sample_layouts_replay` and its `MARGIN` are
+  unchanged, nothing ships, and changing the library default is jdh8's
+  decision (flagged).
+- **Rule 4, the sampler.** `full` filled 100% at all three seams, was
+  non-inferior to both arms everywhere, and costs 1.03 to 1.08 times `relaxed`
+  in total per world. It is the recommended M8 sampler, and the only arm whose
+  PIT is uniform at every seam. Two caveats carry forward: (a) the pass
+  depends on the 2026-12-07 amendment, which was post hoc for S1 and ahead of
+  the data for S2 and S3; under the registered wording it fails at S1 and S3;
+  (b) fill at these three seams does not generalise to every auction: the
+  no-DD pre-check above has auctions `full` fills 0% or 40% of (off-policy or
+  rare auctions), so a consumer needs a fallback to `strict` when `full` runs
+  dry. M8 itself is parked (too slow at run time), so this is a recorded
+  choice, not work queued.
+- **No-change note.** The sampler is off the default bidding path; no call
+  moves; no user impact.
+
+**Owed.** Nothing from this experiment. The S2 observation (Pass vs `XX` over
+`1NT (X)`) is a lead for the runout lane, not part of §4e.
 
 ## 5. Doc drift corrected
 

@@ -891,10 +891,11 @@ only on one of these, each a measurement rather than an argument:
 Not a trigger: more precision, a faster counter, or a new net input (§2).
 
 The replay arm is itself an approximation of the self-play posterior. The
-comparison that would price it — strict, full-policy and relaxed replay at
-representative seams — is in
-[logit-calibration.md](ai-bidder/logit-calibration.md) §4e: read at S1
-(2026-12-07), **owed** at S2 and S3.
+comparison that prices it — strict, full-policy and relaxed replay at three
+seams — is in
+[logit-calibration.md](ai-bidder/logit-calibration.md) §4e, read 2026-12-07:
+score-non-inferior to the exact posterior at all three seams, calibrated to
+it at one.
 
 ## 6. Flags
 

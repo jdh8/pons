@@ -125,11 +125,15 @@ likelihoods; see [logit-calibration.md](ai-bidder/logit-calibration.md).
 The wording that called replay "the self-play posterior" was corrected
 2026-10-16 ([archived](archive/research-method-review-closed.md#7-auction-conditioning-the-documentation-pass)).
 
-- **Owed:** the strict / full-policy / relaxed comparison, pre-registered in
+- **Done 2026-12-07:** the strict / full-policy / relaxed comparison,
+  pre-registered in
   [logit-calibration.md](ai-bidder/logit-calibration.md) §4e (three seams,
-  acceptance, PIT calibration, paired true-deal gain, decision at δ). Built
-  2026-12-06; S1 read 2026-12-07 (relaxed is score-non-inferior to the exact
-  posterior but not calibrated to it); S2 and S3 are queued.
+  acceptance, PIT calibration, paired true-deal gain, decision at δ).
+  Relaxed is score-non-inferior to the exact posterior at all three seams
+  and calibrated to it at one (`1NT (X)`, where no call abstains), so the
+  wording stays "relaxed authored-rule conditioning". For a future search
+  consumer margin 0 replaces the 3-nat margin, and the full-policy arm is
+  the recommended sampler under the cost rule as amended.
 - Use calibrated likelihoods if adding probabilistic opponent conditioning;
   retain the actual-deal judge and static-remap controls.
 
