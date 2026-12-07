@@ -63,8 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   universal layer are +0.0016 / +0.0021 / +0.0009 / +0.0012 plain and +0.0003
   / +0.0003 / −0.0007 / −0.0008 PD IMPs/board. Not measured: an arm that rails
   the escapes and keeps the redouble where the net has it
-  (`--ns-one-nt-runout-rails --ns-runout-xx-min 9` or `10`), proposed, not
-  queued.
+  (`--ns-one-nt-runout-rails --ns-runout-xx-min 9`), queued 2026-12-08 as
+  `one-nt-runout-xx9` (`scripts/ab-one-nt-runout-xx9.sh`, verdict owed).
   User impact: none; defaults unchanged.
 - **Add `decision.instinct.one_nt_runout_rails` (2026-12-07, default off,
   A/B owed).** `bool` on `InstinctProfile`; off is byte-identical (the
