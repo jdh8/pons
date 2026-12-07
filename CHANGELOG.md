@@ -9,6 +9,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure the doubled-1NT runout rail with the redouble from 9 HCP
+  (2026-12-08, plain win 4/4, PD loss in ew / both, stays off; 7 stands).**
+  Run: pueue 21, `scripts/ab-one-nt-runout-xx9.sh`, snapshot fec42f86,
+  SEED_BASE=1796663385249522336, `american()` vs BBA, `--filter-1nt
+  --wide-1nt`, 819,200 boards per arm per vulnerability cell; results in
+  `ab-results/one-nt-runout-xx9`. Arms: `base` (default, the net floor answers
+  `1NT (X) ?`) and `xx9` (`--ns-one-nt-runout-rails --ns-runout-xx-min 9`, the
+  knob `decision.instinct.one_nt_runout_rails` with the business redouble left
+  where the net has it). `xx9 − base` (IMPs/board, 95% CI, plain DD / perfect
+  defense (PD), fired): none +0.0018 ±0.0005 / −0.0003 ±0.0006 (1492), ns
+  +0.0020 ±0.0006 / −0.0006 ±0.0008 (1526), ew +0.0010 ±0.0005 / −0.0012
+  ±0.0007 (1483), both +0.0012 ±0.0006 / −0.0011 ±0.0008 (1504). Scorer
+  verdicts: plain win in all four cells; PD non-inferior in none and ns, loss
+  in ew and both. Pre-registered rule (runner header): default-on proposal
+  needed plain win 4/4 with PD non-inferior 4/4; a plain loss in any cell
+  meant stays off; anything else is reported, not applied. Result: "anything
+  else"; the knob stays off. Pre-run prediction (from pueue 17's boards less
+  its 7-8 HCP redoubles), plain / PD: none +0.0021 / +0.0003, ns +0.0027 /
+  +0.0004, ew +0.0015 / −0.0005, both +0.0018 / −0.0006; measured plain is
+  0.0003 to 0.0007 below it and PD is 0.0005 to 0.0010 below. Owner ruling
+  (jdh8, 2026-12-08, made before this read): one business-redouble threshold,
+  `runout_xx_min`, stays 7; this run is a cost record for a threshold of 9,
+  not a candidate default. Pre-registered reopen trigger: `xx9 − base` plain
+  at or above pueue 17's point estimate (+0.0041 / +0.0052 / +0.0031 /
+  +0.0039, none / ns / ew / both) in at least three of four cells. Met in 0 of
+  4 cells, so 7 stands and no same-seed 7-versus-9 run is owed. Indicative
+  cost of 9 relative to pueue 17's rail at 7 (different seed): about half the
+  plain win is given up (+0.0018 / +0.0020 / +0.0010 / +0.0012 against +0.0041
+  / +0.0052 / +0.0031 / +0.0039), and PD still loses in ew and both (pueue 17
+  PD: −0.0007 / −0.0010 / −0.0024 / −0.0026). Scope: all 6,005 divergent
+  boards part at a railed node; 13 are at the overcaller's next turn after our
+  doubled 1NT overcall (+68 plain / +80 PD IMPs in total); no redouble on 7 or
+  8 HCP appears in the diff (no leak). Pooled over the four cells by first
+  divergent call (boards, plain / PD IMPs per board): responder's business
+  `XX`, 206 boards, +8.77 / −0.70, every one a 9 count (the net passed on 201
+  of them); responder's suit escape, 5,564 boards, +0.49 / −0.48 (by responder
+  HCP: 0-4 HCP 2,672 boards +0.88 / −0.55, 5-6 HCP 1,963 boards +0.05 / −0.80,
+  7-8 HCP 851 boards +0.09 / −0.15, 9+ HCP 78 boards +2.69 / +6.31; escape PD
+  IMPs in total by cell: −306 / −443 / −1,045 / −889, none / ns / ew / both);
+  responder's pass, 40 boards, −6.70 / −1.78, of which 22 are 8 counts where
+  the net redoubles and the rail at 9 passes (−272 plain / −58 PD IMPs in
+  total); opener's next turn, 195 boards, +2.95 / +0.98 (the SOS `XX` is 119
+  of them, +4.68 / +0.78). Reading: the PD loss is the escapes on 0-6 HCP, not
+  a redouble; the 7-8 HCP hands that redouble at threshold 7 escape at
+  threshold 9, and those 851 escapes are a wash. Caveat: the 0-6 HCP escapes
+  read worse here than in pueue 17 under the same classifier (pueue 17: 4,497
+  boards, +0.93 plain / −0.19 PD per board; here: 4,635 boards, +0.53 /
+  −0.66), across a different seed and a later snapshot (the wide two-level
+  double floor default moved to 19 between 9a8926c4 and fec42f86); the gap is
+  about three standard errors and is untraced, so pueue 17's statement that
+  the escapes are a PD wash did not replicate. Still owed: the default flip of
+  the rail itself (on at 7 on pueue 17's evidence, or leave off) is jdh8's
+  decision. User impact: none; defaults unchanged.
 - **Record three owner rulings on the floor rails (2026-12-08, docs only).**
   The 2026-10-19 exception to "parametric or nothing" is a class (exact-auction
   delegation to a ladder runout that is authored and measured) and covers
@@ -100,7 +153,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   / +0.0003 / −0.0007 / −0.0008 PD IMPs/board. Not measured: an arm that rails
   the escapes and keeps the redouble where the net has it
   (`--ns-one-nt-runout-rails --ns-runout-xx-min 9`), queued 2026-12-08 as
-  `one-nt-runout-xx9` (`scripts/ab-one-nt-runout-xx9.sh`, verdict owed).
+  `one-nt-runout-xx9` (`scripts/ab-one-nt-runout-xx9.sh`, read the same day:
+  the entry above).
   User impact: none; defaults unchanged.
 - **Add `decision.instinct.one_nt_runout_rails` (2026-12-07, default off,
   A/B owed).** `bool` on `InstinctProfile`; off is byte-identical (the

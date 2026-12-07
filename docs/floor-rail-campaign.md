@@ -274,7 +274,8 @@ are measured as separate arms of `scripts/ab-xx-runout-rails.sh`.
 | rail | knob | shipped | plain | PD | fired | seed |
 | --- | --- | --- | --- | --- | ---: | --- |
 | *(owed)* XX runouts, forced delegation (exact auction) | `xx_runout_rails` | **off**, A/B owed | — | — | — | — |
-| our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss 4/4; flip asked after pueue 21) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
+| our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss 4/4; flip is jdh8's) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
+| the same with `--ns-runout-xx-min 9` (a cost record: the threshold stays 7) | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss ew / both; reopen trigger met 0/4) | +0.0018 / +0.0020 / +0.0010 / +0.0012 | −0.0003 / −0.0006 / −0.0012 / −0.0011 | 1492 / 1526 / 1483 / 1504 | 1796663385249522336 |
 
 **Owner ruling (2026-12-08, jdh8): the 2026-10-19 owner exception to the
 "parametric or nothing" rule is a class, not a single instance.** The class is
@@ -322,6 +323,33 @@ comparison is across seeds, anything short of the trigger leaves 7 standing,
 and a reopen owes a same-seed 7 versus 9 run before anything moves. The
 default flip of the rail itself is still jdh8's and is asked after pueue 21 is
 read.
+
+Pueue 21 (`scripts/ab-one-nt-runout-xx9.sh`, snapshot fec42f86,
+SEED_BASE=1796663385249522336, `american()` vs BBA, `--filter-1nt --wide-1nt`,
+819,200 boards/arm/cell, `ab-results/one-nt-runout-xx9`) measured `xx9`
+(`--ns-one-nt-runout-rails --ns-runout-xx-min 9`) against `base`. `xx9 − base`
+(none / ns / ew / both, 1492 / 1526 / 1483 / 1504 fired, 6,005 total) won 4/4
+plain (+0.0018 ±0.0005, +0.0020 ±0.0006, +0.0010 ±0.0005, +0.0012 ±0.0006) and
+was PD non-inferior in none and ns (−0.0003 ±0.0006, −0.0006 ±0.0008) but lost
+PD in ew and both (−0.0012 ±0.0007, −0.0011 ±0.0008); the runner's
+pre-registered rule gives "anything else", so the knob stays off. The reopen
+trigger was met in 0 of 4 cells (none reached pueue 17's plain point estimates
+of +0.0041 / +0.0052 / +0.0031 / +0.0039), so `runout_xx_min` stands at 7 and
+no same-seed 7-versus-9 run is owed; against pueue 17 (different seed,
+indicative only), 9 gives up about half the plain win while still losing PD in
+ew and both. All 6,005 divergent boards part at a railed node with no 7-8 HCP
+redouble leak; the PD loss lives in responder's 0-6 HCP escapes (4,635 boards,
++0.53 plain / −0.66 PD per board: 0-4 HCP 2,672 at +0.88 / −0.55, 5-6 HCP
+1,963 at +0.05 / −0.80), while all 5,564 suit escapes total −306 / −443 /
+−1,045 / −889 PD IMPs by cell, the 851 escapes on 7-8 HCP are a wash (+0.09 /
+−0.15), business `XX` on 9 counts is 206 boards (+8.77 / −0.70), and opener's
+turn is 195 boards (+2.95 / +0.98). Cross-seed caveat: those 0-6 HCP escapes
+read worse than in pueue 17 under the same classifier (4,497 boards, +0.93 /
+−0.19 per board), an untraced gap of about three standard errors across a
+different seed and a later snapshot (the wide two-level double floor default
+moved to 19 between 9a8926c4 and fec42f86), so pueue 17's statement that the
+escapes are a PD wash did not replicate. The default flip of the rail itself
+(on at 7 on pueue 17's evidence, or leave off) remains jdh8's decision.
 
 ## Per-rail runbook
 
