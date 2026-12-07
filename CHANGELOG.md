@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.game_level_fit` (2026-12-08, default `None`, A/B
+  owed).** `Option<u8>` on `InstinctProfile`; `None` is byte-identical.
+  Under `Some(n)`, when their live undoubled bid is a suit bid at the four
+  level or higher, the ladder bids the cheapest four-level bid of a suit
+  they have not bid on `n` known trumps (our length plus the minimum length
+  partner has shown), and the cheapest five-level bid on `n + 1`; never a
+  slam, never over their notrump or a doubled bid. `Some(10)` is the Law of
+  Total Tricks. Worklist item 3 of `docs/ml-opt-out.md` §5: at the anchor
+  `9285a501` the net bids four or five of a suit there where the ladder
+  passes on 3,469 boards of 409,600, +13,904 plain / +8,274 PD IMPs for the
+  net. CLI `bba-gen --ns-game-level-fit TRUMPS`; no web toggle. Test:
+  `game_level_fit_bids_the_known_fit_over_their_game`. Runner:
+  `scripts/ab-game-level-fit.sh` (arms `base` / `f10` / `f9` / `f8`,
+  `american_instinct()` vs BBA, four cells). User impact: none; defaults
+  unchanged.
 - **Measure `decision.instinct.passout_overcaller_double_below` at 17
   (2026-12-08, pays only not vulnerable, stays `None`).** Pueue 20
   (`scripts/ab-passout-overcaller-double.sh`, snapshot `dd99a99d`,

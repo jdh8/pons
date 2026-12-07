@@ -889,6 +889,106 @@ vulnerable and a plain wash with a PD loss vulnerable; a not-vulnerable-only
 exemption, worth about +0.0008 IMPs/board in two cells (under delta), is not
 built. The knob stays `None`; flipping or scoping it is jdh8's decision.
 
+### Worklist item 3 traced: bids over their game (2026-12-08)
+
+**Scope and method.** Read `diff.floor.{none,both}.jsonl` from the BBA anchor
+`9285a501` (409,600 boards, vulnerabilities none and both) with an ad hoc
+script for the net-minus-ladder diff. This is a trace, not a measurement:
+boards where both floors pass are not in the diff. The anchor predates the
+three-level gates and the two double floors, which only add ladder passes
+where the net also passes.
+
+The "net acts, ladder passes" move is 41,045 boards, +77,715 plain / +31,666
+PD, 57% of the plain worth. Its largest pairs by net call (`X` is not worth
+copying, with no PD worth):
+
+| Net call | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| `X` | 8,919 | +16,312 | +57 |
+| `4♠` | 2,386 | +8,744 | +6,396 |
+| `3♥` | 3,832 | +6,166 | +2,608 |
+| `2♠` | 2,952 | +5,635 | +3,367 |
+| `3♦` | 3,067 | +4,791 | +2,352 |
+| `3♣` | 2,612 | +3,951 | +2,419 |
+| `4♥` | 1,602 | +3,746 | +1,916 |
+| `3♠` | 2,065 | +3,741 | +1,159 |
+| `3NT` | 1,088 | +3,469 | +2,360 |
+| `5♥` | 1,050 | +3,376 | +1,560 |
+
+Cut by whose bid is live and at what level, the sharpest slice per board is
+the net bidding four or five of a suit over their undoubled four- or
+five-level suit bid: 3,469 boards, +13,904 plain / +8,274 PD (+0.034 / +0.020
+IMPs/board over all 409,600), about +4.0 plain per board fired, and positive
+on PD, unlike most of the move.
+
+**The slice.** Breakdown of the 3,469 boards (true combined trumps counts
+both hands, which the bidder cannot see):
+
+| Cut | Boards | Plain | PD | Plain per board |
+| --- | ---: | ---: | ---: | ---: |
+| Our level: 4 | 1,642 | +7,170 | +4,644 | +4.37 |
+| Our level: 5 | 1,827 | +6,734 | +3,630 | +3.69 |
+| Their bid: `4♥` | 1,413 | +6,100 | +4,616 | +4.32 |
+| Their bid: `4♠` | 1,282 | +4,662 | +2,609 | +3.64 |
+| Their bid: `4♣` | 301 | +1,231 | +405 | +4.09 |
+| Their bid: `4♦` | 244 | +1,268 | +651 | +5.20 |
+| Their bid: `5♣` | 95 | +288 | +6 | +3.03 |
+| Their bid: `5♦` | 88 | +314 | +57 | +3.57 |
+| Their bid: `5♥` | 46 | +41 | −70 | +0.89 |
+| Suit named: partner only | 1,014 | +4,502 | +3,004 | +4.44 |
+| Suit named: both | 1,117 | +3,387 | +1,615 | +3.03 |
+| Suit named: bidder only | 574 | +2,619 | +1,537 | +4.56 |
+| Suit named: a new suit | 764 | +3,396 | +2,118 | +4.45 |
+| True trumps: 7 or fewer | 89 | −71 | −388 | −0.80 |
+| True trumps: 8 | 369 | +1,523 | +783 | +4.13 |
+| True trumps: 9 | 985 | +4,360 | +2,503 | +4.43 |
+| True trumps: 10 | 1,281 | +5,384 | +3,590 | +4.20 |
+| True trumps: 11 or more | 745 | +2,708 | +1,786 | +3.63 |
+
+The largest pairs are `4♠` over `4♥` (1,116 boards, +4,775 plain / +3,628 PD)
+and `5♥` over `4♠` (914 boards, +3,034 / +1,607). At the five level, a true
+eight-card fit is 70 boards, +147 plain / −18 PD; nine is 411, +1,438 / +549.
+By vulnerability: none is 2,024 boards, +7,664 (+3.79 a board); both is 1,445
+boards, +6,240 (+4.32). Example: `1♠ (3♥) - (4♥)`, opener `AQJT842..A984.K9`
+passes on the ladder; the net bids `4♠` (+14).
+
+**Why the ladder passes.** The raise ladder's top rung is the four-level
+raise on three-card support and 13 points, the preemptive jump to game needs
+five-card support and under 6 HCP, the competitive rebid stops at the three
+level, and nothing bids at the five level. There is no rule that counts
+trumps over their game.
+
+**Authored (default off).** `decision.instinct.game_level_fit: Option<u8>` on
+`InstinctProfile`, default `None` (byte-identical), CLI
+`bba-gen --ns-game-level-fit TRUMPS`, no web toggle. Under `Some(n)`, when
+their live undoubled bid is a suit bid at the four level or higher, the rule
+bids the cheapest four-level bid of a suit they have not bid on `n` known
+trumps (our length plus the minimum length partner has shown, from
+`Inferences`), and the cheapest five-level bid on `n + 1`; never a slam,
+never over their notrump, never over a doubled bid (that is partner's or our
+penalty double). Weight is 125, above the raise ladder (120) and below the
+preemptive game raise (130). `Some(10)` is the Law of Total Tricks.
+
+Examples at `Some(10)`: `1♠ (3♥) 3♠ (4♥)` with `AQJT842.4.984.K9` bids `4♠`
+(seven plus three shown); `AQJT8.42.984.K93` passes (eight known).
+`1♥ (1♠) 2♥ (4♠)` with `4.AQJT842.984.K9` passes (ten known, the five level
+asks eleven) and bids `5♥` at `Some(9)`. Test:
+`game_level_fit_bids_the_known_fit_over_their_game`. Out of scope: the
+new-suit class with partner silent (471 boards, +1,831 plain), where no fit
+is known; first-action overcalls at the four level are a different rule. This
+is a ladder rule the net arm never runs, so §4's first row applies: A/B on
+the ladder arm, `smoke-default` identity of `american()` as the guard.
+
+**The A/B.** `scripts/ab-game-level-fit.sh`, queued 2026-12-08 as
+`game-level-fit`: ladder (`--our-floor american-instinct`) vs BBA, 819,200
+boards per arm per cell, four vulnerability cells, one fresh seed, arms
+`base`, `f10`, `f9`, `f8`, results in `ab-results/game-level-fit`. No
+prediction: the trace sees only boards the net chose to bid, and the rule
+also bids where the net passes. Pre-registered in the runner header: the
+widest arm that wins plain in all four cells and is not beaten on plain by a
+narrower arm beyond delta (0.002) is proposed as the default; a PD loss
+against BBA is recorded, not a veto. Verdict owed.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the

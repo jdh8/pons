@@ -745,6 +745,20 @@ pub struct InstinctProfile {
     /// at the anchor `9285a501` the reraise is 4,671 boards of 409,600 and
     /// +7,623 plain IMPs for the net, which passes.
     pub reraise_fit: Option<u8>,
+    /// Known combined trumps for bidding our suit over their four-level or
+    /// higher suit bid
+    ///
+    /// **Default `None`** (the ladder passes; A/B owed,
+    /// `scripts/ab-game-level-fit.sh`).  `Some(n)` bids our suit at the
+    /// cheapest level when their live undoubled bid is a suit bid at the four
+    /// level or higher, the suit is not one they bid, and our length plus the
+    /// length partner has shown reaches `n` for a four-level bid and `n + 1`
+    /// for a five-level one; it never bids a slam.  `Some(10)` is the Law of
+    /// Total Tricks.  Worklist item 3 (`docs/ml-opt-out.md` §5): at the
+    /// anchor `9285a501` the net bids four or five of a suit over their
+    /// four-level bid where the ladder passes on 3,469 boards of 409,600,
+    /// +13,904 plain / +8,274 PD IMPs for the net.
+    pub game_level_fit: Option<u8>,
     /// Veto a floored suit bid nobody has the cards for — the **phantom-suit
     /// rail**
     ///
@@ -1055,6 +1069,7 @@ impl Default for InstinctProfile {
             passout_overcaller_double_below: None,
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
+            game_level_fit: None,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
             their_2nt_double_veto: true,
@@ -1120,6 +1135,7 @@ impl InstinctProfile {
             passout_overcaller_double_below: None,
             silent_rebid_length: None,
             reraise_fit: None,
+            game_level_fit: None,
             new_suit_veto: true,
             their_3nt_pull_veto: false,
             their_2nt_double_veto: false,
@@ -2204,6 +2220,25 @@ fn reraise_fit_ok(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
             .any(|call| call != Call::Pass);
     let shown = context.inferences().partner().length(suit).min;
     !binds || hand[suit].len() + usize::from(shown) >= usize::from(fit)
+}
+
+/// Our suit at `level` over their four-level or higher suit bid clears
+/// [`game_level_fit`][InstinctProfile::game_level_fit]
+///
+/// False while the knob is `None`, at any level but the cheapest four- or
+/// five-level bid of the suit, in a suit they bid, and over their notrump.
+fn game_level_fit_now(suit: Suit, level: u8, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(fit) = pinned(context).game_level_fit else {
+        return false;
+    };
+    let shown = context.inferences().partner().length(suit).min;
+    (4..=5).contains(&level)
+        && !context.they_bid(Strain::from(suit))
+        && their_live_game_bid(context).is_some_and(|theirs| theirs.strain.suit().is_some())
+        && context
+            .min_level(Strain::from(suit))
+            .is_some_and(|min| min.get() == level)
+        && hand[suit].len() + usize::from(shown) >= usize::from(fit) + usize::from(level - 4)
 }
 
 /// The strain is still biddable at or below the given level
@@ -5997,6 +6032,19 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             } else {
                 rules.rule(Bid::new(level, strain), 120, raise)
             };
+        }
+
+        // Over their four-level or higher suit bid, the known fit bids on
+        // (`game_level_fit`, default off): the four level on `n` combined
+        // trumps, the five level on `n + 1`, whoever named the suit.
+        for level in 4u8..=5 {
+            rules = rules.rule(
+                Bid::new(level, strain),
+                125,
+                pred(move |hand: Hand, context: &Context<'_>| {
+                    game_level_fit_now(suit, level, hand, context)
+                }),
+            );
         }
 
         // Preemptive jump to game: five-card support but too weak to invite —

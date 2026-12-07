@@ -4812,3 +4812,63 @@ fn passout_overcaller_double_below_spares_only_the_light_passout_overcaller() {
         );
     }
 }
+
+#[test]
+fn game_level_fit_bids_the_known_fit_over_their_game() {
+    let fit = |fit| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.game_level_fit = fit;
+        agreements
+    };
+    let (off, law) = (fit(None), fit(Some(10)));
+    assert_eq!(Agreements::default().decision.instinct.game_level_fit, None);
+    let four_spades = call(4, Strain::Spades);
+    // `1♠ (3♥) 3♠ (4♥)`: seven spades facing a raise is a ten-card fit.
+    let raised = [
+        call(1, Strain::Spades),
+        call(3, Strain::Hearts),
+        call(3, Strain::Spades),
+        call(4, Strain::Hearts),
+    ];
+    let seven = "AQJT842.4.984.K9";
+    assert_eq!(american_floored_with(&off, &raised, seven).0, Call::Pass);
+    assert_eq!(american_floored_with(&law, &raised, seven).0, four_spades);
+    // Five spades make eight known trumps: short of every arm from 9 up.
+    let five = "AQJT8.42.984.K93";
+    assert_eq!(american_floored_with(&law, &raised, five).0, Call::Pass);
+    assert_eq!(
+        american_floored_with(&fit(Some(8)), &raised, five).0,
+        four_spades
+    );
+    // `1♥ (1♠) 2♥ (4♠)`: the five level asks for one more trump.
+    let five_level = [
+        call(1, Strain::Hearts),
+        call(1, Strain::Spades),
+        call(2, Strain::Hearts),
+        call(4, Strain::Spades),
+    ];
+    let seven_hearts = "4.AQJT842.984.K9";
+    assert_eq!(
+        american_floored_with(&law, &five_level, seven_hearts).0,
+        Call::Pass
+    );
+    assert_eq!(
+        american_floored_with(&fit(Some(9)), &five_level, seven_hearts).0,
+        call(5, Strain::Hearts)
+    );
+    // Their doubled game is partner's penalty double: no pull.
+    let doubled = [
+        call(1, Strain::Spades),
+        call(3, Strain::Hearts),
+        call(3, Strain::Spades),
+        call(4, Strain::Hearts),
+        Call::Pass,
+        Call::Pass,
+        Call::Double,
+        Call::Pass,
+    ];
+    assert_eq!(
+        american_floored_with(&law, &doubled, "K93.42.KJ84.Q932").0,
+        Call::Pass
+    );
+}
