@@ -4751,3 +4751,64 @@ fn reraise_fit_gates_only_a_minimum_bidding_its_own_raised_suit_again() {
         three_spades
     );
 }
+
+#[test]
+fn passout_overcaller_double_below_spares_only_the_light_passout_overcaller() {
+    let mut spared = Agreements::default();
+    spared.decision.instinct.passout_overcaller_double_below = Some(17);
+    let mut free = Agreements::default();
+    free.decision.instinct.wide_two_level_double_floor = None;
+    let default = Agreements::default();
+    assert_eq!(
+        default.decision.instinct.passout_overcaller_double_below,
+        None
+    );
+    // `(1♠) 1NT (2♠) - -`: the overcaller in the pass-out seat.
+    let passout = [
+        call(1, Strain::Spades),
+        call(1, Strain::Notrump),
+        call(2, Strain::Spades),
+        Call::Pass,
+        Call::Pass,
+    ];
+    // `(1♠) 1NT - - (2♠)`: the overcaller in the direct seat.
+    let direct = [
+        call(1, Strain::Spades),
+        call(1, Strain::Notrump),
+        Call::Pass,
+        Call::Pass,
+        call(2, Strain::Spades),
+    ];
+    // `1NT (2♠) - -`: the opener in the pass-out seat.
+    let opened = [
+        call(1, Strain::Notrump),
+        call(2, Strain::Spades),
+        Call::Pass,
+        Call::Pass,
+    ];
+    let sixteen = "K9.A93.K53.AJT63";
+    let seventeen = "K9.A93.K53.AQJ63";
+    // Below 17 in the pass-out seat the knob gives back the unfloored call.
+    let unfloored = american_floored_with(&free, &passout, sixteen).0;
+    assert_eq!(unfloored, Call::Double);
+    assert_eq!(
+        american_floored_with(&default, &passout, sixteen).0,
+        Call::Pass
+    );
+    assert_eq!(
+        american_floored_with(&spared, &passout, sixteen).0,
+        unfloored
+    );
+    // From 17 up, in the direct seat, and for the opener the floor still binds.
+    for (auction, hand) in [
+        (&passout[..], seventeen),
+        (&direct, sixteen),
+        (&opened, sixteen),
+    ] {
+        assert_eq!(
+            american_floored_with(&spared, auction, hand).0,
+            american_floored_with(&default, auction, hand).0,
+            "{auction:?} {hand}",
+        );
+    }
+}

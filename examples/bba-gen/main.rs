@@ -719,6 +719,13 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_wide_two_level_double_floor: Option<u8>,
 
+    /// Spare a `1NT` overcaller in the pass-out seat the wide two-level
+    /// double floor below this many HCP
+    /// (`InstinctProfile::passout_overcaller_double_below`, crate default
+    /// none).  The arm of `scripts/ab-passout-overcaller-double.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_passout_overcaller_double_below: Option<u8>,
+
     /// Suit length for a three-level rebid of a suit first bid at the two
     /// level, facing a silent partner
     /// (`InstinctProfile::silent_rebid_length`, crate default 7); `0` is no
@@ -3594,6 +3601,8 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
         agreements.decision.instinct.wide_two_level_double_floor =
             args.ns_wide_two_level_double_floor;
     }
+    agreements.decision.instinct.passout_overcaller_double_below =
+        args.ns_passout_overcaller_double_below;
     if args.ns_silent_rebid_length.is_some() {
         agreements.decision.instinct.silent_rebid_length = args.ns_silent_rebid_length;
     }

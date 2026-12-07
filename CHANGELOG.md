@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.passout_overcaller_double_below` (2026-12-07,
+  default `None`, A/B owed).** `Option<u8>` on `InstinctProfile`; `None` is
+  byte-identical. `Some(n)` spares a `1NT` overcaller in the pass-out seat
+  (`(1♠) 1NT (2♠) - -`) the `wide_two_level_double_floor` on fewer than `n`
+  HCP, so the 15-16 counts double again while 17-18 still pass. Both runs
+  of the wide floor vs BBA lost on plain in that slice (round 2: 2,993
+  boards, −0.51 plain / +0.37 PD IMPs per board) and gained above it.
+  CLI: `bba-gen --ns-passout-overcaller-double-below HCP`; no web toggle.
+  Test: `passout_overcaller_double_below_spares_only_the_light_passout_overcaller`.
+  Runner: `scripts/ab-passout-overcaller-double.sh` (arms `base` / `b17`,
+  `american_instinct()` vs BBA, four cells; predicted plain about +0.0005
+  IMPs/board, PD about −0.0003). User impact: none; defaults unchanged.
 - **Add `decision.instinct.one_nt_runout_rails` (2026-12-07, default off,
   A/B owed).** `bool` on `InstinctProfile`; off is byte-identical (the
   pueue 16 `smoke-default` identity vs `5596e164` ran with this knob in the

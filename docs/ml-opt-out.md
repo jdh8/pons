@@ -855,7 +855,11 @@ boards, −0.51 plain / +0.37 PD per board), 17-18 HCP gain (2,422 boards,
 +1.77 / +4.91); by cell the class is −0.17 plain per board at none, +0.05 at
 ew, +0.85 at ns, +1.31 at both. Every other class gains in every cell. A
 pass-out overcaller exemption below 17 would be worth about +1,500 plain IMPs
-on these boards and cost about 1,100 PD.
+on these boards and cost about 1,100 PD. It is built as
+`decision.instinct.passout_overcaller_double_below` (default `None`;
+`bba-gen --ns-passout-overcaller-double-below 17`) and queued as
+`passout-overcaller-double` (`scripts/ab-passout-overcaller-double.sh`,
+`base` vs `b17`, fresh seed, verdict owed).
 
 **Flipped (2026-12-07, jdh8): the default is `Some(19)`.** `bba-gen
 --ns-wide-two-level-double-floor 0` is the off arm. The seeded

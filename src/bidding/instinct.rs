@@ -697,6 +697,17 @@ pub struct InstinctProfile {
     /// [`two_level_double_floor`][Self::two_level_double_floor].  `Some(38)`
     /// never doubles there.
     pub wide_two_level_double_floor: Option<u8>,
+    /// HCP below which a `1NT` overcaller in the pass-out seat is spared the
+    /// [`wide_two_level_double_floor`][Self::wide_two_level_double_floor]
+    ///
+    /// **Default `None`** (nobody is spared; A/B of `Some(17)` owed,
+    /// `scripts/ab-passout-overcaller-double.sh`).  `Some(n)` lets the
+    /// overcaller of `(1♠) 1NT (2♠) - -` double again on fewer than `n` HCP.
+    /// Both runs of the wide floor at 19 vs BBA lost there at 15-16 HCP
+    /// (2,993 boards, −0.51 plain / +0.37 PD IMPs per board on the second)
+    /// and gained at 17-18 (`docs/ml-opt-out.md` §5), so the knob is a
+    /// band, not a floor.
+    pub passout_overcaller_double_below: Option<u8>,
     /// Suit length for rebidding at the three level a suit we first bid at
     /// the two level, facing a silent partner
     ///
@@ -1039,6 +1050,7 @@ impl Default for InstinctProfile {
             second_double_floor: Some(18),
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
+            passout_overcaller_double_below: None,
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
             new_suit_veto: false,
@@ -1103,6 +1115,7 @@ impl InstinctProfile {
             second_double_floor: None,
             two_level_double_floor: None,
             wide_two_level_double_floor: None,
+            passout_overcaller_double_below: None,
             silent_rebid_length: None,
             reraise_fit: None,
             new_suit_veto: true,
@@ -2087,7 +2100,9 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 /// non-pass call was a two-level suit bid, partner again silent.  The
 /// [`wide_two_level_double_floor`][InstinctProfile::wide_two_level_double_floor]
 /// binds there when that call was `1NT`, or when we opened one of a suit and
-/// sit in the direct seat.
+/// sit in the direct seat; a `1NT` overcaller in the pass-out seat below
+/// [`passout_overcaller_double_below`][InstinctProfile::passout_overcaller_double_below]
+/// is spared.
 fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
     pred(|hand: Hand, context: &Context<'_>| {
         let profile = pinned(context);
@@ -2099,6 +2114,15 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
             Some(3) if first.is_some() => profile.second_double_floor,
             Some(2) if matches!(first, Some(Call::Bid(bid)) if two_level_suit(bid)) => {
                 profile.two_level_double_floor
+            }
+            Some(2)
+                if first == Some(one_notrump)
+                    && notrump_overcaller_in_passout_seat(auction)
+                    && profile
+                        .passout_overcaller_double_below
+                        .is_some_and(|below| raw_hcp(hand) < below) =>
+            {
+                None
             }
             Some(2) if first == Some(one_notrump) || suit_opener_in_direct_seat(auction) => {
                 profile.wide_two_level_double_floor
@@ -2119,6 +2143,15 @@ fn suit_opener_in_direct_seat(auction: &[Call]) -> bool {
                 && bid.level.get() == 1
                 && bid.strain.suit().is_some()
         })
+}
+
+/// The player to act did not open and sits in the pass-out seat
+///
+/// With a `1NT` first call that makes them the `1NT` overcaller of
+/// `(1♠) 1NT (2♠) - -`.
+fn notrump_overcaller_in_passout_seat(auction: &[Call]) -> bool {
+    auction.last() == Some(&Call::Pass)
+        && opening_bid(auction).is_some_and(|(index, _)| !(auction.len() - index).is_multiple_of(4))
 }
 
 /// The calls one seat has made, oldest first: `offset` 0 is the player to
