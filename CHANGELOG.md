@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Record three owner rulings on the floor rails (2026-12-08, docs only).**
+  The 2026-10-19 exception to "parametric or nothing" is a class (exact-auction
+  delegation to a ladder runout that is authored and measured) and covers
+  `decision.instinct.one_nt_runout_rails`. There is one business-redouble
+  threshold, `runout_xx_min`, and it stays 7: the rail carries none of its
+  own, pueue 21 `one-nt-runout-xx9` is a cost record, and the 7 is reopened
+  only if `xx9 − base` plain reaches pueue 17's point estimate in three of
+  four cells (`docs/floor-rail-campaign.md`).
+  `decision.instinct.passout_overcaller_double_below` is closed at `None`
+  with no not-vulnerable-only scope (`docs/ml-opt-out.md`). User impact:
+  none; defaults unchanged.
 - **Add `decision.instinct.game_level_fit` (2026-12-08, default `None`, A/B
   owed).** `Option<u8>` on `InstinctProfile`; `None` is byte-identical.
   Under `Some(n)`, when their live undoubled bid is a suit bid at the four

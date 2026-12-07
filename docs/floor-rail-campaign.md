@@ -274,15 +274,19 @@ are measured as separate arms of `scripts/ab-xx-runout-rails.sh`.
 | rail | knob | shipped | plain | PD | fired | seed |
 | --- | --- | --- | --- | --- | ---: | --- |
 | *(owed)* XX runouts, forced delegation (exact auction) | `xx_runout_rails` | **off**, A/B owed | — | — | — | — |
-| our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss 4/4; jdh8's call) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
+| our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss 4/4; flip asked after pueue 21) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
 
-`InstinctProfile::one_nt_runout_rails` (2026-12-07) is the same delegation on
-our side of the table: `1NT (X) ?`, opener's next turn, and the universal
-layer's balancing and SOS nodes go to the ladder's runout
-(`one_nt_runout`), which the net floor otherwise leaves inert outside the
-transfer rail. It reuses the 2026-10-19 owner exception by analogy (a runout
-structure the ladder already authors and measured); **flagged for jdh8**, who
-has not ruled on this instance.
+**Owner ruling (2026-12-08, jdh8): the 2026-10-19 owner exception to the
+"parametric or nothing" rule is a class, not a single instance.** The class is
+exact-auction forced delegation to a ladder runout that the ladder already
+authors and that has been measured; nothing else qualifies, and a veto mask or
+an unmeasured structure does not. `InstinctProfile::one_nt_runout_rails`
+(2026-12-07) is covered by it. It is the same delegation as `xx_runout_rails`
+on our side of the table: `1NT (X) ?`, opener's next turn, and the universal
+layer's balancing and SOS nodes go to the ladder's runout (`one_nt_runout`),
+which the net floor otherwise leaves inert outside the transfer rail. The
+balancing and SOS nodes are the widest part, and pueue 17's `noxx − base` diff
+shows them a wash, not a leak.
 
 Pueue 17 (`scripts/ab-one-nt-runout-rails.sh`, snapshot 9a8926c4,
 SEED_BASE=1796645823091385362, `american()` vs BBA, `--filter-1nt --wide-1nt`,
@@ -300,6 +304,24 @@ win/win/non-inferior/non-inferior while stripping the net's 9+ HCP `XX`).
 Neither pre-registered branch held (against BBA, PD loss is recorded, not a
 veto), so it stays off; left to jdh8 to enable, leave off, or queue
 `--ns-one-nt-runout-rails --ns-runout-xx-min 9` (or `10`).
+
+**Owner ruling (2026-12-08, jdh8): there is one business-redouble threshold,
+`runout_xx_min`, and it stays 7; the rail carries no threshold of its own.**
+The rail exists only while the net is the floor, so a rail-owned 9 would
+vanish at the ML flip and leave the ladder's 7 live; the ladder arm is the
+campaign target; and against BBA a PD loss is recorded, never a veto, with
+plain DD as the verdict. Consequently, pueue 17 (`rails − base`, plain win
+4/4, PD loss 4/4) stands as the rail's evidence, and pueue 21
+`one-nt-runout-xx9` (`scripts/ab-one-nt-runout-xx9.sh`) is now a record of
+what a threshold of 9 would cost, not a candidate default. Pre-registered
+reopen trigger (2026-12-08, before pueue 21 was read): 7 is reopened only if
+`xx9 − base` plain is at or above pueue 17's point estimate (+0.0041 / +0.0052
+/ +0.0031 / +0.0039, none / ns / ew / both) in at least three of the four
+cells, which would mean the 7-8 HCP redoubles earned nothing; because the
+comparison is across seeds, anything short of the trigger leaves 7 standing,
+and a reopen owes a same-seed 7 versus 9 run before anything moves. The
+default flip of the rail itself is still jdh8's and is asked after pueue 21 is
+read.
 
 ## Per-rail runbook
 

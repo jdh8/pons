@@ -887,7 +887,14 @@ By HCP (boards/plain/PD IMPs): 15 HCP none 498/+298/−44, ew 453/+327/+53, ns
 ns 325/+180/−306, both 321/+120/−418. Doubling at 15-16 is right not
 vulnerable and a plain wash with a PD loss vulnerable; a not-vulnerable-only
 exemption, worth about +0.0008 IMPs/board in two cells (under delta), is not
-built. The knob stays `None`; flipping or scoping it is jdh8's decision.
+built. The knob stays `None`.
+
+**Owner ruling (2026-12-08, jdh8):
+`decision.instinct.passout_overcaller_double_below` is closed at `None`, and
+no not-vulnerable-only scope is built.** The best case for a
+vulnerability-scoped build is about +0.0008 IMPs/board in two cells, under
+half of delta = 0.002, and it would cost a scope dimension on the knob plus
+another 819,200-board run. The knob stays as an opt-in.
 
 ### Worklist item 3 traced: bids over their game (2026-12-08)
 

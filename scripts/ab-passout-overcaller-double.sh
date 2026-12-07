@@ -48,7 +48,8 @@
 #           ns   475  -55 -733   both 469 -178 -812
 #   16 HCP  none 345 +365 +126   ew 315 +290  +87
 #           ns   325 +180 -306   both 321 +120 -418
-# The default stays None.
+# The default stays None.  CLOSED by jdh8 2026-12-08: no not-vulnerable-only
+# scope is built (best case about +0.0008 in two cells, under half of delta).
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
