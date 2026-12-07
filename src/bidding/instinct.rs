@@ -698,6 +698,21 @@ pub struct InstinctProfile {
     /// [`two_level_double_floor`][Self::two_level_double_floor].  `Some(38)`
     /// never doubles there.
     pub wide_two_level_double_floor: Option<u8>,
+    /// HCP floor for any takeout double of their three-level bid
+    ///
+    /// **Default `None`** (no floor; A/B owed,
+    /// `scripts/ab-three-level-double-floor.sh`).  `Some(n)` demands `n` HCP
+    /// of either generic takeout double when their live bid is at the three
+    /// level, whoever has acted.
+    /// [`second_double_floor`][Self::second_double_floor] covers only the
+    /// hand that has acted facing a silent partner and still binds there, so
+    /// the higher of the two applies.  The rest of the ladder's three-level
+    /// doubles (`docs/ml-opt-out.md` §5, anchor `a8db8257`): 2,601 boards of
+    /// 409,600 where the net passes, +6,868 plain / +17,617 PD IMPs for the
+    /// net, losing in every class and every HCP band; with both partners
+    /// already bidding it is 1,219 boards and +3,603 / +8,913.  `Some(38)`
+    /// never doubles there.
+    pub three_level_double_floor: Option<u8>,
     /// HCP below which a `1NT` overcaller in the pass-out seat is spared the
     /// [`wide_two_level_double_floor`][Self::wide_two_level_double_floor]
     ///
@@ -1083,6 +1098,7 @@ impl Default for InstinctProfile {
             second_double_floor: Some(18),
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
+            three_level_double_floor: None,
             passout_overcaller_double_below: None,
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
@@ -1150,6 +1166,7 @@ impl InstinctProfile {
             second_double_floor: None,
             two_level_double_floor: None,
             wide_two_level_double_floor: None,
+            three_level_double_floor: None,
             passout_overcaller_double_below: None,
             silent_rebid_length: None,
             reraise_fit: None,
@@ -2140,6 +2157,10 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 /// sit in the direct seat; a `1NT` overcaller in the pass-out seat below
 /// [`passout_overcaller_double_below`][InstinctProfile::passout_overcaller_double_below]
 /// is spared.
+///
+/// The [`three_level_double_floor`][InstinctProfile::three_level_double_floor]
+/// binds on top of all of them whenever their live bid is at the three
+/// level, whoever has acted.
 fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
     pred(|hand: Hand, context: &Context<'_>| {
         let profile = pinned(context);
@@ -2166,9 +2187,13 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
             }
             _ => None,
         };
+        let three_level = context.last_bid().is_some_and(|bid| bid.level.get() == 3);
         floor.is_none_or(|floor| {
             raw_hcp(hand) >= floor || seat_calls(auction, 2).any(|call| call != Call::Pass)
-        })
+        }) && (!three_level
+            || profile
+                .three_level_double_floor
+                .is_none_or(|floor| raw_hcp(hand) >= floor))
     })
 }
 

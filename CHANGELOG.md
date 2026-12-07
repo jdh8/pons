@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.three_level_double_floor` (2026-12-08, default
+  `None`, A/B owed).** New `Option<u8>` knob on `InstinctProfile`; `Some(n)`
+  demands `n` raw HCP of either generic takeout double in the ladder whenever
+  their live bid is at the three level, whoever has acted (stacking with
+  `second_double_floor`, `Some(38)` never makes it; book, penalty-latch, and
+  two-level doubles untouched). Targets the three-level slice of "net passes,
+  ladder doubles" at anchor `a8db8257` (2,601 boards of 409,600, +6,868 plain
+  / +17,617 PD for the net, +2.64 plain a board; 1,219 with both partners
+  having bid), traced in `docs/ml-opt-out.md` §5. CLI flag
+  `bba-gen --ns-three-level-double-floor HCP`; no web toggle. Test:
+  `three_level_double_floor_gates_every_three_level_takeout_double`. A/B
+  runner `scripts/ab-three-level-double-floor.sh` queued vs BBA on
+  `--our-floor american-instinct` (arms `base` / `d15` / `d18` / `never`,
+  819,200 boards per arm per cell). User impact: none; defaults unchanged.
 - **Add `decision.instinct.doubled_artificial_runout` (2026-12-08, default off,
   A/B owed).** When RHO doubles partner's non-natural bid (suit showing <3 in
   that suit, or 2NT+ beside a shown five-card suit), the ladder bids the

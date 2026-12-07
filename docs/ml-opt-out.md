@@ -1072,6 +1072,77 @@ untouched natural bids. Pre-registered in runner header: `run` winning plain
 non-inferior without 4/4 stays off as a recorded wash; a plain loss in any
 cell stays off and worst boards are traced. Verdict owed.
 
+### The ladder's three-level doubles: traced and authored (2026-12-08)
+
+**Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor
+`a8db8257` (409,600 boards, vulnerabilities none and both) with an ad hoc
+script, net minus ladder. A trace, not a measurement: boards where both floors
+double or both pass are not in the diff. "Net passes, ladder doubles" is still
+the largest PD pair of the third worklist: 5,982 boards (+9,885 plain /
++28,257 PD), all suit-bid doubles. Worklist item 1 gated `second_double_floor`
+18, `two_level_double_floor` 15, `wide_two_level_double_floor` 19. By level
+of their doubled bid: one 828 (+766 / +2,207, +0.93 plain/bd), two 2,553
+(+2,251 / +8,433, +0.88), three 2,601 (+6,868 / +17,617, +2.64). Three level
+is 43% of boards, 69% of plain, 62% of PD worth; net wins 1,658, loses 784.
+
+**The slice.** Three-level only, by who on our side acted before the double
+(`we bid, partner silent` is gated at 18 HCP by `second_double_floor`):
+
+| Prior action on our side | Boards | Plain | PD | Plain/bd |
+|---|---:|---:|---:|---:|
+| We bid, partner bid | 1,219 | +3,603 | +8,913 | +2.96 |
+| Nobody acted | 616 | +1,774 | +3,715 | +2.88 |
+| Partner bid, we silent | 284 | +505 | +1,711 | +1.78 |
+| We bid, partner doubled | 229 | +612 | +1,652 | +2.67 |
+| We bid, partner silent | 157 | +108 | +977 | +0.69 |
+| We doubled, partner bid | 55 | +98 | +269 | +1.78 |
+| We doubled, partner silent | 41 | +168 | +380 | +4.10 |
+
+By doubler HCP, top two classes (loss does not fall with strength in trace):
+
+| HCP | Both bid (bds) | Plain/bd | Nobody acted (bds) | Plain/bd |
+|---|---:|---:|---:|---:|
+| 12-13 | 613 | +3.00 | 377 | +3.18 |
+| 14-15 | 328 | +2.98 | 155 | +2.35 |
+| 16-17 | 231 | +2.97 | 53 | +2.34 |
+| 18-19 | 45 | +2.07 | 28 | +3.43 |
+
+Other three-level cuts: direct seat 1,731 (+2.81/bd) vs pass-out 870 (+2.30).
+Vulnerable (both) costs over twice none per board: with partner having bid,
+716 at +3.85 vs 842 at +1.72. By length in their suit (partner having bid):
+singleton 268 (+1.89), doubleton 649 (+2.74), three cards 551 (+3.05).
+
+**Why the ladder doubles.** Generic takeout double is two rules: shortness in
+their suits with 12 HCP (weight 90) and any 17 points (weight 80), both live
+through their 3-level bid whoever acted. `second_double_floor` binds only when
+we acted and partner only passed. Once both bid, a minimum with a doubleton in
+their suit and no fit doubles; partner must answer at the three or four level.
+
+**Authored (default off).** `decision.instinct.three_level_double_floor`
+(`Option<u8>` on `InstinctProfile`), default `None` (byte-identical), CLI
+`bba-gen --ns-three-level-double-floor HCP`, no web toggle. `Some(n)` demands
+`n` raw HCP of either generic takeout double over their live three-level bid,
+whoever has acted; it stacks with `second_double_floor` (higher applies where
+it binds). `Some(38)` never makes the generic three-level double. Book doubles
+(negative, responsive, authored takeout), penalty-latch doubles, and two-level
+doubles are untouched. At `Some(15)`: `1♦ - 1♥ (3♠)` with `6.K8.AQ92.KJ7432`
+(13 HCP) doubles off, passes on, while `6.A8.AQ92.KQ7432` (15 HCP) doubles;
+first action over `(3♠)` with `6.KJ83.AQ92.K743` (13 HCP) doubles off, passes
+on; `1♦ (1♠) - (3♠)` (15 HCP) passes either way (`second_double_floor`, 18).
+Test: `three_level_double_floor_gates_every_three_level_takeout_double`. Ship
+rule: ladder rule the net arm never runs, so §4 row 1 applies (A/B on ladder
+arm; `smoke-default` identity of `american()` as guard).
+
+**The A/B.** `scripts/ab-three-level-double-floor.sh`, queued 2026-12-08 as
+`three-level-double-floor`: ladder (`--our-floor american-instinct`) vs BBA,
+819,200 boards/arm/cell, four vul cells, one fresh seed, arms `base`, `d15`,
+`d18`, `never` (38), results in `ab-results/three-level-double-floor`. No
+prediction: trace sees only net-pass boards; floor also removes doubles the
+net makes. Pre-registered in runner header: highest arm winning plain 4/4 not
+beaten on plain by a lower arm beyond delta (0.002) is proposed as default; a
+PD loss vs BBA is recorded, not a veto; if none wins 4/4 it stays off and the
+classes are read separately (a winning class is the next knob). Verdict owed.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the

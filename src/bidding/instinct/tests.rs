@@ -4928,3 +4928,75 @@ fn doubled_artificial_runout_runs_to_the_shown_suit() {
     sits("2♥ 2NT X", "J84.K93.84.Q9532");
     sits("1NT X", "J84.K93.84.Q9532");
 }
+
+#[test]
+fn three_level_double_floor_gates_every_three_level_takeout_double() {
+    let floor = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.three_level_double_floor = floor;
+        agreements
+    };
+    let (off, fifteen) = (floor(None), floor(Some(15)));
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .three_level_double_floor,
+        None,
+    );
+    let minimum = "6.K8.AQ92.KJ7432"; // 13 HCP
+    let extras = "6.A8.AQ92.KQ7432"; // 15 HCP
+    // `1♦ - 1♥ (3♠)`: both partners have bid, so the second-double floor is
+    // silent and only this one binds.
+    let partnered = [
+        call(1, Strain::Diamonds),
+        Call::Pass,
+        call(1, Strain::Hearts),
+        call(3, Strain::Spades),
+    ];
+    assert_eq!(
+        american_floored_with(&off, &partnered, minimum).0,
+        Call::Double
+    );
+    assert_eq!(
+        american_floored_with(&fifteen, &partnered, minimum).0,
+        Call::Pass
+    );
+    assert_eq!(
+        american_floored_with(&fifteen, &partnered, extras).0,
+        Call::Double
+    );
+    // A first action over their three-level opening is gated too.
+    let first = [call(3, Strain::Spades)];
+    let shapely = "6.KJ83.AQ92.K743"; // 13 HCP, perfect shape
+    assert_eq!(american_floored_with(&off, &first, shapely).0, Call::Double);
+    assert_eq!(
+        american_floored_with(&fifteen, &first, shapely).0,
+        Call::Pass
+    );
+    // `1♦ (1♠) - (3♠)`: the second-double floor (default 18) still binds,
+    // so 15 HCP pass under both.
+    let second = [
+        call(1, Strain::Diamonds),
+        call(1, Strain::Spades),
+        Call::Pass,
+        call(3, Strain::Spades),
+    ];
+    for agreements in [&off, &fifteen] {
+        assert_eq!(
+            american_floored_with(agreements, &second, extras).0,
+            Call::Pass
+        );
+    }
+    // Their two-level bid is not this floor's.
+    let low = [
+        call(1, Strain::Diamonds),
+        Call::Pass,
+        call(1, Strain::Hearts),
+        call(2, Strain::Spades),
+    ];
+    assert_eq!(
+        american_floored_with(&fifteen, &low, minimum).0,
+        american_floored_with(&off, &low, minimum).0,
+    );
+}
