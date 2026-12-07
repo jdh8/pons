@@ -696,6 +696,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **We double their Stayman for a club lead by default (2026-12-07).**
+  `defense.stayman_defense_enabled` is on: after `(1NT) - (2♣)`, `X` shows
+  five or more good clubs and asks for the lead, the advancer raises to `3♣`
+  only on a weak fit, and the doubler passes their notrump and doubles their
+  `3♣` cue; every other hand still goes to the floor. jdh8's rule was "on if
+  plain and PD are both non-inferior". Measured vs BBA (pueue 14
+  `stayman-defense-ni`, `3bbacc71`, `SEED_BASE=1796630005077509708`, 409,600
+  boards/arm/cell, `--isolate-defense --filter-1nt`, delta 0.002), none / ns /
+  ew / both: plain DD +0.0000 ±0.0006 / +0.0001 ±0.0007 / +0.0004 ±0.0008 /
+  +0.0003 ±0.0008 IMPs/board, PD +0.0002 ±0.0007 / +0.0001 ±0.0007 /
+  +0.0005 ±0.0008 / +0.0004 ±0.0009, non-inferior in all eight; single-dummy
+  lead plain +0.0012 ±0.0007 / +0.0015 ±0.0008 / +0.0019 ±0.0009 /
+  +0.0020 ±0.0010 and SD-PD +0.0014 / +0.0018 / +0.0022 / +0.0024, a win in
+  all eight. The value is the lead, which double-dummy cannot see. This is a
+  deliberate `smoke-default` move, not an identity. `bba-gen`'s
+  `--ns-defense-to-their-stayman` is replaced by the off-switch
+  `--no-ns-defense-to-their-stayman`, `ab-dump-sd`'s `--on-ns-stayman-defense`
+  by `--off-no-ns-stayman-defense`, and the web toggle `stayman_defense`
+  defaults to on. `Agreements::bws()` no longer differs from the default in
+  this field (thirteen flips, was fourteen). `Agreements::basic()` turns it
+  off, so `basic` is byte-identical (measured on `advanced` only). BBA's convention card has no row
+  for the double, so `cards/*.bbsa` are unchanged.
 - **Direction: learned bidders are frozen (2026-12-02).** No behaviour change:
   `american()` still ships the net floor and every default is byte-identical.
   No net will be retrained or added; work shifts to the authored book and the

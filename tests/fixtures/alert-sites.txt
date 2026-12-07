@@ -54,6 +54,7 @@ shortness 24
 slam-try 80
 smolen 112
 splinter 424
+staydef:x-clubs 12
 stayman 80
 strong-2c 4
 strong-2c:waiting 4

@@ -3351,9 +3351,13 @@ pub struct DefenseKnobs {
     /// Defend their Stayman convention
     ///
     /// Our defense to the opponents' `2♣` Stayman — after `(1NT) - (2♣)`, before
-    /// our call.  **Off by default** (opt-in A/B).  Authors only `X` =
-    /// lead-directing clubs (5+ with values); every other hand falls through to
-    /// the floor, which keeps its natural overcalls.
+    /// our call.  Authors only `X` = lead-directing clubs (5+ with values);
+    /// every other hand falls through to the floor, which keeps its natural
+    /// overcalls.  **On by default** since 2026-12-07: against BBA it is
+    /// non-inferior on plain DD and on perfect defense in all four
+    /// vulnerability cells, and the lead it asks for wins single-dummy
+    /// (`scripts/ab-stayman-defense.sh`).  Off-switch `bba-gen
+    /// --no-ns-defense-to-their-stayman`.
     pub stayman_defense_enabled: bool,
     /// Defend their major-suit transfers
     ///
@@ -3562,7 +3566,7 @@ impl Default for DefenseKnobs {
             meckwell_x_four_four: true,
             meckwell_x_floor: 0,
             advance_2nt_continuation_enabled: true,
-            stayman_defense_enabled: false,
+            stayman_defense_enabled: true,
             transfer_defense_enabled: false,
             minor_transfer_defense_enabled: false,
             diamond_transfer_defense_enabled: false,
@@ -6280,6 +6284,10 @@ impl Agreements {
         a.defense.leaping_michaels_enabled = false;
         a.defense.responsive_takeout_enabled = false;
         a.defense.responsive_overcall_enabled = false;
+        // The lead-directing double of their Stayman shipped default-on
+        // 2026-12-07 on a measurement of `advanced` only; `basic` keeps the
+        // floor there, byte-identical, until it is measured or jdh8 says.
+        a.defense.stayman_defense_enabled = false;
         a.defense.rich_advance_double_enabled = false;
         a.defense.longest_first_advance_enabled = false;
         a.defense.advance_minor_jump_enabled = false;
@@ -6337,9 +6345,9 @@ impl Agreements {
         // `2NT` minors at any strength.
         a.decision.reading.notrump_defense = super::american::NotrumpDefense::Woolsey;
         a.defense.woolsey_wide_unusual_2nt = true;
-        // VI.A: a double of their Stayman or transfer shows the suit doubled,
-        // a bid of the suit a transfer shows is takeout.
-        a.defense.stayman_defense_enabled = true;
+        // VI.A: a double of their Stayman or transfer shows the suit doubled
+        // (the Stayman half is the crate default), a bid of the suit a
+        // transfer shows is takeout.
         a.defense.transfer_defense_enabled = true;
         // VI.F: lebensohl advances of a takeout double of their weak two.
         a.defense.advance_sohl_style = LebensohlStyle::Plain;

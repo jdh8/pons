@@ -257,6 +257,12 @@ const fn not_defined() -> usize {
 // schema name.  EPBot's list has no row for the advances of a doubled `1NT`
 // overcall; the escapes are otherwise natural five-plus suits and the `XX`
 // is the ordinary values redouble.
+//
+// `staydef:x-clubs` (the lead-directing double of their Stayman,
+// `(1NT) - (2♣) X`, `defense.stayman_defense_enabled`, default on since
+// 2026-12-07): no schema name.  EPBot's list has no row for a double of an
+// artificial response to `1NT`; the call shows the suit doubled, which is
+// what an undisclosed double of an artificial bid means anyway.
 const PONS_SCHEMA: &[&str] = &["South African Texas", "Queen ask by available bid"];
 
 /// The value of a [`PONS_SCHEMA`] row under the live knob state

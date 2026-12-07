@@ -1738,7 +1738,7 @@ static SETTINGS: &[Setting] = &[
         get: get_notrump_defense_choice,
     },
     gated("direct_dont_four_four", DEFENSE, "", true, set_direct_dont_four_four, direct_dont_four_four, "notrump_defense=direct_dont"),
-    toggle("stayman_defense", DEFENSE, "", false, set_stayman_defense, stayman_defense),
+    toggle("stayman_defense", DEFENSE, "", true, set_stayman_defense, stayman_defense),
     toggle("transfer_defense", DEFENSE, "", false, set_transfer_defense, transfer_defense),
     toggle("minor_transfer_defense", DEFENSE, "", false, set_minor_transfer_defense, minor_transfer_defense),
     // Rebids & responses

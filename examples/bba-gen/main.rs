@@ -1567,10 +1567,11 @@ struct Args {
     #[arg(long, default_value_t = 10)]
     ns_landy_texas_floor: u8,
 
-    /// Author our defense to the opponents' 2♣ Stayman (`(1NT) - (2♣)`): X =
-    /// lead-directing clubs, natural overcalls, strong 3♣ (default off; opt-in A/B).
+    /// Drop our defense to the opponents' 2♣ Stayman (`(1NT) - (2♣)`: X =
+    /// lead-directing clubs, the advancer's and the doubler's answers; on by
+    /// default, see `defense.stayman_defense_enabled`) and leave it to the floor.
     #[arg(long, default_value_t = false)]
-    ns_defense_to_their_stayman: bool,
+    no_ns_defense_to_their_stayman: bool,
 
     /// Author our continuations after the opponents contest our Jacoby transfer
     /// (`1NT - 2♦/2♥ (X)` / `1NT - 2♦/2♥ (overcall)`); default off (opt-in A/B — DD-negative).
@@ -3912,7 +3913,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.defense.xx_dont_runout = !args.no_ns_xx_dont_runout;
     agreements.defense.xx_dont_major_first = args.ns_xx_dont_major_first.into();
     agreements.defense.nt_overcall_doubled_runout = !args.no_ns_nt_doubled_runout;
-    agreements.defense.stayman_defense_enabled = args.ns_defense_to_their_stayman;
+    agreements.defense.stayman_defense_enabled = !args.no_ns_defense_to_their_stayman;
     agreements.defense.rich_advance_double_enabled = !args.no_ns_rich_advance;
     agreements.defense.advance_rubens_enabled = args.ns_advance_rubens;
     agreements.defense.advance_minor_jump_enabled = !args.no_ns_advance_minor_jump;

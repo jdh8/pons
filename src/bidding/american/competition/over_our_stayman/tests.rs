@@ -128,7 +128,9 @@ fn defense_to_their_stayman_leaves_other_hands_to_the_floor() {
     let hand = "KQJ976.K32.A2.32";
     let (c, floored) = best_call_with(&arm, &auction, hand);
     assert!(floored, "a non-X hand must fall through to the floor");
-    assert_eq!(c, best_call_with(&Agreements::default(), &auction, hand).0);
+    let mut off = Agreements::default();
+    off.defense.stayman_defense_enabled = false;
+    assert_eq!(c, best_call_with(&off, &auction, hand).0);
 }
 
 #[test]

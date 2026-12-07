@@ -407,11 +407,11 @@ struct Args {
     /// Same for the OFF arm
     #[arg(long, default_value_t = false)]
     off_ns_weak_two_nt_advances: bool,
-    /// Read the ON arm's auctions with the defense to their Stayman
-    /// (`defense.stayman_defense_enabled`), so `(1NT) - (2♣) X` reads as
-    /// lead-directing clubs to the blind leader
+    /// Read the OFF arm's auctions without the defense to their Stayman
+    /// (`defense.stayman_defense_enabled`, on by default), so the blind
+    /// leader does not read `(1NT) - (2♣) X` as lead-directing clubs
     #[arg(long, default_value_t = false)]
-    on_ns_stayman_defense: bool,
+    off_no_ns_stayman_defense: bool,
     /// Split the delta by `holding` — opener's holding in their suit over
     /// `1NT (3x) X -` (`common::holding_key`); ON must be the leave-in arm.
     /// `stayman` splits by our direct call over `(1NT) - (2♣)` in each arm
@@ -529,7 +529,6 @@ fn main() {
     on_arm.defense.nt_overcall_major_band = args.on_ns_nt_overcall_major_band;
     on_arm.defense.weak_two_notrump_points = band(&args.on_ns_weak_two_nt_points);
     on_arm.defense.weak_two_notrump_advances_enabled = args.on_ns_weak_two_nt_advances;
-    on_arm.defense.stayman_defense_enabled = args.on_ns_stayman_defense;
     common::set_notrump_defense(
         &mut on_arm,
         args.on_ns_notrump_defense,
@@ -641,6 +640,7 @@ fn main() {
     );
     off_arm.defense.woolsey_muiderberg_sit = !args.off_no_ns_woolsey_muiderberg_sit;
     off_arm.defense.woolsey_tails = !args.off_no_ns_woolsey_tails;
+    off_arm.defense.stayman_defense_enabled = !args.off_no_ns_stayman_defense;
     off_arm.defense.woolsey_wide_unusual_2nt = args.off_ns_woolsey_wide_2nt;
     off_arm.decision.instinct.one_nt_runout = !args.off_no_ns_one_nt_runout;
     off_arm.competition.trap_pass = !args.off_no_ns_trap_pass;
