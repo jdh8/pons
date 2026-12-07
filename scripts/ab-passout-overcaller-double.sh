@@ -33,6 +33,23 @@
 # doubles are already in plain, so record it, no veto).  The default stays
 # None until jdh8 flips it; a flip owes `scripts/smoke-identity.sh`.
 #
+# MEASURED 2026-12-08 at dd99a99d (pueue 20, SEED_BASE=1796657277179657172,
+# 819200 bd/arm/vul): the exemption pays only when we are not vulnerable.
+# IMPs/board, 95% CI, plain / PD:
+#   b17   none  +0.0008 +-0.0003 / +0.0001 +-0.0003    843 fired
+#         ns    +0.0002 +-0.0003 / -0.0013 +-0.0004    800 fired
+#         ew    +0.0008 +-0.0003 / +0.0002 +-0.0004    768 fired
+#         both  -0.0001 +-0.0004 / -0.0015 +-0.0005    790 fired
+# Plain win / non-inferior / win / non-inferior; PD non-inferior / loss /
+# non-inferior / loss.  All 3201 divergent boards are in scope (our double
+# where base passes, 1NT overcall, partner silent, pass-out seat, 15-16 HCP).
+# Boards / plain IMPs / PD IMPs:
+#   15 HCP  none 498 +298  -44   ew 453 +327  +53
+#           ns   475  -55 -733   both 469 -178 -812
+#   16 HCP  none 345 +365 +126   ew 315 +290  +87
+#           ns   325 +180 -306   both 321 +120 -418
+# The default stays None.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-passout-overcaller-double.sh RESULTS_DIR}

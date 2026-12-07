@@ -859,13 +859,35 @@ on these boards and cost about 1,100 PD. It is built as
 `decision.instinct.passout_overcaller_double_below` (default `None`;
 `bba-gen --ns-passout-overcaller-double-below 17`) and queued as
 `passout-overcaller-double` (`scripts/ab-passout-overcaller-double.sh`,
-`base` vs `b17`, fresh seed, verdict owed).
+`base` vs `b17`, fresh seed, read below).
 
 **Flipped (2026-12-07, jdh8): the default is `Some(19)`.** `bba-gen
 --ns-wide-two-level-double-floor 0` is the off arm. The seeded
 `smoke-default` identity of `american()` against the pre-flip commit
 `8e7c5fde` is IDENTICAL (pueue 19 `wide-double-floor-flip-identity`, 400,000
 boards, seed 1).
+
+**Measured (2026-12-08): the pass-out overcaller exemption pays only when we
+are not vulnerable; default stays `None`.** Pueue 20
+`passout-overcaller-double` (`scripts/ab-passout-overcaller-double.sh`,
+snapshot dd99a99d, SEED_BASE=1796657277179657172,
+`ab-results/passout-overcaller-double`), ladder (`--our-floor
+american-instinct`) vs BBA, 819,200 boards/arm/cell, delta 0.002. Arm `b17`
+(`--ns-passout-overcaller-double-below 17`) minus `base`, IMPs/board (95% CI,
+plain/PD, fired; ns = we are vulnerable): none +0.0008±0.0003/+0.0001±0.0003
+(843), ns +0.0002±0.0003/−0.0013±0.0004 (800), ew
++0.0008±0.0003/+0.0002±0.0004 (768), both −0.0001±0.0004/−0.0015±0.0005 (790);
+plain win/non-inferior/win/non-inferior, PD
+non-inferior/loss/non-inferior/loss. Pooled: +1,347 plain/−2,047 PD IMPs over
+3,201 boards (+0.0004/−0.0006 per board observed vs about +0.0005/−0.0003
+predicted). Scope clean: all 3,201 divergent boards part at our double where
+`base` passes after `(1x) 1NT (2x) - -`, partner silent, doubler 15 or 16 HCP.
+By HCP (boards/plain/PD IMPs): 15 HCP none 498/+298/−44, ew 453/+327/+53, ns
+475/−55/−733, both 469/−178/−812; 16 HCP none 345/+365/+126, ew 315/+290/+87,
+ns 325/+180/−306, both 321/+120/−418. Doubling at 15-16 is right not
+vulnerable and a plain wash with a PD loss vulnerable; a not-vulnerable-only
+exemption, worth about +0.0008 IMPs/board in two cells (under delta), is not
+built. The knob stays `None`; flipping or scoping it is jdh8's decision.
 
 ### Candidates from the anchor buckets
 

@@ -701,8 +701,9 @@ pub struct InstinctProfile {
     /// HCP below which a `1NT` overcaller in the pass-out seat is spared the
     /// [`wide_two_level_double_floor`][Self::wide_two_level_double_floor]
     ///
-    /// **Default `None`** (nobody is spared; A/B of `Some(17)` owed,
-    /// `scripts/ab-passout-overcaller-double.sh`).  `Some(n)` lets the
+    /// **Default `None`** (nobody is spared; `Some(17)` measured 2026-12-08,
+    /// `scripts/ab-passout-overcaller-double.sh`: a plain win only when we
+    /// are not vulnerable, a PD loss when we are).  `Some(n)` lets the
     /// overcaller of `(1♠) 1NT (2♠) - -` double again on fewer than `n` HCP.
     /// Both runs of the wide floor at 19 vs BBA lost there at 15-16 HCP
     /// (2,993 boards, −0.51 plain / +0.37 PD IMPs per board on the second)

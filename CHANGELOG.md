@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.passout_overcaller_double_below` at 17
+  (2026-12-08, pays only not vulnerable, stays `None`).** Pueue 20
+  (`scripts/ab-passout-overcaller-double.sh`, snapshot `dd99a99d`,
+  `SEED_BASE=1796657277179657172`, ladder vs BBA, 819,200 boards/arm/cell),
+  `b17` minus `base`, plain / PD IMPs/board, none / ns / ew / both:
+  +0.0008 ±0.0003 / +0.0001 ±0.0003, +0.0002 ±0.0003 / −0.0013 ±0.0004,
+  +0.0008 ±0.0003 / +0.0002 ±0.0004, −0.0001 ±0.0004 / −0.0015 ±0.0005:
+  plain win at none and ew and non-inferior when we are vulnerable, PD loss
+  when we are vulnerable. All 3,201 divergent boards are in scope. Breakdown
+  in `docs/ml-opt-out.md` §5. User impact: none; defaults unchanged.
 - **Add `decision.instinct.passout_overcaller_double_below` (2026-12-07,
   default `None`, A/B owed).** `Option<u8>` on `InstinctProfile`; `None` is
   byte-identical. `Some(n)` spares a `1NT` overcaller in the pass-out seat
