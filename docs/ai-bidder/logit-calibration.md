@@ -1189,11 +1189,11 @@ the money. Neither is `M = 8`.
   selections, which these seven runs contain but do not print. **Flagged**; a
   `--dump-decisions` flag is the cheap way to look.
 
-## 4e. Strict, full-policy and relaxed replay — S1 read, S2 and S3 **owed**
+## 4e. Strict, full-policy and relaxed replay — S1 and S2 read, S3 **owed**
 
 Pre-registered 2026-10-16 for
 [research-method-review.md](../research-method-review.md) §7. Built 2026-12-06;
-S1 read 2026-12-07 (the last subsection), S2 and S3 queued.
+S1 and S2 read 2026-12-07 (the last subsections), S3 queued.
 
 **The question.** The shipped sampler (`sample_layouts_replay`, knob
 `rule_accept`, default on) keeps a world when every non-actor's authored call
@@ -1475,10 +1475,100 @@ inside δ = 0.002.
   amendment is post hoc for S1 and ahead of the data for S2 and S3.
 - **Rule 5:** `range` fails as recorded (KS 0.25 / 0.16; PD negative at none).
 
-**Owed.** S2 and S3, queued with the same `SEED_BASE`; they decide rules 3
-and 4 and give rule 2 two more seams. At the measured rate S2 (~5,300 decisions, ~1.35M
-solves) and S3 (~5,400 decisions, ~1.4M solves) are about 5 h of solving each;
-`full`'s draw time there is the unknown. Nothing ships from this.
+**S2 reading (2026-12-07).** pueue 12, `scripts/replay-arms.sh s2`, snapshot
+`070ba067`, `SEED_BASE=1796546730` (shared with S1), 1,700,000 deals, M = 64;
+output `ab-results/replay-arms/s2.txt`. Seam: responder after `1NT (X)`.
+5,391 seam decisions (0.32% of deals; the census predicted about 5,300). Both
+asserts held. The relaxed sampler abstains at no call (every non-actor call
+is authored), as the census said.
+
+| arm | filled | draws / world | µs / world | KS partner HCP (p) | KS book tricks (p) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `range` | 99.9% | 148.5 | 79.8 | 0.0886 (0.0000) | 0.0572 (0.0000) |
+| `relaxed` | 100.0% | 472.5 | 262.4 | 0.0204 (0.0222) | 0.0251 (0.0022) |
+| `strict` | 100.0% | 507.1 | 280.3 | 0.0159 (0.1296) | 0.0104 (0.6004) |
+| `full` | 100.0% | 507.1 | 585.2 | 0.0197 (0.0304) | 0.0161 (0.1231) |
+
+0.00% of `full` worlds fall outside the readings: the readings are sound at
+this seam. Cost: 1,385,167 solves; draw 173.7 s, solve 17,005.4 s, price
+316.8 s; 12.3 ms per solve (12,277 µs). This seam is draw-starved relative to
+S1 (472.5 draws per world for `relaxed` against 8.8 at S1), yet every replay
+arm fills 100% (`range` fills 5,386 of 5,391, 99.9%).
+
+With no abstention, `strict` and `full` keep the same worlds at this seam:
+the same draws per world, every forecast row identical to the last printed
+digit, and `full − strict` exactly zero with the same call on 100.0% of
+decisions. This seam therefore cannot separate them. Their PIT rows still
+differ (KS 0.0159 vs 0.0197 on partner HCP, 0.0104 vs 0.0161 on book tricks)
+because the PIT is randomised per arm; that 0.004 to 0.006 difference in KS
+distance is the randomisation noise of the statistic at n = 5,391 and serves
+as a yardstick.
+
+Gate rule (both scorers, 0.25 IMP), true-deal gain per board over the book's
+call, plain DD / PD, ± 95%:
+
+| arm | fired (none / both) | vul none | vul both |
+| --- | ---: | ---: | ---: |
+| `range` | 1,398 / 1,727 | +0.00349 ± 0.00044 / +0.00419 ± 0.00051 | +0.00689 ± 0.00065 / +0.00816 ± 0.00075 |
+| `relaxed` | 1,455 / 1,736 | +0.00357 ± 0.00044 / +0.00433 ± 0.00051 | +0.00701 ± 0.00065 / +0.00839 ± 0.00075 |
+| `strict` | 1,470 / 1,752 | +0.00357 ± 0.00045 / +0.00438 ± 0.00051 | +0.00693 ± 0.00065 / +0.00838 ± 0.00075 |
+| `full` | 1,470 / 1,752 | +0.00357 ± 0.00045 / +0.00438 ± 0.00051 | +0.00693 ± 0.00065 / +0.00838 ± 0.00075 |
+
+Paired differences per board (2,742 decisions at none, 2,649 at both):
+
+| pair | same call | vul none | vul both |
+| --- | ---: | ---: | ---: |
+| `relaxed − full` | 97.6% | −0.00001 ± 0.00009 / −0.00005 ± 0.00009 | +0.00007 ± 0.00009 / +0.00001 ± 0.00011 |
+| `strict − relaxed` | 97.6% | +0.00001 ± 0.00009 / +0.00005 ± 0.00009 | −0.00007 ± 0.00009 / −0.00001 ± 0.00011 |
+| `full − strict` | 100.0% | +0.00000 ± 0.00000 / +0.00000 ± 0.00000 | +0.00000 ± 0.00000 / +0.00000 ± 0.00000 |
+
+The worst lower bound in the table is −0.00016 (`strict − relaxed`, both,
+plain), inside δ = 0.002.
+
+- **Rule 1, harness: pass.** `full` fills 100% and its PIT is uniform on both
+  quantities (p 0.030 on partner HCP and 0.123 on book tricks against 0.01).
+  The partner-HCP p is the closest of the experiment so far; `strict`, on the
+  same worlds under a different PIT randomisation, reads p 0.13, so the low
+  value is the statistic's noise, not the sampler.
+- **Rule 2, the doc claim: passes at S2.** It failed at S1. The score half
+  holds: every `relaxed − full` lower bound is above −δ (worst −0.00014,
+  none, PD). The calibration half also passes as registered: `relaxed`'s KS
+  distance is 1.04 times `full`'s on partner HCP and 1.56 times on book
+  tricks, against a limit of 2. The denominator is one noisy draw of the PIT:
+  against `strict`'s reading of the same worlds the ratios are 1.28 and 2.41,
+  and `relaxed`'s book-tricks PIT is itself non-uniform (p 0.002; deciles
+  8.6% to 10.6%). With no abstention, the only gap between `relaxed` and the
+  exact posterior here is the 3-nat margin, and it is small: 472.5 against
+  507.1 draws per world, so the margin admits about 7% more worlds. One seam
+  passing does not change the doc wording, since S1 failed; the claim is per
+  seam.
+- **Rule 3, the margin: passes at S2; the verdict waits for S3.** `strict`
+  fills 100%, `strict − relaxed` is within δ on both scorers (worst lower
+  bound −0.00016), and its PIT is nearer uniform on both quantities and here
+  not rejected (p 0.13 and 0.60), at 1.07 times `relaxed`'s draw cost per
+  world.
+- **Rule 4, the sampler: passes at S2 on both wordings; the verdict waits for
+  S3.** `full` fills 100%, is identical to `strict`, and is non-inferior to
+  `relaxed` (worst `full − relaxed` lower bound −0.00016). Total cost per
+  world is 585.2 µs + 12,277 µs = 12.86 ms against `relaxed`'s 262.4 µs +
+  12,277 µs = 12.54 ms: 1.03 times, limit 10. Under draw cost alone (as
+  originally registered), it is 2.2 times, also inside the limit.
+- **Rule 5:** `range` fails as recorded (KS 0.089 / 0.057), though it is far
+  closer here than at S1 and its gate gain is within noise of the replay
+  arms.
+
+**Observation, not a verdict.** At this seam the gate fires on over half the
+decisions (59.8% for `full`), far above S1, and almost all of it is one
+switch: Pass to `XX`, 3,175 times under `full` at +2.77 ± 0.19 plain /
++3.38 ± 0.21 PD IMPs per switched decision. The static control, always
+redoubling instead of passing, gains +1.46 ± 0.15 / +2.06 ± 0.17 over all
+5,176 passes. So double dummy says the book's Pass over `1NT (X)` is too
+frequent against self-play opponents. Double dummy cannot see how real
+opponents run from or sit a redouble, so this is a lead for the `1NT (X)`
+runout lane (`docs/one-notrump-competitive.md`), not a result.
+
+**Owed.** S3 (pueue 13, same `SEED_BASE`), then the closing verdicts on
+rules 3 and 4.
 
 ## 5. Doc drift corrected
 

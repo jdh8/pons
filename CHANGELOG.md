@@ -67,7 +67,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   28 times relaxed per world to draw but 1.03 times once the 13.6 ms solve
   per world is counted; the sampler rule was amended to total cost per world
   (jdh8, 2026-12-07, after S1 and before S2 and S3), so it passes at S1 and
-  stays open. S2 and S3 are owed.
+  stays open. **S2 read 2026-12-07** (`1NT (X)`, 1,700,000 deals, 5,391
+  decisions): no call abstains there, so margin 0 and the exact arm keep the
+  same worlds; the harness passes (p 0.030 / 0.123), the relaxed sampler
+  passes the doc-claim rule at this seam (worst per-board lower bound
+  −0.00014; KS 1.04 and 1.56 times the exact arm's, limit 2), margin 0
+  passes (worst lower bound −0.00016), and the exact arm costs 1.03 times
+  relaxed in total per world (2.2 times to draw). S3 is owed.
   `probe-replay-yield` gains `--trace SUBSTRING`, which explains a `full`
   fill of 0% by tallying what the full bidder calls instead at each
   non-actor call. Probe only; no bidding change.
