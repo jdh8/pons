@@ -794,7 +794,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lead plain +0.0012 ±0.0007 / +0.0015 ±0.0008 / +0.0019 ±0.0009 /
   +0.0020 ±0.0010 and SD-PD +0.0014 / +0.0018 / +0.0022 / +0.0024, a win in
   all eight. The value is the lead, which double-dummy cannot see. This is a
-  deliberate `smoke-default` move, not an identity. `bba-gen`'s
+  deliberate `smoke-default` move, not an identity: 176 of 400,000 self-play
+  auctions moved against `bc0a8d42` (pueue 18
+  `stayman-defense-flip-identity`, seed 1), every one through
+  `1NT - 2♣ (X)`. `bba-gen`'s
   `--ns-defense-to-their-stayman` is replaced by the off-switch
   `--no-ns-defense-to-their-stayman`, `ab-dump-sd`'s `--on-ns-stayman-defense`
   by `--off-no-ns-stayman-defense`, and the web toggle `stayman_defense`
