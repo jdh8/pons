@@ -823,6 +823,41 @@ vulnerability cells, fresh seed. Predicted plain IMPs/board (first run): none
 apart. Plain double dummy verdict, perfect defense guard, delta 0.002; default
 stays `None` until jdh8 decides; a flip owes `scripts/smoke-identity.sh`.
 
+**Confirmed (2026-12-07): `Some(19)` won 4/4 on plain and 4/4 on PD.** Pueue
+15 (snapshot `978459ae`, `SEED_BASE=1796639108830033854`,
+`ab-results/wide-two-level-double-floor-19`), `f19` vs `base`, IMPs/board,
+plain / PD:
+
+| Cell | Plain | PD | Fired | Predicted plain |
+| --- | --- | --- | --- | --- |
+| none | +0.0069 ±0.0010 | +0.0189 ±0.0013 | 6,051 | +0.0061 |
+| ns | +0.0139 ±0.0012 | +0.0262 ±0.0015 | 5,717 | +0.0135 |
+| ew | +0.0092 ±0.0012 | +0.0205 ±0.0014 | 5,897 | +0.0087 |
+| both | +0.0168 ±0.0014 | +0.0283 ±0.0016 | 5,688 | +0.0166 |
+
+All 23,353 divergent boards part at our pass where `base` doubles a two-level
+suit bid with partner silent; the first call is `1NT` or a one-of-a-suit
+opening in the direct seat, and the doubler holds at most 18 HCP (on 1,819 we
+had acted again in between, most often an earlier double). Pooled over the
+cells, plain / PD IMPs per board:
+
+| Class | Seat | Boards | Plain | PD |
+| --- | --- | --- | --- | --- |
+| 1-suit opening | direct | 10,555 | +2.23 | +2.77 |
+| `1NT` opening | direct | 3,034 | +1.74 | +5.08 |
+| `1NT` opening | pass-out | 2,367 | +1.81 | +4.93 |
+| `1NT` overcall | direct | 1,982 | +1.27 | +3.84 |
+| `1NT` overcall | pass-out | 5,415 | +0.51 | +2.40 |
+
+The opener gains at every HCP from 12 (+2.70) to 18 (+1.57). The pass-out
+`1NT` overcaller splits as round 1 said: 15-16 HCP lose on plain (2,993
+boards, −0.51 plain / +0.37 PD per board), 17-18 HCP gain (2,422 boards,
++1.77 / +4.91); by cell the class is −0.17 plain per board at none, +0.05 at
+ew, +0.85 at ns, +1.31 at both. Every other class gains in every cell. A
+pass-out overcaller exemption below 17 would be worth about +1,500 plain IMPs
+on these boards and cost about 1,100 PD; it is not built. The flip of the
+default to `Some(19)` is jdh8's decision and owes `scripts/smoke-identity.sh`.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the

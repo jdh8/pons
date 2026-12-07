@@ -69,6 +69,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   opened one of a suit in the direct seat (RHO has just acted). Default stays
   `None` (default bidding unchanged; no user impact) pending confirmation A/B
   `wide-two-level-double-floor-19` (`base` vs `f19`, fresh seed).
+  Confirmed 2026-12-07 (pueue 15, `978459ae`,
+  `SEED_BASE=1796639108830033854`, 819,200 boards/arm/cell): `f19` won 4/4
+  plain and 4/4 PD, plain / PD none +0.0069 ±0.0010 / +0.0189 ±0.0013,
+  ns +0.0139 ±0.0012 / +0.0262 ±0.0015,
+  ew +0.0092 ±0.0012 / +0.0205 ±0.0014,
+  both +0.0168 ±0.0014 / +0.0283 ±0.0016
+  (+38,368 / +76,952 IMPs, 23,353 boards, all in scope; predicted plain
+  +0.0061 / +0.0135 / +0.0087 / +0.0166). Only the pass-out `1NT` overcaller
+  at 15-16 HCP loses on plain (2,993 boards, −0.51 per board). The default
+  is still `None`; the flip is jdh8's.
 - **Replay-conditioning comparison harness (2026-12-06).** Probes only: no
   library change, no bidding change, and no user impact on bidding.
   `probe-seam-lookahead` gains `--arms range,relaxed,strict,full` for the

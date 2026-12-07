@@ -10,7 +10,7 @@
 #       scripts/ab-wide-two-level-double-floor.sh \
 #       ab-results/wide-two-level-double-floor-19
 #
-# ROUND 2 (queued 2026-12-07, verdict owed): the narrowed gate, run directly.
+# ROUND 2 (queued 2026-12-07, READ below): the narrowed gate, run directly.
 #
 #   base    … (no floor, the default)
 #   f19     … --ns-wide-two-level-double-floor 19
@@ -24,6 +24,27 @@
 # read the pass-out 1NT overcaller apart (15-16 HCP lost there, 17-18 gained).
 # Verdict as in round 1.  A default flip is jdh8's and owes
 # `scripts/smoke-identity.sh`.
+#
+# MEASURED 2026-12-07 at 978459ae (pueue 15, SEED_BASE=1796639108830033854,
+# 819200 bd/arm/vul): f19 WON 4/4 on plain and 4/4 on PD, on the prediction.
+# IMPs/board, 95% CI, plain / PD:
+#   f19   none  +0.0069 +-0.0010 / +0.0189 +-0.0013    6051 fired
+#         ns    +0.0139 +-0.0012 / +0.0262 +-0.0015    5717 fired
+#         ew    +0.0092 +-0.0012 / +0.0205 +-0.0014    5897 fired
+#         both  +0.0168 +-0.0014 / +0.0283 +-0.0016    5688 fired
+# All 23353 divergent boards part at our pass where base doubles a two-level
+# suit bid, partner silent, first call 1NT or a one-of-a-suit opening in the
+# direct seat, doubler at most 18 HCP (on 1819 we had also acted again in
+# between).  Pooled, boards / plain per board / PD per board:
+#   1-suit opening  direct   10555  +2.23  +2.77   (every HCP 12-18 gains,
+#                                                   +2.70 at 12 to +1.44 at 17)
+#   1NT opening     direct    3034  +1.74  +5.08   pass-out  2367  +1.81  +4.93
+#   1NT overcall    direct    1982  +1.27  +3.84   pass-out  5415  +0.51  +2.40
+# The pass-out 1NT overcaller splits as in round 1: 15-16 HCP 2993 boards
+# -0.51 plain / +0.37 PD per board (-1524 / +1118 IMPs), 17-18 HCP 2422
+# boards +1.77 / +4.91.  By cell that class is none -0.17, ew +0.05, ns
+# +0.85, both +1.31 plain per board; every other class gains in every cell.
+# Default stays None until jdh8 flips it.
 #
 # ROUND 1 (2026-12-07, the wide gate at 05a25d4f; check that commit out to
 # rerun it).  It also gated the one-level suit overcaller and the doubler.
