@@ -863,8 +863,9 @@ on these boards and cost about 1,100 PD. It is built as
 
 **Flipped (2026-12-07, jdh8): the default is `Some(19)`.** `bba-gen
 --ns-wide-two-level-double-floor 0` is the off arm. The seeded
-`smoke-default` identity of `american()` against the pre-flip commit is
-queued (`wide-double-floor-flip-identity`, verdict owed).
+`smoke-default` identity of `american()` against the pre-flip commit
+`8e7c5fde` is IDENTICAL (pueue 19 `wide-double-floor-flip-identity`, 400,000
+boards, seed 1).
 
 ### Candidates from the anchor buckets
 

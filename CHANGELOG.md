@@ -778,8 +778,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   IMPs/board none / ns / ew / both, PD +0.0189 / +0.0262 / +0.0205 /
   +0.0283, a win in all eight. `bba-gen --ns-wide-two-level-double-floor 0`
   restores the old behaviour. The `smoke-default` identity of `american()`
-  against the pre-flip commit is queued
-  (`wide-double-floor-flip-identity`, verdict owed).
+  against the pre-flip commit `8e7c5fde` is IDENTICAL (pueue 19
+  `wide-double-floor-flip-identity`, 400,000 boards, seed 1): the flip moves
+  only the ladder arm.
 - **We double their Stayman for a club lead by default (2026-12-07).**
   `defense.stayman_defense_enabled` is on: after `(1NT) - (2♣)`, `X` shows
   five or more good clubs and asks for the lead, the advancer raises to `3♣`
