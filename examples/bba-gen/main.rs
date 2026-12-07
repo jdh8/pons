@@ -746,6 +746,18 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_three_level_double_floor: Option<u8>,
 
+    /// Turn OFF the four-level raise of partner's minor on three-card
+    /// support and 13 points (`InstinctProfile::four_level_minor_raise`,
+    /// crate default on).  The `no4m` arm of `scripts/ab-ladder-overbids.sh`.
+    #[arg(long)]
+    ns_no_four_level_minor_raise: bool,
+
+    /// Turn OFF the natural notrump overcall over their notrump
+    /// (`InstinctProfile::notrump_overcall_over_notrump`, crate default on).
+    /// The `no2nt` arm of `scripts/ab-ladder-overbids.sh`.
+    #[arg(long)]
+    ns_no_notrump_overcall_over_notrump: bool,
+
     /// Known combined trumps for bidding our suit at the three level over
     /// their live suit bid (`InstinctProfile::three_level_fit`, crate default
     /// off; 9 is the Law).  An arm of `scripts/ab-three-level-fit.sh`.
@@ -3636,6 +3648,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     agreements.decision.instinct.game_level_fit = args.ns_game_level_fit;
     agreements.decision.instinct.three_level_fit = args.ns_three_level_fit;
+    if args.ns_no_four_level_minor_raise {
+        agreements.decision.instinct.four_level_minor_raise = false;
+    }
+    if args.ns_no_notrump_overcall_over_notrump {
+        agreements.decision.instinct.notrump_overcall_over_notrump = false;
+    }
     agreements.decision.instinct.three_level_double_floor = args.ns_three_level_double_floor;
     agreements.decision.instinct.doubled_artificial_runout = args.ns_doubled_artificial_runout;
     // The competitive book.  `--uvu-x-floor` / `--uvu-cue-floor` still ride

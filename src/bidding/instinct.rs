@@ -790,6 +790,28 @@ pub struct InstinctProfile {
     /// true combined trumps nine is +1.54 plain a board and eight +1.00
     /// with a PD loss.
     pub three_level_fit: Option<u8>,
+    /// Raise partner's minor to the four level on three-card support and 13
+    /// points
+    ///
+    /// **Default on** (the raise ladder's top rung in every suit; A/B owed,
+    /// `scripts/ab-ladder-overbids.sh`).  Off, the rung is for the majors
+    /// only: four of a minor is not game, and over partner's own live `3m`
+    /// it raises nobody's contract.  `docs/ml-opt-out.md` §5: at the anchor
+    /// `a8db8257` the ladder bids `4♣` or `4♦` where the net passes on 1,778
+    /// boards of 409,600, +3,481 plain / +7,750 PD IMPs for the net, 1,102
+    /// of them over partner's live three-level bid.
+    pub four_level_minor_raise: bool,
+    /// Make the natural notrump overcall over their notrump
+    ///
+    /// **Default on** (the overcall bids notrump at the cheapest level
+    /// whatever they bid; A/B owed, `scripts/ab-ladder-overbids.sh`).  Off,
+    /// the 15 to 18 balanced overcall needs them not to have bid notrump:
+    /// `2NT` over their `1NT` shows nothing they did not already know and
+    /// plays a level higher.  `docs/ml-opt-out.md` §5: at the anchor
+    /// `a8db8257` the ladder bids `2NT` where the net passes on 337 boards of
+    /// 409,600, +1,114 plain / +2,642 PD IMPs for the net, 217 of them over
+    /// their live `1NT`.
+    pub notrump_overcall_over_notrump: bool,
     /// Run from RHO's double of partner's artificial bid to a suit partner
     /// has shown
     ///
@@ -1120,6 +1142,8 @@ impl Default for InstinctProfile {
             reraise_fit: Some(9),
             game_level_fit: None,
             three_level_fit: None,
+            four_level_minor_raise: true,
+            notrump_overcall_over_notrump: true,
             doubled_artificial_runout: false,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
@@ -1189,6 +1213,8 @@ impl InstinctProfile {
             reraise_fit: None,
             game_level_fit: None,
             three_level_fit: None,
+            four_level_minor_raise: true,
+            notrump_overcall_over_notrump: true,
             doubled_artificial_runout: false,
             new_suit_veto: true,
             their_3nt_pull_veto: false,
@@ -6144,12 +6170,19 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // The three-level rung also answers to `reraise_fit` (default 9): the
         // suit partner "bid" may be our own, raised, and a minimum bidding it
         // again needs the trumps for the level.
+        //
+        // The four-level rung is the game raise of a major; in a minor it
+        // answers to `four_level_minor_raise` (default on).
+        let minor = matches!(suit, Suit::Clubs | Suit::Diamonds);
         for (level, threshold) in [(2u8, 6u8), (3, 10), (4, 13)] {
             let raise = partner_suit_is(suit)
                 & partner_shown_len(suit, 3..)
                 & min_level_is(level, strain)
                 & support(3..)
-                & points(threshold..);
+                & points(threshold..)
+                & pred(move |_: Hand, context: &Context<'_>| {
+                    level != 4 || !minor || pinned(context).four_level_minor_raise
+                });
             rules = if level >= 3 {
                 let reined = agreements.decision.instinct.rein_advance_raise;
                 let minimum_may_raise = pred(move |hand: Hand, context: &Context<'_>| {
@@ -6662,7 +6695,9 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     }
 
     for level in 1u8..=3 {
-        // Notrump overcall: 15–18 balanced with their suits stopped.
+        // Notrump overcall: 15–18 balanced with their suits stopped.  Over
+        // their notrump it answers to `notrump_overcall_over_notrump`
+        // (default on).
         rules = rules.rule(
             Bid::new(level, Strain::Notrump),
             105,
@@ -6671,7 +6706,11 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 & min_level_is(level, Strain::Notrump)
                 & balanced()
                 & hcp(15..=18)
-                & stopper_in_their_suits(),
+                & stopper_in_their_suits()
+                & pred(|_: Hand, context: &Context<'_>| {
+                    pinned(context).notrump_overcall_over_notrump
+                        || !context.they_bid(Strain::Notrump)
+                }),
         );
     }
 

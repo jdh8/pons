@@ -1214,6 +1214,71 @@ runner header: widest arm winning plain 4/4 and not beaten on plain by a
 narrower arm beyond delta (0.002) is proposed as default; PD loss vs BBA is
 recorded, not a veto; else off, worst boards traced by class. Verdict owed.
 
+### Two overbids: the minor re-raise and notrump over notrump (2026-12-08)
+
+**Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor
+`a8db8257` (409,600 boards, vul none and both) with an ad hoc script, net minus
+ladder (positive IMPs are what the ladder gives up). A trace, not a
+measurement. Both lanes sit in "net passes, ladder acts" (26,993 boards,
++0.0509 plain / +0.1836 PD/board, third worklist), where the fix is a gate.
+
+**The four-level minor raise.** The ladder bids `4♣` or `4♦` where the net
+passes on 1,778 boards, +3,481 plain / +7,750 PD (`4♣` 862, +1,806 / +4,028;
+`4♦` 916, +1,675 / +3,722), every one in a suit our side had already named.
+
+| Live call | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| Partner's 3-level bid, undoubled | 977 | +1,770 | +3,863 |
+| Partner's 3-level bid, doubled | 125 | +649 | +834 |
+| Their bid | 674 | +1,062 | +3,053 |
+
+Bidder holds 12 to 15 HCP on 1,233 of the 1,778. Largest auctions are opener
+raising an uncontested jump raise: `1♣ (1♦) 3♣ (-)` then `4♣` (115, +277 plain
+/ +611 PD), `1♣ (1♥) 3♣ (-)` (119, +221 / +586), `1♦ (1♠) 3♦ (-)` (116, +195 /
++433), `1♦ (1♥) 3♦ (-)` (104, +162 / +455), `1♣ (1♠) 3♣ (-)` (89, +159 / +399).
+Raise ladder rungs are two level on 6 points, three level on 10, four level on
+13, each with three-card support, in any suit. The top rung is the major game
+raise; in a minor it is a level short of game and past `3NT`, and over
+partner's own live `3m` raises a contract nobody was contesting.
+
+**Notrump over their notrump.** The ladder bids `2NT` where the net passes on
+337 boards, +1,114 plain / +2,642 PD (15 to 17 HCP on 318; nobody on our side
+has acted on 334). Their live bid is `1NT` on 217 boards (+850 / +1,899, +3.9
+plain a board): `(1NT) - (-)` (94, +339 / +838), `(1♠) - (1NT)` (48, +176 /
++370), `(1♥) - (1NT)` (33, +129 / +299), `(1♦) - (1NT)` (30, +123 / +273).
+After their `1NT` and a two-level response: 40 more boards (+226 / +332). The
+natural notrump overcall (15 to 18 HCP, balanced, their suits stopped, weight
+105) bids notrump at the cheapest level, and the stopper test is vacuous when
+they have bid no suit. Over their `1NT`, cheapest is `2NT`: a balanced 15
+facing a passed or silent partner, a level higher than the contract they bid.
+
+**Authored (defaults unchanged).** Two booleans on `InstinctProfile`, both
+default `true` (today's behaviour, byte-identical), no web toggle:
+`decision.instinct.four_level_minor_raise` (`false` keeps the 13-point
+four-level rung for majors only; `bba-gen --ns-no-four-level-minor-raise`) and
+`decision.instinct.notrump_overcall_over_notrump` (`false` gates the natural
+notrump overcall on their not having bid notrump; CLI
+`bba-gen --ns-no-notrump-overcall-over-notrump`). Neither adds a bid: the hand
+falls to whatever else the ladder has (pass, `3NT` or `5m` off the game rules,
+a double). Examples: `1♣ (1♦) 3♣ (-)` with `A93.K2.J98.KQ543` bids `4♣` by
+default and passes with the rung off; `1♦ (1♠) 3♦ (3♠)` with `93.AK2.KQ543.J98`
+bids `4♦` then passes; `1♥ (1♠) 3♥ (-)` with `93.KQ543.AK2.J98` bids `4♥`
+either way; `(1NT) - (-)` and `(1♠) - (1NT)` with `A93.KQ2.KJ98.Q54` bid `2NT`
+by default and pass with the knob off; over `(1NT) - (2♣)` it doubles instead.
+Test: `overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump`. Both are
+ladder rules the net arm never runs, so §4's first row applies: A/B on the
+ladder arm, `smoke-default` identity of `american()` as the guard.
+
+**The A/B.** `scripts/ab-ladder-overbids.sh`, queued 2026-12-08 as
+`ladder-overbids`: ladder (`--our-floor american-instinct`) vs BBA, 819,200
+boards/arm/cell, four vulnerability cells, one fresh seed, arms `base`, `no4m`,
+`no2nt`, results in `ab-results/ladder-overbids`. Lanes share no auction, so
+each arm is read against `base` alone. No prediction: the trace sees only
+boards where the net passes, and each knob also removes bids the net makes.
+Pre-registered in the runner header, per arm: plain win 4/4 proposes the knob
+default off; plain non-inferior 4/4 with PD win 4/4 also proposes it as a
+recorded PD-led change; else it stays on and classes are read. Verdict owed.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the

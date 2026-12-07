@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.four_level_minor_raise` and
+  `decision.instinct.notrump_overcall_over_notrump` (2026-12-08, both default
+  on, A/B owed).** Two `InstinctProfile` booleans gating overbids traced in
+  anchor `a8db8257` (409,600 boards). Setting `four_level_minor_raise` to
+  `false` keeps the 13-point four-level raise rung for majors only (`4m` where
+  the net passes: 1,778 boards of 409,600, +3,481 plain / +7,750 PD for the
+  net, 1,102 over partner's own live three-level bid); setting
+  `notrump_overcall_over_notrump` to `false` requires opponents not to have bid
+  notrump for the natural notrump overcall (`2NT`: 337 boards, +1,114 / +2,642,
+  217 over their live `1NT`). Neither adds a bid; gated hands fall to whatever
+  else the ladder has. CLI: `--ns-no-four-level-minor-raise`,
+  `--ns-no-notrump-overcall-over-notrump`; no web toggle; test
+  `overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump`. A/B via
+  `scripts/ab-ladder-overbids.sh` (arms `base` / `no4m` / `no2nt`, 819,200
+  boards per arm per cell vs BBA on `--our-floor american-instinct`); trace in
+  `docs/ml-opt-out.md` §5. User impact: none; defaults unchanged.
 - **Add `decision.instinct.three_level_fit` (2026-12-08, default `None`, A/B
   owed).** Three-level Law-of-Total-Tricks rule on `InstinctProfile` (sibling
   of `game_level_fit`): under `Some(n)`, over their live undoubled suit bid

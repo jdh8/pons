@@ -5064,3 +5064,63 @@ fn three_level_fit_bids_three_on_the_known_trumps() {
         american_floored_with(&off, &low, four).0,
     );
 }
+
+#[test]
+fn overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump() {
+    let default = Agreements::default();
+    assert!(default.decision.instinct.four_level_minor_raise);
+    assert!(default.decision.instinct.notrump_overcall_over_notrump);
+    let mut no_minor = Agreements::default();
+    no_minor.decision.instinct.four_level_minor_raise = false;
+    let mut no_notrump = Agreements::default();
+    no_notrump.decision.instinct.notrump_overcall_over_notrump = false;
+    let auction = |text: &str| -> Vec<Call> {
+        text.split_whitespace()
+            .map(|word| word.parse().expect("valid call"))
+            .collect()
+    };
+    let calls = |agreements: &Agreements, text: &str, hand: &str| {
+        american_floored_with(agreements, &auction(text), hand).0
+    };
+
+    // `1♣ (1♦) 3♣ (-)`: opener's 13 points raise partner's own contract to
+    // `4♣`; with the rung off they pass.  Over their `3♠` likewise.
+    let clubs = "A93.K2.J98.KQ543";
+    assert_eq!(calls(&default, "1♣ 1♦ 3♣ P", clubs), call(4, Strain::Clubs));
+    assert_eq!(calls(&no_minor, "1♣ 1♦ 3♣ P", clubs), Call::Pass);
+    let diamonds = "93.AK2.KQ543.J98";
+    assert_eq!(
+        calls(&default, "1♦ 1♠ 3♦ 3♠", diamonds),
+        call(4, Strain::Diamonds)
+    );
+    assert_eq!(calls(&no_minor, "1♦ 1♠ 3♦ 3♠", diamonds), Call::Pass);
+    // The major game raise is not this knob's.
+    let hearts = "93.KQ543.AK2.J98";
+    for agreements in [&default, &no_minor] {
+        assert_eq!(
+            calls(agreements, "1♥ 1♠ 3♥ P", hearts),
+            call(4, Strain::Hearts)
+        );
+    }
+
+    // `(1NT) - (-)` and `(1♠) - (1NT)`: a balanced 15 overcalls `2NT`; with
+    // the knob off it passes.
+    let balanced = "A93.KQ2.KJ98.Q54";
+    for text in ["1NT P P", "1♠ P 1NT"] {
+        assert_eq!(
+            calls(&default, text, balanced),
+            call(2, Strain::Notrump),
+            "{text}"
+        );
+        assert_eq!(calls(&no_notrump, text, balanced), Call::Pass, "{text}");
+    }
+    // Neither knob moves the other's auction.
+    assert_eq!(
+        calls(&no_notrump, "1♣ 1♦ 3♣ P", clubs),
+        call(4, Strain::Clubs)
+    );
+    assert_eq!(
+        calls(&no_minor, "1NT P P", balanced),
+        call(2, Strain::Notrump)
+    );
+}
