@@ -1678,8 +1678,9 @@ and +0.00002).
   `probe-seam-lookahead` asserts the library deals `strict`'s worlds. Every
   reading above was taken with the library at 3.0. The change reaches
   `ev_all` and the rollout probes only; the proof that no call moves is the
-  seeded `smoke-default` identity against `5596e164`
-  (`ab-results/margin-zero-identity`, verdict owed).
+  seeded `smoke-default` identity against `5596e164`: IDENTICAL, 400,000
+  boards, seed 1 (pueue 16, `ab-results/margin-zero-identity`, read
+  2026-12-07).
 - **Rule 4, the sampler.** `full` filled 100% at all three seams, was
   non-inferior to both arms everywhere, and costs 1.03 to 1.08 times `relaxed`
   in total per world. It is the recommended M8 sampler, and the only arm whose

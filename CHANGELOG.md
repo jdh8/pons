@@ -10,7 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Add `decision.instinct.one_nt_runout_rails` (2026-12-07, default off,
-  A/B owed).** `bool` on `InstinctProfile`; off is byte-identical. On,
+  A/B owed).** `bool` on `InstinctProfile`; off is byte-identical (the
+  pueue 16 `smoke-default` identity vs `5596e164` ran with this knob in the
+  tree: IDENTICAL, 400,000 boards). On,
   `instinct::forced` also answers `true` at the doubled-`1NT` runout nodes
   (`1NT (X) ?`, opener's next turn over the escape or `2NT`, and with
   `one_nt_runout_universal` the balancing turn `1NT (X) - -` and both SOS
@@ -122,8 +124,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   0 filled every decision at three seams, was better calibrated at each,
   and lost no more than δ). Reaches `ev_all` (under `rule_accept`) and the
   rollout probes; the default bidding path does not sample, and the proof
-  is the seeded `smoke-default` identity against `5596e164`, owed
-  (`ab-results/margin-zero-identity`). `probe-seam-lookahead` and
+  is the seeded `smoke-default` identity against `5596e164`: IDENTICAL,
+  400,000 boards, seed 1 (pueue 16, `ab-results/margin-zero-identity`). `probe-seam-lookahead` and
   `probe-replay-yield` now draw their `relaxed` arm locally at 3.0 nats and
   take `strict` from the library. User impact: forecasts from `ev_all`
   condition more tightly on the auction and draw 1.07 to 4.0 times as many
