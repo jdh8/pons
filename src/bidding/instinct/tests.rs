@@ -4872,3 +4872,59 @@ fn game_level_fit_bids_the_known_fit_over_their_game() {
         Call::Pass
     );
 }
+
+#[test]
+fn doubled_artificial_runout_runs_to_the_shown_suit() {
+    let off = Agreements::default();
+    assert!(!off.decision.instinct.doubled_artificial_runout);
+    let mut on = Agreements::default();
+    on.decision.instinct.doubled_artificial_runout = true;
+    let auction = |text: &str| -> Vec<Call> {
+        text.split_whitespace()
+            .map(|word| word.parse().expect("valid call"))
+            .collect()
+    };
+    let runs = |text: &str, hand: &str, to: Call| {
+        let auction = auction(text);
+        assert_eq!(american_floored_with(&off, &auction, hand).0, Call::Pass);
+        assert_eq!(american_floored_with(&on, &auction, hand).0, to, "{text}");
+    };
+    let sits = |text: &str, hand: &str| {
+        let auction = auction(text);
+        let call = american_floored_with(&off, &auction, hand).0;
+        assert_eq!(american_floored_with(&on, &auction, hand).0, call, "{text}");
+    };
+    // Michaels doubled: partner has five hearts, not spades.
+    runs("1♠ 2♠ X", "J73.A72.J64.8654", call(3, Strain::Hearts));
+    runs("1♠ 2♠ X", "J973.2.J64.86542", call(3, Strain::Hearts));
+    runs("1♦ 2♦ X", "QT753.5.984.QT43", call(2, Strain::Spades));
+    // Five cards of our own in the doubled suit sit.
+    sits("1♠ 2♠ X", "J9732.2.J64.8654");
+    // The unusual notrump doubled: the longer of partner's two suits, the
+    // cheaper on a tie.
+    runs("1♦ 2NT X", "JT83.862.J854.J6", call(3, Strain::Hearts));
+    runs("1♦ 2NT X", "JT83.86.J8542.J6", call(3, Strain::Clubs));
+    // A doubled Ogust answer goes back to the weak two.
+    runs(
+        "2♠ P 2NT P 3♣ X",
+        "K6.AQJ984.J93.QJ",
+        call(3, Strain::Spades),
+    );
+    // A doubled cue raise goes back to the suit it raised.
+    runs("1♦ 1♥ 2♥ X", "A5.82.AQJ943.K73", call(3, Strain::Diamonds));
+    // A doubled relay runs only to a known seven-card fit in a suit partner
+    // showed earlier.
+    runs(
+        "1♦ P 1♠ P 1NT P 2♣ X",
+        "J65.AKJ.KJT7.965",
+        call(2, Strain::Spades),
+    );
+    sits("1♦ P 1♠ P 1NT P 2♣ X", "J6.AKJ5.KJT7.965");
+    // Natural bids, read or unread, are not ours to pull.
+    sits("1NT 2♦ X", "KJ6.83.9742.K942");
+    sits("1♥ 1♠ X", ".K9842.Q984.J932");
+    sits("1♥ 1♠ 2♣ X", "K9842.4.Q984.J93");
+    sits("1♥ X XX 2♣ X", "93.AQJ8.K84.Q932");
+    sits("2♥ 2NT X", "J84.K93.84.Q9532");
+    sits("1NT X", "J84.K93.84.Q9532");
+}

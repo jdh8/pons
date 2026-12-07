@@ -759,6 +759,23 @@ pub struct InstinctProfile {
     /// four-level bid where the ladder passes on 3,469 boards of 409,600,
     /// +13,904 plain / +8,274 PD IMPs for the net.
     pub game_level_fit: Option<u8>,
+    /// Run from RHO's double of partner's artificial bid to a suit partner
+    /// has shown
+    ///
+    /// **Default off** (the ladder passes the doubled bid out; A/B owed,
+    /// `scripts/ab-doubled-artificial-runout.sh`).  On, when RHO has just
+    /// doubled partner's bid and the reading says the bid was not natural (a
+    /// suit bid showing fewer than three cards there, or notrump at the two
+    /// level or higher beside a shown five-card suit), we bid the cheapest
+    /// level of the suit with the longest known fit among those partner has
+    /// shown: a five-card suit on any holding, a four-card suit on a known
+    /// seven-card fit.  Five cards of our own in the doubled suit sit.  The
+    /// lane (`docs/ml-opt-out.md` §5, anchor `a8db8257`): Michaels and the
+    /// unusual notrump doubled, a doubled Ogust answer, a doubled cue raise.
+    /// The net bids a suit over RHO's double of partner's live bid where the
+    /// ladder passes on 2,144 boards of 409,600, +9,003 plain / +6,996 PD
+    /// IMPs for the net, natural bids included.
+    pub doubled_artificial_runout: bool,
     /// Veto a floored suit bid nobody has the cards for — the **phantom-suit
     /// rail**
     ///
@@ -1070,6 +1087,7 @@ impl Default for InstinctProfile {
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
             game_level_fit: None,
+            doubled_artificial_runout: false,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
             their_2nt_double_veto: true,
@@ -1136,6 +1154,7 @@ impl InstinctProfile {
             silent_rebid_length: None,
             reraise_fit: None,
             game_level_fit: None,
+            doubled_artificial_runout: false,
             new_suit_veto: true,
             their_3nt_pull_veto: false,
             their_2nt_double_veto: false,
@@ -2239,6 +2258,55 @@ fn game_level_fit_now(suit: Suit, level: u8, hand: Hand, context: &Context<'_>) 
             .min_level(Strain::from(suit))
             .is_some_and(|min| min.get() == level)
         && hand[suit].len() + usize::from(shown) >= usize::from(fit) + usize::from(level - 4)
+}
+
+/// The suit to run to from RHO's double of partner's artificial bid
+/// ([`doubled_artificial_runout`][InstinctProfile::doubled_artificial_runout])
+///
+/// `None` while the knob is off, unless RHO has just doubled partner's bid,
+/// when the reading leaves the bid natural, with five cards of our own in
+/// the doubled suit, and when partner has shown nowhere to go.
+///
+/// `ponytail:` a doubled relay that shows no suit (an XYZ `2♣`, Stayman by
+/// an overcaller) still passes unless a suit partner showed earlier makes a
+/// seven-card fit; the floor cannot tell it from an unread natural bid.  The
+/// systems-on `(X)` tail in the book is the upgrade.
+fn doubled_artificial_runout_suit(hand: Hand, context: &Context<'_>) -> Option<Suit> {
+    if !pinned(context).doubled_artificial_runout {
+        return None;
+    }
+    let &[.., Call::Bid(doubled), Call::Double] = context.auction() else {
+        return None;
+    };
+    let inferences = context.inferences();
+    let partner = inferences.partner();
+    let shown = |suit: Suit| usize::from(partner.length(suit).min);
+    let artificial = match doubled.strain.suit() {
+        Some(suit) => shown(suit) < 3 && hand[suit].len() < 5,
+        None => doubled.level.get() >= 2 && Suit::ASC.into_iter().any(|suit| shown(suit) >= 5),
+    };
+    if !artificial {
+        return None;
+    }
+    Suit::ASC
+        .into_iter()
+        .filter(|&suit| {
+            Some(suit) != doubled.strain.suit()
+                && !context.they_bid(Strain::from(suit))
+                && (shown(suit) >= 5 || (shown(suit) >= 4 && hand[suit].len() + shown(suit) >= 7))
+        })
+        .filter_map(|suit| {
+            let level = context.min_level(Strain::from(suit))?.get();
+            (level <= 4).then_some((suit, level))
+        })
+        // The longest known fit; among equals the cheapest bid.
+        .max_by_key(|&(suit, level)| {
+            (
+                hand[suit].len() + shown(suit),
+                core::cmp::Reverse((level, suit as u8)),
+            )
+        })
+        .map(|(suit, _)| suit)
 }
 
 /// The strain is still biddable at or below the given level
@@ -6044,6 +6112,20 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 pred(move |hand: Hand, context: &Context<'_>| {
                     game_level_fit_now(suit, level, hand, context)
                 }),
+            );
+        }
+
+        // RHO doubled partner's artificial bid (`doubled_artificial_runout`,
+        // default off): run to the suit partner has shown instead of passing
+        // out a contract nobody has trumps for.  Above the raise ladder, below
+        // the game jumps.
+        for level in 2u8..=4 {
+            rules = rules.rule(
+                Bid::new(level, strain),
+                126,
+                pred(move |hand: Hand, context: &Context<'_>| {
+                    doubled_artificial_runout_suit(hand, context) == Some(suit)
+                }) & min_level_is(level, strain),
             );
         }
 

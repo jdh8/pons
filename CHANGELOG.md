@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.doubled_artificial_runout` (2026-12-08, default off,
+  A/B owed).** When RHO doubles partner's non-natural bid (suit showing <3 in
+  that suit, or 2NT+ beside a shown five-card suit), the ladder bids the
+  cheapest level up to four of the longest known fit among suits partner showed
+  and opponents have not bid (five-card suit on any holding, four-card suit on
+  a known seven-card fit, ties cheaper; 5+ in the doubled suit sit; weight
+  126). Traced at BBA anchor `a8db8257` (2,144 of 409,600 boards, +9,003 plain
+  / +6,996 PD for the net; `(1♠) 2♠ (X)` 54 boards, +11.7/board; see
+  `docs/ml-opt-out.md` §5). Known gap: doubled relays showing no suit of their
+  own run only when an earlier shown suit makes a seven-card fit. CLI
+  `bba-gen --ns-doubled-artificial-runout`, no web toggle; tested by
+  `doubled_artificial_runout_runs_to_the_shown_suit`; A/B queued in
+  `scripts/ab-doubled-artificial-runout.sh` (arms `base` / `run`, 1,638,400
+  boards/arm/cell vs BBA on `--our-floor american-instinct`). User impact:
+  none; defaults unchanged.
 - **Queue the single-dummy bracket over the doubled-1NT runout rail
   (2026-12-08, verdict owed).** New runner `scripts/ab-one-nt-runout-sd.sh`
   re-scores the existing dumps of pueue 17 (`ab-results/one-nt-runout-rails`,
