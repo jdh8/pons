@@ -2851,6 +2851,7 @@ fn basic_alert_set_is_the_whitelist() {
         "slam-try",
         "smolen",
         "splinter",
+        "staydef:x-clubs",
         "stayman",
         "strong-2c",
         "strong-2c:waiting",

@@ -151,7 +151,6 @@ fn basic_differs_from_default_only_on_the_listed_fields() {
             "Agreements.defense.responsive_overcall_enabled",
             "Agreements.defense.responsive_takeout_enabled",
             "Agreements.defense.rich_advance_double_enabled",
-            "Agreements.defense.stayman_defense_enabled",
             "Agreements.defense.xx_dont_runout",
             "Agreements.notrump.diamond_splinter",
             "Agreements.notrump.invitational_5card_majors",

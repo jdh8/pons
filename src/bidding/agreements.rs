@@ -6242,7 +6242,8 @@ impl Agreements {
     /// Stayman (8+), transfers, Texas, Jacoby 2NT, splinters, inverted minors,
     /// XYZ, Jordan 2NT, support doubles, limit-raise acceptance,
     /// Ogust, negative and takeout doubles, cue raises, Michaels and the
-    /// unusual 2NT, RKCB, `2♣` with `2♦` waiting all stay; the alert set is
+    /// unusual 2NT, RKCB, `2♣` with `2♦` waiting, the lead-directing double
+    /// of their Stayman all stay; the alert set is
     /// pinned by `basic_alert_set_is_the_whitelist`, and
     /// `basic_differs_from_default_only_on_the_listed_fields` pins the flips.
     #[must_use]
@@ -6284,10 +6285,6 @@ impl Agreements {
         a.defense.leaping_michaels_enabled = false;
         a.defense.responsive_takeout_enabled = false;
         a.defense.responsive_overcall_enabled = false;
-        // The lead-directing double of their Stayman shipped default-on
-        // 2026-12-07 on a measurement of `advanced` only; `basic` keeps the
-        // floor there, byte-identical, until it is measured or jdh8 says.
-        a.defense.stayman_defense_enabled = false;
         a.defense.rich_advance_double_enabled = false;
         a.defense.longest_first_advance_enabled = false;
         a.defense.advance_minor_jump_enabled = false;

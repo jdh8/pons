@@ -754,8 +754,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--no-ns-defense-to-their-stayman`, `ab-dump-sd`'s `--on-ns-stayman-defense`
   by `--off-no-ns-stayman-defense`, and the web toggle `stayman_defense`
   defaults to on. `Agreements::bws()` no longer differs from the default in
-  this field (thirteen flips, was fourteen). `Agreements::basic()` turns it
-  off, so `basic` is byte-identical (measured on `advanced` only). BBA's convention card has no row
+  this field (thirteen flips, was fourteen). `Agreements::basic()` plays it
+  too (jdh8 2026-12-07, unmeasured there: it is the natural meaning of a
+  double of an artificial bid), and `staydef:x-clubs` joins basic's alert
+  whitelist. BBA's convention card has no row
   for the double, so `cards/*.bbsa` are unchanged.
 - **Direction: learned bidders are frozen (2026-12-02).** No behaviour change:
   `american()` still ships the net floor and every default is byte-identical.

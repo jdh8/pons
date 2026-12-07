@@ -53,6 +53,11 @@ the unusual 2NT, plus whatever [§7](#7-decisions-owed-to-jdh8) adds. That
 makes "basic" a checked property, not a vibe, and a new default-on gadget
 cannot silently join it.
 
+The lead-directing double of their Stayman (`staydef:x-clubs`) joined the
+whitelist on 2026-12-07 (jdh8), when it became the default: it is the natural
+meaning of a double of an artificial bid. It was measured on `advanced` only
+([bidding-options.md](bidding-options.md) A5).
+
 ## 2. Mechanism — a variant is an `Agreements` value, not a factory
 
 The architecture already says it ([bidding-architecture.md § Knobs](bidding-architecture.md#knobs)):
