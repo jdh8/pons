@@ -944,6 +944,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bba-gen`, `--ns-double-jump-overcall` becomes
   `--no-ns-double-jump-overcall`.
 
+- **BBA re-anchor (2026-12-08, `a8db8257`)**: pueue 22 `anchor-a8db8257`
+  (`scripts/anchor.sh`, seed 1783375064, 409,600 boards/arm, 37 min zoo, 7 new
+  DD tables, 100.00% replay / 0 mismatches;
+  `ab-results/anchor/2026-12-07-a8db8257/`). Window since `9285a501` ships
+  four ladder defaults (`ee69c1f6` r7/law overbid gates, `cd64bb4f` two-level
+  double floor 15, `978459ae`/`67048e0f` wide floor 19 for openers/1NT) plus
+  Stayman double (`0d61b0d0`) and replay margin 0 (`bc0a8d42`) in
+  `american()`. Vs BBA (plain / PD): instinct −0.648 / −0.561 (was −0.737 /
+  −0.787; #7/#8 swapped), shipping −0.092 / +0.008 unchanged. Paired
+  `a8db8257` − `9285a501`: instinct +0.0150 / +0.0690 plain (pooled +0.042)
+  and +0.0798 / +0.1487 PD (+0.114), `win` all four; shipping 41 boards/cell,
+  `non-inferior` all four. `diff.floor.*` fell to +0.289 / +0.297 from +0.330
+  / +0.410 (closing 0.041 / 0.113; 26% / 36% of `bc64fc7a` baseline; 92,546
+  divergent boards). In `lanes.floor.txt`, ladder three-level overbids
+  collapsed; next untouched after "net doubles, ladder passes" (+0.0397 plain)
+  is net `4♠` (+0.0214 / +0.0154, `game-level-fit` pueue 23). User impact:
+  none; defaults unchanged.
 - **BBA re-anchor (2026-12-05, `9285a501`)**: 204,800 boards/vul/arm vs BBA
   (`ab-results/anchor/2026-12-05-9285a501/`, 100.00% replay / 0 mismatches,
   38 min on zoo, 105 new DD tables). Pooled plain / PD headlines:

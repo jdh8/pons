@@ -1093,6 +1093,59 @@ next: ladder `3♠` is 5,216 boards, +0.0195 / +0.0465 (was 5,214, +0.0196 /
 essentially unchanged (`4♠` +0.0213, `3♥` +0.0151, `2♠` +0.0138, `3♦`
 +0.0117, `3♣` +0.0096 plain).
 
+### The third worklist (`a8db8257`, read 2026-12-08)
+
+The four ladder defaults (`decision.instinct.silent_rebid_length = Some(7)`
+and `decision.instinct.reraise_fit = Some(9)` in `ee69c1f6`;
+`decision.instinct.two_level_double_floor = Some(15)` in `cd64bb4f`;
+`decision.instinct.wide_two_level_double_floor = Some(19)` scoped to openers
+and 1NT in `978459ae`, `67048e0f`) cut the net floor's paired worth
+(`diff.floor.*`, direct A/B net minus ladder at one table in
+`ab-results/anchor/2026-12-07-a8db8257/`) from +0.330 plain / +0.410 PD at
+`9285a501` to +0.289 plain / +0.297 PD (cells none / both: plain +0.2896
+±0.0121 at 23.87% fired and +0.2891 ±0.0148 at 21.32% fired; PD +0.2601
+±0.0136 / +0.3339 ±0.0169; 92,546 divergent boards of 409,600, down from
+98,579). This window closed 0.041 plain / 0.113 PD, bringing the total closed
+since the `bc64fc7a` baseline (+0.389 / +0.466) to 0.100 plain / 0.169 PD (26%
+/ 36% of baseline worth). PD worth is now level with plain (it was 0.08
+above), because the window's defaults are pass-instead-of-double and
+pass-instead-of-overbid gates, which PD prices most. Over the paired window
+(`a8db8257` − `9285a501`, same deals, 95% CI, none / both), the instinct arm
+gained +0.0150 ±0.0043 / +0.0690 ±0.0056 plain (8,721 / 7,939 boards fired,
+`win` both, pooled +0.042) and +0.0798 ±0.0055 / +0.1487 ±0.0071 PD (`win`
+both, pooled +0.114); the shipping arm moved +0.0002 ±0.0003 / +0.0003 ±0.0004
+plain (+39 / +60 IMPs) and +0.0001 ±0.0004 / +0.0003 ±0.0005 PD (+30 / +52
+IMPs) on 41 boards fired per cell (`non-inferior` in all four, from the
+Stayman double `0d61b0d0` plus two auctions the overbid gates moved). Instinct
+minus shipping over the window is +0.042 plain / +0.114 PD, matching the 0.041
+/ 0.113 drop in the floor's paired worth.
+
+In `lanes.floor.txt` (net minus ladder over all 409,600 boards, plain / PD),
+"net passes, ladder acts" fell from 36,074 boards (+0.0989 / +0.2813) to
+26,993 (+0.0509 / +0.1836), while "net acts, ladder passes" rose from 41,045
+(+0.1897 / +0.0773) to 44,414 (+0.1986 / +0.0710), now 69% of the plain worth;
+by phase on plain, defensive fell from +0.1827 to +0.1602 and competitive from
++0.1478 to +0.1291. The "net passes, ladder doubles" pair fell from 7,922
+boards (+0.0338 / +0.0878; baseline 11,010, +0.0702 / +0.1255) to 5,982
+(+0.0241 / +0.0690). Worklist item 2, the ladder's three-level overbids where
+the net passes, collapsed: `3♠` fell to 1,714 boards, +0.0031 / +0.0103 (was
+5,216, +0.0195 / +0.0465); `3♥` to 1,130, +0.0029 / +0.0069 (was 2,957,
++0.0115 / +0.0234); `3♦` to 859, +0.0018 / +0.0054 (was 1,754, +0.0057 /
++0.0127). The mirror grew where the net bids and the ladder now passes: `3♥`
+reached 4,926 boards, +0.0182 plain (was 3,832, +0.0151); `3♠` 2,960, +0.0131
+(was 2,065, +0.0091); `3♦` 3,606, +0.0131 (was 3,067, +0.0117); `3♣` 2,922,
++0.0101 (was 2,612, +0.0096); the gates pass some hands the net bids on,
+shifting about 0.009 plain IMPs/board across the four strains to the other
+side of the ledger. The largest single pair on plain is now "net doubles,
+ladder passes" at 9,113 boards, +0.0397 / +0.0004 (was 8,919, +0.0398 /
++0.0001), untouched by this window and a plain-only worth. Next largest
+untouched is the net's `4♠` where the ladder passes at 2,432 boards, +0.0214 /
++0.0154 (worklist item 3, bids over their game, traced 2026-12-08; its A/B
+`game-level-fit`, pueue 23, is in flight). The only lanes where the ladder
+beats the net remain our doubled 1NT: `1NT (X)` in seats one to three sums to
+−719 plain IMPs (−0.0018 IMPs/board) and +182 PD, the lead behind
+`decision.instinct.one_nt_runout_rails`.
+
 ## 6. The flip
 
 **Gate.** A fresh-seed A/B against BBA: `american_instinct()` with the flip
@@ -1193,3 +1246,4 @@ All five were decided by jdh8 on 2026-12-07; none is owed any more.
 | --- | --- | --- | --- |
 | 2026-11-29 | `bc64fc7a` | +0.389 / +0.466 | baseline at the decision |
 | 2026-12-05 | `9285a501` | +0.330 / +0.410 | after the doubled-rebid runout, the redoubled-takeout runout and the second-double floor; instinct window +0.072 / +0.049 paired |
+| 2026-12-08 | `a8db8257` | +0.289 / +0.297 | after the three-level overbid gates and the two two-level double floors (15, wide 19); instinct window +0.042 / +0.114 paired |

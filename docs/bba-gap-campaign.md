@@ -28,7 +28,7 @@ closed floor forensic in
 ([ml-opt-out.md](ml-opt-out.md)), the campaign works to improve the
 `american-instinct` arm. Progress is measured by the learned floor's paired
 worth (`diff.floor.*`, +0.389 plain / +0.466 PD at `bc64fc7a`, +0.330 /
-+0.410 at `9285a501`), with a target of zero. The shipping arm remains the product and the guard.
++0.410 at `9285a501`, +0.289 / +0.297 at `a8db8257`), with a target of zero. The shipping arm remains the product and the guard.
 
 ## What the series established
 
@@ -242,71 +242,103 @@ guarded fallback at depth d, `floor` (shipping arm) the net's off-book call.
 `boards.jsonl`'s `board` is an index within its shard, paired with that shard's
 `seed`; the emitted actor `hand` (S.H.D.C) is canonical.
 
-## Current ranking (`9285a501`, 2026-12-05)
+## Current ranking (`a8db8257`, 2026-12-08)
 
 PD columns are on `ns_score_bid` (see the standing note); compare plain
-across snapshots, and PD only back to `494f0c4b`. The window since `bc64fc7a`
-(2026-11-29) ships six defaults reaching `american()`: strong jump shift at
-15 (`7c97d0e5`), responsive double (`d88b0af3`), weak jump overcall floor 5
-then 4 read as 5 (`93786d85`, `b4756521`), seven-card double jump overcall
-(`93786d85`), third-seat-gated forced Sohl advance (`4c88aa7a`), and
-seven-card weak jump read as six (`9d3f802d`). Three ladder-only defaults
-reach `american_instinct()` with `american()` byte-identical across each
-(proven by seeded smoke identity): `decision.instinct.doubled_rebid_runout`
-(`b4d0ed2f`), `decision.instinct.redoubled_takeout_runout` (five-trump sit,
-`708b54d4`), and `decision.instinct.second_double_floor = Some(18)`
-(`9285a501`). The rest of the window is opt-in knobs and Strawberry work,
-none reaching `american()`. 204,800 boards per vulnerability per arm on the
-persistent anchor deals; 38 minutes on zoo, 105 new DD tables. Snapshot
-`ab-results/anchor/2026-12-05-9285a501/`; all four cells replay 100.00% / 0
-mismatches.
+across snapshots, and PD only back to `494f0c4b`.
 
-**Instinct arm.** −0.737 / −0.787 plain / PD (was −0.869 / −0.892; cells
-−0.6913 / −0.7818 plain, −0.6345 / −0.9392 PD). Order changed: Constructive
-/ book / opening is now #1 (−49,963 plain, +5,387) and Defensive / book /
-round-1 falls to #2 (−46,920, +15,971 plain / +9,002 PD). Defensive /
-`floor#4` / round-2 (the ladder rule `bc64fc7a` listed as `floor#3`,
-renumbered by an added rule) is −15,013 (+5,748 plain / +4,024 PD), now
-below Constructive / book / round-1 (−16,488, +2,909). Competitive / book /
-round-2 gains +2,254 plain.
+The window since `9285a501` (2026-12-05) ships four ladder-only defaults
+reaching `american_instinct()`: the three-level overbid gates
+`decision.instinct.silent_rebid_length = Some(7)` and
+`decision.instinct.reraise_fit = Some(9)` (`ee69c1f6`),
+`decision.instinct.two_level_double_floor = Some(15)` (`cd64bb4f`), and
+`decision.instinct.wide_two_level_double_floor = Some(19)` scoped to openers
+and 1NT (`978459ae`, `67048e0f`). Reaching `american()` are
+`defense.stayman_defense_enabled` on for the lead-directing double of their
+Stayman (`0d61b0d0`; a deliberate smoke-default move, 176 auctions) and the
+sampler replay margin set to 0 (`bc0a8d42`; smoke-default IDENTICAL); seeded
+smoke identities across the ladder flips were byte-identical for the two
+double floors and moved 2 of 400,000 auctions across the overbid gates.
+Everything else in the window is opt-in knobs, runners, and docs. Run facts:
+pueue 22 `anchor-a8db8257` via `scripts/anchor.sh`, persistent anchor seed
+1783375064, 204,800 boards per vulnerability (none, both) per arm (409,600 per
+arm), 37 minutes on zoo, 7 new DD tables, all four cells replaying 100.00% / 0
+mismatches. Snapshot: `ab-results/anchor/2026-12-07-a8db8257/` (directory
+dated in UTC).
+
+**Instinct arm.** Headline −0.648 plain / −0.561 PD IMPs/board vs BBA (was
+−0.737 / −0.787 at `9285a501`). Cells (none / both): plain −0.6548 / −0.6404,
+PD −0.4720 / −0.6498; auction divergence vs BBA 87% / 86%. Buckets (net plain
+IMPs over 409,600 boards, change from `9285a501` in brackets): #1 Constructive
+/ book / opening −45,530 (+4,433; PD −17,663, was −29,973); #2 Defensive /
+book / round-1 −38,622 (+8,298; PD −43,641, was −62,304); #3 Competitive /
+book / round-1 −30,014 (+2,474; PD −26,597, was −33,411); #4 Constructive /
+book / round-1 −16,539 (−51); #5 Defensive / `floor#4` / round-2 −14,446
+(+567; PD −5,947, was −9,414); #6 Defensive / `floor#4` / round-1 −13,273
+(−24); #7 Constructive / book / round-2 −9,282 (+22); #8 Competitive / book /
+round-2 −9,241 (+1,969; PD −9,236, was −13,499). Buckets #7 and #8 swapped
+while the top six are unchanged; below the table, Competitive / `floor#4` /
+round-2 worsens to −7,769 plain (was −6,805; PD −2,152, was −3,501), untraced; buckets are attributed by first divergence
+from BBA, so a ladder gate deep in an auction shows up in the book bucket
+where the auction first parted.
 
 | # | bucket | boards | plain | /div | PD | /div | lane |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Constructive / book / opening | 52,600 | −49,963 | −0.95 | −29,973 | −0.57 | mined: light-open wall + weak-twos both refuted; PD-shaped wins landing |
-| 2 | Defensive / book / round-1 | 46,434 | −46,920 | −1.01 | −62,304 | −1.34 | [defensive-overcalls.md](defensive-overcalls.md) → [takeout-double-layers.md](takeout-double-layers.md) |
-| 3 | Competitive / book / round-1 | 15,604 | −32,488 | −2.08 | −33,411 | −2.14 | [one-notrump-competitive.md](one-notrump-competitive.md) |
-| 4 | Constructive / book / round-1 | 22,902 | −16,488 | −0.72 | −21,436 | −0.94 | mined: `1♥ → 1♠` compression is a measured null; splinter-slam residual |
-| 5 | Defensive / floor#4 / round-2 | 7,888 | −15,013 | −1.90 | −9,414 | −1.19 | open — floor pass discipline (never worked) |
-| 6 | Defensive / floor#4 / round-1 | 5,982 | −13,249 | −2.21 | −6,157 | −1.03 | as 5 |
-| 7 | Competitive / book / round-2 | 7,537 | −11,210 | −1.49 | −13,499 | −1.79 | [competitive-book.md](competitive-book.md) |
-| 8 | Constructive / book / round-2 | 29,325 | −9,304 | −0.32 | −11,816 | −0.40 | [next-steps.md](next-steps.md) item 2 |
+| 1 | Constructive / book / opening | 52,703 | −45,530 | −0.86 | −17,663 | −0.34 | mined: light-open wall + weak-twos both refuted; PD-shaped wins landing |
+| 2 | Defensive / book / round-1 | 46,259 | −38,622 | −0.83 | −43,641 | −0.94 | [defensive-overcalls.md](defensive-overcalls.md) → [takeout-double-layers.md](takeout-double-layers.md) |
+| 3 | Competitive / book / round-1 | 15,598 | −30,014 | −1.92 | −26,597 | −1.71 | [one-notrump-competitive.md](one-notrump-competitive.md) |
+| 4 | Constructive / book / round-1 | 23,000 | −16,539 | −0.72 | −19,375 | −0.84 | mined: `1♥ → 1♠` compression is a measured null; splinter-slam residual |
+| 5 | Defensive / floor#4 / round-2 | 8,213 | −14,446 | −1.76 | −5,947 | −0.72 | open — floor pass discipline (never worked) |
+| 6 | Defensive / floor#4 / round-1 | 6,008 | −13,273 | −2.21 | −5,013 | −0.83 | as 5 |
+| 7 | Constructive / book / round-2 | 29,339 | −9,282 | −0.32 | −11,486 | −0.39 | [next-steps.md](next-steps.md) item 2 |
+| 8 | Competitive / book / round-2 | 7,535 | −9,241 | −1.23 | −9,236 | −1.23 | [competitive-book.md](competitive-book.md) |
 
-**Shipping arm** (`american()`). −0.092 / +0.008 plain / PD (was −0.110 /
-+0.023; cells −0.0983 / −0.0857 plain, +0.0173 / −0.0010 PD). Defensive /
-book / round-1 leaves the loss table, moving −5,133 → +1,995 plain (PD
-−6,854 → −8,715), where the weak-jump defaults live. Opening gains +1,735
-plain (PD −997), Competitive / book / round-1 moves −687 plain, and
-Defensive / book / round-2 moves −476 plain / −2,535 PD (the Sohl advance
-is there). Order of the rest is unchanged.
+**Shipping arm** (`american()`). Headline −0.092 plain / +0.008 PD IMPs/board
+vs BBA, unchanged from `9285a501`. Cells (none / both): plain −0.0982 /
+−0.0853, PD +0.0174 / −0.0007 (was −0.0983 / −0.0857 and +0.0173 / −0.0010);
+auction divergence 84% / 83%, unchanged. The top seven buckets keep their order and move by at most 36 plain IMPs
+(opening −10,189, was −10,168; Constructive / book / round-2 −8,309, was
+−8,317). Defensive / book / round-2, where the Stayman double lives, gains
++75 plain / +127 PD (−1,195 → −1,120) and leaves the table; Defensive / floor
+/ deep (−1,207, was −1,185) is the new #8. The net floor's paired worth
+(`diff.floor.*`, direct A/B net minus ladder at one table) is +0.289 plain /
++0.297 PD (cells: plain +0.2896 ±0.0121 none at 23.87% fired and +0.2891
+±0.0148 both at 21.32% fired; PD +0.2601 ±0.0136 / +0.3339 ±0.0169; 92,546
+divergent boards of 409,600, was 98,579), down from +0.330 / +0.410 at
+`9285a501` and +0.389 / +0.466 at the `bc64fc7a` baseline. That closes 0.041
+plain / 0.113 PD in this window and 0.100 / 0.169 since the baseline (26% /
+36% of baseline worth), leaving PD worth level with plain (it was 0.08 above)
+because the window's pass-instead-of-double and pass-instead-of-overbid gates
+are what PD prices most.
 
 | # | bucket | boards | plain | /div | PD | /div |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Constructive / book / opening | 52,344 | −10,168 | −0.19 | +14,084 | +0.27 |
-| 2 | Constructive / book / round-2 | 32,291 | −8,317 | −0.26 | −9,677 | −0.30 |
+| 1 | Constructive / book / opening | 52,347 | −10,189 | −0.19 | +14,068 | +0.27 |
+| 2 | Constructive / book / round-2 | 32,289 | −8,309 | −0.26 | −9,676 | −0.30 |
 | 3 | Competitive / book / round-1 | 14,808 | −8,024 | −0.54 | −4,161 | −0.28 |
-| 4 | Constructive / book / round-1 | 23,026 | −5,707 | −0.25 | −7,216 | −0.31 |
-| 5 | Competitive / book / round-2 | 7,054 | −2,518 | −0.36 | −1,946 | −0.28 |
-| 6 | Constructive / book / deep | 6,295 | −2,514 | −0.40 | −3,316 | −0.53 |
-| 7 | Competitive / floor / round-2 | 8,872 | −1,339 | −0.15 | +2,120 | +0.24 |
-| 8 | Defensive / book / round-2 | 5,556 | −1,195 | −0.22 | −1,819 | −0.33 |
+| 4 | Constructive / book / round-1 | 23,034 | −5,727 | −0.25 | −7,238 | −0.31 |
+| 5 | Competitive / book / round-2 | 7,054 | −2,520 | −0.36 | −1,946 | −0.28 |
+| 6 | Constructive / book / deep | 6,293 | −2,514 | −0.40 | −3,316 | −0.53 |
+| 7 | Competitive / floor / round-2 | 8,875 | −1,303 | −0.15 | +2,142 | +0.24 |
+| 8 | Defensive / floor / deep | 1,987 | −1,207 | −0.61 | +190 | +0.10 |
 
-Auction divergence vs BBA is 84 / 83% on `american()` (unchanged). The net
-floor's paired worth (`diff.floor.*`, direct A/B net minus ladder at one
-table) is +0.330 plain / +0.410 PD, down from +0.389 / +0.466 at the
-2026-12-02 baseline: cells +0.3038 ±0.0124 (none, 25.06% fired) and +0.3572
-±0.0154 (both, 23.07% fired) plain, +0.3390 ±0.0141 / +0.4801 ±0.0177 PD,
-over 98,579 divergent boards of 409,600 (was 102,650). The three ladder
-defaults closed 0.059 plain / 0.056 PD (15% / 12% of the baseline worth).
+**The `a8db8257` window, paired** (`ab-dump-diff` direct A/B at table A,
+`a8db8257` − `9285a501`, same deals; `diff.window.{american,instinct}.*.txt`
+in the snapshot, built by its `window.sh` against
+`ab-results/anchor/2026-12-05-9285a501/`): on instinct (IMPs/board, 95% CI,
+none / both), plain +0.0150 ±0.0043 / +0.0690 ±0.0056 (8,721 / 7,939 boards
+fired), `win` both, pooled +0.042; PD +0.0798 ±0.0055 / +0.1487 ±0.0071, `win`
+both, pooled +0.114. On shipping, 41 boards fired per cell: plain +0.0002
+±0.0003 / +0.0003 ±0.0004 (+39 / +60 IMPs) and PD +0.0001 ±0.0004 / +0.0003
+±0.0005 (+30 / +52 IMPs), `non-inferior` in all four (the Stayman double plus
+the two auctions moved by the overbid gates). Consistency check: instinct
+minus shipping over the window is +0.042 plain / +0.114 PD, matching the 0.041
+/ 0.113 drop in the floor's paired worth. For scale, the ship A/Bs of the
+ladder defaults at none / both plain (own seeds, 819,200 boards per cell) were
+overbid gates r7 +0.0013 / +0.0102 and law +0.0106 / +0.0392, two-level double
+floor +0.0015 / +0.0046, and wide floor +0.0069 / +0.0168; their sum is
++0.0203 / +0.0708 plain against the window's +0.0150 / +0.0690 (assuming the
+defaults add; each A/B ran on its own seed).
 
 **The `9285a501` window, paired** (`ab-dump-diff` direct A/B at table A,
 `9285a501` − `bc64fc7a`, same deals; `diff.window.{american,instinct}.*.txt`
@@ -994,6 +1026,7 @@ recomputes a window's reference-relative gain paired, board by board.
 | 11-25 | `4592d0a3` | −0.867 / −0.890 | −0.111 / +0.021 | Seven round-2 and round-1 book knobs: `response.drury_keycard` 20 (`730e7e94`), `response.choice_of_games_keycard` (`c52b3383`), `rebid.heart_rebid_misfit_pass`, `rebid.minor_rebid_four_card_raise` and `rebid.spade_jump_rebid_invite` (`81215ad1`), `notrump.rebid_checkback_shape_keycard` (`f5ef8210`) and `rebid.heart_rebid_spade_rebid` (`4592d0a3`). All four arms replay 100.00% / 0 mismatches; 22 new DD tables, 40 minutes on zoo. Shipping cells −0.1178 / −0.1042 plain, +0.0238 / +0.0190 PD (none / both). Paired to `a0977ce9`: shipping +0.0019 ±0.0012 / +0.0020 ±0.0016 plain, +0.0023 / +0.0027 PD, a win in all four cells on 359 / 383 boards, but +379 / +414 plain IMPs against +682 / +906 predicted from the seven ship A/Bs (0.56× / 0.46×). Floor paired worth +0.387 plain / +0.464 PD, unchanged. |
 | 11-29 | `bc64fc7a` | −0.869 / −0.892 | −0.110 / +0.023 | Two constructive defaults: `opening.longer_hearts_first` (`fdd51bfa`) and `rebid.semiforcing_notrump` (`b7aec33a`). All four arms replay 100.00% / 0 mismatches; 105 new DD tables, 40 minutes on zoo. Shipping cells −0.1168 / −0.1023 plain, +0.0255 / +0.0211 PD (none / both). Paired to `4592d0a3`: shipping +0.0007 ±0.0008 / +0.0014 ±0.0011 plain, +0.0013 / +0.0017 PD, non-inferior / win plain and win PD on 357 / 394 boards; +149 / +280 plain IMPs against +97 / +126 predicted from the two ship A/Bs (1.5× / 2.2×, inside the CI). Instinct loses the window, −163 / −212 plain. Floor paired worth +0.389 plain / +0.466 PD, unchanged. |
 | 12-05 | `9285a501` | −0.737 / −0.787 | −0.092 / +0.008 | Window since `bc64fc7a`: 6 shipped defaults (strong jump shift at 15 `7c97d0e5`, responsive double `d88b0af3`, weak jump overcall floor 5 then 4 read as 5 `93786d85` / `b4756521`, 7-card double jump overcall `93786d85`, third-seat-gated forced Sohl advance `4c88aa7a`, 7-card weak jump read as 6 `9d3f802d`) and 3 ladder-only defaults (`decision.instinct.doubled_rebid_runout` `b4d0ed2f`, `decision.instinct.redoubled_takeout_runout` with 5-trump sit `708b54d4`, `decision.instinct.second_double_floor = Some(18)` `9285a501`; `american()` byte-identical). 38 min on zoo, 105 new DD tables; all four cells replay 100.00% / 0 mismatches. Cells (none / both): instinct −0.6913 / −0.7818 plain, −0.6345 / −0.9392 PD; shipping −0.0983 / −0.0857 plain, +0.0173 / −0.0010 PD. Paired window (`9285a501` − `bc64fc7a`): instinct +0.0575 ±0.0054 / +0.0856 ±0.0069 plain (+0.072 pooled) and +0.0486 ±0.0062 / +0.0498 ±0.0076 PD (+0.049 pooled), `win` both; shipping +0.0101 ±0.0035 / +0.0073 ±0.0043 plain (`win` both) and −0.0038 ±0.0036 / −0.0120 ±0.0046 PD (`loss` both, recorded and not a veto against BBA; reconciled 2026-12-07 vs summed ship A/Bs, which predict −0.0018 / −0.0102 PD (mostly the Sohl advance)). Instinct buckets reordered: Constructive / book / opening now #1 (−49,963) ahead of Defensive / book / round-1 (−46,920, +15,971 plain), and Constructive / book / round-1 (−16,488) ahead of Defensive / `floor#4` / round-2 (−15,013, was `floor#3`). Floor paired worth +0.330 / +0.410 plain / PD (was +0.389 / +0.466; closed 0.059 / 0.056, 15% / 12%). Snapshot `ab-results/anchor/2026-12-05-9285a501/`. |
+| 12-08 | `a8db8257` | −0.648 / −0.561 | −0.092 / +0.008 | 4 ladder defaults (`ee69c1f6` r7/law, `cd64bb4f` two-level double floor 15, `978459ae`/`67048e0f` wide floor 19 for openers/1NT) + shipping `0d61b0d0` Stayman double and `bc0a8d42` replay margin 0; pueue 22 `anchor-a8db8257`, seed 1783375064, 409,600 boards/arm, 37 min zoo, 7 new DD tables, 100.00% replay / 0 mismatches; cells none / both: instinct plain −0.6548 / −0.6404, PD −0.4720 / −0.6498 (div 87% / 86%), shipping plain −0.0982 / −0.0853, PD +0.0174 / −0.0007 (div 84% / 83%); paired window `a8db8257` − `9285a501`: instinct plain +0.0150 ±0.0043 / +0.0690 ±0.0056 (pooled +0.042), PD +0.0798 ±0.0055 / +0.1487 ±0.0071 (pooled +0.114), `win` all four; shipping 41 boards/cell, +0.0002 / +0.0003 plain, +0.0001 / +0.0003 PD, `non-inferior` all four; instinct buckets #7/#8 swapped, top six unchanged (#1 −45,530, #2 −38,622, #3 −30,014 plain), shipping top seven unchanged within 36 IMPs/bucket, Defensive / book / round-2 +75 plain and out of the top eight; `diff.floor.*` +0.289 / +0.297 (down from +0.330 / +0.410 at `9285a501` and +0.389 / +0.466 at `bc64fc7a`, closing 0.041 / 0.113 this window and 26% / 36% of baseline, 92,546 divergent boards); snapshot `ab-results/anchor/2026-12-07-a8db8257/`. |
 
 September 20 shipping cells (204,800 boards each; 95% CIs):
 
