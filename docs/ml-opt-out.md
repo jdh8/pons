@@ -855,8 +855,12 @@ boards, −0.51 plain / +0.37 PD per board), 17-18 HCP gain (2,422 boards,
 +1.77 / +4.91); by cell the class is −0.17 plain per board at none, +0.05 at
 ew, +0.85 at ns, +1.31 at both. Every other class gains in every cell. A
 pass-out overcaller exemption below 17 would be worth about +1,500 plain IMPs
-on these boards and cost about 1,100 PD; it is not built. The flip of the
-default to `Some(19)` is jdh8's decision and owes `scripts/smoke-identity.sh`.
+on these boards and cost about 1,100 PD.
+
+**Flipped (2026-12-07, jdh8): the default is `Some(19)`.** `bba-gen
+--ns-wide-two-level-double-floor 0` is the off arm. The seeded
+`smoke-default` identity of `american()` against the pre-flip commit is
+queued (`wide-double-floor-flip-identity`, verdict owed).
 
 ### Candidates from the anchor buckets
 

@@ -44,7 +44,8 @@
 # -0.51 plain / +0.37 PD per board (-1524 / +1118 IMPs), 17-18 HCP 2422
 # boards +1.77 / +4.91.  By cell that class is none -0.17, ew +0.05, ns
 # +0.85, both +1.31 plain per board; every other class gains in every cell.
-# Default stays None until jdh8 flips it.
+# FLIPPED 2026-12-07 (jdh8): the default is Some(19).  The arms below are
+# spelled out so a rerun still measures the floor: base = floor 0 (none).
 #
 # ROUND 1 (2026-12-07, the wide gate at 05a25d4f; check that commit out to
 # rerun it).  It also gated the one-level suit overcaller and the doubler.
@@ -124,7 +125,7 @@ SEED_BASE=$(seed_for)
 log "=== wide-two-level-double-floor A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    arm base "$vul" --our-floor american-instinct --ns-wide-two-level-double-floor 0
     arm f19 "$vul" --our-floor american-instinct --ns-wide-two-level-double-floor 19
     diffpair f19 base "$vul"
 done

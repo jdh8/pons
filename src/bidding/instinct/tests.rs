@@ -208,6 +208,8 @@ fn competitive_rebid_shows_the_long_suit() {
     // Off: the floor can only double, misdescribing a takeout shape.
     let mut off = Agreements::default();
     off.instinct.competitive_rebid = false;
+    // The wide two-level floor (default 19) would pass this 12-count.
+    off.decision.instinct.wide_two_level_double_floor = None;
     assert_eq!(best_with(&off, &raised, one_suiter), Call::Double);
 
     // On: rebid the suit instead — and it is the floor that produces it, not a
@@ -244,8 +246,15 @@ fn competitive_rebid_shows_the_long_suit() {
     ];
     assert_eq!(best(&major, "AKJ982.K5.A54.63"), call(3, Strain::Spades));
 
-    // A five-card suit is not enough: the takeout double stands.
-    assert_eq!(best(&raised, "765.A.AKJT9.6432"), Call::Double);
+    // A five-card suit is not enough to rebid: without the wide two-level
+    // floor the takeout double stands, with it (default 19) a 12-count passes.
+    let mut unfloored = Agreements::default();
+    unfloored.decision.instinct.wide_two_level_double_floor = None;
+    assert_eq!(
+        best_with(&unfloored, &raised, "765.A.AKJT9.6432"),
+        Call::Double
+    );
+    assert_eq!(best(&raised, "765.A.AKJT9.6432"), Call::Pass);
 
     // 3-level quality gate (over their raise, cheapest rebid is 3♦): a good
     // six (two of the top three honors) or seven cards rebids; a ragged six
@@ -4357,6 +4366,8 @@ fn second_double_floor_gates_only_the_silent_partner_three_level_double() {
     let floor = |floor| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.second_double_floor = floor;
+        // Keep the two-level auctions below free of the wide floor.
+        agreements.decision.instinct.wide_two_level_double_floor = None;
         agreements
     };
     let (off, fifteen) = (floor(None), floor(Some(15)));
@@ -4487,7 +4498,7 @@ fn wide_two_level_double_floor_spares_the_opener_reopening_double() {
             .decision
             .instinct
             .wide_two_level_double_floor,
-        None,
+        Some(19),
     );
     // `1♦ (1♠) - (2♠)`: opener has bid, partner passed, RHO raised.
     let raise = [

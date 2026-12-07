@@ -681,10 +681,10 @@ pub struct InstinctProfile {
     /// HCP floor for the second takeout double of their two-level bid by a
     /// one-of-a-suit opener or a `1NT` bidder, facing a silent partner
     ///
-    /// **Default `None`** (no floor).  `Some(19)` won 4/4 on plain DD and on
-    /// perfect defense vs BBA on a fresh seed (+0.0069 to +0.0168 plain
-    /// IMPs/board, `scripts/ab-wide-two-level-double-floor.sh`); the flip
-    /// awaits jdh8.  `Some(n)` demands `n`
+    /// **Default `Some(19)`** since 2026-12-07 (jdh8): it won 4/4 on plain
+    /// DD and on perfect defense vs BBA on a fresh seed (+0.0069 to +0.0168
+    /// plain IMPs/board, `scripts/ab-wide-two-level-double-floor.sh`).
+    /// `None` is no floor.  `Some(n)` demands `n`
     /// HCP of either generic takeout double when partner has only passed,
     /// their live bid is at the two level, and either our first non-pass call
     /// was `1NT` (opened or overcalled, either seat) or we opened one of a
@@ -1038,7 +1038,7 @@ impl Default for InstinctProfile {
             redoubled_takeout_runout: true,
             second_double_floor: Some(18),
             two_level_double_floor: Some(15),
-            wide_two_level_double_floor: None,
+            wide_two_level_double_floor: Some(19),
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
             new_suit_veto: false,

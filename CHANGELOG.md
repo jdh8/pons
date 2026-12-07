@@ -708,6 +708,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The ladder no longer doubles their two-level bid a second time on a
+  minimum facing a silent partner (2026-12-07, jdh8).**
+  `decision.instinct.wide_two_level_double_floor` is `Some(19)` (was
+  `None`): after `1♦ (1♠) - (2♠)`, `1NT (2♠) - -` or `(1♠) 1NT (2♠) - -`,
+  the generic takeout double needs 19 HCP, so a `1NT` bidder never makes
+  it and a direct-seat suit opener needs a near-maximum. Opener's
+  reopening double in the pass-out seat, suit overcallers and earlier
+  doublers are untouched. Measured on `american_instinct()` vs BBA on a
+  fresh seed (pueue 15, `978459ae`, 819,200 boards/arm/cell): plain
+  +0.0069 ±0.0010 / +0.0139 ±0.0012 / +0.0092 ±0.0012 / +0.0168 ±0.0014
+  IMPs/board none / ns / ew / both, PD +0.0189 / +0.0262 / +0.0205 /
+  +0.0283, a win in all eight. `bba-gen --ns-wide-two-level-double-floor 0`
+  restores the old behaviour. The `smoke-default` identity of `american()`
+  against the pre-flip commit is queued
+  (`wide-double-floor-flip-identity`, verdict owed).
 - **We double their Stayman for a club lead by default (2026-12-07).**
   `defense.stayman_defense_enabled` is on: after `(1NT) - (2♣)`, `X` shows
   five or more good clubs and asks for the lead, the advancer raises to `3♣`
