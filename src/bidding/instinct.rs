@@ -790,6 +790,20 @@ pub struct InstinctProfile {
     /// true combined trumps nine is +1.54 plain a board and eight +1.00
     /// with a PD loss.
     pub three_level_fit: Option<u8>,
+    /// Trust partner's natural notrump for the stoppers when raising it to
+    /// `3NT`
+    ///
+    /// **Default off** (the `3NT` game bid asks our own hand to stop every
+    /// suit they bid; A/B owed, `scripts/ab-partner-notrump-stops.sh`).  On,
+    /// when partner's `1NT` or `2NT` is the live bid, RHO has passed and the
+    /// reading leaves it natural (no five-card suit shown), their suits
+    /// count as stopped: partner bid notrump over them.  The count is
+    /// unchanged, our points plus partner's shown floor reaching 25.
+    /// `docs/ml-opt-out.md` §5: at the anchor `a8db8257` the net raises
+    /// partner's live `2NT` to `3NT` where the ladder passes on 455 boards
+    /// of 409,600, +2,175 plain / +1,933 PD IMPs for the net, and his `1NT`
+    /// on 165, +576 / +444.
+    pub partner_notrump_stops: bool,
     /// Raise partner's minor to the four level on three-card support and 13
     /// points
     ///
@@ -1142,6 +1156,7 @@ impl Default for InstinctProfile {
             reraise_fit: Some(9),
             game_level_fit: None,
             three_level_fit: None,
+            partner_notrump_stops: false,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
             doubled_artificial_runout: false,
@@ -1213,6 +1228,7 @@ impl InstinctProfile {
             reraise_fit: None,
             game_level_fit: None,
             three_level_fit: None,
+            partner_notrump_stops: false,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
             doubled_artificial_runout: false,
@@ -2394,6 +2410,31 @@ fn doubled_artificial_runout_suit(hand: Hand, context: &Context<'_>) -> Option<S
             )
         })
         .map(|(suit, _)| suit)
+}
+
+/// Partner's natural notrump is the live bid, so their suits are his to stop
+/// ([`partner_notrump_stops`][InstinctProfile::partner_notrump_stops])
+///
+/// False while the knob is off, unless partner's `1NT` or `2NT` was followed
+/// by RHO's pass, when they have bid no suit, and when the reading shows
+/// partner a five-card suit (the unusual notrump).
+fn partner_notrump_stops() -> Cons<impl Constraint + Clone> {
+    pred(|_: Hand, context: &Context<'_>| {
+        if !pinned(context).partner_notrump_stops {
+            return false;
+        }
+        let &[.., Call::Bid(bid), Call::Pass] = context.auction() else {
+            return false;
+        };
+        let inferences = context.inferences();
+        let partner = inferences.partner();
+        bid.strain == Strain::Notrump
+            && bid.level.get() <= 2
+            && context.their_suits().next().is_some()
+            && Suit::ASC
+                .into_iter()
+                .all(|suit| partner.length(suit).min < 5)
+    })
 }
 
 /// The strain is still biddable at or below the given level
@@ -6762,7 +6803,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             ))
             & not_penalizing()
             & below_game()
-            & stopper_in_their_suits()
+            & (stopper_in_their_suits() | partner_notrump_stops())
             & nt_game_force_3nt_allowed()
             & level_available(3, Strain::Notrump),
     );

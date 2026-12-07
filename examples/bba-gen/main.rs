@@ -758,6 +758,12 @@ struct Args {
     #[arg(long)]
     ns_no_notrump_overcall_over_notrump: bool,
 
+    /// Trust partner's live natural notrump for the stoppers when raising
+    /// it to `3NT` (`InstinctProfile::partner_notrump_stops`, crate default
+    /// off).  The `trust` arm of `scripts/ab-partner-notrump-stops.sh`.
+    #[arg(long)]
+    ns_partner_notrump_stops: bool,
+
     /// Known combined trumps for bidding our suit at the three level over
     /// their live suit bid (`InstinctProfile::three_level_fit`, crate default
     /// off; 9 is the Law).  An arm of `scripts/ab-three-level-fit.sh`.
@@ -3648,6 +3654,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     agreements.decision.instinct.game_level_fit = args.ns_game_level_fit;
     agreements.decision.instinct.three_level_fit = args.ns_three_level_fit;
+    agreements.decision.instinct.partner_notrump_stops = args.ns_partner_notrump_stops;
     if args.ns_no_four_level_minor_raise {
         agreements.decision.instinct.four_level_minor_raise = false;
     }

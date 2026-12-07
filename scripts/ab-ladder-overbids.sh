@@ -21,14 +21,14 @@
 #     side had named.  Partner's own three-level bid is live on 1,102 of
 #     them: undoubled 977 / +1,770 / +3,863, doubled 125 / +649 / +834; they
 #     had bid over it on 674 / +1,062 / +3,053.  The largest auctions are
-#     opener's raise of a jump raise: `1♣ (1♦) 3♣ (-)` then `4♣` 115 boards
-#     +277 plain / +611 PD, `1♣ (1♥) 3♣ (-)` 119 / +221 / +586,
-#     `1♦ (1♠) 3♦ (-)` 116 / +195 / +433.  The raise ladder's top rung is
+#     opener's raise of a jump raise: `1♣ (1♦) 3♣ -` then `4♣` 115 boards
+#     +277 plain / +611 PD, `1♣ (1♥) 3♣ -` 119 / +221 / +586,
+#     `1♦ (1♠) 3♦ -` 116 / +195 / +433.  The raise ladder's top rung is
 #     three-card support and 13 points in any suit; in a minor it is not
 #     game.
 #   - The ladder bids `2NT` where the net passes on 337 boards, +1,114 plain
 #     / +2,642 PD, with 15 to 17 HCP on 318 of them.  Their live bid is `1NT`
-#     on 217 (+850 / +1,899, +3.9 plain a board): `(1NT) - (-)` 94 boards,
+#     on 217 (+850 / +1,899, +3.9 plain a board): `(1NT) - -` 94 boards,
 #     `(1♠) - (1NT)` 48.  The natural notrump overcall (15 to 18, balanced,
 #     their suits stopped) bids at the cheapest level whatever they bid.
 # Both are ladder rules the net arm never runs (docs/ml-opt-out.md §4,

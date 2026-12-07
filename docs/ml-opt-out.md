@@ -1233,9 +1233,9 @@ passes on 1,778 boards, +3,481 plain / +7,750 PD (`4♣` 862, +1,806 / +4,028;
 | Their bid | 674 | +1,062 | +3,053 |
 
 Bidder holds 12 to 15 HCP on 1,233 of the 1,778. Largest auctions are opener
-raising an uncontested jump raise: `1♣ (1♦) 3♣ (-)` then `4♣` (115, +277 plain
-/ +611 PD), `1♣ (1♥) 3♣ (-)` (119, +221 / +586), `1♦ (1♠) 3♦ (-)` (116, +195 /
-+433), `1♦ (1♥) 3♦ (-)` (104, +162 / +455), `1♣ (1♠) 3♣ (-)` (89, +159 / +399).
+raising an uncontested jump raise: `1♣ (1♦) 3♣ -` then `4♣` (115, +277 plain
+/ +611 PD), `1♣ (1♥) 3♣ -` (119, +221 / +586), `1♦ (1♠) 3♦ -` (116, +195 /
++433), `1♦ (1♥) 3♦ -` (104, +162 / +455), `1♣ (1♠) 3♣ -` (89, +159 / +399).
 Raise ladder rungs are two level on 6 points, three level on 10, four level on
 13, each with three-card support, in any suit. The top rung is the major game
 raise; in a minor it is a level short of game and past `3NT`, and over
@@ -1244,7 +1244,7 @@ partner's own live `3m` raises a contract nobody was contesting.
 **Notrump over their notrump.** The ladder bids `2NT` where the net passes on
 337 boards, +1,114 plain / +2,642 PD (15 to 17 HCP on 318; nobody on our side
 has acted on 334). Their live bid is `1NT` on 217 boards (+850 / +1,899, +3.9
-plain a board): `(1NT) - (-)` (94, +339 / +838), `(1♠) - (1NT)` (48, +176 /
+plain a board): `(1NT) - -` (94, +339 / +838), `(1♠) - (1NT)` (48, +176 /
 +370), `(1♥) - (1NT)` (33, +129 / +299), `(1♦) - (1NT)` (30, +123 / +273).
 After their `1NT` and a two-level response: 40 more boards (+226 / +332). The
 natural notrump overcall (15 to 18 HCP, balanced, their suits stopped, weight
@@ -1260,10 +1260,10 @@ four-level rung for majors only; `bba-gen --ns-no-four-level-minor-raise`) and
 notrump overcall on their not having bid notrump; CLI
 `bba-gen --ns-no-notrump-overcall-over-notrump`). Neither adds a bid: the hand
 falls to whatever else the ladder has (pass, `3NT` or `5m` off the game rules,
-a double). Examples: `1♣ (1♦) 3♣ (-)` with `A93.K2.J98.KQ543` bids `4♣` by
+a double). Examples: `1♣ (1♦) 3♣ -` with `A93.K2.J98.KQ543` bids `4♣` by
 default and passes with the rung off; `1♦ (1♠) 3♦ (3♠)` with `93.AK2.KQ543.J98`
-bids `4♦` then passes; `1♥ (1♠) 3♥ (-)` with `93.KQ543.AK2.J98` bids `4♥`
-either way; `(1NT) - (-)` and `(1♠) - (1NT)` with `A93.KQ2.KJ98.Q54` bid `2NT`
+bids `4♦` then passes; `1♥ (1♠) 3♥ -` with `93.KQ543.AK2.J98` bids `4♥`
+either way; `(1NT) - -` and `(1♠) - (1NT)` with `A93.KQ2.KJ98.Q54` bid `2NT`
 by default and pass with the knob off; over `(1NT) - (2♣)` it doubles instead.
 Test: `overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump`. Both are
 ladder rules the net arm never runs, so §4's first row applies: A/B on the
@@ -1278,6 +1278,67 @@ boards where the net passes, and each knob also removes bids the net makes.
 Pre-registered in the runner header, per arm: plain win 4/4 proposes the knob
 default off; plain non-inferior 4/4 with PD win 4/4 also proposes it as a
 recorded PD-led change; else it stays on and classes are read. Verdict owed.
+
+### Partner's notrump stops their suit: traced and authored (2026-12-08)
+
+**Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor
+`a8db8257` (409,600 boards, vulnerabilities none and both), ad hoc script, net
+minus ladder. Trace, not measurement: boards where both floors pass are not in
+the diff. Stopper: A, Kx, Qxx, or Jxxx. Third worklist "net bids `3NT`, ladder
+passes": 1,093 boards, +3,479 plain / +2,340 PD.
+
+**The slice.** Partner's `1NT` or `2NT` is live, undoubled, RHO passed, net
+raises to `3NT`, ladder passes: 620 boards, +2,751 plain / +2,377 PD (+0.0067
+/ +0.0058 IMPs/board over 409,600), +4.4 plain a board fired. Over `2NT`: 455
+(+2,175 / +1,933; we opened 357, +4.56; they opened 98, +5.59). Over `1NT`:
+165 (+576 / +444). No own stopper: 567 of 620 (+2,784 plain / +2,489 PD).
+
+| Bid | No stopper (bds, plain/PD, /bd) | Holds stopper (bds, plain/PD, /bd) |
+|---|---|---|
+| `2NT` | 414, +2,189 / +2,002 (+5.29) | 41, −14 / −69 (−0.34) |
+| `1NT` | 153, +595 / +487 (+3.89) | 12, −19 / −43 (−1.58) |
+
+| Combined HCP (bds, plain/bd) | 22-23 or fewer | 24-25 | 26-27 | 28 or more |
+|---|---|---|---|---|
+| `2NT` | 22 (+1.55) | 186 (+3.39) | 172 (+5.64) | 75 (+7.20) |
+| `1NT` | 14 (−3.57) | 57 (+0.05) | 72 (+6.33) | 22 (+7.59) |
+
+Largest auctions (boards, plain / PD): `(2♥) 2NT -` 46 (+247 / +235),
+`(2♠) 2NT -` 34 (+192 / +175), `1♣ (1♥) 2♦ - 2NT -` 24 (+180 / +178),
+`1♣ (1♠) 1NT -` 27 (+133 / +95), `1♦ (1♠) 2♣ - 2NT -` 17 (+117 / +110),
+`1♦ (2♥) 2NT -` 20 (+110 / +103), `(2♦) 2NT -` 18 (+109 / +103).
+
+**Why the ladder passes.** Its `3NT` game bid (weight 140) asks our points
+plus partner's shown floor to reach 25 and `stopper_in_their_suits()`, which
+looks only at our own hand; partner's notrump over their suit is the stopper.
+Probed on `american_instinct()`: after `(2♥) 2NT -` (reads 16+, balanced),
+`A93.82.KJ98.Q754` (10 HCP, two small hearts) passes; with `K2` it bids `3NT`.
+
+**Authored (default off).** `decision.instinct.partner_notrump_stops: bool` on
+`InstinctProfile`, default `false` (byte-identical), no web toggle, CLI
+`bba-gen --ns-partner-notrump-stops`. On, `3NT` treats their suits as stopped
+when partner's `1NT` or `2NT` is live, RHO passed, they bid a suit, and partner
+reads no five-card suit (excluding unusual NT). Count unchanged: our points
+plus partner's shown floor >= 25, or the accountant's estimate where that knob
+prices it; doubled NT, the NT overcall, and hands with a stopper are untouched.
+On: `(2♥) 2NT -` bids `3NT` with `A93.82.KJ98.Q754`, passes
+`A93.82.J987.Q754` (7 HCP); `(2♥) 2NT (X)` passes; `1♦ (2♥) 2NT -` bids `3NT`
+with opener's `A93.82.AKJ98.Q75` (14 HCP facing shown 11; passed off). Test:
+`partner_notrump_stops_their_suit_for_the_game_raise`. Caveat: count rests on
+partner's shown floor; floor-made natural NT reads 11 or 12 (`1♦ (2♥) 2NT`: 11;
+`1♣ (1♥) 2♦ - 2NT`: 12), responder's `1NT` over an overcall reads 6, so it
+fires less often than the trace over `1NT` (if A/B loses, the shown floor of a
+floor-made NT is first suspect). Ship rule (§4 row 1; net never runs ladder
+rules): ladder-arm A/B, `smoke-default` identity of `american()` as guard.
+
+**The A/B.** `scripts/ab-partner-notrump-stops.sh`, queued 2026-12-08 as
+`partner-notrump-stops`: ladder (`--our-floor american-instinct`) vs BBA,
+1,638,400 boards/arm/cell (twice usual: ~1 board in 700), four vul cells, one
+fresh seed, arms `base`/`trust`, in `ab-results/partner-notrump-stops`. No
+prediction: the trace sees only boards the net chose to raise. Pre-registered
+in header: `trust` winning plain 4/4 is proposed as default; a PD loss vs BBA
+is recorded, not a veto; plain non-inferior without 4/4 stays off (recorded
+wash); a plain loss in any cell stays off, worst boards traced. Verdict owed.
 
 ### Candidates from the anchor buckets
 

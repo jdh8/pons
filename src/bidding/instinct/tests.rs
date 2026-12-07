@@ -5083,7 +5083,7 @@ fn overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump() {
         american_floored_with(agreements, &auction(text), hand).0
     };
 
-    // `1♣ (1♦) 3♣ (-)`: opener's 13 points raise partner's own contract to
+    // `1♣ (1♦) 3♣ -`: opener's 13 points raise partner's own contract to
     // `4♣`; with the rung off they pass.  Over their `3♠` likewise.
     let clubs = "A93.K2.J98.KQ543";
     assert_eq!(calls(&default, "1♣ 1♦ 3♣ P", clubs), call(4, Strain::Clubs));
@@ -5103,7 +5103,7 @@ fn overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump() {
         );
     }
 
-    // `(1NT) - (-)` and `(1♠) - (1NT)`: a balanced 15 overcalls `2NT`; with
+    // `(1NT) - -` and `(1♠) - (1NT)`: a balanced 15 overcalls `2NT`; with
     // the knob off it passes.
     let balanced = "A93.KQ2.KJ98.Q54";
     for text in ["1NT P P", "1♠ P 1NT"] {
@@ -5123,4 +5123,38 @@ fn overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump() {
         calls(&no_minor, "1NT P P", balanced),
         call(2, Strain::Notrump)
     );
+}
+
+#[test]
+fn partner_notrump_stops_their_suit_for_the_game_raise() {
+    let off = Agreements::default();
+    assert!(!off.decision.instinct.partner_notrump_stops);
+    let mut on = Agreements::default();
+    on.decision.instinct.partner_notrump_stops = true;
+    let auction = |text: &str| -> Vec<Call> {
+        text.split_whitespace()
+            .map(|word| word.parse().expect("valid call"))
+            .collect()
+    };
+    let calls = |agreements: &Agreements, text: &str, hand: &str| {
+        american_floored_with(agreements, &auction(text), hand).0
+    };
+    let game = call(3, Strain::Notrump);
+    // `(2♥) 2NT -`: ten HCP facing the overcall is game, but with two
+    // small hearts the ladder passes until partner's notrump counts.
+    let no_stopper = "A93.82.KJ98.Q754";
+    assert_eq!(calls(&off, "2♥ 2NT P", no_stopper), Call::Pass);
+    assert_eq!(calls(&on, "2♥ 2NT P", no_stopper), game);
+    // Our own stopper never needed the knob.
+    for agreements in [&off, &on] {
+        assert_eq!(calls(agreements, "2♥ 2NT P", "A93.K2.KJ98.9754"), game);
+    }
+    // The count still decides: seven HCP pass either way.
+    assert_eq!(calls(&on, "2♥ 2NT P", "A93.82.J987.Q754"), Call::Pass);
+    // `1♦ (2♥) 2NT -`: opener raises responder's natural notrump.
+    let opener = "A93.82.AKJ98.Q75";
+    assert_eq!(calls(&off, "1♦ 2♥ 2NT P", opener), Call::Pass);
+    assert_eq!(calls(&on, "1♦ 2♥ 2NT P", opener), game);
+    // A doubled notrump is not raised on trust.
+    assert_eq!(calls(&on, "2♥ 2NT X", no_stopper), Call::Pass);
 }

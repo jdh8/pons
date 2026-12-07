@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.partner_notrump_stops` (2026-12-08, default off, A/B
+  owed).** New `InstinctProfile` flag (default `false`, byte-identical; CLI
+  `bba-gen --ns-partner-notrump-stops`; no web toggle). When on, the ladder's
+  `3NT` game bid treats opponents' bid suits as stopped when partner's `1NT` or
+  `2NT` is the live undoubled bid, RHO has passed, and partner's reading shows
+  no five-card suit (excluding the unusual notrump), keeping the point count
+  unchanged. Targets the anchor `a8db8257` trace in `docs/ml-opt-out.md` §5:
+  620 boards of 409,600, +2,751 plain / +2,377 PD for the net, 567 of them
+  hands with no stopper of their own (+4.9 plain a board). Covered by unit test
+  `partner_notrump_stops_their_suit_for_the_game_raise`. Queued in
+  `scripts/ab-partner-notrump-stops.sh` (arms `base` / `trust`, 1,638,400
+  boards per arm per cell vs BBA on `--our-floor american-instinct`). User
+  impact: none; defaults unchanged.
 - **Add `decision.instinct.four_level_minor_raise` and
   `decision.instinct.notrump_overcall_over_notrump` (2026-12-08, both default
   on, A/B owed).** Two `InstinctProfile` booleans gating overbids traced in
