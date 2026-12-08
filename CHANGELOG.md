@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.three_level_fit` (2026-12-09, 10 wins plain
+  4/4, proposed as the default, flip is jdh8's).** Pueue 29 (`af88d435`,
+  `scripts/ab-three-level-fit.sh`, `SEED_BASE=1796730112940744907`), ladder
+  (`--our-floor american-instinct`) vs BBA, 819,200 boards/arm/cell across
+  none/ns/ew/both (delta 0.002, plain DD verdict, PD guard). `t10` minus
+  `base` wins plain 4/4 (+0.0041/+0.0035/+0.0039/+0.0031), with PD
+  (+0.0024/+0.0001/+0.0024/+0.0001; win none/ew, non-inferior ns/both; 9,925
+  divergent). `t9` wins plain at none/ns/ew (+0.0141/+0.0028/+0.0116), is
+  non-inferior at both (+0.0004), and loses PD 4/4 (-0.0031/-0.0213/-0.0052/
+  -0.0231); `t8` loses all cells on both. Read-first: 9,883/9,925 `t10`
+  boards part over `base` pass; 42 displace a generic takeout double (weight
+  118, -49 plain / -107 PD IMPs). No pooled class is negative on plain (win
+  is contracts we play; pushing them is a plain wash). DD misses obstruction,
+  so `t9` (+0.0100/+0.0077 not vul over `t10`) is an unqueued vul-split lead;
+  flip owes `scripts/smoke-identity.sh` (expected identical for `american()`).
+  User impact: none yet; the default is unchanged until the flip.
 - **Measure `decision.instinct.three_level_double_floor` (2026-12-09, 15 wins
   plain and PD 4/4, proposed as the default, flip is jdh8's).** Pueue 28
   `three-level-double-floor` (`scripts/ab-three-level-double-floor.sh`,

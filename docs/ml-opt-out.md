@@ -1376,7 +1376,71 @@ boards/arm/cell, 4 vul cells, one fresh seed, arms `base`, `t10`, `t9`, `t8`,
 results in `ab-results/three-level-fit`. No prediction. Pre-registered in
 runner header: widest arm winning plain 4/4 and not beaten on plain by a
 narrower arm beyond delta (0.002) is proposed as default; PD loss vs BBA is
-recorded, not a veto; else off, worst boards traced by class. Verdict owed.
+recorded, not a veto; else off, worst boards traced by class.
+
+**Measured (2026-12-09): `t10` wins plain 4/4; proposed as the default.** Run
+pueue 29 (`three-level-fit`, `scripts/ab-three-level-fit.sh`, snapshot
+`af88d435`, `SEED_BASE=1796730112940744907`) compared `base`, `t10`, `t9`,
+and `t8` on the ladder arm (`--our-floor american-instinct`) against BBA over
+819,200 boards per arm per vulnerability cell (none, ns, ew, both; we sit
+N/S, so ns and both are vulnerable for us). Plain DD is the verdict scorer
+and PD (perfect defense) is the guard, with delta = 0.002 IMPs/board. Arm
+minus `base` in IMPs/board (95% CI half-width):
+
+| Arm | Cell | Plain (95% CI) | PD (95% CI) | Fired | Plain / PD verdict |
+| --- | --- | --- | --- | --- | --- |
+| `t10` | none | +0.0041 (0.0007) | +0.0024 (0.0007) | 2,568 | win / win |
+| `t10` | ns | +0.0035 (0.0007) | +0.0001 (0.0008) | 2,406 | win / non-inferior |
+| `t10` | ew | +0.0039 (0.0008) | +0.0024 (0.0009) | 2,563 | win / win |
+| `t10` | both | +0.0031 (0.0008) | +0.0001 (0.0009) | 2,388 | win / non-inferior |
+| `t9` | none | +0.0141 (0.0015) | -0.0031 (0.0017) | 13,687 | win / loss |
+| `t9` | ns | +0.0028 (0.0016) | -0.0213 (0.0019) | 12,476 | win / loss |
+| `t9` | ew | +0.0116 (0.0018) | -0.0052 (0.0021) | 13,664 | win / loss |
+| `t9` | both | +0.0004 (0.0018) | -0.0231 (0.0022) | 12,383 | non-inferior / loss |
+
+`t8` loses in every cell on both scorers: plain -0.0068 / -0.0641 / -0.0206 /
+-0.0763 and PD -0.0855 / -0.1596 / -0.0982 / -0.1678 across none / ns / ew /
+both. On the marginal ninth trump (`t9` minus `t10`, plain / PD), none is
++0.0100 / -0.0055, ns is -0.0007 / -0.0215 (plain inconclusive), ew is
++0.0077 / -0.0076, and both is -0.0027 / -0.0232 (plain loss): the ninth
+trump wins plain when we are not vulnerable and loses PD everywhere. The
+marginal eighth trump (`t8` minus `t9`) loses every cell on both scorers.
+
+Read-first check passes with one exception: 9,883 of the 9,925 divergent
+`t10` boards (four cells pooled) part at our three-level suit bid where
+`base` passes over their live undoubled suit bid. On the other 42 boards,
+`base` doubles instead of passing because the rule's weight 118 sits above
+the generic takeout double; those 42 boards total -49 plain / -107 PD IMPs.
+In `t9` minus `t10`, that double-displaced class is 956 boards totaling -364
+plain / +326 PD IMPs.
+
+Pooled `t10` minus `base` breakdowns on those 9,883 boards (count, plain / PD
+IMPs per board; no class is negative on plain): suit previously named by
+partner only 7,134 (+0.99 / +0.28), both 2,313 (+1.71 / +0.57), bidder only
+161 (+1.78 / +1.17), nobody (fit known from the reading) 275 (+2.41 / +2.41);
+seat direct 6,656 (+1.20 / +0.38), pass-out 3,227 (+1.24 / +0.49); their bid
+`2♦` 290 (+1.13 / +0.76), `2♥` 1,462 (+1.14 / +0.28), `2♠` 2,372 (+1.37 /
++0.74), `3♣` 2,559 (+1.05 / +0.19), `3♦` 1,981 (+1.20 / +0.57), `3♥` 1,219
+(+1.38 / +0.13); bidder's HCP 0-5 850 (+1.41 / +1.18), 6-8 7,009 (+1.03 /
++0.12; PD -0.26 at ns, -0.32 at both), 9-11 1,879 (+1.75 / +1.16), 12+ 145
+(+2.01 / +0.92); outcome our three-level bid stands 2,122 (+2.83 / +0.30), we
+buy higher 1,863 (+3.07 / +0.47), they buy the contract 5,898 (+0.04 /
++0.45). The plain win comes from the contracts we play; pushing them a level
+higher is a plain wash (double dummy cannot see the obstruction) with a small
+PD gain.
+
+Double-dummy caveat (stated in the runner before the read): a three-level
+raise on trumps alone is partly obstruction, which double dummy cannot see,
+so `t9`'s result is not a refutation of nine trumps (the Law of Total
+Tricks). Its not-vulnerable plain gain over `t10` (+0.0100 at none, +0.0077
+at ew) is a lead for a vulnerability-split threshold, not queued.
+
+Status: under the first branch of the pre-registered rule (widest arm winning
+plain in all four cells and not beaten on plain by a narrower arm beyond
+delta), `t10` is proposed to jdh8 as the default for
+`decision.instinct.three_level_fit`. The flip is his decision and owes
+`scripts/smoke-identity.sh` (expected identical for `american()`, as this is
+a ladder rule the net arm never runs).
 
 ### Two overbids: the minor re-raise and notrump over notrump (2026-12-08)
 
