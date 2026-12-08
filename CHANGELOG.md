@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.three_level_double_floor` (2026-12-09, 15 wins
+  plain and PD 4/4, proposed as the default, flip is jdh8's).** Pueue 28
+  `three-level-double-floor` (`scripts/ab-three-level-double-floor.sh`,
+  snapshot `5d33cd58`, commit `11ef7411`, `SEED_BASE=1796717027273325159`) ran
+  ladder (`--our-floor american-instinct`) vs BBA on 819,200 boards/arm/cell
+  across none/ns/ew/both (N/S; delta 0.002; plain DD verdict, PD guard). `d15`
+  wins plain (+0.0021/+0.0135/+0.0060/+0.0169) and PD (+0.0372/+0.0376/
+  +0.0413/+0.0431) 4/4 (25,442 fired); `d18` is inconclusive at none (-0.0006)
+  and `never` (38) loses at none (-0.0052), both winning ns/ew/both and PD
+  4/4. Read-first passed on all 25,442 `d15` and 52,673 `never` boards. Pooled
+  `never` minus `base` trace (positive = double loses) shows length in their
+  suit sorts better than HCP (void -1.66, singleton -0.68, doubleton +0.82,
+  3+ +1.94 plain/board); 15,070 16+ HCP doubles with 2+ cards stay in above 15
+  and lose 11,670 plain IMPs. Unqueued lead: shortness gate (fresh A/B). Flip
+  owes `scripts/smoke-identity.sh` (expected identical for `american()`).
+  User impact: none yet; the default is unchanged until the flip.
 - **Measure `decision.instinct.doubled_artificial_runout` (2026-12-09, plain
   and PD win 4/4, proposed as the default, flip is jdh8's).** Ladder vs BBA
   via `scripts/ab-doubled-artificial-runout.sh` (pueue 27, `72ad9733`,
