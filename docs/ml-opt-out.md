@@ -1525,7 +1525,73 @@ each arm is read against `base` alone. No prediction: the trace sees only
 boards where the net passes, and each knob also removes bids the net makes.
 Pre-registered in the runner header, per arm: plain win 4/4 proposes the knob
 default off; plain non-inferior 4/4 with PD win 4/4 also proposes it as a
-recorded PD-led change; else it stays on and classes are read. Verdict owed.
+recorded PD-led change; else it stays on and classes are read.
+
+**Measured (2026-12-09): `no2nt` wins plain 4/4 (proposed as the default);
+`no4m` stays on.** Run pueue 30 (`ladder-overbids`, snapshot `6b3bb10e`,
+`scripts/ab-ladder-overbids.sh`, `SEED_BASE=1796747254046908266`) compared
+`base`, `no4m`, and `no2nt` (each vs `base` alone) on the ladder arm
+(`--our-floor american-instinct`) vs BBA over 819,200 boards/arm/cell (none,
+ns, ew, both; we sit N/S). Plain DD is the verdict and PD (perfect defense) the
+guard, delta = 0.002 IMPs/board. Arm minus `base` in IMPs/board (95% CI):
+
+| Arm | Cell | Plain (95% CI) | PD (95% CI) | Fired | Plain / PD verdict |
+| --- | --- | --- | --- | --- | --- |
+| `no4m` | none | -0.0007 (0.0011) | -0.0014 (0.0015) | 8,561 | non-inferior / inconclusive |
+| `no4m` | ns | +0.0025 (0.0012) | +0.0080 (0.0016) | 7,750 | win / win |
+| `no4m` | ew | +0.0028 (0.0012) | +0.0028 (0.0016) | 8,453 | win / win |
+| `no4m` | both | +0.0049 (0.0012) | +0.0102 (0.0016) | 7,665 | win / win |
+| `no2nt` | none | +0.0013 (0.0004) | +0.0037 (0.0005) | 677 | win / win |
+| `no2nt` | ns | +0.0026 (0.0004) | +0.0050 (0.0006) | 682 | win / win |
+| `no2nt` | ew | +0.0016 (0.0004) | +0.0042 (0.0006) | 660 | win / win |
+| `no2nt` | both | +0.0031 (0.0005) | +0.0056 (0.0007) | 707 | win / win |
+
+Read-first check holds on every board: all 32,429 divergent `no4m` boards
+(pooled) part at `base`'s `4♣` (16,061) or `4♦` (16,368); all 2,726 `no2nt`
+boards part at `base`'s `2NT` (2,369) or `3NT` (357) over their notrump.
+
+On `no4m` (pooled vs `base`, plain/PD IMPs/board), passing wins plain in every
+cell (24,810, +0.94/+2.21; plain/dealt passes vs doubles, none/ns/ew/both:
++0.0035/+0.0087/+0.0062/+0.0100 vs -0.0041/-0.0062/-0.0033/-0.0052). Live bid:
+partner's 19,232 (+0.99/+1.86; 593 doubled; arm passes all; `3♣` 10,202
++1.13/+2.08, `3♦` 9,030 +0.83/+1.61); ours doubled 325 (+4.70/+4.45; arm
+passes); theirs 12,872 (-0.99/-1.63; `3♠` 5,216 -1.37/-2.81, `3♥` 4,782
+-1.23/-1.85, `3♦` 1,765 -0.39/-1.19, `4♣` 1,026 +0.35/+3.63), where arm passes
+5,253 (+0.51/+3.35), doubles 7,574 (-2.03/-5.08), other 45 (-1.47/-2.67; 16
+`3NT`), never 5m. Doubles lose <15 HCP (4,344, -2.31/-5.10) and 15+ (3,230,
+-1.66/-5.07); arm ends in `3NT` on 6,748 (-2.92/-6.99; pulled/converted).
+Trumps: 3 (10,449, +1.11/+2.02), 4 (10,201, +0.12/+0.12), 5 (8,271,
+-0.36/-0.36), 6+ (3,508, -0.60/-0.91). HCP: 9-11 (621, -0.57/+0.97), 12-14
+(20,287, +0.35/+1.06), 15-17 (6,380, -0.15/-0.85), 18+ (5,141, +0.36/-0.11).
+`base`: `4♣` +0.50/+0.77, `4♦` -0.01/+0.23. Mechanism: without the raise, hands
+fall through to the ladder's generic takeout double of their 3-level bid with
+3+ cards in partner's minor, gated by `three_level_double_floor` (pueue 28:
+`Some(15)` won 4/4 on ladder; flip decided 2026-12-09, held on `american()`
+pair pueue 34), a base that will not exist once that floor ships.
+
+On `no2nt` (pooled vs `base`, plain/PD IMPs/board), no class is negative on
+plain; gain/fired (none/ns/ew/both): +1.58/+3.15/+2.04/+3.60. Live bid: their
+`1NT` 2,014 (+1.90/+5.43), `2NT` (`base` `3NT`) 272 (+7.11/+9.50), 2-level suit
+after `1NT` 355 (+2.97/+3.14), 3-level suit 85 (+3.34/+5.66). Seat: direct
+1,990 (+2.28/+4.28), pass-out 736 (+3.50/+8.96). Arm: pass 2,261 (+2.64/+6.00),
+double 200 (+1.73/+1.33), suit 265 (+2.97/+4.80). HCP: 15 (1,176, +3.31/+6.36),
+16 (743, +3.42/+6.80), 17 (498, +0.54/+3.19), 18 (309, +1.30/+3.20). Auctions:
+`(1NT) - -` 712 (+3.37/+8.82), `(1♠) - (1NT)` 702 (+0.15/+1.78), `(1♥) - (1NT)`
+280 (+0.98/+3.89), `(1♦) - (1NT)` 296 (+3.15/+7.28).
+
+Status: `no2nt` wins plain 4/4 and PD 4/4 (first branch), so
+`decision.instinct.notrump_overcall_over_notrump = false` is proposed to jdh8
+as default; flip is his decision and owes `scripts/smoke-identity.sh`. On
+2026-12-09 the premise that the net arm never runs these ladder rules failed on
+two sibling flips (the ladder floors `american()` in some seats), so identity
+is a real gate; if it moves, the flip owes an `american()` pair. `no4m` clears
+neither branch (plain 3 wins, 1 non-inferior; PD inconclusive at none), so
+`decision.instinct.four_level_minor_raise` stays on. Queued:
+`scripts/ab-four-level-minor-raise-d15.sh` (`four-level-minor-raise-d15`; `d15`
+`--ns-three-level-double-floor 15` vs `no4m` adding
+`--ns-no-four-level-minor-raise`, ladder vs BBA, 819,200/arm/cell, fresh seed,
+same rule). Unqueued lead: 15+ HCP doubles lose (-1.66 plain/board); doubling
+with 3-card support for partner's minor is not takeout-shaped.
 
 ### Partner's notrump stops their suit: traced and authored (2026-12-08)
 

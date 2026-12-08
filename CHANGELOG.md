@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.four_level_minor_raise` and
+  `decision.instinct.notrump_overcall_over_notrump` (2026-12-09: `no2nt` wins
+  plain 4/4, proposed as the default, flip is jdh8's; `no4m` stays on).**
+  Pueue 30 (`ladder-overbids`, `scripts/ab-ladder-overbids.sh`, `6b3bb10e`,
+  `SEED_BASE=1796747254046908266`, ladder `--our-floor american-instinct` vs
+  BBA, 819,200 boards/arm/cell, delta = 0.002 IMPs/board) read `no4m` and
+  `no2nt` against `base` (both on). `no2nt` (none/ns/ew/both): plain
+  +0.0013/+0.0026/+0.0016/+0.0031 (win 4/4), PD +0.0037/+0.0050/+0.0042/+0.0056
+  (win 4/4), 2,726 fired, no class negative on plain; default-off flip owes
+  `scripts/smoke-identity.sh` as a real gate (the ladder floors `american()` in
+  some seats, as found on two sibling flips on 2026-12-09) and an `american()`
+  pair if identity moves. `no4m` (none/ns/ew/both): plain
+  -0.0007/+0.0025/+0.0028/+0.0049 (non-inferior none, win ns/ew/both), PD
+  -0.0014/+0.0080/+0.0028/+0.0102 (inconclusive none, win ns/ew/both), 32,429
+  fired. Mechanism: passing wins plain in every cell, but removing the minor
+  raise drops hands into the ladder's generic takeout double of their
+  three-level bid (7,574 doubles, -2.03 plain/board), the double gated by
+  `three_level_double_floor` (pueue 28, held on pueue 34). Queued follow-up
+  `scripts/ab-four-level-minor-raise-d15.sh` tests `no4m` on top of `d15`.
+  User impact: none yet; both defaults are unchanged.
 - **Measure `decision.instinct.three_level_fit` (2026-12-09, 10 wins plain
   4/4, proposed as the default, flip is jdh8's).** Pueue 29 (`af88d435`,
   `scripts/ab-three-level-fit.sh`, `SEED_BASE=1796730112940744907`), ladder

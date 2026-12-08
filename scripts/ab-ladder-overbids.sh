@@ -56,6 +56,62 @@
 # to it), by seat, by what the arm does instead (pass, double, a suit), by
 # HCP.  Both by our vulnerability.
 #
+# MEASURED 2026-12-09 at 6b3bb10e (pueue 30, SEED_BASE=1796747254046908266,
+# 819200 bd/arm/vul): no2nt WINS plain and PD 4/4 and is proposed to jdh8 as
+# default off (first branch).  no4m wins plain at ns / ew / both and is only
+# non-inferior at none, PD inconclusive at none: neither branch, it STAYS ON.
+# IMPs/board, 95% CI, plain / PD:
+#   no4m-base   none  -0.0007 +-0.0011 / -0.0014 +-0.0015    8561 fired
+#               ns    +0.0025 +-0.0012 / +0.0080 +-0.0016    7750 fired
+#               ew    +0.0028 +-0.0012 / +0.0028 +-0.0016    8453 fired
+#               both  +0.0049 +-0.0012 / +0.0102 +-0.0016    7665 fired
+#   no2nt-base  none  +0.0013 +-0.0004 / +0.0037 +-0.0005     677 fired
+#               ns    +0.0026 +-0.0004 / +0.0050 +-0.0006     682 fired
+#               ew    +0.0016 +-0.0004 / +0.0042 +-0.0006     660 fired
+#               both  +0.0031 +-0.0005 / +0.0056 +-0.0007     707 fired
+# Read first holds on every board: all 32429 no4m boards part at base's 4C
+# (16061) or 4D (16368), all 2726 no2nt boards at base's 2NT (2369) or 3NT
+# (357) over their notrump.
+# no4m-base pooled, boards / plain per board / PD per board:
+#   partner's bid live        19232  +0.99  +1.86   (593 of them doubled)
+#   our own bid live, doubled   325  +4.70  +4.45
+#   their bid live            12872  -0.99  -1.63
+#     arm passes               5253  +0.51  +3.35
+#     arm doubles              7574  -2.03  -5.08
+#     arm bids                   45  -1.47  -2.67   (16 of them 3NT)
+#   arm passes, all           24810  +0.94  +2.21
+#   doubler under 15 HCP       4344  -2.31  -5.10
+#   doubler 15+ HCP            3230  -1.66  -5.07
+#   3 / 4 / 5 / 6+ trumps     10449 +1.11 +2.02 / 10201 +0.12 +0.12 /
+#                              8271 -0.36 -0.36 / 3508 -0.60 -0.91
+#   9-11 / 12-14 HCP            621 -0.57 +0.97 / 20287 +0.35 +1.06
+#   15-17 / 18+                6380 -0.15 -0.85 /  5141 +0.36 -0.11
+#   base 4C / 4D              16061 +0.50 +0.77 / 16368 -0.01 +0.23
+# The arm never bids 5m.  Per cell, plain IMPs per board dealt, the passes /
+# the doubles: none +0.0035 / -0.0041, ns +0.0087 / -0.0062, ew +0.0062 /
+# -0.0033, both +0.0100 / -0.0052.  Passing instead of the minor raise wins
+# every cell; the knob loses where the hand falls through to the generic
+# takeout double of their three-level bid (the arm's final contract is 3NT
+# on 6748 boards, -2.92 plain / -6.99 PD).  Re-measure owed on top of
+# `three_level_double_floor` 15, which gates the under-15 doubles of their
+# three-level bids (scripts/ab-four-level-minor-raise-d15.sh).
+# no2nt-base pooled:
+#   their 1NT live             2014  +1.90  +5.43
+#   their 2NT live              272  +7.11  +9.50   (base bids 3NT)
+#   their 2C/2D/2H/2S over 1NT  355  +2.97  +3.14
+#   their three-level bid        85  +3.34  +5.66
+#   direct / pass-out          1990 +2.28 +4.28 /  736 +3.50 +8.96
+#   arm passes                 2261  +2.64  +6.00
+#   arm doubles                 200  +1.73  +1.33
+#   arm bids a suit             265  +2.97  +4.80
+#   15 / 16 / 17 / 18 HCP      1176 +3.31 +6.36 / 743 +3.42 +6.80 /
+#                               498 +0.54 +3.19 / 309 +1.30 +3.20
+#   (1NT) - -                   712  +3.37  +8.82
+#   (1S) - (1NT)                702  +0.15  +1.78
+#   (1H) - (1NT)                280  +0.98  +3.89
+#   (1D) - (1NT)                296  +3.15  +7.28
+# No class above is negative on plain.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-ladder-overbids.sh RESULTS_DIR}
