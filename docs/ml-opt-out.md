@@ -994,7 +994,52 @@ prediction: the trace sees only boards the net chose to bid, and the rule
 also bids where the net passes. Pre-registered in the runner header: the
 widest arm that wins plain in all four cells and is not beaten on plain by a
 narrower arm beyond delta (0.002) is proposed as the default; a PD loss
-against BBA is recorded, not a veto. Verdict owed.
+against BBA is recorded, not a veto.
+
+**Measured (2026-12-09): no arm wins, the knob stays `None`.** Pueue 23
+`game-level-fit` (`scripts/ab-game-level-fit.sh`, snapshot `700da77f`,
+`SEED_BASE=1796672608770864267`) tested `base`, `f10`, `f9`, and `f8` on the
+ladder arm (`--our-floor american-instinct`) against BBA at 819,200 boards
+per arm per cell across four vulnerability cells (none / ns / ew / both; we
+sit N/S, delta = 0.002 IMPs/board, plain DD verdict scorer, PD guard). Under
+the pre-registered rule (propose the widest arm winning plain 4/4, otherwise
+leave off and trace before calling it dead), `f10` wins plain in three cells
+and is non-inferior at ns while losing PD there (`f10` minus `base`, in
+IMPs/board with 95% CI half-width):
+
+| cell | plain | PD | fired | plain verdict / PD verdict |
+| --- | ---: | ---: | ---: | --- |
+| none | +0.0085 (0.0011) | +0.0031 (0.0011) | 4,183 | win / win |
+| ns | +0.0005 (0.0011) | -0.0049 (0.0011) | 3,301 | non-inferior / loss |
+| ew | +0.0121 (0.0012) | +0.0064 (0.0013) | 4,240 | win / win |
+| both | +0.0037 (0.0012) | -0.0010 (0.0012) | 3,445 | win / inconclusive |
+
+`f9` minus `base` scores +0.0004 / -0.0329 / +0.0218 / -0.0161 plain (none /
+ns / ew / both) and loses PD in all four cells (-0.0275 / -0.0538 / -0.0118
+/ -0.0375) across 13,543 to 18,141 fired boards per cell. `f8` minus `base`
+loses everywhere: -0.0697 / -0.1387 / -0.0271 / -0.1073 plain and -0.1355 /
+-0.1810 / -0.1151 / -0.1572 PD. On the marginal trump, `f9` minus `f10` is
+-0.0076 / -0.0333 / +0.0099 / -0.0196 plain (PD loss 4/4) and `f8` minus `f9`
+is -0.0687 / -0.1048 / -0.0478 / -0.0903 plain, so the ninth trump pays only
+at favourable vulnerability (ew) and only on plain, and the eighth never
+pays. The read-first check passed: all 15,169 divergent `f10` boards (four
+cells pooled) part at our four- or five-level suit bid where `base` passes
+over their live undoubled four-level or higher suit bid. Splitting `f10`
+minus `base` by their bid (four cells pooled):
+
+| their bid | boards | plain/bd | PD/bd | plain IMPs (none/ns/ew/both) |
+| --- | ---: | ---: | ---: | --- |
+| `4♥` or `4♠` (game) | 7,013 | +3.11 | +2.33 | +5,793 / +2,414 / +8,818 / +4,758 |
+| `4♣` or `4♦` (not game) | 6,257 | -0.55 | -1.81 | +256 / -1,330 / -505 / -1,884 |
+| five-level | 1,899 | +1.06 | -1.08 | +886 / -645 / +1,628 / +148 |
+
+Over their `4♥` or `4♠`, PD IMPs by cell are +4,492 / +839 / +7,365 / +3,611,
+so the rule pays in every cell on both scorers over their major game. The
+loss is the bid over their four of a minor, which is not a game: they were
+not committed to game, and our bid pushes them into one or goes down itself.
+Because the major-game slice was chosen after reading the data, it is a lead,
+not a verdict; confirmation requires a fresh-seed A/B of the rule restricted
+to their game.
 
 ### The doubled artificial bid: traced and authored (2026-12-08)
 
@@ -1485,7 +1530,8 @@ ladder passes" at 9,113 boards, +0.0397 / +0.0004 (was 8,919, +0.0398 /
 +0.0001), untouched by this window and a plain-only worth. Next largest
 untouched is the net's `4♠` where the ladder passes at 2,432 boards, +0.0214 /
 +0.0154 (worklist item 3, bids over their game, traced 2026-12-08; its A/B
-`game-level-fit`, pueue 23, is in flight). The only lanes where the ladder
+`game-level-fit`, pueue 23, read 2026-12-09: no arm wins plain 4/4, the
+knob stays `None`, a re-measure restricted to their game is owed). The only lanes where the ladder
 beats the net remain our doubled 1NT: `1NT (X)` in seats one to three sums to
 −719 plain IMPs (−0.0018 IMPs/board) and +182 PD, the lead behind
 `decision.instinct.one_nt_runout_rails`.

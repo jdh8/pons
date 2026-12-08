@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.game_level_fit` (2026-12-09, no arm wins plain
+  4/4, stays `None`).** Pueue 23 (`scripts/ab-game-level-fit.sh`, snapshot
+  `700da77f`, `SEED_BASE=1796672608770864267`, ladder vs BBA, 819,200
+  boards/arm/cell, delta 0.002, plain DD verdict / PD guard). `f10` minus
+  `base`, plain / PD IMPs/board (95% CI), none / ns / ew / both: +0.0085
+  (0.0011) / +0.0031 (0.0011) (win/win, 4,183 fired); +0.0005 (0.0011) /
+  -0.0049 (0.0011) (non-inferior/loss, 3,301); +0.0121 (0.0012) / +0.0064
+  (0.0013) (win/win, 4,240); +0.0037 (0.0012) / -0.0010 (0.0012)
+  (win/inconclusive, 3,445). `f9` minus `base` plain +0.0004 / -0.0329 /
+  +0.0218 / -0.0161 (PD loss 4/4); `f8` loses everywhere. Marginal ninth
+  trump pays only at ew on plain (+0.0099, PD loss 4/4); eighth never.
+  Read-first passed (15,169 divergent `f10` boards). Trace by their bid:
+  `4♥`/`4♠` (7,013) +3.11 plain / +2.33 PD (positive 4/4 both); `4♣`/`4♦`
+  (6,257) -0.55 / -1.81; five-level (1,899) +1.06 / -1.08. Bidding over their
+  non-game four of a minor drives the loss; major-game slice is post-hoc, so
+  a fresh-seed restricted A/B is owed. User impact: none; defaults unchanged.
 - **Add `decision.instinct.partner_notrump_stops` (2026-12-08, default off, A/B
   owed).** New `InstinctProfile` flag (default `false`, byte-identical; CLI
   `bba-gen --ns-partner-notrump-stops`; no web toggle). When on, the ladder's

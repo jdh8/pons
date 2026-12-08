@@ -46,6 +46,51 @@
 # named the suit (bidder, partner, both), by their bid, by our
 # vulnerability, and by whether we or they bought the contract.
 #
+# MEASURED 2026-12-09 at 700da77f (pueue 23, SEED_BASE=1796672608770864267,
+# 819200 bd/arm/vul): NO ARM WINS PLAIN 4/4, the knob stays `None`.  f10 wins
+# plain none / ew / both and is non-inferior ns, with a PD loss ns; f9 and f8
+# lose.  IMPs/board, 95% CI, plain / PD:
+#   f10-base  none  +0.0085 +-0.0011 / +0.0031 +-0.0011    4183 fired
+#             ns    +0.0005 +-0.0011 / -0.0049 +-0.0011    3301 fired
+#             ew    +0.0121 +-0.0012 / +0.0064 +-0.0013    4240 fired
+#             both  +0.0037 +-0.0012 / -0.0010 +-0.0012    3445 fired
+#   f9-base   none  +0.0004 +-0.0023 / -0.0275 +-0.0024   17612 fired
+#             ns    -0.0329 +-0.0024 / -0.0538 +-0.0025   13543 fired
+#             ew    +0.0218 +-0.0025 / -0.0118 +-0.0028   18141 fired
+#             both  -0.0161 +-0.0026 / -0.0375 +-0.0027   14380 fired
+#   f8-base   none  -0.0697 +-0.0036 / -0.1355 +-0.0038   38215 fired
+#             ns    -0.1387 +-0.0039 / -0.1810 +-0.0041   29542 fired
+#             ew    -0.0271 +-0.0039 / -0.1151 +-0.0044   40421 fired
+#             both  -0.1073 +-0.0041 / -0.1572 +-0.0043   32189 fired
+# The marginal trump, plain: f9-f10 -0.0076 / -0.0333 / +0.0099 / -0.0196
+# (PD loss 4/4), f8-f9 -0.0687 / -0.1048 / -0.0478 / -0.0903.
+# All 15169 f10 boards part at our four- or five-level suit bid where base
+# passes over their live undoubled four-level or higher suit bid.  (f9-f10
+# 28 boards and f8-f9 180 are the wider arm naming a cheaper suit where the
+# narrower one also bids: the nesting.)  f10-base pooled, boards / plain per
+# board / PD per board:
+#   their 4H or 4S    7013  +3.11  +2.33   (plain IMPs by cell +5793 / +2414
+#                                           / +8818 / +4758, PD +4492 / +839
+#                                           / +7365 / +3611: positive 4/4 on
+#                                           both)
+#   their 4C or 4D    6257  -0.55  -1.81   (plain by cell +256 / -1330 / -505
+#                                           / -1884)
+#   their five level  1899  +1.06  -1.08   (plain by cell +886 / -645 / +1628
+#                                           / +148)
+#   we bid four      10005  +0.85  -0.16
+#   we bid five       5164  +2.29  +0.88
+#   suit: bidder's     460  +5.34  +4.58
+#         partner's   7049  +1.26  +0.21
+#         both named  7377  +1.07  -0.24
+#         unnamed      283  +3.98  +4.12
+#   we buy           10743  +1.39  -0.64
+#   they buy          4426  +1.21  +2.21
+# The loss is the bid over their four of a minor, which is not a game: they
+# were not there on values and we push them into one or go down ourselves.
+# Over their major game the rule pays in every cell on both scorers.  That
+# slice was picked after the read, so it is a lead, not a verdict: the
+# confirmation is a fresh-seed A/B of the rule restricted to their game.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-game-level-fit.sh RESULTS_DIR}
