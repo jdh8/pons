@@ -82,6 +82,16 @@
 # Unmeasured: the escapes railed with the XX left where the net has it
 # (`--ns-runout-xx-min 9` or 10).
 #
+# SD BRACKET 2026-12-09 (pueue 26, `scripts/ab-one-nt-runout-sd.sh`, blind
+# lead, 16 worlds, these dumps): plain SD WIN 4/4, SD-PD non-inferior none /
+# ns, LOSS ew / both.  rails-base, plain SD / SD-PD, auction-divergent fired:
+#   none  +0.0045 +-0.0006 / -0.0001 +-0.0007   1920
+#   ns    +0.0055 +-0.0008 / -0.0004 +-0.0008   1968
+#   ew    +0.0040 +-0.0007 / -0.0013 +-0.0007   1877
+#   both  +0.0047 +-0.0008 / -0.0015 +-0.0008   1919
+# About half of the PD loss above was the double-dummy lead; the rest
+# survives it where they are vulnerable.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-one-nt-runout-rails.sh RESULTS_DIR}

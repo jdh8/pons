@@ -42,6 +42,32 @@
 # the path.  The scorer learns the ON arm's rail through the two flags
 # below, added with this runner.
 #
+# MEASURED 2026-12-09 at 709fb307 (pueue 26; dumps of pueue 17 and 21):
+# plain SD WIN 4/4 on both pairs; SD-PD LOSS ew / both at 7 and both at 9.
+# Second branch: the PD loss survives a blind lead in those cells, recorded
+# beside the PD column, not a veto against BBA.  IMPs/board, 95% CI, plain
+# SD / SD-PD:
+#   rails-base  none  +0.0045 +-0.0006 / -0.0001 +-0.0007   1920 fired
+#               ns    +0.0055 +-0.0008 / -0.0004 +-0.0008   1968 fired
+#               ew    +0.0040 +-0.0007 / -0.0013 +-0.0007   1877 fired
+#               both  +0.0047 +-0.0008 / -0.0015 +-0.0008   1919 fired
+#   xx9-base    none  +0.0020 +-0.0005 / +0.0001 +-0.0006   1667 fired
+#               ns    +0.0020 +-0.0006 / -0.0003 +-0.0007   1704 fired
+#               ew    +0.0014 +-0.0005 / -0.0006 +-0.0007   1643 fired
+#               both  +0.0014 +-0.0006 / -0.0008 +-0.0008   1673 fired
+# SD-PD non-inferior in the other five cells (density 0.2527, so delta per
+# drawn board is 0.0079).  Against DD the blind lead moves plain by +0.0000
+# to +0.0009 and PD by +0.0003 to +0.0011: about half of the DD PD loss at 7
+# was the lead, and the not-vulnerable cells clear.
+# Read first, corrected: fired does NOT equal the DD diff's and was never
+# going to.  `ab-dump-sd` fires on every auction-divergent board (a
+# different auction is a different blind lead), `ab-dump-diff` only where
+# the contract differs.  Counted over the dumps, the contract-divergent
+# boards are exactly the DD figures in all eight cells (1671 / 1724 / 1648 /
+# 1687 and 1492 / 1526 / 1483 / 1504); the other 229 to 249 (rails) and 160
+# to 178 (xx9) per cell reach the same contract by another route.  Sampling
+# fallback: 1.2% to 2.3% of worlds, 2.5% to 4.2% of boards, both arms alike.
+#
 # Resumable: a scored cell is skipped.  Iron rule: do NOT rebuild binaries
 # while this runs.
 BUILD_EXTRA='--example ab-dump-sd'

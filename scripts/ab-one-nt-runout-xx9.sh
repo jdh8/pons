@@ -66,6 +66,14 @@
 # snapshot (the wide two-level double floor moved to 19 in between), about
 # three standard errors, untraced.
 #
+# SD BRACKET 2026-12-09 (pueue 26, `scripts/ab-one-nt-runout-sd.sh`, blind
+# lead, 16 worlds, these dumps): plain SD WIN 4/4, SD-PD non-inferior none /
+# ns / ew, LOSS both.  xx9-base, plain SD / SD-PD, auction-divergent fired:
+#   none  +0.0020 +-0.0005 / +0.0001 +-0.0006   1667
+#   ns    +0.0020 +-0.0006 / -0.0003 +-0.0007   1704
+#   ew    +0.0014 +-0.0005 / -0.0006 +-0.0007   1643
+#   both  +0.0014 +-0.0006 / -0.0008 +-0.0008   1673
+#
 # RULING (jdh8, 2026-12-08, before this read): there is one business-redouble
 # threshold, `runout_xx_min`, and it stays 7; the rail carries none of its
 # own, so this run is a record of what 9 costs, not a candidate default.

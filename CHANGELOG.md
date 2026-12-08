@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure the single-dummy bracket over the doubled-1NT runout rail
+  (2026-12-09, plain SD win 4/4, SD-PD loss where they are vulnerable, stays
+  off).** Pueue 26 (`scripts/ab-one-nt-runout-sd.sh`, snapshot `709fb307`)
+  re-scored pueue 17 (`rails − base`, 7 HCP) and 21 (`xx9 − base`, 9 HCP cost
+  record) for `decision.instinct.one_nt_runout_rails` with `ab-dump-sd` (blind
+  opening lead, 16 worlds, no arm regenerated; delta 0.002 IMPs/board, 0.0079
+  per drawn board at 0.2527 density). Over none/ns/ew/both, `rails − base` is
+  +0.0045/+0.0055/+0.0040/+0.0047 plain SD (win 4/4) and −0.0001/−0.0004/
+  −0.0013/−0.0015 SD-PD (non-inferior none/ns, loss ew/both); `xx9 − base` is
+  +0.0020/+0.0020/+0.0014/+0.0014 plain SD (win 4/4) and +0.0001/−0.0003/
+  −0.0006/−0.0008 SD-PD (loss both), branch 2 for both. Blind lead moves plain
+  up 0.0000 to 0.0009 and PD up 0.0003 to 0.0011 vs DD; about half the DD PD
+  loss at 7 was the lead. Read-first check corrected: SD fires on auction
+  divergence, contract-divergent counts match DD in all eight cells, fallback
+  1.2% to 2.3% of worlds (2.5% to 4.2% of boards). Flip at 7 stays jdh8's call
+  (owes `scripts/smoke-identity.sh`). User impact: none; defaults unchanged.
 - **Measure `decision.instinct.game_level_fit` (2026-12-09, no arm wins plain
   4/4, stays `None`).** Pueue 23 (`scripts/ab-game-level-fit.sh`, snapshot
   `700da77f`, `SEED_BASE=1796672608770864267`, ladder vs BBA, 819,200

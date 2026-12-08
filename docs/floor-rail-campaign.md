@@ -274,8 +274,8 @@ are measured as separate arms of `scripts/ab-xx-runout-rails.sh`.
 | rail | knob | shipped | plain | PD | fired | seed |
 | --- | --- | --- | --- | --- | ---: | --- |
 | *(owed)* XX runouts, forced delegation (exact auction) | `xx_runout_rails` | **off**, A/B owed | — | — | — | — |
-| our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss 4/4; flip is jdh8's) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
-| the same with `--ns-runout-xx-min 9` (a cost record: the threshold stays 7) | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss ew / both; reopen trigger met 0/4) | +0.0018 / +0.0020 / +0.0010 / +0.0012 | −0.0003 / −0.0006 / −0.0012 / −0.0011 | 1492 / 1526 / 1483 / 1504 | 1796663385249522336 |
+| our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss 4/4; SD pair 2026-12-09: plain SD win 4/4, SD-PD loss ew / both; flip is jdh8's) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
+| the same with `--ns-runout-xx-min 9` (a cost record: the threshold stays 7) | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss ew / both; SD pair: plain SD win 4/4, SD-PD loss both; reopen trigger met 0/4) | +0.0018 / +0.0020 / +0.0010 / +0.0012 | −0.0003 / −0.0006 / −0.0012 / −0.0011 | 1492 / 1526 / 1483 / 1504 | 1796663385249522336 |
 
 **Owner ruling (2026-12-08, jdh8): the 2026-10-19 owner exception to the
 "parametric or nothing" rule is a class, not a single instance.** The class is
@@ -350,6 +350,50 @@ different seed and a later snapshot (the wide two-level double floor default
 moved to 19 between 9a8926c4 and fec42f86), so pueue 17's statement that the
 escapes are a PD wash did not replicate. The default flip of the rail itself
 (on at 7 on pueue 17's evidence, or leave off) remains jdh8's decision.
+
+Pueue 26 (`scripts/ab-one-nt-runout-sd.sh`, snapshot 709fb307, read 2026-12-09)
+re-scored the existing pueue 17 (`rails − base`, business redouble from 7 HCP)
+and pueue 21 (`xx9 − base`, redouble from 9 HCP cost record; threshold stays 7
+by owner ruling) dumps with `ab-dump-sd` (single-dummy, blind opening lead, 16
+worlds, reporting plain SD and SD-PD), with no arm regenerated. jdh8 requested
+the bracket because double-dummy PD is pessimistic around 1NT, where defenders
+always find the killing lead. With delta = 0.002 IMPs/board on
+`--filter-1nt --wide-1nt` runs enriched at density 0.2527 (margin 0.0079 per
+drawn board), both pairs hit branch 2 of the pre-registered three-branch rule
+(branch 1: plain SD win/non-inferior and SD-PD non-inferior 4/4 means the DD
+PD loss was the lead; branch 2: any SD-PD loss means the PD loss survives a
+blind lead, recorded beside PD and not a veto against BBA; branch 3: any plain
+SD loss keeps the rail off). Plain SD wins 4/4 for both pairs (IMPs/board, 95%
+CI half-width in parentheses):
+
+| pair | cell | plain SD | SD-PD | fired | SD-PD verdict |
+| --- | --- | --- | --- | ---: | --- |
+| `rails − base` | none | +0.0045 (0.0006) | −0.0001 (0.0007) | 1,920 | non-inferior |
+| `rails − base` | ns | +0.0055 (0.0008) | −0.0004 (0.0008) | 1,968 | non-inferior |
+| `rails − base` | ew | +0.0040 (0.0007) | −0.0013 (0.0007) | 1,877 | loss |
+| `rails − base` | both | +0.0047 (0.0008) | −0.0015 (0.0008) | 1,919 | loss |
+| `xx9 − base` | none | +0.0020 (0.0005) | +0.0001 (0.0006) | 1,667 | non-inferior |
+| `xx9 − base` | ns | +0.0020 (0.0006) | −0.0003 (0.0007) | 1,704 | non-inferior |
+| `xx9 − base` | ew | +0.0014 (0.0005) | −0.0006 (0.0007) | 1,643 | non-inferior |
+| `xx9 − base` | both | +0.0014 (0.0006) | −0.0008 (0.0008) | 1,673 | loss |
+
+Against DD, the blind lead moves plain up by 0.0000 to 0.0009 and PD up by
+0.0003 to 0.0011. Plain SD confirms the plain DD win in every cell, slightly
+larger. At 7 HCP, about half of the DD PD loss (−0.0007 / −0.0010 / −0.0024 /
+−0.0026) was the lead: the not-vulnerable-opponent cells (none, ns) clear to
+non-inferior, while an SD-PD loss of −0.0013 / −0.0015 remains where they are
+vulnerable (ew, both). Read-first check, corrected: the runner pre-registered
+that fired per cell equals the DD diff's, which does not and could not hold
+because `ab-dump-sd` fires on every auction-divergent board (a different
+auction gives the blind leader a different reading) whereas `ab-dump-diff`
+fires only on contract-divergent boards. Counted directly over the dumps, the
+contract-divergent boards equal the DD figures exactly in all eight cells
+(1,671 / 1,724 / 1,648 / 1,687 for `rails − base` and 1,492 / 1,526 / 1,483 /
+1,504 for `xx9 − base`). Sampling fallback hit 1.2% to 2.3% of worlds (2.5% to
+4.2% of boards), alike in both arms. The knob
+(`decision.instinct.one_nt_runout_rails`) stays off; flipping the rail at 7 is
+jdh8's decision, now with plain DD win 4/4, plain SD win 4/4, PD loss 4/4,
+and SD-PD loss in ew / both, and a flip would owe `scripts/smoke-identity.sh`.
 
 ## Per-rail runbook
 
