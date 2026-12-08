@@ -771,9 +771,9 @@ struct Args {
     ns_three_level_fit: Option<u8>,
 
     /// Known combined trumps for bidding our suit at the four level over
-    /// their four-level or higher suit bid, one more at the five level
-    /// (`InstinctProfile::game_level_fit`, crate default off; 10 is the
-    /// Law).  An arm of `scripts/ab-game-level-fit.sh`.
+    /// their suit game or higher (`4♥`, `4♠`, the five level), one more at
+    /// the five level (`InstinctProfile::game_level_fit`, crate default off;
+    /// 10 is the Law).  An arm of `scripts/ab-game-level-fit-game.sh`.
     #[arg(long, value_name = "TRUMPS")]
     ns_game_level_fit: Option<u8>,
 

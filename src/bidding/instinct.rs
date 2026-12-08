@@ -760,13 +760,16 @@ pub struct InstinctProfile {
     /// at the anchor `9285a501` the reraise is 4,671 boards of 409,600 and
     /// +7,623 plain IMPs for the net, which passes.
     pub reraise_fit: Option<u8>,
-    /// Known combined trumps for bidding our suit over their four-level or
-    /// higher suit bid
+    /// Known combined trumps for bidding our suit over their game or higher
+    /// suit bid
     ///
     /// **Default `None`** (the ladder passes; A/B owed,
-    /// `scripts/ab-game-level-fit.sh`).  `Some(n)` bids our suit at the
-    /// cheapest level when their live undoubled bid is a suit bid at the four
-    /// level or higher, the suit is not one they bid, and our length plus the
+    /// `scripts/ab-game-level-fit-game.sh`).  `Some(n)` bids our suit at the
+    /// cheapest level when their live undoubled bid is a suit game or higher
+    /// (`4♥`, `4♠`, or any suit bid from the five level; until 2026-12-09
+    /// also `4♣` / `4♦`, the slice that lost in
+    /// `scripts/ab-game-level-fit.sh`), the suit is not one they bid, and our
+    /// length plus the
     /// length partner has shown reaches `n` for a four-level bid and `n + 1`
     /// for a five-level one; it never bids a slam.  `Some(10)` is the Law of
     /// Total Tricks.  Worklist item 3 (`docs/ml-opt-out.md` §5): at the
@@ -2344,11 +2347,12 @@ fn three_level_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
         && hand[suit].len() + usize::from(shown) >= usize::from(fit)
 }
 
-/// Our suit at `level` over their four-level or higher suit bid clears
+/// Our suit at `level` over their game or higher suit bid clears
 /// [`game_level_fit`][InstinctProfile::game_level_fit]
 ///
 /// False while the knob is `None`, at any level but the cheapest four- or
-/// five-level bid of the suit, in a suit they bid, and over their notrump.
+/// five-level bid of the suit, in a suit they bid, over their notrump, and
+/// over their four of a minor, which is not a game.
 fn game_level_fit_now(suit: Suit, level: u8, hand: Hand, context: &Context<'_>) -> bool {
     let Some(fit) = pinned(context).game_level_fit else {
         return false;
@@ -2356,7 +2360,12 @@ fn game_level_fit_now(suit: Suit, level: u8, hand: Hand, context: &Context<'_>) 
     let shown = context.inferences().partner().length(suit).min;
     (4..=5).contains(&level)
         && !context.they_bid(Strain::from(suit))
-        && their_live_game_bid(context).is_some_and(|theirs| theirs.strain.suit().is_some())
+        && their_live_game_bid(context).is_some_and(|theirs| {
+            // A game or higher: four of a minor is neither, notrump is out.
+            theirs.strain.suit().is_some()
+                && (theirs.level.get() >= 5
+                    || matches!(theirs.strain, Strain::Hearts | Strain::Spades))
+        })
         && context
             .min_level(Strain::from(suit))
             .is_some_and(|min| min.get() == level)

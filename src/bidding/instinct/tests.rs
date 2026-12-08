@@ -4871,6 +4871,19 @@ fn game_level_fit_bids_the_known_fit_over_their_game() {
         american_floored_with(&law, &doubled, "K93.42.KJ84.Q932").0,
         Call::Pass
     );
+    // `1♠ (3♦) 3♠ (4♦)`: their four of a minor is not a game, so the rule
+    // is silent and the seven-card suit passes as it does with the knob off.
+    let minor = [
+        call(1, Strain::Spades),
+        call(3, Strain::Diamonds),
+        call(3, Strain::Spades),
+        call(4, Strain::Diamonds),
+    ];
+    let seven_short = "AQJT842.984.4.K9";
+    assert_eq!(
+        american_floored_with(&law, &minor, seven_short).0,
+        american_floored_with(&off, &minor, seven_short).0
+    );
 }
 
 #[test]

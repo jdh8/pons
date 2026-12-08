@@ -1018,6 +1018,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Restrict `decision.instinct.game_level_fit` to their game or higher
+  (2026-12-09, default `None`, A/B owed).** `Some(n)` now fires only over
+  their live undoubled `4♥`, `4♠`, or suit bid from the five level; `4♣` /
+  `4♦` no longer trigger it. Pueue 23 (`scripts/ab-game-level-fit.sh`; check
+  out `700da77f` to reproduce) had no plain 4/4 winner: four of a minor lost
+  (-0.55 plain / -1.81 PD IMPs/board, 6,257 boards), while 10-trump over `4♥`
+  / `4♠` was positive 4/4 on both scorers (+3.11 / +2.33, 7,013 boards).
+  Chosen after the read, this lead awaits `scripts/ab-game-level-fit-game.sh`
+  (pueue `game-level-fit-game`, `base` / `g10`). Default `None` is
+  byte-identical. `game_level_fit_bids_the_known_fit_over_their_game` adds a
+  silent `1♠ (3♦) 3♠ (4♦)` case. User impact: none; defaults unchanged.
 - **The ladder no longer doubles their two-level bid a second time on a
   minimum facing a silent partner (2026-12-07, jdh8).**
   `decision.instinct.wide_two_level_double_floor` is `Some(19)` (was

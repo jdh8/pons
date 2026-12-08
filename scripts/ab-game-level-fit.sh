@@ -90,6 +90,9 @@
 # Over their major game the rule pays in every cell on both scorers.  That
 # slice was picked after the read, so it is a lead, not a verdict: the
 # confirmation is a fresh-seed A/B of the rule restricted to their game.
+# RESTRICTED 2026-12-09: the rule now fires only over their suit game or
+# higher, so this runner no longer reproduces the numbers above (check out
+# 700da77f for that).  The confirmation is `scripts/ab-game-level-fit-game.sh`.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

@@ -1041,6 +1041,26 @@ Because the major-game slice was chosen after reading the data, it is a lead,
 not a verdict; confirmation requires a fresh-seed A/B of the rule restricted
 to their game.
 
+**Restricted and re-queued (2026-12-09).** `decision.instinct.game_level_fit`
+(`Option<u8>`, default `None`, unchanged) previously fired on `Some(n)` over
+their live undoubled suit bid at the four level or higher; it now fires only
+over their suit game or higher (`4♥`, `4♠`, or any suit bid from the five
+level), so their `4♣` / `4♦` no longer trigger it. In pueue 23
+(`scripts/ab-game-level-fit.sh`), no arm won plain 4/4, and the trace put the
+loss on the bid over their four of a minor (6,257 boards, -0.55 plain / -1.81
+PD IMPs a board) while over their `4♥` / `4♠` the 10-trump arm was positive in
+all four cells on both scorers (7,013 boards, +3.11 / +2.33). Because the
+slice was chosen after the read, the restriction is a lead until confirmed.
+Confirmation is queued as `scripts/ab-game-level-fit-game.sh` (pueue label
+`game-level-fit-game`, arms `base` / `g10`, ladder
+`--our-floor american-instinct` vs BBA, 1,638,400 boards per arm per cell
+across four vulnerability cells, fresh seed); the runner header pre-registers
+proposing `g10` as the default if it wins plain in all four cells, and
+anything else stays off. Predicted plain IMPs/board from pueue 23's slices
+(none / ns / ew / both) are +0.0082 / +0.0022 / +0.0128 / +0.0060; verdict is
+owed. `scripts/ab-game-level-fit.sh` no longer reproduces pueue 23's numbers
+(check out `700da77f` for that), and default `None` is byte-identical.
+
 ### The doubled artificial bid: traced and authored (2026-12-08)
 
 **Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor
