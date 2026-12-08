@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.doubled_artificial_runout` (2026-12-09, plain
+  and PD win 4/4, proposed as the default, flip is jdh8's).** Ladder vs BBA
+  via `scripts/ab-doubled-artificial-runout.sh` (pueue 27, `72ad9733`,
+  `SEED_BASE=1796705556816458095`, `--our-floor american-instinct`, 1,638,400
+  boards/arm/cell, delta = 0.002): `run` minus `base` plain/PD IMPs/bd (95%
+  CI, fired, plain/fired) none +0.0137/+0.0131 (0.0007, 2,630, +8.51); ns
+  +0.0180/+0.0167 (0.0008, 2,933, +10.07); ew +0.0143/+0.0138 (0.0007, 2,695,
+  +8.72); both +0.0195/+0.0183 (0.0008, 3,026, +10.55). Read-first passed (all
+  11,284 divergences: `base` passes RHO's live double); no breakdown class is
+  negative (only negative doubled bid: `4♥`, 4 boards, -30 plain / +2 PD).
+  Unpriced gap: doubled `2♣` over `1NT` passed out on 911 boards (586
+  overcall, 325 rebid; needs systems-on `(X)` tail). Flip owes
+  `scripts/smoke-identity.sh` (expected identical for `american()`). User
+  impact: none yet; the default is unchanged until the flip.
 - **Measure the single-dummy bracket over the doubled-1NT runout rail
   (2026-12-09, plain SD win 4/4, SD-PD loss where they are vulnerable, stays
   off).** Pueue 26 (`scripts/ab-one-nt-runout-sd.sh`, snapshot `709fb307`)

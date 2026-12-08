@@ -1115,7 +1115,46 @@ No prediction: trace sees only boards the net bid, and the slice includes
 untouched natural bids. Pre-registered in runner header: `run` winning plain
 4/4 is proposed as default; PD loss vs BBA is recorded, not a veto; plain
 non-inferior without 4/4 stays off as a recorded wash; a plain loss in any
-cell stays off and worst boards are traced. Verdict owed.
+cell stays off and worst boards are traced.
+
+**Measured (2026-12-09): plain win 4/4, PD win 4/4; proposed as the default.**
+`scripts/ab-doubled-artificial-runout.sh` (pueue 27
+`doubled-artificial-runout`, snapshot `72ad9733`,
+`SEED_BASE=1796705556816458095`) compared `run`
+(`decision.instinct.doubled_artificial_runout` on) against `base` (off) on the
+ladder arm (`--our-floor american-instinct`) vs BBA across four vulnerability
+cells at 1,638,400 boards per arm per cell (delta = 0.002 IMPs/board; plain DD
+verdict scorer, PD perfect-defense guard). `run` minus `base` in IMPs/board
+(95% CI half-width):
+
+| cell | plain | PD | fired | plain per fired |
+| --- | --- | --- | --- | --- |
+| none | +0.0137 (0.0007) | +0.0131 (0.0007) | 2,630 | +8.51 |
+| ns | +0.0180 (0.0008) | +0.0167 (0.0008) | 2,933 | +10.07 |
+| ew | +0.0143 (0.0007) | +0.0138 (0.0007) | 2,695 | +8.72 |
+| both | +0.0195 (0.0008) | +0.0183 (0.0008) | 3,026 | +10.55 |
+
+The read-first check passed: all 11,284 divergent boards across the four cells
+part at our bid where `base` passes with RHO's double of partner's bid live.
+Pooled breakdowns (boards, plain / PD IMPs per board) show no negative class:
+by partner's doubled bid, cue of their suit 6,587 (+9.71 / +9.41), notrump
+2,675 (+8.02 / +6.73; `2NT` 2,444 at +7.68 plain, `3NT` 231 at +11.60), other
+2,022 (+10.84 / +10.60); by runout level, two 5,286 (+8.90 / +8.60), three
+5,133 (+9.50 / +8.75), four 865 (+13.31 / +12.80); by our own length in the
+suit we run to, 0 or 1 cards 441 (+7.37 / +5.68), 2 cards 2,357 (+9.74 /
++8.71), 3 cards 4,770 (+9.60 / +9.26), 4 cards 2,761 (+9.72 / +9.35), 5 or
+more 955 (+8.90 / +8.79); runout doubled 1,001 (+8.34 / +7.75) vs not doubled
+10,283 (+9.63 / +9.11). By doubled bid, the only negative entry is `4♥` (4
+boards, -30 plain / +2 PD). Known gap (unpriced because both arms pass): our
+`2♣` relay over partner's `1NT`, doubled and passed out, occurs on 911 boards
+across the four cells (220 to 236 per cell of 1,638,400): 586 after partner's
+`1NT` overcall (overcaller's Stayman, e.g. `(1♣) 1NT - 2♣ (X)`) and 325 after
+the `1NT` rebid (XYZ, e.g. `1♦ - 1♠ - 1NT - 2♣ (X)`); the fix remains the
+book's unauthored systems-on `(X)` tail. Under the pre-registered rule's first
+branch, `run` winning plain in all four cells is proposed to jdh8 as the
+default; the flip is his decision and owes `scripts/smoke-identity.sh`
+(expected identical for `american()`, as this is a ladder rule the net arm
+never runs).
 
 ### The ladder's three-level doubles: traced and authored (2026-12-08)
 
