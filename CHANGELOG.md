@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Void the `american()` pair of `decision.instinct.three_level_double_floor`
+  (2026-12-09, 0 boards fired, flip still held).** Pueue 34 (`7514e275`,
+  `scripts/ab-three-level-double-floor-american.sh`, `american()` vs BBA,
+  `SEED_BASE=1796770135764637885`, 819,200 boards/arm/cell, none/ns/ew/both):
+  `d15` (`--ns-three-level-double-floor 15`) vs `base` fired 0 boards in all
+  cells (3,276,800 identical boards; plain and PD +0.0000); empty comparison,
+  so the pre-registered rule is not applied. Probe on `main` shows
+  `american()` honours the knob only when `Agreements` equals the crate
+  default (ladder arm honours it; flagged for jdh8; `--ns-*` instinct-knob
+  arms on `american()` may be silently empty). Flip to `Some(15)` stays held
+  (`ab-results/pending-flips/flip2.patch` uncommitted); re-run as a two-build
+  A/B (no flag). User impact: none; default unchanged.
 - **Check `decision.instinct.three_level_fit` at `Some(10)` against
   `american()` (2026-12-09, identity MOVED 7 of 400,000, flip held).** Pueue
   32 (`smoke-runout-fit`, `smoke-default`, 400,000 boards, seed 1) ran

@@ -36,6 +36,23 @@
 # down by who has acted, by the doubler's HCP and length in their suit, and
 # by seat: this names the positions where the ladder floors `american()`.
 #
+# VOID 2026-12-09 at 7514e275 (pueue 34, SEED_BASE=1796770135764637885,
+# 819200 bd/arm/vul): 0 boards fired in every cell; the two arms bid all
+# 3276800 boards identically.  The reader prints `non-inferior`, but the
+# comparison is empty and the rule above is NOT applied: the flag never
+# reached the shipped system.  Probed on main, `american()` on
+# KQ32.AJ53.2.A942 over (3D), fresh process per case:
+#   crate default None,     agreements None      double
+#   crate default None,     agreements Some(15)  double  (this d15 arm;
+#                           american_instinct() passes on the same)
+#   crate default Some(15), agreements Some(15)  pass    (the failing test)
+#   crate default Some(15), agreements None      double
+# So `american()` honours the knob only when the Agreements value equals the
+# crate default.  Mechanism not traced; flagged for jdh8.  An `american()`
+# arm of any --ns-* instinct flag with 0 fired is void, not non-inferior.
+# The flip to Some(15) stays held.  Re-run as a two-build pair (control
+# binary at main, candidate with the default flipped, no flag on either).
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-three-level-double-floor-american.sh RESULTS_DIR}

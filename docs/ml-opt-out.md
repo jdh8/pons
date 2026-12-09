@@ -1344,8 +1344,44 @@ double (at most one card in their suit, perhaps two when both partners are
 silent) is the candidate next knob; it needs authoring and a fresh-seed A/B
 and is not queued. Status: under the pre-registered rule's first branch, `d15`
 (the highest arm winning plain in all four cells) is proposed to jdh8 as the
-default; the flip is his decision and owes `scripts/smoke-identity.sh`
-(expected identical for `american()`, a ladder rule the net arm never runs).
+default; the flip is his decision and owes `scripts/smoke-identity.sh`.
+
+**The `american()` pair (2026-12-09): void, the flag never reached the
+shipped system.** Pueue 34 (`three-level-double-floor-american`,
+`scripts/ab-three-level-double-floor-american.sh`, snapshot `7514e275`,
+`SEED_BASE=1796770135764637885`) compared `base` against `d15`
+(`--ns-three-level-double-floor 15`) on `american()` vs BBA over 819,200
+boards/arm/cell across none, ns, ew, and both. In every cell, 0 boards fired:
+the two arms bid all 3,276,800 boards identically (plain and PD +0.0000). The
+reader prints `non-inferior`, but that is an empty comparison, not the
+measurement the runner pre-registered: its read-first check (boards part at
+`base`'s double where `d15` passes) has nothing to check, and the flip is
+known to move `american()` (with the crate default flipped to `Some(15)`,
+`american()` passes `KQ32.AJ53.2.A942` over `(3♦)` where it doubled, failing
+`test_takeout_double_of_preempt` in `tests/american_instinct.rs`). The
+pre-registered rule is not applied; verdict is void.
+
+Probed 2026-12-09 on `main` (debug build, fresh process per case) with
+`american()` on `KQ32.AJ53.2.A942` over `(3♦)`: crate default `None` with
+`Agreements` `None` doubles; default `None` with `Agreements` `Some(15)`
+(what the CLI flag sets) doubles, while `american_instinct()` with the same
+`Agreements` passes; default `Some(15)` with `Agreements` `Some(15)` passes
+(the failing test); default `Some(15)` with `Agreements` `None` doubles. In
+`american()`, the knob takes effect only when the value in `Agreements` equals
+the crate default; a non-default value passed through `Agreements` is not
+honoured at this seat, though the ladder arm honours it. The mechanism is not
+traced. Suspects named, not verified: instinct rules read the profile through
+`pinned(context)`, and a bare context falls back to
+`DecisionProfile::default()`; the bound book uses its compiled rules only when
+the pinned profile equals the one it was compiled under. This is a code
+discrepancy flagged for jdh8, not resolved here. Any `--ns-*` instinct-knob
+arm run on `american()` may be silently empty; an arm with 0 fired is void,
+not non-inferior. Status: the flip to `Some(15)` (decided by jdh8 2026-12-09
+after pueue 28 won 4/4 on the ladder arm) stays held,
+`ab-results/pending-flips/flip2.patch` stays uncommitted, and the `american()`
+pair is re-run as a two-build A/B (control binary at `main`, candidate binary
+with the default flipped, both arms with no flag), in the manner of the
+`BBA_GEN` binary-arm runners.
 
 ### The three-level fit: traced and authored (2026-12-08)
 
