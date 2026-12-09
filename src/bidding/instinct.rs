@@ -820,8 +820,10 @@ pub struct InstinctProfile {
     pub four_level_minor_raise: bool,
     /// Make the natural notrump overcall over their notrump
     ///
-    /// **Default on** (the overcall bids notrump at the cheapest level
-    /// whatever they bid; A/B owed, `scripts/ab-ladder-overbids.sh`).  Off,
+    /// **Default off** since 2026-12-09 (jdh8): off won 4/4 on plain DD and
+    /// on perfect defense vs BBA (+0.0013 to +0.0031 plain IMPs/board,
+    /// `scripts/ab-ladder-overbids.sh`).  On, the overcall bids notrump at
+    /// the cheapest level whatever they bid.  Off,
     /// the 15 to 18 balanced overcall needs them not to have bid notrump:
     /// `2NT` over their `1NT` shows nothing they did not already know and
     /// plays a level higher.  `docs/ml-opt-out.md` §5: at the anchor
@@ -1163,7 +1165,7 @@ impl Default for InstinctProfile {
             three_level_fit: None,
             partner_notrump_stops: false,
             four_level_minor_raise: true,
-            notrump_overcall_over_notrump: true,
+            notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
@@ -6749,7 +6751,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     for level in 1u8..=3 {
         // Notrump overcall: 15–18 balanced with their suits stopped.  Over
         // their notrump it answers to `notrump_overcall_over_notrump`
-        // (default on).
+        // (default off).
         rules = rules.rule(
             Bid::new(level, Strain::Notrump),
             105,

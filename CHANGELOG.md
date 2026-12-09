@@ -1105,6 +1105,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of passing `1♠ - 4♣ (X)` out. Pueue 27 vs BBA won 4/4 plain and PD;
   `smoke-default` flip identity IDENTICAL vs `48cd4ddb` (pueue 33,
   400,000 boards, seed 1).
+- **Flip `decision.instinct.notrump_overcall_over_notrump` to `false`
+  (2026-12-09, jdh8).** Was `true`; off, ladder natural NT overcalls (15-18
+  HCP, balanced, their suits stopped) require no opponent NT: balanced 15 over
+  `(1NT) - -` or `(1♠) - (1NT)` passes, not `2NT`. Pueue 30 (`6b3bb10e`):
+  `scripts/ab-ladder-overbids.sh`, `--our-floor american-instinct` vs BBA,
+  819,200 boards/arm/cell, 2,726 divergent, off minus on (none/ns/ew/both):
+  plain +0.0013/+0.0026/+0.0016/+0.0031, PD +0.0037/+0.0050/+0.0042/+0.0056
+  IMPs/board (win 4/4). `bba-gen` drops `--ns-no-notrump-overcall-over-notrump`
+  and adds `--ns-notrump-overcall-over-notrump` (`base` passes).
+  `smoke-default` flip identity IDENTICAL vs `3ef70370` (pueue 36
+  `smoke-no2nt`, 400,000 boards, seed 1). User impact: ~+0.002 IMPs/board vs
+  BBA (`american_instinct()`); `american()` unchanged.
 - **Restrict `decision.instinct.game_level_fit` to their game or higher
   (2026-12-09, default `None`, A/B owed).** `Some(n)` now fires only over
   their live undoubled `4♥`, `4♠`, or suit bid from the five level; `4♣` /

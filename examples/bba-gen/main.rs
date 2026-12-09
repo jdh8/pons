@@ -752,11 +752,11 @@ struct Args {
     #[arg(long)]
     ns_no_four_level_minor_raise: bool,
 
-    /// Turn OFF the natural notrump overcall over their notrump
-    /// (`InstinctProfile::notrump_overcall_over_notrump`, crate default on).
-    /// The `no2nt` arm of `scripts/ab-ladder-overbids.sh`.
+    /// Turn ON the natural notrump overcall over their notrump
+    /// (`InstinctProfile::notrump_overcall_over_notrump`, crate default off
+    /// since 2026-12-09).  The `base` arm of `scripts/ab-ladder-overbids.sh`.
     #[arg(long)]
-    ns_no_notrump_overcall_over_notrump: bool,
+    ns_notrump_overcall_over_notrump: bool,
 
     /// Trust partner's live natural notrump for the stoppers when raising
     /// it to `3NT` (`InstinctProfile::partner_notrump_stops`, crate default
@@ -3659,8 +3659,8 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_no_four_level_minor_raise {
         agreements.decision.instinct.four_level_minor_raise = false;
     }
-    if args.ns_no_notrump_overcall_over_notrump {
-        agreements.decision.instinct.notrump_overcall_over_notrump = false;
+    if args.ns_notrump_overcall_over_notrump {
+        agreements.decision.instinct.notrump_overcall_over_notrump = true;
     }
     agreements.decision.instinct.three_level_double_floor = args.ns_three_level_double_floor;
     if args.no_ns_doubled_artificial_runout {

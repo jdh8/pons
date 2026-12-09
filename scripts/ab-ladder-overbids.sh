@@ -10,9 +10,9 @@
 #   BOARDS=819200 scripts/queue-ab.sh ladder-overbids \
 #       scripts/ab-ladder-overbids.sh ab-results/ladder-overbids
 #
-#   base    … (the default: both rules on)
-#   no4m    … --ns-no-four-level-minor-raise
-#   no2nt   … --ns-no-notrump-overcall-over-notrump
+#   base    … --ns-notrump-overcall-over-notrump (both rules on)
+#   no4m    … the same plus --ns-no-four-level-minor-raise
+#   no2nt   … (the default since 2026-12-09)
 #
 # Why.  docs/ml-opt-out.md §5, "Two overbids".  At the BBA anchor a8db8257
 # (net minus ladder, 409,600 boards, none + both):
@@ -111,6 +111,8 @@
 #   (1H) - (1NT)                280  +0.98  +3.89
 #   (1D) - (1NT)                296  +3.15  +7.28
 # No class above is negative on plain.
+# FLIPPED 2026-12-09 (jdh8): `notrump_overcall_over_notrump` is default off.
+# The arms below are spelled out so a rerun still measures the same pairs.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -123,9 +125,9 @@ SEED_BASE=$(seed_for)
 log "=== ladder-overbids A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
-    arm no4m "$vul" --our-floor american-instinct --ns-no-four-level-minor-raise
-    arm no2nt "$vul" --our-floor american-instinct --ns-no-notrump-overcall-over-notrump
+    arm base "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump
+    arm no4m "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump --ns-no-four-level-minor-raise
+    arm no2nt "$vul" --our-floor american-instinct
     diffpair no4m base "$vul"
     diffpair no2nt base "$vul"
 done

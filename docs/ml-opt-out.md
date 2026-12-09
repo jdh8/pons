@@ -1740,6 +1740,13 @@ neither branch (plain 3 wins, 1 non-inferior; PD inconclusive at none), so
 same rule). Unqueued lead: 15+ HCP doubles lose (-1.66 plain/board); doubling
 with 3-card support for partner's minor is not takeout-shaped.
 
+**Flipped (2026-12-09, jdh8).** `decision.instinct.notrump_overcall_over_notrump`
+is default off. The CLI flag is now `--ns-notrump-overcall-over-notrump`,
+which turns the overcall back on (the runner's `base` arm passes it). The
+gate passed: pueue 36 (`smoke-no2nt`, `scripts/smoke-identity.sh 3ef70370`,
+400,000 boards, seed 1) is IDENTICAL, so the shipped `american()` does not
+move.
+
 ### Partner's notrump stops their suit: traced and authored (2026-12-08)
 
 **Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor
