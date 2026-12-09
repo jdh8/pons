@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.game_level_fit` (2026-12-09, `g10` wins plain
+  4/4, proposed as default, flip is jdh8's).** Pueue 35 (`5372b053`,
+  `scripts/ab-game-level-fit-game.sh`, `SEED_BASE=1796776834605868071`),
+  fresh-seed confirmation of `ad1baa54` (pueue 23), ladder (`--our-floor
+  american-instinct`) vs BBA, 1,638,400 boards/arm/cell across none/ns/ew/both
+  (delta 0.002, plain DD verdict, PD guard). `g10` (`--ns-game-level-fit 10`)
+  minus `base` wins plain 4/4 (+0.0085/+0.0021/+0.0136/+0.0067; pueue 23
+  prediction +0.0082/+0.0022/+0.0128/+0.0060), PD +0.0053/-0.0007/+0.0096/
+  +0.0038 (win none/ew/both, loss ns with lower bound -0.0013 inside delta;
+  recorded, not a veto). Read-first passes on all 18,956 divergent boards
+  (+50,562 plain / +29,675 PD IMPs, +2.67/+1.57 a board; none over `4♣`/`4♦`).
+  Next cut: five-level slice alone loses at ns (755 boards, -827 plain /
+  -2,058 PD IMPs; without it ns is about +0.0026 plain), recorded, not
+  applied. Flip to `Some(10)` owes `scripts/smoke-identity.sh`, plus a
+  two-build `american()` pair if identity moves (pueue 34: CLI instinct flag
+  may not reach it). User impact: none yet; default unchanged until the flip.
 - **Void the `american()` pair of `decision.instinct.three_level_double_floor`
   (2026-12-09, 0 boards fired, flip still held).** Pueue 34 (`7514e275`,
   `scripts/ab-three-level-double-floor-american.sh`, `american()` vs BBA,

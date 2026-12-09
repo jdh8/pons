@@ -38,6 +38,45 @@
 # their bid (major game / five level), by the level we bid, by who named
 # the suit, by our vulnerability, and by whether we or they bought it.
 #
+# MEASURED 2026-12-09 at 5372b053 (pueue 35, SEED_BASE=1796776834605868071,
+# 1638400 bd/arm/vul): g10 WINS plain 4/4; PD wins none / ew / both and
+# loses at ns (recorded, not a veto).  First branch: Some(10) is proposed to
+# jdh8 as the default.  IMPs/board, 95% CI, plain / PD:
+#   g10-base  none  +0.0085 +-0.0006 / +0.0053 +-0.0006   5118 fired
+#             ns    +0.0021 +-0.0006 / -0.0007 +-0.0006   4121 fired
+#             ew    +0.0136 +-0.0007 / +0.0096 +-0.0008   5265 fired
+#             both  +0.0067 +-0.0007 / +0.0038 +-0.0007   4452 fired
+# (Predicted from pueue 23's slices: +0.0082 / +0.0022 / +0.0128 / +0.0060.)
+# Read first holds on all 18956 boards (our four- or five-level suit bid
+# over their live undoubled 4H, 4S or five-level suit bid, base passes;
+# none over 4C / 4D): +50562 plain / +29675 PD IMPs.
+# Pooled, boards / plain per board / PD per board:
+#   their 4H                10358  +3.18  +2.45
+#         4S                 4502  +2.84  +1.90
+#         5C                 1883  +0.83  -1.23
+#         5D                 1596  +1.40  -0.65
+#         5H                  617  +1.72  -1.40
+#   major game, none         3998  +3.07  +2.37
+#               ns           3366  +1.26  +0.28
+#               ew           4018  +4.79  +4.01
+#               both         3478  +2.85  +2.12
+#   five level, none         1120  +1.49  -0.67
+#               ns            755  -1.10  -2.73
+#               ew           1247  +2.40  -0.28
+#               both          974  +1.05  -1.11
+#   we bid at four           8131  +3.30  +2.56
+#   we bid at five          10825  +2.19  +0.82   (ns: 2282 +0.21 -0.91)
+#   suit named by partner    8721  +2.43  +1.59
+#                 both       9372  +2.66  +1.35
+#                 bidder      497  +5.21  +3.11
+#                 nobody      366  +4.91  +4.61
+#   not vulnerable          10383  +3.49  +2.36
+#   vulnerable               8573  +1.67  +0.61
+#   we buy                  13308  +2.65  +0.71   (vulnerable: 6110 +1.33 -0.46)
+#   they buy                 5648  +2.71  +3.58
+# The next cut, recorded and not applied: the bid over their five-level suit
+# bid alone loses at ns (755 boards, -827 plain / -2058 PD in all).
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-game-level-fit-game.sh RESULTS_DIR}

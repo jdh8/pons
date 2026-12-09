@@ -1057,9 +1057,69 @@ Confirmation is queued as `scripts/ab-game-level-fit-game.sh` (pueue label
 across four vulnerability cells, fresh seed); the runner header pre-registers
 proposing `g10` as the default if it wins plain in all four cells, and
 anything else stays off. Predicted plain IMPs/board from pueue 23's slices
-(none / ns / ew / both) are +0.0082 / +0.0022 / +0.0128 / +0.0060; verdict is
-owed. `scripts/ab-game-level-fit.sh` no longer reproduces pueue 23's numbers
-(check out `700da77f` for that), and default `None` is byte-identical.
+(none / ns / ew / both) are +0.0082 / +0.0022 / +0.0128 / +0.0060.
+`scripts/ab-game-level-fit.sh` no longer reproduces pueue 23's numbers (check
+out `700da77f` for that), and default `None` is byte-identical.
+
+**Measured (2026-12-09): `g10` wins plain 4/4; `Some(10)` proposed as the
+default.** Run pueue 35 (`game-level-fit-game`, snapshot `5372b053`,
+`scripts/ab-game-level-fit-game.sh`, `SEED_BASE=1796776834605868071`) is the
+fresh-seed confirmation of the `ad1baa54` restriction chosen after pueue 23
+(since `ad1baa54`, `Some(n)` bids our suit only over their live undoubled
+suit game or higher, `4♥`, `4♠`, or any five-level suit bid: the cheapest
+four-level bid on `n` known trumps, the cheapest five-level bid on `n + 1`).
+It compared `base` and `g10` (`--ns-game-level-fit 10`) on the ladder arm
+(`--our-floor american-instinct`) against BBA over 1,638,400 boards per arm
+per vulnerability cell (none, ns, ew, both; we sit N/S, so ns and both are
+vulnerable for us). Plain DD is the verdict scorer and PD (perfect defense)
+is the guard, with delta = 0.002 IMPs/board. `g10` minus `base` in IMPs/board
+(95% CI half-width):
+
+| Arm | Cell | Plain (95% CI) | PD (95% CI) | Fired | Plain / PD verdict |
+| --- | --- | --- | --- | --- | --- |
+| `g10` | none | +0.0085 (0.0006) | +0.0053 (0.0006) | 5,118 | win / win |
+| `g10` | ns | +0.0021 (0.0006) | -0.0007 (0.0006) | 4,121 | win / loss |
+| `g10` | ew | +0.0136 (0.0007) | +0.0096 (0.0008) | 5,265 | win / win |
+| `g10` | both | +0.0067 (0.0007) | +0.0038 (0.0007) | 4,452 | win / win |
+
+`g10` wins plain in all four cells; PD wins three cells (none, ew, both) and
+loses at ns (upper bound below 0, lower bound -0.0013 inside delta). The
+prediction from pueue 23's slices was +0.0082 / +0.0022 / +0.0128 / +0.0060
+plain (none / ns / ew / both); the fresh seed reads +0.0085 / +0.0021 /
++0.0136 / +0.0067.
+
+Read-first check passes on all 18,956 divergent boards (four cells pooled):
+each parts at our four- or five-level suit bid where `base` passes over their
+live undoubled `4♥`, `4♠`, or five-level suit bid; none over `4♣` / `4♦`.
+Pooled total is +50,562 plain / +29,675 PD IMPs (+2.67 / +1.57 per board).
+
+Pooled breakdowns on those 18,956 boards (count, plain / PD IMPs per board):
+their bid `4♥` 10,358 (+3.18 / +2.45), `4♠` 4,502 (+2.84 / +1.90), `5♣` 1,883
+(+0.83 / -1.23), `5♦` 1,596 (+1.40 / -0.65), `5♥` 617 (+1.72 / -1.40); class
+major game 14,860 (+3.08 / +2.28), five level 4,096 (+1.19 / -1.03); major
+game by cell none 3,998 (+3.07 / +2.37), ns 3,366 (+1.26 / +0.28), ew 4,018
+(+4.79 / +4.01), both 3,478 (+2.85 / +2.12); five level by cell none 1,120
+(+1.49 / -0.67), ns 755 (-1.10 / -2.73), ew 1,247 (+2.40 / -0.28), both 974
+(+1.05 / -1.11); level we bid four 8,131 (+3.30 / +2.56), five 10,825 (+2.19
+/ +0.82), with five-level bid at ns 2,282 (+0.21 / -0.91); suit previously
+named by partner only 8,721 (+2.43 / +1.59), both 9,372 (+2.66 / +1.35),
+bidder only 497 (+5.21 / +3.11), nobody 366 (+4.91 / +4.61); our
+vulnerability not vulnerable 10,383 (+3.49 / +2.36), vulnerable 8,573 (+1.67
+/ +0.61); who bought (candidate arm) we 13,308 (+2.65 / +0.71), they 5,648
+(+2.71 / +3.58), with we buy, vulnerable 6,110 (+1.33 / -0.46).
+
+Pre-registered next cut: the five-level slice (bids over their five-level
+suit bid) alone carries a loss at ns, 755 boards totaling -827 plain / -2,058
+PD IMPs (-1.10 / -2.73 per board). It is recorded as the next cut and not
+applied here; the ns cell wins plain with it included. Without it, the ns
+cell would read about +0.0026 plain (4,246 IMPs over 1,638,400 boards).
+
+Status: under the pre-registered rule's first branch, `g10` wins plain in all
+four cells and is proposed to jdh8 as the default (`Some(10)`). A PD loss
+against BBA is recorded, not a veto. Default remains `None`; the flip is
+jdh8's and owes `scripts/smoke-identity.sh`, plus an `american()` pair if
+that identity moves (which must be a two-build pair: pueue 34 showed a CLI
+instinct flag may not reach `american()`).
 
 ### The doubled artificial bid: traced and authored (2026-12-08)
 
