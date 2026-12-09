@@ -1747,6 +1747,71 @@ gate passed: pueue 36 (`smoke-no2nt`, `scripts/smoke-identity.sh 3ef70370`,
 400,000 boards, seed 1) is IDENTICAL, so the shipped `american()` does not
 move.
 
+**Measured (2026-12-09): `no4m` wins plain 4/4 and PD 4/4 on top of `d15`;
+proposed as the default conditional on the double floor shipping at 15.** Run
+pueue 37 (`four-level-minor-raise-d15`, snapshot `3f3ee67e`, script
+`scripts/ab-four-level-minor-raise-d15.sh`, `SEED_BASE=1796788657062302298`)
+repeated `no4m` (knob `decision.instinct.four_level_minor_raise` off via
+`--ns-no-four-level-minor-raise`, keeping the 13-point four-level raise rung
+with three-card support for majors only) on top of `d15`
+(`--ns-three-level-double-floor 15`, the floor proposed by pueue 28 to remove
+generic takeout doubles under 15 HCP). Pueue 30 read `no4m` against the
+shipped base and missed a 4/4 plain win (-0.0007 / +0.0025 / +0.0028 /
++0.0049) because hands without the raise fell into that double (7,574
+doubles, -2.03 plain a board). This run compared `d15` against `no4m` (`d15`
+plus `--ns-no-four-level-minor-raise`) on the ladder arm
+(`--our-floor american-instinct`) against BBA over 819,200 boards per arm
+per vulnerability cell (none, ns, ew, both; we sit N/S). Plain DD is the
+verdict scorer and PD (perfect defense) is the guard, with delta = 0.002
+IMPs/board. `no4m` minus `d15` in IMPs/board (95% CI half-width):
+
+| Arm | Cell | Plain (95% CI) | PD (95% CI) | Fired | Plain / PD verdict |
+| --- | --- | --- | --- | --- | --- |
+| `no4m` | none | +0.0015 (0.0010) | +0.0101 (0.0013) | 8,525 | win / win |
+| `no4m` | ns | +0.0069 (0.0011) | +0.0194 (0.0014) | 7,580 | win / win |
+| `no4m` | ew | +0.0056 (0.0011) | +0.0154 (0.0015) | 8,418 | win / win |
+| `no4m` | both | +0.0094 (0.0011) | +0.0230 (0.0015) | 7,497 | win / win |
+
+All eight read `win`. The read-first check passes on all 32,020 divergent
+boards (four cells pooled): each parts at `d15`'s `4♣` or `4♦` raise. Pooled
+gains are +19,158 plain / +55,650 PD IMPs (+0.60 / +1.74 a board).
+
+Pooled `no4m` minus `d15` breakdowns across the 32,020 boards (count, plain /
+PD IMPs per board): what `no4m` does instead is pass 28,670 (+0.87 / +2.53),
+double 3,316 (-1.76 / -5.06), `3♠` 29 (-1.00 / -0.41), `3♥` 4, `4♦` 1, and
+never `3NT`. Pass by cell: none 7,497 (+0.34 / +1.75), ns 6,897 (+1.05 /
++2.85), ew 7,443 (+0.81 / +2.33), both 6,833 (+1.34 / +3.26). Double by cell:
+none 1,017 (-1.35 / -4.74), ns 675 (-2.36 / -5.59), ew 966 (-1.44 / -4.83),
+both 658 (-2.26 / -5.34). Whose bid is live at the raise: partner's 19,524
+(+1.19 / +2.34), theirs 12,252 (-0.43 / +0.71), our own earlier bid 244
+(+5.20 / +5.32); the class where their bid is live is negative on plain
+(-5,285 IMPs in all) and holds all 3,316 doubles (-5,847 IMPs), so its passes
+are slightly positive. Raiser's HCP: 9-11 622 (-1.19 / +0.52), 12-14 19,851
+(+0.95 / +3.05), 15-17 6,621 (-0.12 / -0.73), 18+ 4,926 (+0.39 / -0.08).
+Raiser's trumps: three 10,616 (+1.18 / +2.59), four 10,191 (+0.57 / +1.69),
+five 7,751 (+0.29 / +1.23), six or more 3,462 (-0.39 / +0.42). Our
+vulnerability: not vulnerable 16,943 (+0.34 / +1.24), vulnerable 15,077
+(+0.89 / +2.30).
+
+The 3,316 remaining doubles (all on 15+ HCP, by the floor) by HCP: 15 599
+(-2.38 / -5.41), 16 707 (-1.24 / -4.49), 17 720 (-2.30 / -6.30), 18-19 1,117
+(-1.38 / -4.52), 20+ 173 (-1.94 / -4.51). By length in their suit: void 73
+(-3.74 / -6.68), singleton 1,189 (-2.33 / -5.19), doubleton 1,129 (-1.42 /
+-5.49), three 791 (-1.04 / -3.97), four or more 134 (-2.90 / -5.83). By their
+bid: `3♠` 1,645 (-1.69 / -5.21), `3♥` 1,272 (-2.01 / -5.17), `3♦` 391 (-1.31
+/ -4.15), `3♣` 8. Reading: the floor at 15 cut the fall-through doubles from
+7,574 to 3,316 and that turned the none cell; the doubles that remain still
+lose at every strength and every length in their suit, so neither a higher
+floor nor a shortness gate rescues them: with support for partner's minor the
+hand is not a takeout double. Lead, not queued: bar the generic takeout
+double when the hand holds three or more of partner's bid minor.
+
+Status: per the pre-registered rule (first branch),
+`four_level_minor_raise = false` is proposed to jdh8 as the default,
+conditional on the three-level double floor shipping at 15. That floor's flip
+is itself held (its `american()` pair, pueue 34, was void), so this proposal
+waits behind it. The flip is jdh8's and owes `scripts/smoke-identity.sh`.
+
 ### Partner's notrump stops their suit: traced and authored (2026-12-08)
 
 **Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor

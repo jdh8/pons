@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.four_level_minor_raise` on `d15` (2026-12-09,
+  `no4m` wins plain and PD 4/4, proposed off conditional on floor 15).**
+  Pueue 37 (`3f3ee67e`, `scripts/ab-four-level-minor-raise-d15.sh`,
+  `SEED_BASE=1796788657062302298`), ladder (`--our-floor american-instinct`)
+  vs BBA, 819,200 boards/arm/cell across none/ns/ew/both (delta 0.002, plain
+  DD verdict, PD guard), `no4m` on `--ns-three-level-double-floor 15`. `no4m`
+  minus `d15` wins plain 4/4 (+0.0015/+0.0069/+0.0056/+0.0094) and PD 4/4
+  (+0.0101/+0.0194/+0.0154/+0.0230), 32,020 divergent (+19,158 plain /
+  +55,650 PD IMPs; pueue 30 without floor: -0.0007/+0.0025/+0.0028/+0.0049
+  plain). Read-first passes on all 32,020 (`4♣`/`4♦`): pass 28,670 (+0.87 /
+  +2.53), double 3,316 (-1.76 / -5.06), `3♠` 29, `3♥` 4, `4♦` 1, never `3NT`.
+  Floor 15 cut doubles from 7,574 to 3,316 and turned none; remaining doubles
+  lose at every HCP and length in their suit (unqueued lead: bar generic
+  takeout double with three or more of partner's bid minor). Waits on held
+  floor 15 flip (pueue 34 void); jdh8's flip owes `scripts/smoke-identity.sh`.
+  User impact: none yet; default unchanged until the flips.
 - **Measure `decision.instinct.game_level_fit` (2026-12-09, `g10` wins plain
   4/4, proposed as default, flip is jdh8's).** Pueue 35 (`5372b053`,
   `scripts/ab-game-level-fit-game.sh`, `SEED_BASE=1796776834605868071`),
