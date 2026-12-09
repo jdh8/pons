@@ -1066,6 +1066,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Default `decision.instinct.doubled_artificial_runout` on
+  (2026-12-09, jdh8).** With the ladder floor, over RHO's double of
+  partner's artificial bid (Michaels, the unusual notrump, an Ogust
+  answer, a cue raise), the ladder runs to partner's shown suit instead
+  of passing out. CLI: `--no-ns-doubled-artificial-runout` replaces
+  `bba-gen --ns-doubled-artificial-runout` (runner's `base` arm passes it).
+  In `tests/american_competition.rs`, `doubled_splinter_runs_systems_on`
+  (`competition.splinter_doubled = false`) now signs off in `4♠` instead
+  of passing `1♠ - 4♣ (X)` out. Pueue 27 vs BBA won 4/4 plain and PD;
+  `smoke-default` flip identity IDENTICAL vs `48cd4ddb` (pueue 33,
+  400,000 boards, seed 1).
 - **Restrict `decision.instinct.game_level_fit` to their game or higher
   (2026-12-09, default `None`, A/B owed).** `Some(n)` now fires only over
   their live undoubled `4♥`, `4♠`, or suit bid from the five level; `4♣` /

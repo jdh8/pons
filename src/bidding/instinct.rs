@@ -832,8 +832,10 @@ pub struct InstinctProfile {
     /// Run from RHO's double of partner's artificial bid to a suit partner
     /// has shown
     ///
-    /// **Default off** (the ladder passes the doubled bid out; A/B owed,
-    /// `scripts/ab-doubled-artificial-runout.sh`).  On, when RHO has just
+    /// **Default on** since 2026-12-09 (jdh8): it won 4/4 on plain DD and on
+    /// perfect defense vs BBA (+0.0137 to +0.0195 plain IMPs/board,
+    /// `scripts/ab-doubled-artificial-runout.sh`).  Off, the ladder passes
+    /// the doubled bid out.  On, when RHO has just
     /// doubled partner's bid and the reading says the bid was not natural (a
     /// suit bid showing fewer than three cards there, or notrump at the two
     /// level or higher beside a shown five-card suit), we bid the cheapest
@@ -1162,7 +1164,7 @@ impl Default for InstinctProfile {
             partner_notrump_stops: false,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
-            doubled_artificial_runout: false,
+            doubled_artificial_runout: true,
             new_suit_veto: false,
             their_3nt_pull_veto: true,
             their_2nt_double_veto: true,

@@ -260,7 +260,7 @@ fn doubled_splinter_runs_systems_on() {
     // Anchor board 2448 (Constructive/book/round-1 bucket #4 tail): opener holds
     // 16 HCP with four aces and five spades. After the `1♠ - 4♣ (X)` splinter,
     // the knob off the double reroutes opener to the competitive book and the
-    // floor decides. The shipped v6 floor passes this exact off-arm hand.
+    // floor decides: it signs off in `4♠` (it passed until 2026-12-09).
     // Systems-on (the default) rebases the double onto the undisturbed
     // splinter tree, so opener keycards instead of passing the game force.
     let auction = [
@@ -279,10 +279,13 @@ fn doubled_splinter_runs_systems_on() {
     let off = best_call(&arm(false), &auction, hand);
     let on = best_call(&arm(true), &auction, hand);
 
+    // Until 2026-12-09 the off arm passed the doubled splinter out; the
+    // doubled artificial runout (default on since) signs off in the suit
+    // partner raised.  Still not the keycard ask.
     assert_eq!(
         off,
-        Call::Pass,
-        "the shipped v6 floor passes this exact off-arm continuation"
+        call(4, Strain::Spades),
+        "off the systems-on tail, the ladder runs from the doubled splinter"
     );
     assert_eq!(
         on,

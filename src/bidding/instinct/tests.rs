@@ -4888,10 +4888,10 @@ fn game_level_fit_bids_the_known_fit_over_their_game() {
 
 #[test]
 fn doubled_artificial_runout_runs_to_the_shown_suit() {
-    let off = Agreements::default();
-    assert!(!off.decision.instinct.doubled_artificial_runout);
-    let mut on = Agreements::default();
-    on.decision.instinct.doubled_artificial_runout = true;
+    let on = Agreements::default();
+    assert!(on.decision.instinct.doubled_artificial_runout);
+    let mut off = Agreements::default();
+    off.decision.instinct.doubled_artificial_runout = false;
     let auction = |text: &str| -> Vec<Call> {
         text.split_whitespace()
             .map(|word| word.parse().expect("valid call"))

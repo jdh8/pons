@@ -1176,6 +1176,26 @@ default; the flip is his decision and owes `scripts/smoke-identity.sh`
 (expected identical for `american()`, as this is a ladder rule the net arm
 never runs).
 
+**Flipped (2026-12-09, jdh8).** Defaulting
+`decision.instinct.doubled_artificial_runout` from off to on rests on
+pueue 27 (`scripts/ab-doubled-artificial-runout.sh`,
+`SEED_BASE=1796705556816458095`, 1,638,400 boards/arm/cell of
+`american_instinct()` vs BBA): plain +0.0137 / +0.0180 / +0.0143 /
++0.0195 and PD +0.0131 / +0.0167 / +0.0138 / +0.0183 IMPs/board (none /
+ns / ew / both), win 4/4 on both. Because
+`doubled_splinter_runs_systems_on` (`tests/american_competition.rs`,
+`competition.splinter_doubled = false`) shifted from passing
+`1♠ - 4♣ (X)` out to signing off in `4♠`, the ladder rule runs under
+`american()` in at least one off-default configuration, making the
+`smoke-default` identity a real check, not a formality. It passed: pueue
+33 (`smoke-runout`, `scripts/smoke-identity.sh 48cd4ddb`, this flip
+alone, 400,000 boards, seed 1) is IDENTICAL, so the shipped `american()`
+does not move. The sibling flips decided the same day
+(`three_level_double_floor`, `three_level_fit`) each move `american()`
+and are held; the flips were measured one at a time against the same
+base, never together, so their combined worth is read at the next BBA
+re-anchor.
+
 ### The ladder's three-level doubles: traced and authored (2026-12-08)
 
 **Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor

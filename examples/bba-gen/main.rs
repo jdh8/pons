@@ -777,11 +777,12 @@ struct Args {
     #[arg(long, value_name = "TRUMPS")]
     ns_game_level_fit: Option<u8>,
 
-    /// Run from RHO's double of partner's artificial bid to a suit partner
-    /// has shown (`InstinctProfile::doubled_artificial_runout`, crate default
-    /// off).  The `run` arm of `scripts/ab-doubled-artificial-runout.sh`.
+    /// Turn OFF the run from RHO's double of partner's artificial bid to a
+    /// suit partner has shown (`InstinctProfile::doubled_artificial_runout`,
+    /// crate default on).  The `base` arm of
+    /// `scripts/ab-doubled-artificial-runout.sh`.
     #[arg(long)]
-    ns_doubled_artificial_runout: bool,
+    no_ns_doubled_artificial_runout: bool,
 
     /// Turn OFF the rail that vetoes our silent side's bids over their `2NT`
     /// opening auction on 7 HCP or fewer (`InstinctProfile::their_2nt_bid_veto`,
@@ -3662,7 +3663,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
         agreements.decision.instinct.notrump_overcall_over_notrump = false;
     }
     agreements.decision.instinct.three_level_double_floor = args.ns_three_level_double_floor;
-    agreements.decision.instinct.doubled_artificial_runout = args.ns_doubled_artificial_runout;
+    if args.no_ns_doubled_artificial_runout {
+        agreements.decision.instinct.doubled_artificial_runout = false;
+    }
     // The competitive book.  `--uvu-x-floor` / `--uvu-cue-floor` still ride
     // inside the UvU gate, as they did as cells; the difference is that a
     // gated-off floor now stays at the shipped default instead of keeping

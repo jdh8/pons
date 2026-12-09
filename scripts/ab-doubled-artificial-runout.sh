@@ -7,8 +7,9 @@
 #   BOARDS=1638400 scripts/queue-ab.sh doubled-artificial-runout \
 #       scripts/ab-doubled-artificial-runout.sh ab-results/doubled-artificial-runout
 #
-#   base    … (the default: the ladder passes the doubled bid out)
-#   run     … --ns-doubled-artificial-runout
+#   base    … --no-ns-doubled-artificial-runout (the ladder passes the
+#             doubled bid out)
+#   run     … (the default since 2026-12-09)
 #
 # Why.  docs/ml-opt-out.md §5, "The doubled artificial bid".  At the BBA
 # anchor a8db8257 (net minus ladder, 409,600 boards, none + both) the net
@@ -73,6 +74,8 @@
 # The known gap, unpriced (both arms pass): our `2C` over partner's 1NT,
 # doubled and passed out, on 911 boards over the four cells (220 to 236 per
 # cell): 586 after partner's 1NT overcall, 325 after the 1NT rebid (XYZ).
+# FLIPPED 2026-12-09 (jdh8): the default is on.  The arms below are spelled
+# out so a rerun still measures the rule: base = it off.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -85,8 +88,8 @@ SEED_BASE=$(seed_for)
 log "=== doubled-artificial-runout A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
-    arm run "$vul" --our-floor american-instinct --ns-doubled-artificial-runout
+    arm base "$vul" --our-floor american-instinct --no-ns-doubled-artificial-runout
+    arm run "$vul" --our-floor american-instinct
     diffpair run base "$vul"
 done
 log "=== doubled-artificial-runout A/B done"
