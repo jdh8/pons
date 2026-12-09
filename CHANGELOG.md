@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.partner_notrump_stops` (2026-12-09, `trust`
+  wins plain 4/4 and PD 4/4, proposed as the default, flip is jdh8's).**
+  Pueue 31 (`a35c2ba5`, `scripts/ab-partner-notrump-stops.sh`,
+  `SEED_BASE=1796757990343650051`), ladder (`--our-floor american-instinct`)
+  vs BBA, 1,638,400 boards/arm/cell across none/ns/ew/both (delta 0.002,
+  plain DD verdict, PD guard). `trust` minus `base` wins plain 4/4
+  (+0.0060/+0.0111/+0.0058/+0.0111; +3.45/+5.48/+3.39/+5.45 per fired board)
+  and PD 4/4 (+0.0053/+0.0094/+0.0054/+0.0094; 12,338 divergent, +55,785
+  plain / +48,271 PD IMPs, +4.52/+3.91 per board). Read-first passes on all
+  12,338 boards (every one parts at our `3NT` over partner's live `1NT`/`2NT`
+  after RHO's pass vs `base` pass). Pooled: `2NT` 8,875 (+4.90/+4.37), `1NT`
+  3,463 (+3.56/+2.74); partner stops their suits on 12,244 (+4.54/+3.94), not
+  on 94 (+2.15/+0.89); only negative class is 473 `1NT` boards under 24 true
+  combined HCP (-496 plain / -1,424 PD IMPs; unqueued true-count lead). Flip
+  owes `scripts/smoke-identity.sh` (real gate: `american()` A/B pair first if
+  identity moves). User impact: none yet; default unchanged until the flip.
 - **Measure `decision.instinct.four_level_minor_raise` and
   `decision.instinct.notrump_overcall_over_notrump` (2026-12-09: `no2nt` wins
   plain 4/4, proposed as the default, flip is jdh8's; `no4m` stays on).**

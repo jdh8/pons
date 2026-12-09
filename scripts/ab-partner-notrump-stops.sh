@@ -48,6 +48,43 @@
 # against his true HCP, by our HCP, by whether partner in fact held the
 # stopper, and by our vulnerability.
 #
+# MEASURED 2026-12-09 at a35c2ba5 (pueue 31, SEED_BASE=1796757990343650051,
+# 1638400 bd/arm/vul): trust WINS plain 4/4 and PD 4/4.  First branch: trust
+# is proposed to jdh8 as the default; the flip owes scripts/smoke-identity.sh
+# as a real gate (the ladder floors american() in some seats; a moved
+# identity owes an american() pair first).  IMPs/board, 95% CI, plain / PD:
+#   trust-base  none  +0.0060 +-0.0004 / +0.0053 +-0.0004   2869 fired
+#               ns    +0.0111 +-0.0006 / +0.0094 +-0.0007   3308 fired
+#               ew    +0.0058 +-0.0004 / +0.0054 +-0.0004   2821 fired
+#               both  +0.0111 +-0.0006 / +0.0094 +-0.0007   3340 fired
+# Read first holds on all 12338 boards (our 3NT over partner's live 1NT or
+# 2NT after RHO's pass, base passes): +55785 plain / +48271 PD IMPs.
+# Pooled, boards / plain per board / PD per board:
+#   partner's 2NT            8875  +4.90  +4.37
+#   partner's 1NT            3463  +3.56  +2.74
+#   we opened                8198  +4.52  +3.92
+#   they opened              4140  +4.52  +3.89
+#   not vulnerable           5690  +3.42  +3.08
+#   vulnerable               6648  +5.47  +4.63
+#   our HCP <8 / 8-9          221 +2.61 +1.53 / 1912 +4.09 +3.31
+#     10-11 / 12-13          1965 +5.14 +4.49 / 2824 +3.94 +3.23
+#     14-15 / 16-17          2491 +5.11 +4.68 / 1600 +4.11 +3.53
+#     18-19 / 20+            1124 +4.97 +4.56 /  201 +6.31 +6.08
+#   2NT, true combined 22-23  416  +2.03  +0.71
+#        24-25               3648  +3.44  +2.64
+#        26-27               3487  +5.86  +5.55
+#        28+                 1321  +7.27  +7.19
+#   1NT, true combined <22      6  -6.33 -10.33
+#        22-23                467  -0.98  -2.92
+#        24-25               1317  +2.35  +1.33
+#        26-27               1252  +5.47  +5.08
+#        28+                  421  +6.88  +6.66
+#   partner stops their suits 12244 +4.54 +3.94
+#   partner does not            94  +2.15  +0.89
+# Partner's shown floor was not recomputed; true HCP stands in.  The only
+# negative class is the 1NT raise under 24 true combined (473 boards, -496
+# plain / -1424 PD in all): a lead for a true-count check, not queued.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-partner-notrump-stops.sh RESULTS_DIR}
