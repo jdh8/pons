@@ -1459,8 +1459,39 @@ Status: under the first branch of the pre-registered rule (widest arm winning
 plain in all four cells and not beaten on plain by a narrower arm beyond
 delta), `t10` is proposed to jdh8 as the default for
 `decision.instinct.three_level_fit`. The flip is his decision and owes
-`scripts/smoke-identity.sh` (expected identical for `american()`, as this is
-a ladder rule the net arm never runs).
+`scripts/smoke-identity.sh`.
+
+**Identity (2026-12-09): the flip to `Some(10)` moves `american()`; held.**
+After pueue 29 won plain 4/4 on the ladder arm, jdh8 decided the flip to
+`Some(10)` on 2026-12-09, conditional on `scripts/smoke-identity.sh`. Pueue
+32 (`smoke-runout-fit`) tested `48cd4ddb` plus the two authored flips
+`doubled_artificial_runout = true` and `three_level_fit = Some(10)`
+(`ab-results/pending-flips/flip1.patch`, `flip3.patch`) on `smoke-default`
+(the shipped `american()`, 400,000 boards, seed 1):
+`scripts/smoke-identity.sh 48cd4ddb ab-results/smoke-runout-fit` returned
+MOVED on 7 auctions (the script exits 1 on a move, so pueue lists the task as
+Failed; that is the verdict, not a crash). Pueue 33 (`smoke-runout`, the
+`doubled_artificial_runout` flip alone against the same control) was
+IDENTICAL, so all seven belong to `three_level_fit`. On all seven (about one
+board in 57,000), 1NT opener bids three of responder's transfer suit over
+their overcall where the control passes: `1NT - 2♦ (2♠) 3♥` six times and
+`1NT - 2♥ (3♥) 3♠` once. Control -> candidate by deal index: 78217
+`1NT - 2♥ (3♥) - - -` -> `1NT - 2♥ (3♥) 3♠ - - -`; 91858
+`1NT - 2♦ (2♠) - (3♠) - - -` -> `1NT - 2♦ (2♠) 3♥ (3♠) 4♥ - - -`; 146926
+`1NT - 2♦ (2♠) - (3♥) - (4♠) - - -` -> `1NT - 2♦ (2♠) 3♥ (3♠) - - -`;
+299048 and 343071 `1NT - 2♦ (2♠) - - -` -> `1NT - 2♦ (2♠) 3♥ - - -`; 342497
+`1NT - 2♦ (2♠) - (4♠) - - -` -> `1NT - 2♦ (2♠) 3♥ (3♠) 4♥ (4♠) 5♥ - - -`;
+370130 `1NT - 2♦ (2♠) - - 3♥ - 4♥ - - -` -> `1NT - 2♦ (2♠) 3♥ - 4♥ - - -`.
+
+The ladder floors opener's seat over interference with our transfer in the
+shipped system, so the earlier statement ("expected identical for
+`american()`, a ladder rule the net arm never runs") is false for this knob.
+Under `docs/measurement.md`'s ship rule, the flip owes an `american()` pair
+before it ships default-on; the ladder pair (pueue 29) keeps the campaign
+credit. Default stays `None` and `flip3.patch` stays uncommitted. Caveat for
+that pair: pueue 34 showed that an instinct knob set by a CLI flag does not
+always reach `american()`, so the pair must compare two builds (default
+flipped against not) and check that boards fire before reading a verdict.
 
 ### Two overbids: the minor re-raise and notrump over notrump (2026-12-08)
 

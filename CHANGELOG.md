@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Check `decision.instinct.three_level_fit` at `Some(10)` against
+  `american()` (2026-12-09, identity MOVED 7 of 400,000, flip held).** Pueue
+  32 (`smoke-runout-fit`, `smoke-default`, 400,000 boards, seed 1) ran
+  `scripts/smoke-identity.sh 48cd4ddb ab-results/smoke-runout-fit` with
+  `flip1.patch` (`doubled_artificial_runout = true`) and `flip3.patch`
+  (`three_level_fit = Some(10)`): MOVED 7 (exit 1 = verdict, not crash).
+  Pueue 33 (`smoke-runout`, `flip1.patch` alone) was IDENTICAL: all 7 are
+  1NT opener bidding three of responder's transfer suit over interference
+  (`1NT - 2♦ (2♠) 3♥` six times, `1NT - 2♥ (3♥) 3♠` once; about one in
+  57,000), refuting expected identity. Owes a two-build `american()` pair
+  (pueue 34: CLI flag can miss; check boards fire); pueue 29 keeps campaign
+  credit, `flip3.patch` uncommitted. User impact: none; default unchanged.
 - **Measure `decision.instinct.partner_notrump_stops` (2026-12-09, `trust`
   wins plain 4/4 and PD 4/4, proposed as the default, flip is jdh8's).**
   Pueue 31 (`a35c2ba5`, `scripts/ab-partner-notrump-stops.sh`,
