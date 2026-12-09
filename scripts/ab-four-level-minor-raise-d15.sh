@@ -44,8 +44,8 @@
 # MEASURED 2026-12-09 at 3f3ee67e (pueue 37, SEED_BASE=1796788657062302298,
 # 819200 bd/arm/vul): no4m WINS plain 4/4 and PD 4/4 on top of d15.  First
 # branch: four_level_minor_raise = false is proposed to jdh8 as the default,
-# conditional on the three-level floor shipping at 15 (that flip is held:
-# its american() pair, pueue 34, was void).  IMPs/board, 95% CI, plain / PD:
+# conditional on the three-level floor shipping at 15 (that flip is held
+# on its smoke-default identity).  IMPs/board, 95% CI, plain / PD:
 #   no4m-d15  none  +0.0015 +-0.0010 / +0.0101 +-0.0013   8525 fired
 #             ns    +0.0069 +-0.0011 / +0.0194 +-0.0014   7580 fired
 #             ew    +0.0056 +-0.0011 / +0.0154 +-0.0015   8418 fired

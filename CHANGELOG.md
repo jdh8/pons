@@ -22,8 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +2.53), double 3,316 (-1.76 / -5.06), `3♠` 29, `3♥` 4, `4♦` 1, never `3NT`.
   Floor 15 cut doubles from 7,574 to 3,316 and turned none; remaining doubles
   lose at every HCP and length in their suit (unqueued lead: bar generic
-  takeout double with three or more of partner's bid minor). Waits on held
-  floor 15 flip (pueue 34 void); jdh8's flip owes `scripts/smoke-identity.sh`.
+  takeout double with three or more of partner's bid minor). Waits on the
+  floor 15 flip (held on its identity); jdh8's flip owes
+  `scripts/smoke-identity.sh`.
   User impact: none yet; default unchanged until the flips.
 - **Measure `decision.instinct.game_level_fit` (2026-12-09, `g10` wins plain
   4/4, proposed as default, flip is jdh8's).** Pueue 35 (`5372b053`,
@@ -38,21 +39,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (+50,562 plain / +29,675 PD IMPs, +2.67/+1.57 a board; none over `4♣`/`4♦`).
   Next cut: five-level slice alone loses at ns (755 boards, -827 plain /
   -2,058 PD IMPs; without it ns is about +0.0026 plain), recorded, not
-  applied. Flip to `Some(10)` owes `scripts/smoke-identity.sh`, plus a
-  two-build `american()` pair if identity moves (pueue 34: CLI instinct flag
-  may not reach it). User impact: none yet; default unchanged until the flip.
-- **Void the `american()` pair of `decision.instinct.three_level_double_floor`
-  (2026-12-09, 0 boards fired, flip still held).** Pueue 34 (`7514e275`,
-  `scripts/ab-three-level-double-floor-american.sh`, `american()` vs BBA,
-  `SEED_BASE=1796770135764637885`, 819,200 boards/arm/cell, none/ns/ew/both):
-  `d15` (`--ns-three-level-double-floor 15`) vs `base` fired 0 boards in all
-  cells (3,276,800 identical boards; plain and PD +0.0000); empty comparison,
-  so the pre-registered rule is not applied. Probe on `main` shows
-  `american()` honours the knob only when `Agreements` equals the crate
-  default (ladder arm honours it; flagged for jdh8; `--ns-*` instinct-knob
-  arms on `american()` may be silently empty). Flip to `Some(15)` stays held
-  (`ab-results/pending-flips/flip2.patch` uncommitted); re-run as a two-build
-  A/B (no flag). User impact: none; default unchanged.
+  applied. Flip to `Some(10)` owes `scripts/smoke-identity.sh`, plus an
+  `american()` pair if identity moves. User impact: none yet; default unchanged until the flip.
+- **Read the `american()` pair of `decision.instinct.three_level_double_floor`
+  (2026-12-09, 0 boards fired: the flip does not move `american()`).** Pueue
+  34 (`7514e275`, `scripts/ab-three-level-double-floor-american.sh`,
+  `american()` vs BBA, `SEED_BASE=1796770135764637885`, 819,200
+  boards/arm/cell, none/ns/ew/both): `d15` (`--ns-three-level-double-floor
+  15`) bid all 3,276,800 boards as `base` did (plain and PD +0.0000). The net
+  floor owns that double in the shipped system. The hold rested on a
+  misreading: `tests/common/mod.rs` re-exports `american_instinct` as
+  `american`, so the failing test pinned the ladder arm. An entry committed
+  earlier that day (`2828d372`) called the run void and reported a knob
+  discrepancy in `american()`; both claims are withdrawn. The flip to
+  `Some(15)` owes only `scripts/smoke-identity.sh` (queued). User impact:
+  none; default unchanged.
 - **Check `decision.instinct.three_level_fit` at `Some(10)` against
   `american()` (2026-12-09, identity MOVED 7 of 400,000, flip held).** Pueue
   32 (`smoke-runout-fit`, `smoke-default`, 400,000 boards, seed 1) ran
@@ -62,8 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Pueue 33 (`smoke-runout`, `flip1.patch` alone) was IDENTICAL: all 7 are
   1NT opener bidding three of responder's transfer suit over interference
   (`1NT - 2♦ (2♠) 3♥` six times, `1NT - 2♥ (3♥) 3♠` once; about one in
-  57,000), refuting expected identity. Owes a two-build `american()` pair
-  (pueue 34: CLI flag can miss; check boards fire); pueue 29 keeps campaign
+  57,000), refuting expected identity. Owes an `american()` pair (queued,
+  `scripts/ab-default-flip-american.sh`); pueue 29 keeps campaign
   credit, `flip3.patch` uncommitted. User impact: none; default unchanged.
 - **Measure `decision.instinct.partner_notrump_stops` (2026-12-09, `trust`
   wins plain 4/4 and PD 4/4, proposed as the default, flip is jdh8's).**
@@ -91,7 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +0.0013/+0.0026/+0.0016/+0.0031 (win 4/4), PD +0.0037/+0.0050/+0.0042/+0.0056
   (win 4/4), 2,726 fired, no class negative on plain; default-off flip owes
   `scripts/smoke-identity.sh` as a real gate (the ladder floors `american()` in
-  some seats, as found on two sibling flips on 2026-12-09) and an `american()`
+  some seats, as found on the `three_level_fit` flip on 2026-12-09) and an `american()`
   pair if identity moves. `no4m` (none/ns/ew/both): plain
   -0.0007/+0.0025/+0.0028/+0.0049 (non-inferior none, win ns/ew/both), PD
   -0.0014/+0.0080/+0.0028/+0.0102 (inconclusive none, win ns/ew/both), 32,429

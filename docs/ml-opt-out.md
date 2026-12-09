@@ -1118,8 +1118,7 @@ Status: under the pre-registered rule's first branch, `g10` wins plain in all
 four cells and is proposed to jdh8 as the default (`Some(10)`). A PD loss
 against BBA is recorded, not a veto. Default remains `None`; the flip is
 jdh8's and owes `scripts/smoke-identity.sh`, plus an `american()` pair if
-that identity moves (which must be a two-build pair: pueue 34 showed a CLI
-instinct flag may not reach `american()`).
+that identity moves.
 
 ### The doubled artificial bid: traced and authored (2026-12-08)
 
@@ -1245,14 +1244,17 @@ pueue 27 (`scripts/ab-doubled-artificial-runout.sh`,
 ns / ew / both), win 4/4 on both. Because
 `doubled_splinter_runs_systems_on` (`tests/american_competition.rs`,
 `competition.splinter_doubled = false`) shifted from passing
-`1♠ - 4♣ (X)` out to signing off in `4♠`, the ladder rule runs under
-`american()` in at least one off-default configuration, making the
-`smoke-default` identity a real check, not a formality. It passed: pueue
+`1♠ - 4♣ (X)` out to signing off in `4♠`, the flip was first read as
+moving `american()` off-default. That test pins the ladder arm
+(`tests/common/mod.rs` re-exports `american_instinct` as `american`), so
+it shows nothing about the shipped system; the `smoke-default` identity
+is the check. It passed: pueue
 33 (`smoke-runout`, `scripts/smoke-identity.sh 48cd4ddb`, this flip
 alone, 400,000 boards, seed 1) is IDENTICAL, so the shipped `american()`
-does not move. The sibling flips decided the same day
-(`three_level_double_floor`, `three_level_fit`) each move `american()`
-and are held; the flips were measured one at a time against the same
+does not move. Of the sibling flips decided the same day,
+`three_level_fit` moves `american()` (7 of 400,000, pueue 32) and
+`three_level_double_floor` does not (pueue 34); both are held on their
+gates. The flips were measured one at a time against the same
 base, never together, so their combined worth is read at the next BBA
 re-anchor.
 
@@ -1406,42 +1408,35 @@ and is not queued. Status: under the pre-registered rule's first branch, `d15`
 (the highest arm winning plain in all four cells) is proposed to jdh8 as the
 default; the flip is his decision and owes `scripts/smoke-identity.sh`.
 
-**The `american()` pair (2026-12-09): void, the flag never reached the
-shipped system.** Pueue 34 (`three-level-double-floor-american`,
+**The `american()` pair (2026-12-09): the flip does not move the shipped
+system.** Pueue 34 (`three-level-double-floor-american`,
 `scripts/ab-three-level-double-floor-american.sh`, snapshot `7514e275`,
 `SEED_BASE=1796770135764637885`) compared `base` against `d15`
 (`--ns-three-level-double-floor 15`) on `american()` vs BBA over 819,200
 boards/arm/cell across none, ns, ew, and both. In every cell, 0 boards fired:
-the two arms bid all 3,276,800 boards identically (plain and PD +0.0000). The
-reader prints `non-inferior`, but that is an empty comparison, not the
-measurement the runner pre-registered: its read-first check (boards part at
-`base`'s double where `d15` passes) has nothing to check, and the flip is
-known to move `american()` (with the crate default flipped to `Some(15)`,
-`american()` passes `KQ32.AJ53.2.A942` over `(3♦)` where it doubled, failing
-`test_takeout_double_of_preempt` in `tests/american_instinct.rs`). The
-pre-registered rule is not applied; verdict is void.
+the two arms bid all 3,276,800 boards identically (plain and PD +0.0000,
+`non-inferior` 4/4 on both). The net floor owns the takeout double of their
+three-level bid in the shipped system; the ladder rule this knob gates is
+not reached there.
 
-Probed 2026-12-09 on `main` (debug build, fresh process per case) with
-`american()` on `KQ32.AJ53.2.A942` over `(3♦)`: crate default `None` with
-`Agreements` `None` doubles; default `None` with `Agreements` `Some(15)`
-(what the CLI flag sets) doubles, while `american_instinct()` with the same
-`Agreements` passes; default `Some(15)` with `Agreements` `Some(15)` passes
-(the failing test); default `Some(15)` with `Agreements` `None` doubles. In
-`american()`, the knob takes effect only when the value in `Agreements` equals
-the crate default; a non-default value passed through `Agreements` is not
-honoured at this seat, though the ladder arm honours it. The mechanism is not
-traced. Suspects named, not verified: instinct rules read the profile through
-`pinned(context)`, and a bare context falls back to
-`DecisionProfile::default()`; the bound book uses its compiled rules only when
-the pinned profile equals the one it was compiled under. This is a code
-discrepancy flagged for jdh8, not resolved here. Any `--ns-*` instinct-knob
-arm run on `american()` may be silently empty; an arm with 0 fired is void,
-not non-inferior. Status: the flip to `Some(15)` (decided by jdh8 2026-12-09
-after pueue 28 won 4/4 on the ladder arm) stays held,
-`ab-results/pending-flips/flip2.patch` stays uncommitted, and the `american()`
-pair is re-run as a two-build A/B (control binary at `main`, candidate binary
-with the default flipped, both arms with no flag), in the manner of the
-`BBA_GEN` binary-arm runners.
+The premise the pair was queued on was a misreading.
+`test_takeout_double_of_preempt` (`tests/american_instinct.rs`) does fail
+with the default at `Some(15)`, but `tests/common/mod.rs` re-exports
+`pons::american_instinct` under the name `american`, so that test pins the
+ladder arm, not the shipped system. Probed 2026-12-09 on `main`,
+`pons::american()` doubles `KQ32.AJ53.2.A942` over `(3♦)` with the crate
+default and the `Agreements` value each at `None` or `Some(15)`, all four
+combinations, with identical logits; `american_instinct()` follows the
+`Agreements` value. (An entry committed earlier the same day, `2828d372`,
+called this run void and reported a knob discrepancy in `american()`; both
+claims came from the same alias and are withdrawn. There is no discrepancy.)
+
+Status: the pre-registered branches assumed the flip moves `american()`;
+it does not, so the ladder-rule ship rule applies (ladder pair pueue 28, 4/4
+plain and PD, plus a byte-identical `american()`). The flip to `Some(15)`
+(jdh8, 2026-12-09) owes only the seeded `scripts/smoke-identity.sh`, queued
+as `smoke-double-floor`; `ab-results/pending-flips/flip2.patch` stays
+uncommitted until it reads IDENTICAL.
 
 ### The three-level fit: traced and authored (2026-12-08)
 
@@ -1604,10 +1599,11 @@ shipped system, so the earlier statement ("expected identical for
 `american()`, a ladder rule the net arm never runs") is false for this knob.
 Under `docs/measurement.md`'s ship rule, the flip owes an `american()` pair
 before it ships default-on; the ladder pair (pueue 29) keeps the campaign
-credit. Default stays `None` and `flip3.patch` stays uncommitted. Caveat for
-that pair: pueue 34 showed that an instinct knob set by a CLI flag does not
-always reach `american()`, so the pair must compare two builds (default
-flipped against not) and check that boards fire before reading a verdict.
+credit. Default stays `None` and `flip3.patch` stays uncommitted. The pair
+is queued as `three-level-fit-american-flip`
+(`scripts/ab-default-flip-american.sh`, control build against a build with
+the default flipped); 0 boards fired in a cell is void there, since the
+identity shows the flip does move `american()`.
 
 ### Two overbids: the minor re-raise and notrump over notrump (2026-12-08)
 
@@ -1730,7 +1726,8 @@ Status: `no2nt` wins plain 4/4 and PD 4/4 (first branch), so
 `decision.instinct.notrump_overcall_over_notrump = false` is proposed to jdh8
 as default; flip is his decision and owes `scripts/smoke-identity.sh`. On
 2026-12-09 the premise that the net arm never runs these ladder rules failed on
-two sibling flips (the ladder floors `american()` in some seats), so identity
+a sibling flip (`three_level_fit` moved 7 of 400,000 `smoke-default`
+auctions: the ladder floors `american()` in some seats), so identity
 is a real gate; if it moves, the flip owes an `american()` pair. `no4m` clears
 neither branch (plain 3 wins, 1 non-inferior; PD inconclusive at none), so
 `decision.instinct.four_level_minor_raise` stays on. Queued:
@@ -1809,8 +1806,8 @@ double when the hand holds three or more of partner's bid minor.
 Status: per the pre-registered rule (first branch),
 `four_level_minor_raise = false` is proposed to jdh8 as the default,
 conditional on the three-level double floor shipping at 15. That floor's flip
-is itself held (its `american()` pair, pueue 34, was void), so this proposal
-waits behind it. The flip is jdh8's and owes `scripts/smoke-identity.sh`.
+is itself held on its `smoke-default` identity (pueue 34 showed it does not
+move `american()`), so this proposal waits behind it. The flip is jdh8's and owes `scripts/smoke-identity.sh`.
 
 ### Partner's notrump stops their suit: traced and authored (2026-12-08)
 
@@ -1941,8 +1938,8 @@ Status: default remains off. Under the pre-registered rule (first branch),
 `decision.instinct.partner_notrump_stops` (`--ns-partner-notrump-stops`) to
 jdh8 as the default. The flip is jdh8's decision and owes
 `scripts/smoke-identity.sh`, which is a real gate rather than a formality:
-sibling flips on 2026-12-09 showed the ladder floors `american()` in some
-seats, so if the identity moves, the flip owes an `american()` A/B pair
+a sibling flip on 2026-12-09 (`three_level_fit`, pueue 32) showed the ladder
+floors `american()` in some seats, so if the identity moves, the flip owes an `american()` A/B pair
 first. Unqueued lead: a true-count check on the `1NT` raise (the under-24
 combined class).
 

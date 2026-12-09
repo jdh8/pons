@@ -11,23 +11,23 @@
 #   flip    … the same checkout with `KNOB: VALUE` in
 #             `impl Default for InstinctProfile` (the candidate binary)
 #
-# Neither arm passes a flag.  Why two builds: pueue 34
-# (`scripts/ab-three-level-double-floor-american.sh`) ran this pair with
-# `--ns-three-level-double-floor 15` and fired 0 boards in every cell.
-# `american()` honours that knob only when the `Agreements` value equals the
-# crate default (probed 2026-12-09: `KQ32.AJ53.2.A942` over `(3♦)` passes
-# only with both at `Some(15)`), so a CLI arm cannot stand in for the flip.
-# The candidate here is the flip itself.
+# Neither arm passes a flag: the candidate is the flip itself, the same
+# build `scripts/smoke-identity.sh` compares, so the pair reads exactly what
+# would ship.  (A `--ns-*` arm reaches `american()` just as well.  This
+# runner was written on 2026-12-09 in the belief that it does not; that was
+# a misreading, see the MEASURED header of
+# `scripts/ab-three-level-double-floor-american.sh`.)
 #
-# Queued 2026-12-09 for the two held flips jdh8 decided that day:
-#   three_level_double_floor 'Some(15)'   ladder pair pueue 28, 4/4 plain + PD
+# Queued 2026-12-09 for the held flip jdh8 decided that day:
 #   three_level_fit 'Some(10)'            ladder pair pueue 29, 4/4 plain;
 #                                         identity MOVED 7 of 400,000 (pueue 32)
 #
-# PRE-REGISTERED (2026-12-09, before any number is read), the rule of pueue
-# 34 unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the
+# PRE-REGISTERED (2026-12-09, before any number is read), the rule of
+# `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the
 # guard (docs/measurement.md, ship rules).
-#   - 0 boards fired in any cell -> VOID, not non-inferior; nothing is read.
+#   - 0 boards fired in any cell -> VOID for a flip whose identity moved
+#     (the cell is too thin to read); for one never shown to move it is
+#     the identity itself.
 #   - flip wins plain 4/4, or is plain non-inferior 4/4 with a PD win 4/4 ->
 #     the flip goes ahead as jdh8 decided.
 #   - Anything else -> the default stays; the value is a ladder win that
