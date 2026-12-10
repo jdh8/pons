@@ -189,6 +189,16 @@
 # Every divergent board is opener's sit at 1♣ (2♥/2♠) X -: vs round 7's
 # 3NT +47 / +40 over (2♥), +53 / +93 over (2♠).
 #
+# Round 12 (BEFORE_SHA 059db8d2): the Multi `2♦` in seats one to three, the
+# house champion structure grafted under it and the page's `2NT` table over
+# that (docs/strawberry.md §7.4b).  `before` passes these hands or opens
+# `1M`.  An opening preempt: double dummy prices the overbid in full and
+# the obstruction only in part (docs/book-lab.md §4), so a loss here is not
+# a veto.  About 1.4% of boards: read `bucket.node.*.txt` under `2♦`.
+#
+#   BEFORE_SHA=059db8d2 BOARDS=409600 scripts/queue-ab.sh strawberry-multi \
+#       scripts/ab-strawberry-lanes.sh ab-results/strawberry-multi
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.

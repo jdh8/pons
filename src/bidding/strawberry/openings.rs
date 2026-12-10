@@ -6,12 +6,13 @@
 //! | `1♦` | 11–20, 5+♦ or unbalanced with exactly four diamonds and 1–5 clubs |
 //! | `1♥`, `1♠` | 11–16, five-plus; 9–16 in third and fourth seat |
 //! | `1NT` | 15–17, the house shape policy |
+//! | `2♦!` | the Multi: 4–10 HCP, exactly six cards in one major, not in fourth seat |
 //! | `3x` | a seven-card preempt |
 //!
-//! The two-level openings (Ekren `2♣`, Multi `2♦`, Muiderberg `2M`, the
-//! minors `2NT`), the gambling `3NT` and Namyats are **not authored yet**: a
-//! hand for one of them passes or opens at the three level
-//! (`docs/strawberry.md`).
+//! The other two-level openings (Ekren `2♣`, Muiderberg `2M`, the minors
+//! `2NT`), the fourth-seat intermediate `2♦!`, the gambling `3NT` and
+//! Namyats are **not authored yet**: a hand for one of them passes or opens
+//! at the three level (`docs/strawberry.md`).
 //!
 //! Ranges are in upgraded [`points`], as the book counts them, except the
 //! balanced bands, which are plain HCP (a balanced hand takes no upgrade).
@@ -23,6 +24,7 @@ use crate::bidding::agreements::Agreements;
 use crate::bidding::american::openings::with_one_notrump;
 use crate::bidding::constraint::{and, balanced, hcp, len, nth_seat, points};
 use crate::bidding::rows::{Package, Pattern, rows_of};
+use crate::bidding::strawberry::two_diamonds::MULTI;
 use crate::bidding::{Alert, Rules};
 use contract_bridge::auction::Call;
 use contract_bridge::{Bid, Strain, Suit};
@@ -96,6 +98,17 @@ pub fn openings(agreements: &Agreements) -> Rules {
             weak_notrump | clubs | points(17..),
         )
         .alert(POLISH_CLUB);
+
+    // 2♦!: the Multi, a weak two in either major.  Below the one-level
+    // rules, so a hand worth `1M` opens it; the continuations are in
+    // `two_diamonds`.
+    rules = rules
+        .rule(
+            Bid::new(2, Strain::Diamonds),
+            95,
+            hcp(4..=10) & (len(Suit::Hearts, 6..=6) | len(Suit::Spades, 6..=6)) & !nth_seat(4),
+        )
+        .alert(MULTI);
 
     // Three-level preempts (seven-card suit, not in fourth seat), as the
     // house plays them.

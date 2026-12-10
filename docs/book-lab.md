@@ -118,7 +118,8 @@ One row per question, newest last; per-run numbers stay in the system's doc.
 
 | Question | Book, page | Class | State | Record |
 | --- | --- | --- | --- | --- |
-| Opener's replies to the Multi `2♦ - 2NT` ask: the page's minimum-first table (`3♣!`/`3♦!` minimum, `3♥!`/`3♠!` game-forcing in the other major) vs the house champion's maximum-first table | polish.club, `2D.md` | accuracy, with a right-siding part | open: page's table not authored | [strawberry.md §7.5](strawberry.md#75-discrepancies-met), item 3 |
+| Opener's replies to the Multi `2♦ - 2NT` ask: the page's minimum-first table (`3♣!`/`3♦!` minimum, `3♥!`/`3♠!` game-forcing in the other major) vs the house champion's maximum-first table | polish.club, `2D.md` | accuracy, with a right-siding part | authored 2026-12-11 at book commit `53f9317` (`strawberry::two_diamonds`; the house table is the same tree with `PAGE_ASK = false`); A/B queued as `strawberry-multi-ask`, read owed | [strawberry.md §6](strawberry.md#6-measurement), round 12, and [§7.4b](strawberry.md#74b-the-multi-2) |
+| Open the Multi `2♦` (4–10, six cards in a major, seats one to three) or pass those hands, as Strawberry did until round 12 | polish.club, `Openings.md`, `2D.md` | obstruction | authored 2026-12-11 with the row above; A/B queued as `strawberry-multi`, read owed. A DD loss is not a veto | [strawberry.md §6](strawberry.md#6-measurement), round 12 |
 
 ## 6. Decisions owed to jdh8
 

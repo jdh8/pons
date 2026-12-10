@@ -10,7 +10,8 @@
 //!
 //! | Chapter | Module | State |
 //! | --- | --- | --- |
-//! | Openings | [`openings`][crate::bidding::strawberry::openings] | the one level, `1NT` and the three-level preempts; the two-level openings, the gambling `3NT` and Namyats are owed |
+//! | Openings | [`openings`][crate::bidding::strawberry::openings] | the one level, `1NT`, the Multi `2♦` and the three-level preempts; the other two-level openings, the gambling `3NT` and Namyats are owed |
+//! | Multi `2♦` | `two_diamonds` | the page's `2NT` table; the rest of the structure is the house champion's, **borrowed** |
 //! | Polish `1♣` | `one_club` | responses, opener's rebids, part of round two; most of Checkback Gladiator is owed |
 //! | `1♣` contested | `competition` | their double, one-level overcall and `2♣`: the Cachalot transfers, opener's rebids, systems on over `(2♣)`; over their weak jump the house Transfer Lebensohl, borrowed; the redouble's structure, Landik and `(2NT)` and above are owed |
 //! | `1♦`, `1♥`, `1♠` | — | **borrowed** from the house book (see below) |
@@ -54,6 +55,7 @@ use contract_bridge::{Bid, Strain};
 mod competition;
 mod one_club;
 pub mod openings;
+mod two_diamonds;
 
 /// The openings whose chapters are still the house book's
 ///
@@ -150,6 +152,27 @@ fn book(agreements: &Agreements) -> System {
             competitive.graft(&prefix, &house.competitive, &prefix);
         }
     }
+    // The Multi `2♦`: the house champion structure, authored from the same
+    // page, under our own opening whatever the house knob says.  The page's
+    // `2NT` table then re-owns its nodes.
+    let multi = {
+        let mut lane = *agreements;
+        lane.opening.multi_two_diamonds = true;
+        lane.opening.multi_two_diamonds_champion = true;
+        american::book(&lane)
+    };
+    for passes in 0..=3 {
+        let prefix: Vec<Call> = core::iter::repeat_n(Call::Pass, passes)
+            .chain([Call::Bid(Bid::new(2, Strain::Diamonds))])
+            .collect();
+        let collisions = constructive.graft(&prefix, &multi.constructive, &prefix);
+        debug_assert!(
+            collisions.is_empty(),
+            "the borrowed Multi collides at {prefix:?}: {collisions:?}"
+        );
+        competitive.graft(&prefix, &multi.competitive, &prefix);
+    }
+    compile_into(&mut constructive, agreements, &[two_diamonds::package()]);
     // `1♣ - 1M - 1NT`: the house rebid is this one, so its continuations fit.
     for major in [Strain::Hearts, Strain::Spades] {
         for passes in 0..=3 {

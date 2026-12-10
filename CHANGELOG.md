@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Open the Multi `2♦` in Strawberry and author the book's `2NT` reply table
+  (2026-12-11).** `strawberry()` (Polish Club, `--our-floor strawberry`) opens
+  `2♦!` on 4-10 HCP, exact 6-card major, seats 1-3 (was pass/`1M`), grafting
+  the house champion Multi (responder's table, pass-or-correct ladder,
+  `4♣!`/`4♦!`, their double and `2M` overcall). Over `2♦ - 2NT`,
+  `src/bidding/strawberry/two_diamonds.rs` follows polish.club `2D.md`
+  (`53f9317`): `3♣!`/`3♦!` min hearts/spades, `3♥!`/`3♠!` GF other major,
+  `3NT!` solid suit, responder's relay over min invites (open choices:
+  `docs/strawberry.md` §7.4b). `strawberry_card` discloses the Multi to BBA;
+  `american()`/`american_instinct()` untouched. Not measured; queued: smoke
+  identity `smoke-multi-double`, A/Bs `strawberry-multi-ask` (book vs. house,
+  `docs/book-lab.md` §5 first question), `strawberry-multi` (open vs. pass).
 - **Add the ladder's penalty double of their four- or five-level suit bid,
   default off, and queue its A/B (2026-12-11).** Added `high_level_double`
   and `double_over_our_game` on `InstinctProfile`, exposed via `bba-gen`

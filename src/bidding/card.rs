@@ -474,13 +474,18 @@ pub fn american_card(a: &Agreements) -> Card {
 /// `1♣` is forcing and may be short.  Every row still reads our knobs, so
 /// the conventions WJ plays and we do not are overridden back.  What the
 /// header gets wrong is recorded in `docs/strawberry.md`: WJ's `1♦` and `1M`
-/// run to 17 where ours run to 20 and 16, and its two-level openings are
-/// calls we do not make yet.
+/// run to 17 where ours run to 20 and 16, and its Precision `2♣` and
+/// two-suited `2M` are calls we do not make yet.
+///
+/// Strawberry opens the Multi `2♦` whatever `opening.multi_two_diamonds`
+/// says, so the `Multi` row is on and the natural weak twos are off.
 #[must_use]
 pub fn strawberry_card(a: &Agreements) -> Card {
+    let mut ours = *a;
+    ours.opening.multi_two_diamonds = true;
     Card {
         system: 2,
-        ..american_card(a)
+        ..american_card(&ours)
     }
 }
 

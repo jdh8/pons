@@ -8,7 +8,9 @@
 their weak jump) measured 2026-11-30, non-inferior / a win, the double
 carrying it and the `2NT` relay losing; round 7 (the strong opener's game
 drive over it) and round 8 (the same lane three points up) authored
-2026-11-30, their measurements queued ([§6](#6-measurement)).**
+2026-11-30, their measurements queued ([§6](#6-measurement)); round 12 (the
+Multi `2♦` with the page's `2NT` table) authored 2026-12-11, both of its
+A/Bs owed.**
 `pons::strawberry()`, `strawberry_instinct()` and
 `strawberry_book()`, the seat names `strawberry` / `strawberry-instinct` /
 `strawberry-book` in `bba-gen`, `render-book --system strawberry`,
@@ -19,14 +21,17 @@ overcall or `2♣` (round 3), and Stayman and the major transfers over
 `1♣ - 1♦ - 1NT` (round 4), and opener's escape when `1♣ (X)` is passed
 round (round 5); over their weak jump to `2♦`/`2♥`/`2♠` the house Transfer
 Lebensohl is borrowed (round 6), with a 17+ opener driving to game over
-any action of responder's (round 7).  Everything else is borrowed from the house
+any action of responder's (round 7); the Multi `2♦` in the first three
+seats, its continuations the house champion structure with the page's own
+`2NT` table over it (round 12).  Everything else is borrowed from the house
 book or owed
 ([§3](#3-chapter-ledger)). `american()` is untouched: its two visibility
 changes move no rule.
 
 The spec is jdh8's book, <https://polish.club/> (source in
 `~/src/polish.club/src`, one page per agreement; page names below are its
-files). The census was read at its commit `cde7a81`.
+files). The census was read at its commit `cde7a81`; `2D.md` and
+`Openings.md` were read again at `53f9317` for round 12.
 
 ## 1. What it is
 
@@ -88,14 +93,22 @@ convention are authored.
 - **Disclosure to BBA.** `strawberry_card` is the house card under the WJ
   header (EPBot system 2), the only channel that says our `1♣` is forcing and
   may be short. What it gets wrong: WJ's `1♦` and `1M` run to 17, ours to 20
-  and 16; WJ opens a Precision `2♣`, a Multi and two-suited `2M`, calls we do
-  not make yet.
+  and 16; WJ opens a Precision `2♣` and two-suited `2M`, calls we do not
+  make yet. Since round 12 the card's `Multi` row is on and the natural weak
+  twos are off, whatever `opening.multi_two_diamonds` says. No row can
+  describe the continuations: BBA reads a pass-or-correct `3♥` as hearts,
+  and our replies to `2NT` through its own Multi book.
+- **The Multi `2♦`.** The opening is Strawberry's rule. Everything below it
+  is grafted from a house book built with `opening.multi_two_diamonds` and
+  its champion variant on (that structure was authored from the book's
+  page), and `strawberry::two_diamonds` then re-owns the `2NT` ask with the
+  page's table ([§7.4b](#74b-the-multi-2)).
 
 ## 3. Chapter ledger
 
 | Chapter (page) | State | Notes |
 | --- | --- | --- |
-| Openings (`Openings.md`) | **authored**, one level | `1♣!`, `1♦`, `1M`, `1NT`, `3x`. Late-seat majors from 9. No two-level opening, gambling `3NT`, Namyats, `4M` or `4NT`: those hands pass or open `3x` |
+| Openings (`Openings.md`) | **authored**, one level and the Multi | `1♣!`, `1♦`, `1M`, `1NT`, `2♦!`, `3x`. Late-seat majors from 9. No Ekren `2♣`, Muiderberg `2M`, minors `2NT`, fourth-seat `2♦!`, gambling `3NT`, Namyats, `4M` or `4NT`: those hands pass or open `3x` |
 | `1♣` responses (`1C.md`) | **authored** | both tables; the `4♣!`/`4♦!` Namyats responses are owed. Opener over the balanced `3♦!` bids notrump by points (`3NT`, `4NT` on 18–19, `6NT` on 20+) |
 | Negative `1♦` (`1C/1D.md`) | **authored**, two rounds | opener's rebid, responder over `1M` / `2♣` / `2♦!` / `2M`, opener over `1M - 1NT`. Over `2♦!` the house 2NT structure (`two_notrump_rows`, every band one point lower) stands in for the Muppet tree; over `2M` responder places game and opener passes it. Over the 18–20 `1NT` (round 4, [S7](#72-structure)) a table of its own: `2♣!` Stayman on 5–6 with a four-card major, `2♦!`/`2♥!` transfers, `3NT` from 6 with no major, `6NT` on the balanced 16+, and both hands' calls below them (game on 6 or on opener's 19–20). Owed: `3♥!`, `3♠!`, `3NT!` two-suiters, Muppet proper, over the `1NT` rebid `2♠!`, `2NT!`, Puppet, the 5-5 `3♦!`, the splinters, Texas and every contested tail, opener's pass of a passed hand's `1♦` |
 | Positive `1M` (`1C/1M.md`) | **authored**, opener's rebid | owed: opener's splinters, the solid-club `3NT` |
@@ -109,7 +122,8 @@ convention are authored.
 | `1♦` (`1D*.md`) | borrowed | |
 | `1♥`, `1♠` (`1H*.md`, `1S*.md`) | borrowed | |
 | `1NT` (`1NT*.md`) | borrowed for good | |
-| Preempts (`2C.md`, `2D.md`, `2M.md`, `2NT.md`, `4x.md`) | owed | |
+| Multi `2♦` (`2D.md`, read at `53f9317`) | **authored** (round 12), A/Bs owed | the opening in seats one to three; responder's table, the pass-or-correct ladder, `4♣!`/`4♦!` and the `(X)` and `(2M)` tails **borrowed** from the house champion structure; the `2NT` ask as the page has it (`strawberry::two_diamonds`). Owed: the fourth-seat 9–12 form, responder's `3NT` sign-off |
+| Other preempts (`2C.md`, `2M.md`, `2NT.md`, `4x.md`) | owed | |
 | Slam, cuebids, BTU vs Unusual | the house's | |
 | Defense (`Defense/*.md`) | out of scope | a separate defensive book if ported, never part of this factory |
 
@@ -136,7 +150,7 @@ rendered.
 | `1NT/Competition.md` | PARTIAL | `(2♦)`/`(2♠)` Transfer Lebensohl and `(2NT)` match; `(2♥)` has `3♦`/`3♥` transposed; the runouts over `(X)` and the Landy counter differ |
 | `1D*.md` | mostly DIFFERS | SAME: `1M`, `3NT`, opener's raises, jump shifts and splinters. The house plays inverted raises (the book: standard with mixed), weak jump shifts (Reverse Flannery `2♥!`, `2♠!` clubs), a natural strong `3♣` (the artificial reverse) |
 | `1H*.md`, `1S*.md` | mostly DIFFERS | SAME: `1♠` over `1♥`, splinters, `3NT` choice of games, Reverse Drury with the `2♦` relay, Truscott `2NT` over their double. The house plays a forcing `1NT`, natural 2/1s (the `2♣!` relay, the transfer raise, `1♠ - 2♦!`), Jacoby (Stenberg), limit `3M` (preemptive) |
-| `2D.md` | KNOB, drifted | `opening.multi_two_diamonds` with the champion table. Its `2NT` answers no longer match the page ([§7](#7-decisions-owed-to-jdh8)) |
+| `2D.md` | KNOB, drifted | `opening.multi_two_diamonds` with the champion table. Its `2NT` answers no longer match the page ([§7](#7-decisions-owed-to-jdh8)). Since round 12 Strawberry bids the page's table itself ([§7.4b](#74b-the-multi-2)); the house knob is unchanged |
 | `2C.md`, `2M.md`, `2NT.md`, `4x.md` | DIFFERS / HOLE | the house `2♣` and `2NT` are strong; no Muiderberg, gambling `3NT`, Namyats, `4M` or `4NT` opening |
 | `Slam*.md`, `Cuebids.md`, `BTUvsUnusual.md` | PARTIAL | 1430 and the queen ask match; Kickback only for hearts (`rkcb_variant`), no Turbo, no control bids bid; unusual-vs-unusual cues are the other way round |
 | `CheckbackGladiator.md` | PARTIAL | XYZ covers the same slots with `2♦` game forcing; its `2♣` puppet and direct `2x` are the classic meanings the page swaps; no `2NT` club transfer |
@@ -181,7 +195,8 @@ sides, and the tails where they double or overcall.
    the minors `2NT`, their fourth-seat forms. Double-dummy is blind to what a
    preempt obstructs ([measurement.md](measurement.md)). **Measured**:
    passing hands `american` opens `2♦`/`2♥`/`2♠` costs −2,809 / −1,520
-   plain even so (21 / 9% of the loss).
+   plain even so (21 / 9% of the loss). **The Multi authored 2026-12-11
+   (round 12)**; Ekren, Muiderberg and the minors `2NT` are still owed.
 5. **`1♥` and `1♠`**: the non-forcing `1NT`, the `2♣!` relay, the transfer
    raise, Stenberg, opener's limited rebids; then their competition. **Measured**: the light `1M` openings that
    `american` passes *win* plain (+1,176 / +500) and lose PD (−1,922 /
@@ -728,6 +743,31 @@ passed: natural +31 / +14, relay +38 / +61 plain.  The hands it drops cost
 little (−8 / −21).  **p67 becomes `WEAK_OUTLETS` (jdh8, 2026-12-02)**, on
 a wash: the lane's floors in points, the gauge the book uses elsewhere.
 
+**Round 12, authored and queued 2026-12-11** (the Multi `2♦`,
+[§7.4b](#74b-the-multi-2); the first question of
+[book-lab.md §5](book-lab.md#5-ledger)).  Strawberry opened no Multi before
+this round, so it asks two questions and owes two runs, both
+`--our-floor strawberry` vs BBA, cells none and both:
+
+1. **The table** (the ledger question; accuracy, with a right-siding part).
+   `scripts/ab-strawberry-outlets.sh` with one arm, `champion`: a snapshot
+   of this tree with `PAGE_ASK = false` in
+   `src/bidding/strawberry/two_diamonds.rs`, so the grafted house table
+   answers `2NT`.  `base` is the checkout, the page's table.  The runner
+   prints `champion vs base`: a positive figure is the house table gaining,
+   so the page's verdict is its negative.  Only boards that reach
+   `2♦ - 2NT` can move, roughly one board in 600: read
+   `bucket.node.champion.*.txt` at `2♦ - 2NT -` and below before the
+   headline, and run enough boards for it (1,638,400 a cell).  Queued as
+   `strawberry-multi-ask`, control snapshot `0516a319`; the read is owed.
+2. **The chapter** (does opening the Multi beat passing those hands;
+   obstruction, which double dummy prices only in part,
+   [book-lab.md §4](book-lab.md#4-what-a-verdict-can-and-cannot-say)).
+   `scripts/ab-strawberry-lanes.sh` with `BEFORE_SHA` at the last commit
+   before the round (`059db8d2`).  `strawberry vs before` prices the opening
+   with everything under it; about 1.4% of boards.  Queued as
+   `strawberry-multi` (409,600 a cell); the read is owed.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The
@@ -755,7 +795,7 @@ upgraded count (`constraint::points`).
 | S6 | An artificial ask whose answers are not authored | withheld; its hands stay in the natural rows | bid it and let the floor answer | the module doc of `one_club.rs` lists them |
 | S7 | Systems on over the 18–20 `1NT` rebid | a table of its own since 2026-11-29 (round 4): Stayman and the major transfers for the 0–6 hand, `3NT` from 6 with no major, `6NT` on the balanced 16+. Before it the floor, natural: of 993 boards (2026-11-28) it passed 415 on 5 or 6 HCP, bid `3NT` from 7 and never bid a major | the floor again. Or graft the house `1NT` tree verbatim: right conventions, every strength gate three points off. Or give the house structure a `shift`, as its 2NT structure has: the whole page (minors, Puppet, splinters, Texas), a refactor of two dozen packages | `strong_notrump_entries` in `one_club.rs` |
 | S10 | `1♣ - 1M - 1NT` until Checkback Gladiator is authored there | the house XYZ, grafted (2026-11-28): the rebid means the same in both books | the floor, as before (−796 plain in the first run's none cell) | the second graft loop in `strawberry::book` |
-| S8 | No two-level opening is authored: what do those hands do? | pass, or `3x` on seven cards | borrow the house weak twos until Ekren, the Multi and Muiderberg exist | `strawberry::openings` |
+| S8 | Ekren, Muiderberg and the minors `2NT` are not authored: what do those hands do? (The Multi is, since round 12.) | pass, or `3x` on seven cards | borrow the house weak twos until they exist | `strawberry::openings` |
 | S9 | The measurement | 204,800 boards per arm per cell, cells none and both, vs BBA on its 2/1 card | four cells, or more boards, once a chapter is close enough for δ to matter | `scripts/ab-strawberry.sh`, `BOARDS`, `VULS` |
 
 ### 7.3 The opening table
@@ -822,6 +862,24 @@ upgraded count (`constraint::points`).
 | R42 | `1♣ (2♦♥♠)`, opener's rebid on the strong leg: no table | round 7: 17+ points never passes below game. Over the natural `2M`: `4M` on three, `3NT` on a stopper, `4M` on two, else `3NT`. Over the `2NT` relay (round 7; gone with the relay in round 9): `3M` on a five-card major (forcing; jdh8), `3NT` on a stopper, else the cue `3x!`; responder answers the cue `3NT` on a stopper, else `4M`/`5m` on five. Round 9 drives over each Rubinsohl transfer instead. Over the double: `4M` on five with at most two of theirs, `3NT` on a stopper with at most three, else the borrowed answer. Responder corrects `3NT` to a six-card major | sit for penalty on every strong hand; a stopper ask instead of the doubleton raise; slam tries | `weak_jump_entries` |
 | R40 | `1♣ (X) - -`: no table (the page has `1♣ (X) XX -` only) | its `XX -` table for a weak responder: pass on 5+♣, `1NT` on a balanced 18+, a five-card major, then `1♦` on three, then the cheaper four-card major; the continuations are the floor's | pass with four good clubs; a redouble for rescue | `escape_over_double` |
 
+### 7.4b The Multi `2♦`
+
+Round 12, from `2D.md` and `Openings.md` at `53f9317`.
+
+| # | The book | In place | Alternative | Reverse at |
+| --- | --- | --- | --- | --- |
+| M1 | `2♦!` "PRE, 4–10, 6+♠♥" beside `3x` "PRE, 7+" | exactly six cards in one major, 4–10 HCP, any vulnerability, below the one-level rules: a hand worth `1M` opens it (10 HCP and 11 points in the first two seats; any 9 in third, hearts with three spades) | seven-card suits too; a vulnerability or suit-quality test | the `2♦` rule in `openings` |
+| M2 | fourth seat: `2♦!` "9–12, 6+♠♥" | not authored: those hands open `1M` from 9, as before round 12 | author it, with every band below it shifted | the same rule (`!nth_seat(4)`) |
+| M3 | responder's table, the pass-or-correct ladder, `4♣!`/`4♦!`, `(X)` with the short-major `XX!`; no table over their overcall | the house champion structure, grafted from a house book with `opening.multi_two_diamonds` on. The figures are the house's: `2NT!` from 13 HCP, `4♣!` from 15 with two cards in each major and ranking above it, so the ask is mostly 13–14 or a strong hand short in a major. The page's `3NT` sign-off is not in it | tables of Strawberry's own | the Multi graft in `strawberry::book` |
+| M4 | "trisect opener's strength", no figures | 4–6, 7–8, 9–10 HCP: the top is the narrowest third and the most frequent | 4–5, 6–8, 9–10; points for HCP | `TOP`, `MIDDLE` in `two_diamonds` |
+| M5 | `3♣ - 3♦!`, `3♦ - 3♥!` "(R), INV+" with no answer | opener bids game on 7–8 and the three level on 4–6, and either is passed. Responder relays on 14–16 with two trumps, bids game on 17, and signs off on 13 or short: the house table's bars (14 facing its maximum, 17 facing its minimum). The "+" (a stronger hand through the relay) is not authored | slam tries through the relay; `3NT` without a fit | `over_minimum`, `over_relay` |
+| M6 | `3♥!`/`3♠!` "FG" with no continuation | responder bids `4M` on a doubleton, else `3NT`; opener passes either | a waiting bid and slam tries; opener pulling `3NT` | `over_maximum` |
+| M7 | `3NT!` "COG, [♠♥]AKQxxx" with no continuation and the suit not named | bid on the ace, king and queen sixth, ahead of every other reply. Responder passes balanced, else bids `4♥!`, pass or correct | `4♦!` to ask, or transfers so the strong hand declares | `replies`, `over_solid`, `correct` |
+| M8 | they overcall the ask: no table | the replies are off, in both `2NT` tables: opener bids his major naturally at the three level on 7+ when it is still there, else passes; the rest is the floor's | the floor from the overcall; a double | `over_overcalled_ask` |
+| M9 | they overcall a reply or the relay: no table | the floor's. Every reply is alerted and reads off its rule, so the floor knows the major | a table per overcall | — |
+| M10 | they double the ask, a reply, the relay or `4♥!`: no table | systems on (a rebase to the quiet auction) | redoubles, a pass that asks | the rebases in `ask_entries` and the house's |
+| M11 | which `2NT` table stands on `main` | the page's (`PAGE_ASK` true). The house champion's is the same tree with the constant false, the control arm of the book-lab A/B | — | `PAGE_ASK` |
+
 ### 7.5 Discrepancies met
 
 Not resolved here; each needs your reading.
@@ -837,6 +895,13 @@ Not resolved here; each needs your reading.
    `3♥!`/`3♠!` game forcing in the other major, `3NT!` a solid suit, and
    relays over the minimum answers. Proposed default: leave the measured
    knob alone and author the page's table in Strawberry's two-level module.
+   **Done 2026-12-11 (round 12)**, at book commit `53f9317`:
+   `strawberry::two_diamonds`, with the defaults of
+   [§7.4b](#74b-the-multi-2). Strawberry opened no Multi before, so the
+   round authors the opening too and the question splits in two
+   ([§6](#6-measurement), round 12). The house knob and the module doc of
+   `american/multi.rs`, which still says the champion page answers
+   maximum-first, are untouched.
 4. **A dead row, left in.** The house 2NT table that shares the
    `1♣ - 1♦ - 2♦!` node brings its `Pass` on 0–3 HCP.  The sign-offs above
    it take every such hand, so it never bids, and a pass is never read

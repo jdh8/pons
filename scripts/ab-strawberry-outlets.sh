@@ -44,6 +44,20 @@
 # HCP floor): natural +31 / +14, relay +38 / +61 plain where base passed.
 # p67 became WEAK_OUTLETS (jdh8, 2026-12-02).
 #
+# Round 12 (the Multi `2♦`, docs/strawberry.md §6) reuses the runner for
+# the `2NT` ask table, the first question of docs/book-lab.md §5.  `base`
+# is the checkout: the page's table (`PAGE_ASK` true in
+# src/bidding/strawberry/two_diamonds.rs).  One arm, `champion`, is a
+# snapshot with that constant false: the grafted house table, maximum
+# first.  The runner prints `champion vs base`, so a positive figure is the
+# house table gaining and the page's verdict is its negative.  Only boards
+# reaching `2♦ - 2NT` can move, about one in 600: read
+# `bucket.node.champion.VUL.txt` there before the headline.
+#
+#   ARMS="champion:SHA" BOARDS=1638400 scripts/queue-ab.sh \
+#       strawberry-multi-ask \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-multi-ask
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
