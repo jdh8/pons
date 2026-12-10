@@ -700,8 +700,10 @@ pub struct InstinctProfile {
     pub wide_two_level_double_floor: Option<u8>,
     /// HCP floor for any takeout double of their three-level bid
     ///
-    /// **Default `None`** (no floor; A/B owed,
-    /// `scripts/ab-three-level-double-floor.sh`).  `Some(n)` demands `n` HCP
+    /// **Default `Some(15)`** since 2026-12-09 (jdh8): it won 4/4 on plain
+    /// DD and on perfect defense vs BBA (+0.0021 to +0.0169 plain
+    /// IMPs/board, `scripts/ab-three-level-double-floor.sh`).  `None` is no
+    /// floor.  `Some(n)` demands `n` HCP
     /// of either generic takeout double when their live bid is at the three
     /// level, whoever has acted.
     /// [`second_double_floor`][Self::second_double_floor] covers only the
@@ -1157,7 +1159,7 @@ impl Default for InstinctProfile {
             second_double_floor: Some(18),
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
-            three_level_double_floor: None,
+            three_level_double_floor: Some(15),
             passout_overcaller_double_below: None,
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),

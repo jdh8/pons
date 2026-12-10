@@ -25,13 +25,18 @@ fn test_advance_of_takeout_double_over_preempt() {
 
 // --- Their three-level preempts ----------------------------------------------
 
-/// (3♦) direct seat: takeout double on shape with opening values
+/// (3♦) direct seat: takeout double on shape from 15 HCP
+/// (`three_level_double_floor`); the same shape a jack lighter passes
 #[test]
 fn test_takeout_double_of_preempt() {
     let system = partnership();
     assert_eq!(
-        best_call(&system, &[call(3, Strain::Diamonds)], "KQ32.AJ53.2.A942"),
+        best_call(&system, &[call(3, Strain::Diamonds)], "KQ32.AJ53.2.AJ42"),
         Call::Double,
+    );
+    assert_eq!(
+        best_call(&system, &[call(3, Strain::Diamonds)], "KQ32.AJ53.2.A942"),
+        Call::Pass,
     );
 }
 

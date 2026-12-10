@@ -8,7 +8,8 @@
 #       scripts/ab-three-level-double-floor-american.sh \
 #       ab-results/three-level-double-floor-american
 #
-#   base    … (american(), no three-level floor)
+#   base    … --ns-three-level-double-floor 0  (american(), no floor;
+#             spelled out since the default became 15 on 2026-12-10)
 #   d15     … --ns-three-level-double-floor 15
 #
 # Why.  Pueue 28 (`scripts/ab-three-level-double-floor.sh`) won 4/4 on the
@@ -63,7 +64,7 @@ SEED_BASE=$(seed_for)
 log "=== three-level-double-floor-american A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul"
+    arm base "$vul" --ns-three-level-double-floor 0
     arm d15 "$vul" --ns-three-level-double-floor 15
     diffpair d15 base "$vul"
 done

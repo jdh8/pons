@@ -1139,6 +1139,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Flip `decision.instinct.three_level_double_floor` to `Some(15)`
+  (2026-12-10, flipped).** Pueue 41 `smoke-double-floor` (400,000 boards,
+  seed 1, control e9c57310) is IDENTICAL on `american()`, clearing jdh8's
+  2026-12-09 decision. Ladder takeout doubles of their three-level bid now
+  need 15 HCP: over `(3♦)`, 14-count `KQ32.AJ53.2.A942` passes and 15-count
+  `KQ32.AJ53.2.AJ42` doubles. Pueue 28
+  (`scripts/ab-three-level-double-floor.sh`, ladder vs BBA) won 4/4 plain DD
+  (+0.0021 to +0.0169 IMPs/board) and 4/4 PD; pueue 34 (CLI-arm `american()`
+  pair, 3,276,800 boards) fired 0. `--ns-three-level-double-floor HCP` now
+  overrides only when given (`0` no floor, `38` never doubles); runner `base`
+  arm uses `--ns-three-level-double-floor 0`. User impact: the ladder arm
+  (`american_instinct()`) passes minimum takeout shapes over three-level
+  bids; `american()` is byte-identical.
 - **Default `decision.instinct.doubled_artificial_runout` on
   (2026-12-09, jdh8).** With the ladder floor, over RHO's double of
   partner's artificial bid (Michaels, the unusual notrump, an Ogust

@@ -846,9 +846,18 @@ fn unforced_raise_with_fit() {
 
 #[test]
 fn unforced_takeout_double_on_shape() {
-    // Their 3♦ preempt: 13 HCP, short in diamonds, no five-card suit.
+    // Their 3♦ preempt: 14 HCP, short in diamonds, no five-card suit.
+    // Without the three-level floor the shape doubles; with it (default 15
+    // since 2026-12-09) the 14-count passes and a 15-count doubles.
     let auction = [call(3, Strain::Diamonds)];
-    assert_eq!(best(&auction, "KQ32.AJ53.2.A942"), Call::Double);
+    let mut unfloored = Agreements::default();
+    unfloored.decision.instinct.three_level_double_floor = None;
+    assert_eq!(
+        best_with(&unfloored, &auction, "KQ32.AJ53.2.A942"),
+        Call::Double
+    );
+    assert_eq!(best(&auction, "KQ32.AJ53.2.A942"), Call::Pass);
+    assert_eq!(best(&auction, "KQ32.AJ53.2.AJ42"), Call::Double);
 }
 
 #[test]
@@ -4368,6 +4377,8 @@ fn second_double_floor_gates_only_the_silent_partner_three_level_double() {
         agreements.decision.instinct.second_double_floor = floor;
         // Keep the two-level auctions below free of the wide floor.
         agreements.decision.instinct.wide_two_level_double_floor = None;
+        // And the three-level ones free of the general floor (default 15).
+        agreements.decision.instinct.three_level_double_floor = None;
         agreements
     };
     let (off, fifteen) = (floor(None), floor(Some(15)));
@@ -4955,7 +4966,7 @@ fn three_level_double_floor_gates_every_three_level_takeout_double() {
             .decision
             .instinct
             .three_level_double_floor,
-        None,
+        Some(15),
     );
     let minimum = "6.K8.AQ92.KJ7432"; // 13 HCP
     let extras = "6.A8.AQ92.KQ7432"; // 15 HCP

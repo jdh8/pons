@@ -1438,6 +1438,20 @@ plain and PD, plus a byte-identical `american()`). The flip to `Some(15)`
 as `smoke-double-floor`; `ab-results/pending-flips/flip2.patch` stays
 uncommitted until it reads IDENTICAL.
 
+**Flipped (2026-12-10, jdh8).** Pueue 41 `smoke-double-floor`
+(`scripts/smoke-identity.sh`, 400,000 boards, seed 1, control e9c57310) is
+IDENTICAL on `american()`, clearing jdh8's 2026-12-09 gated approval.
+`decision.instinct.three_level_double_floor` flips to `Some(15)`: the ladder
+needs 15 HCP for any takeout double of their three-level bid (over `(3♦)`,
+14-count `KQ32.AJ53.2.A942` passes and 15-count `KQ32.AJ53.2.AJ42` doubles).
+Pueue 28 (`scripts/ab-three-level-double-floor.sh`, ladder vs BBA) won 4/4 on
+plain DD (+0.0021 to +0.0169 plain IMPs/board) and 4/4 on perfect defense.
+Shipped `american()` does not move across pueue 34 (CLI-arm pair, 3,276,800
+boards, 0 fired) or this identity. CLI `--ns-three-level-double-floor HCP`
+now overrides only when given (`0` is no floor, `38` never doubles), and the
+runner's `base` arm is spelled `--ns-three-level-double-floor 0`.
+
+
 ### The three-level fit: traced and authored (2026-12-08)
 
 **Scope and method.** Mirror of worklist item 2: after three-level gates

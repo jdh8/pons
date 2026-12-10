@@ -7,7 +7,8 @@
 #   BOARDS=819200 scripts/queue-ab.sh three-level-double-floor \
 #       scripts/ab-three-level-double-floor.sh ab-results/three-level-double-floor
 #
-#   base    … (the default: no floor beyond `second_double_floor`)
+#   base    … --ns-three-level-double-floor 0  (no floor beyond
+#             `second_double_floor`)
 #   d15     … --ns-three-level-double-floor 15
 #   d18     … --ns-three-level-double-floor 18
 #   never   … --ns-three-level-double-floor 38
@@ -101,6 +102,8 @@
 # +2.19 / +6.53, and above it 15070 doubles on 16+ HCP with a doubleton or
 # longer stay in and lose 11670 plain IMPs.  A shortness gate is the lead
 # for the next knob; it was read off this run, so it is not a verdict.
+# FLIPPED 2026-12-09 (jdh8): the default is Some(15).  The arms below are
+# spelled out so a rerun still measures the floor: base = floor 0 (none).
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -113,7 +116,7 @@ SEED_BASE=$(seed_for)
 log "=== three-level-double-floor A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    arm base "$vul" --our-floor american-instinct --ns-three-level-double-floor 0
     arm d15 "$vul" --our-floor american-instinct --ns-three-level-double-floor 15
     arm d18 "$vul" --our-floor american-instinct --ns-three-level-double-floor 18
     arm never "$vul" --our-floor american-instinct --ns-three-level-double-floor 38

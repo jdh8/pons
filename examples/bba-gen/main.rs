@@ -741,8 +741,9 @@ struct Args {
     ns_reraise_fit: Option<u8>,
 
     /// HCP floor for any takeout double of their three-level bid
-    /// (`InstinctProfile::three_level_double_floor`, crate default off; 38
-    /// never doubles).  An arm of `scripts/ab-three-level-double-floor.sh`.
+    /// (`InstinctProfile::three_level_double_floor`, crate default 15); `0`
+    /// is no floor, `38` never doubles.  An arm of
+    /// `scripts/ab-three-level-double-floor.sh`.
     #[arg(long, value_name = "HCP")]
     ns_three_level_double_floor: Option<u8>,
 
@@ -3662,7 +3663,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_notrump_overcall_over_notrump {
         agreements.decision.instinct.notrump_overcall_over_notrump = true;
     }
-    agreements.decision.instinct.three_level_double_floor = args.ns_three_level_double_floor;
+    if args.ns_three_level_double_floor.is_some() {
+        agreements.decision.instinct.three_level_double_floor = args.ns_three_level_double_floor;
+    }
     if args.no_ns_doubled_artificial_runout {
         agreements.decision.instinct.doubled_artificial_runout = false;
     }
