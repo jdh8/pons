@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Hold `decision.instinct.four_level_minor_raise` flip and queue pair
+  (2026-12-10, held).** Pueue 42 `smoke-minor-raise` (400,000 boards, seed 1,
+  control e9c57310, `four_level_minor_raise: false`) MOVED 969/400,000
+  (0.24%; exit 1 verdict), holding the flip for an `american()` pair. 954 are
+  uncontested passes of partner's `3♣`/`3♦` where control raised to four
+  (`3♦ - 4♦` 209, `3♣ - 4♣` 168; `1m - 2m - 2NT - 3m` then `4♦` 201, `4♣`
+  194; `2♦ - 2♠ - 3♦` 69; `1x - 3m` as `1♦ - 3♦` 60, `1♥ - 3♣` 48; 5 others),
+  plus 15 contested. Shipped four-level minor raises are this ladder rung
+  (pueue 37: `no4m` won plain and PD 4/4 vs BBA). Queued
+  `four-level-minor-raise-american` (`scripts/ab-default-flip-american.sh`,
+  `--ns-no-four-level-minor-raise`, 819,200/arm/cell); ships on plain win
+  4/4, or plain non-inferior 4/4 with PD win 4/4. User impact: none; default
+  unchanged.
 - **Read the two-build `american()` pair of `three_level_fit` as inert
   (2026-12-10, inert).** Pueue 40 `three-level-fit-american-flip`
   (`scripts/ab-default-flip-american.sh`, 48df6a5a, 1,638,400/arm/cell,

@@ -1839,6 +1839,22 @@ conditional on the three-level double floor shipping at 15. That floor's flip
 is itself held on its `smoke-default` identity (pueue 34 showed it does not
 move `american()`), so this proposal waits behind it. The flip is jdh8's and owes `scripts/smoke-identity.sh`.
 
+**Identity read (2026-12-10).** Pueue 42 `smoke-minor-raise`
+(`scripts/smoke-identity.sh`, 400,000 boards, seed 1, control e9c57310,
+`four_level_minor_raise: false`) MOVED 969 of 400,000 (0.24%; exit 1 is the
+MOVED verdict, not a crash). The flip of
+`decision.instinct.four_level_minor_raise` to off is held for an `american()`
+pair. 954 of 969 are uncontested passes of partner's `3♣`/`3♦` where control
+raised to four: preempt (`3♦ - 4♦` 209, `3♣ - 4♣` 168), `1m - 2m - 2NT - 3m`
+(`4♦` 201, `4♣` 194), `2♦ - 2♠ - 3♦` (69), `1x - 3m` (`1♦ - 3♦` 60,
+`1♥ - 3♣` 48), and 5 others; 15 are contested. Thus the constructive
+four-level minor raise in `american()` is this ladder rung (constructive book
+floored by the deterministic ladder), which pueue 37 (`no4m` wins plain and
+PD 4/4 vs BBA) also measured. Queued `four-level-minor-raise-american`
+(`scripts/ab-default-flip-american.sh`, `--ns-no-four-level-minor-raise`,
+819,200/arm/cell); flips on plain 4/4, or plain non-inferior 4/4 with PD 4/4.
+
+
 ### Partner's notrump stops their suit: traced and authored (2026-12-08)
 
 **Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor
