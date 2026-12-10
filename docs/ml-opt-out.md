@@ -1986,9 +1986,17 @@ re-enables the rung (no web toggle). `scripts/ab-ladder-overbids.sh` and
 `scripts/ab-four-level-minor-raise-d15.sh` spell their arms out so reruns
 measure the same pairs. Because the flip moves `american()` by design (pueue
 42: 969 of 400,000 `smoke-default` auctions), byte identity cannot hold; the
-`american()` pair (pueue 45, win 4/4 plain and PD) is the ship proof. A fresh
-`smoke-default` census is queued as `smoke-minor-reraise` (expected
-MOVED, about 969).
+`american()` pair (pueue 45, win 4/4 plain and PD) is the ship proof.
+
+**Census read (2026-12-11).** `smoke-minor-reraise`
+(`scripts/smoke-identity.sh`, 400,000 boards, seed 1, control 3ff669aa)
+returned `MOVED: 969 lines`, the count pueue 42 predicted (pueue shows the
+task Failed; that is the census, not a crash). All 969 auctions first diverge
+at a control `4♣` or `4♦` that the candidate no longer bids: 954 raise
+partner's `3m` over RHO's pass and now pass (541 `4♦`, 413 `4♣`), 9 raise
+`3♦` over their `(4♣)` and now pass, and 6 answer partner's double with the
+minor at four and now bid `3NT` (3) or the other minor (3). No auction moves
+outside the rung.
 
 
 ### Partner's notrump stops their suit: traced and authored (2026-12-08)
