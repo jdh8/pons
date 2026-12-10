@@ -28,9 +28,9 @@
 # IMPs/board; plain DD is the verdict, PD the guard (docs/measurement.md).
 #   - `xx9 - base` a plain win in all four cells with PD non-inferior (lower
 #     bound above -delta) in all four -> propose default-on to jdh8.  The
-#     flip is his, owes `scripts/smoke-identity.sh`, and needs a ruling on
-#     where the 9 lives: `runout_xx_min` is a ladder knob (default 7), so
-#     moving it also moves `american_instinct()`.
+#     flip is his, owes `scripts/smoke-identity.sh … default`, and needs a
+#     ruling on where the 9 lives: `runout_xx_min` is a ladder knob
+#     (default 7), so moving it also moves `american_instinct()`.
 #   - a plain loss in any cell -> stays off; trace the worst boards first.
 #   - anything else is reported, not applied.
 # Read first: fired per cell, and that every divergent board parts at a

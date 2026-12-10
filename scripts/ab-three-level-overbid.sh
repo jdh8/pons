@@ -48,7 +48,8 @@
 # Verdict per docs/measurement.md and docs/ml-opt-out.md §4: plain DD is the
 # verdict, PD the guard; delta = 0.002 IMPs/board.  Both knobs are ladder
 # rules in contested auctions; `american()` is checked by the seeded
-# `smoke-default` identity (`scripts/smoke-identity.sh`) if a default flips.
+# `smoke-default` identity (`scripts/smoke-identity.sh … default`) if a default
+# flips.
 #
 # MEASURED 2026-12-05 at a50b65e2 (tree of the 8eba28b3 change; pueue 1,
 # SEED_BASE=1796458569661253619, 819200 bd/arm/vul).  IMPs/board vs base,

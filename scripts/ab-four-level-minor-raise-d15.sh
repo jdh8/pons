@@ -32,7 +32,8 @@
 # The rule of pueue 30, unchanged:
 #   - Plain win in all four cells -> `four_level_minor_raise = false` is
 #     proposed to jdh8 as the default, conditional on the three-level floor
-#     shipping at 15.  The flip is his and owes `scripts/smoke-identity.sh`.
+#     shipping at 15.  The flip is his and owes
+#     `scripts/smoke-identity.sh … default`.
 #   - Plain non-inferior 4/4 with a PD win 4/4 -> also proposed, as a
 #     recorded PD-led change.
 #   - Otherwise it stays on.

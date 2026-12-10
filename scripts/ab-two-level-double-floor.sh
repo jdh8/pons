@@ -33,7 +33,7 @@
 # doubled suit.  Verdict per docs/measurement.md and docs/ml-opt-out.md §4:
 # plain DD is the verdict, PD the guard; delta = 0.002 IMPs/board.  A ladder
 # rule; `american()` is checked by the seeded `smoke-default` identity
-# (`scripts/smoke-identity.sh`) if the default flips.
+# (`scripts/smoke-identity.sh … default`) if the default flips.
 #
 # MEASURED 2026-12-06 at c13267c7 (pueue 6, SEED_BASE=1796501989741103498,
 # 819200 bd/arm/vul): `never` WON 4/4 on plain and 4/4 on PD.  IMPs/board,

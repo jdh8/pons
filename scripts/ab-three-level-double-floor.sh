@@ -42,7 +42,7 @@
 #     on plain by a lower arm in any cell beyond delta, is proposed to jdh8
 #     as the default.  PD is expected to win with it; a PD loss against BBA
 #     is recorded, not a veto.  The flip is his and owes
-#     `scripts/smoke-identity.sh`.
+#     `scripts/smoke-identity.sh … default`.
 #   - No arm wins plain 4/4 -> stays off; read the classes below before
 #     calling it dead: a class that wins alone is the next knob.
 # Read first: fired per cell, and that every divergent board parts at base's

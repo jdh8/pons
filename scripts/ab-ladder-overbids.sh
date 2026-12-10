@@ -44,7 +44,7 @@
 #   - Plain win in all four cells -> the knob is proposed to jdh8 as
 #     default off.  PD is expected to win with it; a PD loss against BBA is
 #     recorded, not a veto.  The flip is his and owes
-#     `scripts/smoke-identity.sh`.
+#     `scripts/smoke-identity.sh … default`.
 #   - Plain non-inferior 4/4 (every lower bound above -delta) with a PD win
 #     4/4 -> also proposed, as a recorded PD-led change.
 #   - Otherwise it stays on; read the classes below before calling it dead.

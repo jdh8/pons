@@ -31,7 +31,7 @@
 # delta can win a cell only on its CI; a wash here is inconclusive, and the
 # predicted PD loss makes a plain-only win NDNT-suspect (against BBA the real
 # doubles are already in plain, so record it, no veto).  The default stays
-# None until jdh8 flips it; a flip owes `scripts/smoke-identity.sh`.
+# None until jdh8 flips it; a flip owes `scripts/smoke-identity.sh … default`.
 #
 # MEASURED 2026-12-08 at dd99a99d (pueue 20, SEED_BASE=1796657277179657172,
 # 819200 bd/arm/vul): the exemption pays only when we are not vulnerable.

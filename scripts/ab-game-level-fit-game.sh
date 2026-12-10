@@ -28,8 +28,8 @@
 # IMPs/board; plain DD is the verdict, PD the guard (docs/measurement.md).
 #   - g10 wins plain in all four cells -> proposed to jdh8 as the default.
 #     A PD loss against BBA is recorded, not a veto.  The flip is his and
-#     owes `scripts/smoke-identity.sh`, and an `american()` pair if that
-#     identity moves (the ladder floors some seats of the shipped system).
+#     owes `scripts/smoke-identity.sh … default`, and an `american()` pair if
+#     that identity moves (the ladder floors some seats of the shipped system).
 #   - Anything else -> stays off.  If the five-level slice alone carries a
 #     loss at ns, that is recorded as the next cut; it is not applied here.
 # Read first: fired per cell, and that every divergent board parts at our

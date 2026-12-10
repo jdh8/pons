@@ -23,7 +23,7 @@
 # and that the doubler holds at most 18 HCP.  Same classes by HCP as round 1;
 # read the pass-out 1NT overcaller apart (15-16 HCP lost there, 17-18 gained).
 # Verdict as in round 1.  A default flip is jdh8's and owes
-# `scripts/smoke-identity.sh`.
+# `scripts/smoke-identity.sh … default`.
 #
 # MEASURED 2026-12-07 at 978459ae (pueue 15, SEED_BASE=1796639108830033854,
 # 819200 bd/arm/vul): f19 WON 4/4 on plain and 4/4 on PD, on the prediction.
@@ -85,7 +85,8 @@
 # code change to flag, not to guess here).  Verdict per docs/measurement.md
 # and docs/ml-opt-out.md §4: plain DD is the verdict, PD the guard; delta =
 # 0.002 IMPs/board.  A ladder rule; `american()` is checked by the seeded
-# `smoke-default` identity (`scripts/smoke-identity.sh`) if the default flips.
+# `smoke-default` identity (`scripts/smoke-identity.sh … default`) if the
+# default flips.
 #
 # MEASURED 2026-12-07 at 05a25d4f (pueue 11, SEED_BASE=1796584208288915937,
 # 819200 bd/arm/vul): `never` WON 4/4 on plain and 4/4 on PD, but two of the

@@ -35,7 +35,7 @@
 # the 15-HCP band; never minus f16 is 16+.  Verdict per docs/measurement.md
 # and docs/ml-opt-out.md §4: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  `american()` is checked by the seeded
-# `smoke-default` identity (`scripts/smoke-identity.sh`).
+# `smoke-default` identity (`scripts/smoke-identity.sh … default`).
 #
 # MEASURED 2026-12-04 at 73b79994 (tree of 980097c8; pueue 87,
 # SEED_BASE=1796303001198478868, 819200 bd/arm/vul): all three arms WON 4/4

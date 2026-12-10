@@ -39,7 +39,7 @@
 # rail adds a business redouble, so PD is the double-blind column).
 #   - `rails − base` plain win or non-inferior (lower bound above −δ) with a
 #     PD win, in all four cells → propose default-on to jdh8 (the flip owes
-#     `scripts/smoke-identity.sh` and is his).
+#     `scripts/smoke-identity.sh … default` and is his).
 #   - plain loss in any cell → stays off; trace the worst divergent boards by
 #     first divergent call before calling it dead, and read `rails − noxx`
 #     and `noxx − base` to see which half lost.

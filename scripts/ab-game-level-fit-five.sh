@@ -21,7 +21,8 @@
 # IMPs/board; plain DD is the verdict, PD the guard (docs/measurement.md).
 #   - cut wins plain in the two cells where we are vulnerable (ns, both) and
 #     is plain non-inferior in the other two -> proposed to jdh8 as the
-#     default (off).  The flip is his and owes `scripts/smoke-identity.sh`.
+#     default (off).  The flip is his and owes
+#     `scripts/smoke-identity.sh … default`.
 #   - cut loses plain in any cell -> stays on; the loss at ns in pueue 35 is
 #     then one seed's.
 #   - Anything else is a recorded wash and the default stays.

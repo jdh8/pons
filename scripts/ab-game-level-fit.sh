@@ -37,7 +37,7 @@
 #   - The widest arm that wins plain in all four cells, and is not beaten on
 #     plain by a narrower arm in any cell beyond delta, is proposed to jdh8
 #     as the default.  A PD loss against BBA is recorded, not a veto.  The
-#     flip is his and owes `scripts/smoke-identity.sh`.
+#     flip is his and owes `scripts/smoke-identity.sh … default`.
 #   - No arm wins plain 4/4 -> stays off; trace the worst boards by class
 #     before calling it dead.
 # Read first: fired per cell, and that every divergent board parts at our

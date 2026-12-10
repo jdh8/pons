@@ -26,7 +26,7 @@
 # IMPs/board; plain DD is the verdict, PD the guard (docs/measurement.md).
 #   - An arm that wins plain in all four cells is proposed to jdh8 as the
 #     default; of two, the one not beaten by the other beyond delta.  The
-#     flip is his and owes `scripts/smoke-identity.sh`.
+#     flip is his and owes `scripts/smoke-identity.sh … default`.
 #   - Plain non-inferior without a 4/4 win -> the knob stays `None`, a
 #     recorded wash (the expected outcome at this size).
 #   - A plain loss in any cell -> stays `None`; no trace owed unless it

@@ -37,7 +37,7 @@
 # IMPs/board; plain DD is the verdict, PD the guard (docs/measurement.md).
 #   - `trust` wins plain in all four cells -> proposed to jdh8 as the
 #     default.  A PD loss against BBA is recorded, not a veto.  The flip is
-#     his and owes `scripts/smoke-identity.sh`.
+#     his and owes `scripts/smoke-identity.sh … default`.
 #   - Plain non-inferior 4/4 without a win 4/4 -> stays off, a recorded
 #     wash.
 #   - A plain loss in any cell -> stays off; trace the worst boards by class
@@ -51,9 +51,10 @@
 #
 # MEASURED 2026-12-09 at a35c2ba5 (pueue 31, SEED_BASE=1796757990343650051,
 # 1638400 bd/arm/vul): trust WINS plain 4/4 and PD 4/4.  First branch: trust
-# is proposed to jdh8 as the default; the flip owes scripts/smoke-identity.sh
-# as a real gate (the ladder floors american() in some seats; a moved
-# identity owes an american() pair first).  IMPs/board, 95% CI, plain / PD:
+# is proposed to jdh8 as the default; the flip owes
+# `smoke-identity.sh … default` as a real gate (the ladder floors american()
+# in some seats; a moved identity owes an american() pair first).
+# IMPs/board, 95% CI, plain / PD:
 #   trust-base  none  +0.0060 +-0.0004 / +0.0053 +-0.0004   2869 fired
 #               ns    +0.0111 +-0.0006 / +0.0094 +-0.0007   3308 fired
 #               ew    +0.0058 +-0.0004 / +0.0054 +-0.0004   2821 fired

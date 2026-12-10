@@ -36,7 +36,7 @@
 #   - Of s2 and s1, the tighter arm that wins plain in all four cells and is
 #     not beaten on plain by the other in any cell beyond delta is proposed.
 #   - A PD loss against BBA is recorded, not a veto.  Each flip is jdh8's
-#     and owes `scripts/smoke-identity.sh`.
+#     and owes `scripts/smoke-identity.sh … default`.
 #   - An arm that does not win plain 4/4 stays off; trace its worst boards
 #     by class before calling it dead.
 # Read first: fired per cell, and that every divergent board parts at base's

@@ -34,7 +34,7 @@
 # IMPs/board; plain DD is the verdict, PD the guard (docs/measurement.md).
 #   - `run` wins plain in all four cells -> proposed to jdh8 as the default.
 #     A PD loss against BBA is recorded, not a veto.  The flip is his and
-#     owes `scripts/smoke-identity.sh`.
+#     owes `scripts/smoke-identity.sh … default`.
 #   - Plain non-inferior 4/4 without a win 4/4 -> stays off, a recorded
 #     wash; trace the losing classes.
 #   - A plain loss in any cell -> stays off; trace the worst boards by class

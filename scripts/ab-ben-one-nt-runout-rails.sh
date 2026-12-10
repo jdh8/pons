@@ -37,8 +37,8 @@
 #   1. Plain DD win or non-inferior in every cell, and the per-deal pooled
 #      plain mean above zero (its 95% interval excluding zero) -> the tie
 #      breaks FOR the rail: propose the flip at 7 to jdh8 (it owes
-#      `scripts/smoke-identity.sh`).  PD and the SD pair are recorded beside
-#      it, never a veto against BEN.
+#      `scripts/smoke-identity.sh … default`).  PD and the SD pair are recorded
+#      beside it, never a veto against BEN.
 #   2. A plain LOSS in any cell (upper bound below 0) -> the tie breaks
 #      AGAINST: the rail stays off; trace the worst boards by first
 #      divergent call (XX / escape / pass) before closing it.
