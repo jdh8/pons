@@ -1,0 +1,132 @@
+# The book lab: pricing a book's agreements
+
+**Status (2026-12-11):** objective set by jdh8 ("gradually base my bidding
+methods on pons; at least run A/B experiments"). The loop below is how
+Strawberry's rounds 2 to 11 were measured; nothing new is built. Four
+decisions are owed ([§6](#6-decisions-owed-to-jdh8)); defaults are in place.
+
+Until now direction was one-way: the book was the spec and pons conformed
+([strawberry.md](strawberry.md)). This doc adds the reverse: pons prices a
+book question, and the verdict is evidence jdh8 uses to revise the book.
+
+## 1. The books
+
+| Book | Source | In pons | Ledger |
+| --- | --- | --- | --- |
+| Strawberry Polish Club, <https://polish.club/> | `~/src/polish.club` | `strawberry()`, its own factory and modules | [strawberry.md](strawberry.md) |
+| Watermelon Dutch Doubleton, <https://jdh8.github.io/watermelon-dutch/> | `~/src/watermelon-dutch` | knobs on `american()`, all default off | [system-variants.md](system-variants.md#the-watermelon-dutch-doubleton-knobs) |
+| Muscat Walsh, <https://jdh8.github.io/muscat-walsh/> | `~/src/muscat-walsh` | nothing yet | none |
+| Blueberry Precision Club, <https://jdh8.github.io/blueberry-precision/> | `~/src/blueberry-precision` | nothing yet | none |
+| Cranberry Moscito | `~/src/cranberry-moscito` | nothing yet | none |
+
+A book with nothing in pons cannot be priced until its system exists. Author
+a new system the way Strawberry was: its own factory, with unauthored
+chapters grafted from the house book so each comparison prices only what is
+authored ([strawberry.md §2](strawberry.md#2-assembly)).
+
+## 2. The loop
+
+1. **State the question in the book's terms.** Name the page, auction, book
+   treatment, alternative, and book commit. Candidates come from the book
+   repo's `research/` notes, `TODO.md`, and the system doc's discrepancy list
+   ([strawberry.md §7.5](strawberry.md#75-discrepancies-met)).
+2. **Classify it** ([§4](#4-what-a-verdict-can-and-cannot-say)). If double
+   dummy can see none of its edge, record that in the ledger and do not run
+   it.
+3. **Author both treatments whole.** Include both sides' continuations and
+   interfered tails, as for any convention (the `author-convention` skill);
+   a half-authored treatment measures its holes, not its merit.
+4. **Run the A/B** ([§3](#3-the-ab)) via
+   [queue-ab.sh](../scripts/queue-ab.sh).
+5. **Read the verdict** on the decision table in
+   [measurement.md](measurement.md#the-decision-table): plain DD is the
+   verdict, PD the guard, δ = 0.002 IMPs/board. Trace the worst divergent
+   boards before calling a loss.
+6. **Record it twice.** Put the numbers (snapshot, seed, boards, cells,
+   CIs) in the system's doc in pons. Write `research/<question>.md` in the
+   book repo with the verdict in the book's terms, citing the pons commit
+   and doc anchor (`research/bba-opener-after-redouble.md` in polish.club
+   is the precedent for citing pons by commit), and end with the proposed
+   change to the book's page, or with "no change" on a wash or a loss.
+7. **jdh8 edits the book** (or declines to). An agent writes under the book
+   repo's `research/` and never touches its pages (`src/`). Until the book
+   changes, `main` keeps the book's treatment and a winning alternative
+   stays on its branch, named in the note (B3). When the book changes,
+   record the new book commit its census was read at in the system's doc,
+   and update the code to follow the book again.
+
+## 3. The A/B
+
+- **Control arm.** A system with its own factory is its own control, never
+  `american()`; both arms run that system (`--our-floor strawberry`) on one
+  seed vs BBA.
+- **Snapshot arms.** Strawberry takes no knob, so each arm is a binary built
+  from a snapshot and passed via `BBA_GEN`:
+  [ab-strawberry-lanes.sh](../scripts/ab-strawberry-lanes.sh) prices an
+  authoring round against the prior commit, and
+  [ab-strawberry-outlets.sh](../scripts/ab-strawberry-outlets.sh) prices
+  several settings of one constant against the checkout. Where the book is
+  silent (a floor, a weight), the winner becomes the constant; where the
+  book speaks, step 7 applies.
+- **Shared chapters.** A question in a chapter the system shares with the
+  house book is a house knob. For Strawberry that is `1NT`, borrowed for
+  good, the slam tools, and the defensive book, which is the house's whole:
+  the book's `Defense/` pages are not ported and the defensive system is not
+  coupled to the constructive one
+  ([strawberry.md §7.1](strawberry.md#71-taken-by-jdh8-2026-11-26)).
+  Measure treatments there as `Agreements` knobs on `american()` under the
+  ordinary KR1 rules; their rows in
+  [bidding-options.md](bidding-options.md) are already the evidence.
+- **Placeholder chapters.** `1♦`, `1♥` and `1♠` are borrowed too, but not
+  with the book's meaning (`1M - 2♣` is a natural game force in the house
+  book, a relay in Strawberry's). A question there waits until the chapter
+  is authored in `src/bidding/strawberry/` and leaves `BORROWED`.
+- **Books authored as house knobs.** Every Watermelon question is a knob on
+  `american()` and takes the same KR1 route as a shared chapter.
+- **KR1 guard.** Changes confined to `src/bidding/strawberry/` owe KR1 only
+  the byte identity of both house arms
+  ([smoke-identity.sh](../scripts/smoke-identity.sh)).
+
+## 4. What a verdict can and cannot say
+
+A verdict measures the treatment as pons bids it, against BBA, scored double
+dummy. Each of those three limits what the book can draw from it.
+
+| Class of question | Can DD price it? | Win | Loss |
+| --- | --- | --- | --- |
+| Accuracy: better strain or level, range split, continuation table, constructive value under interference | yes | evidence for the book | evidence, after tracing worst boards |
+| Right-siding | only when declarer moves: DD prices lead direction, not concealment | evidence, understated | evidence only if declarer moved |
+| Concealment: nebulous opening, relay hiding the strong hand | no: measures about 0 | not expected | not a veto |
+| Obstruction: preempts, weak jumps, transfer preempts | in part: the overbid cost is counted in full and what the call does to BBA's auction is in the score, but the guess it forces on lead and in the play is not | evidence, understated | not a veto; single-dummy candidate |
+| Slam entry | optimistic: DD declarer never misguesses | discount it | evidence |
+
+See [measurement.md, Known biases](measurement.md#known-biases) for details
+and precedents. Three more limits lie outside double dummy:
+
+- **Opponent is BBA, not a human field.** BBA defends a WJ card that
+  misstates Strawberry's `1♦` and `1M` ranges
+  ([strawberry.md §6](strawberry.md#6-measurement)).
+- **Bidder is pons.** The reader and learned floor are tuned on `american()`,
+  and the net was never trained on a Polish `1♣`. A treatment requiring
+  judgement the floor lacks measures the floor.
+- **System is half built.** A treatment whose continuation is unauthored
+  measures as a loss until both sides exist.
+
+## 5. Ledger
+
+One row per question, newest last; per-run numbers stay in the system's doc.
+
+| Question | Book, page | Class | State | Record |
+| --- | --- | --- | --- | --- |
+| Opener's replies to the Multi `2♦ - 2NT` ask: the page's minimum-first table (`3♣!`/`3♦!` minimum, `3♥!`/`3♠!` game-forcing in the other major) vs the house champion's maximum-first table | polish.club, `2D.md` | accuracy, with a right-siding part | open: page's table not authored | [strawberry.md §7.5](strawberry.md#75-discrepancies-met), item 3 |
+
+## 6. Decisions owed to jdh8
+
+Each default is active and reversible.
+
+| # | Question | Default | Alternative |
+| --- | --- | --- | --- |
+| B1 | Which floor judges a book question? | shipped factory (`--our-floor strawberry`, on the net), as in rounds 2 to 11; the ladder twin (`strawberry-instinct`) replaces it after the ML flip | both arms now, as KR1 is read |
+| B2 | Queue priority vs KR1 (pueue runs one task at a time) | KR1 tasks run ahead of waiting book tasks | fixed share for book tasks |
+| B3 | Keep an alternative to the book's treatment as a knob? (House rule keeps rejected interesting treatments as opt-in `set_*` knobs; Strawberry takes no knob) | snapshot arms: a winner waits on its branch for the book, a loser is dropped, or parked on a `park/` branch if a follow-up could flip it | add knobs to book systems so alternatives stay configurable on `main` |
+| B4 | Bar for proposing a book change | plain DD `win` in every cell run, PD recorded beside it (against BBA a PD loss is not a veto); a wash leaves the book unchanged | propose on non-inferiority when the alternative is simpler |

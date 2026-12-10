@@ -42,6 +42,18 @@ trade-off). The trick evaluator, which the ladder arm also runs, goes after
 the flip, on its own A/B. Plan, freeze list, and flip gate:
 [docs/ml-opt-out.md](docs/ml-opt-out.md).
 
+**Second objective: book lab (jdh8, 2026-12-11).** pons also prices
+agreements in jdh8's system books ([polish.club](https://polish.club/)
+first, its siblings after); a verdict is evidence for the book. This is a
+separate objective, not a fourth key result. A book with its own factory
+(`strawberry()`) is controlled against itself, never `american()`: a change
+confined to its modules does not move KR1 and owes it only the smoke
+identity. A question that lives in the house book (a chapter the system
+shares with it, or a book authored as house knobs, as Watermelon is) is a
+house knob and takes the full KR1 route. Only jdh8 edits a book's pages; an
+agent records the verdict and proposes the change. Procedure, double-dummy
+limits, and question ledger: [docs/book-lab.md](docs/book-lab.md).
+
 ## Read before working
 
 Paths are under `docs/` unless they start with `src/` or `.claude/`.
@@ -73,6 +85,7 @@ Paths are under `docs/` unless they start with `src/` or `.claude/`.
 | System variants (`basic` / `advanced`), the Watermelon knobs | [system-variants.md](docs/system-variants.md): a variant is an `Agreements` value, not a factory |
 | Bridge World Standard 2017 (`Agreements::bws()`, `--ns-preset bws`); what BWS says about a call | [bws-2017.md](docs/bws-2017.md): the flips, the conformance census, the ranked holes |
 | Strawberry Polish Club (`strawberry()`, `--our-floor strawberry`), a system of its own; what polish.club says about a call | [strawberry.md](docs/strawberry.md): the assembly, the chapter ledger, the borrowed chapters, the ranked holes |
+| Pricing a book agreement by A/B (polish.club and sibling books); feeding a verdict back to a book | [book-lab.md](docs/book-lab.md): a system with its own factory is its own control; a DD loss on a concealing or obstructive treatment is not a veto; only jdh8 edits a book's pages |
 | Our 1NT constructive | [one-notrump-constructive.md](docs/one-notrump-constructive.md) |
 | Our 1NT contested (`1NT (2x)`, `1NT - resp (..)`) | [one-notrump-competitive.md](docs/one-notrump-competitive.md): their overcalls are artificial (BBA plays Woolsey Multi-Landy). Verdicts in `docs/archive/one-notrump-competitive-*.md` |
 | The `1NT (2♦)` Multi lane | [one-notrump-multi.md](docs/one-notrump-multi.md); `render-book --their-2d-multi --prefix "1NT 2♦"` |
