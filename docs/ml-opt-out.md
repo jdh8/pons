@@ -1989,6 +1989,20 @@ floors `american()` in some seats, so if the identity moves, the flip owes an `a
 first. Unqueued lead: a true-count check on the `1NT` raise (the under-24
 combined class).
 
+**Flipped (2026-12-10, jdh8).** Pueue 43 `smoke-partner-nt`
+(`scripts/smoke-identity.sh`, 400,000 boards, seed 1, control e9c57310) is
+IDENTICAL on `american()`, clearing jdh8's 2026-12-09 decision to flip
+`decision.instinct.partner_notrump_stops` to on. The ladder's `3NT` game
+raise now treats opponents' suits as stopped when partner's live natural
+notrump bid was made over them. Ladder evidence is pueue 31
+(`scripts/ab-partner-notrump-stops.sh`, a35c2ba5,
+`SEED_BASE=1796757990343650051`, ladder vs BBA, 1,638,400 boards/arm/cell):
+`trust` minus `base` won plain 4/4 (+0.0060 / +0.0111 / +0.0058 / +0.0111,
+none / ns / ew / both) and PD 4/4 (+0.0053 / +0.0094 / +0.0054 / +0.0094)
+across 12,338 boards. The CLI flag becomes `--ns-no-partner-notrump-stops`,
+which turns it back off, and the runner's `base` arm is spelled with it.
+
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the

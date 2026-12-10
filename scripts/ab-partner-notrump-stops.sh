@@ -8,8 +8,9 @@
 #   BOARDS=1638400 scripts/queue-ab.sh partner-notrump-stops \
 #       scripts/ab-partner-notrump-stops.sh ab-results/partner-notrump-stops
 #
-#   base    … (the default: our own hand must stop every suit they bid)
-#   trust   … --ns-partner-notrump-stops
+#   base    … --ns-no-partner-notrump-stops  (our own hand must stop every
+#             suit they bid)
+#   trust   … (the default since 2026-12-10)
 #
 # Why.  docs/ml-opt-out.md §5, "Partner's notrump stops their suit".  At the
 # BBA anchor a8db8257 (net minus ladder, 409,600 boards, none + both) the
@@ -85,6 +86,10 @@
 # negative class is the 1NT raise under 24 true combined (473 boards, -496
 # plain / -1424 PD in all): a lead for a true-count check, not queued.
 #
+# FLIPPED 2026-12-10 (jdh8's decision of 2026-12-09; identity pueue 43
+# IDENTICAL): the default is on.  The arms above are spelled out so a rerun
+# still measures the knob: base = --ns-no-partner-notrump-stops.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-partner-notrump-stops.sh RESULTS_DIR}
@@ -96,8 +101,8 @@ SEED_BASE=$(seed_for)
 log "=== partner-notrump-stops A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
-    arm trust "$vul" --our-floor american-instinct --ns-partner-notrump-stops
+    arm base "$vul" --our-floor american-instinct --ns-no-partner-notrump-stops
+    arm trust "$vul" --our-floor american-instinct
     diffpair trust base "$vul"
 done
 log "=== partner-notrump-stops A/B done"

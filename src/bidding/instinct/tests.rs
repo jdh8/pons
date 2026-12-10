@@ -5150,10 +5150,11 @@ fn overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump() {
 
 #[test]
 fn partner_notrump_stops_their_suit_for_the_game_raise() {
-    let off = Agreements::default();
-    assert!(!off.decision.instinct.partner_notrump_stops);
-    let mut on = Agreements::default();
-    on.decision.instinct.partner_notrump_stops = true;
+    // Default on since 2026-12-10.
+    let on = Agreements::default();
+    assert!(on.decision.instinct.partner_notrump_stops);
+    let mut off = Agreements::default();
+    off.decision.instinct.partner_notrump_stops = false;
     let auction = |text: &str| -> Vec<Call> {
         text.split_whitespace()
             .map(|word| word.parse().expect("valid call"))

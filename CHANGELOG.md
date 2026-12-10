@@ -1152,6 +1152,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Flip `decision.instinct.partner_notrump_stops` to on (2026-12-10,
+  flipped).** Pueue 43 `smoke-partner-nt` (`scripts/smoke-identity.sh`,
+  400,000 boards, seed 1, control e9c57310) is IDENTICAL on `american()`,
+  clearing jdh8's 2026-12-09 decision. The ladder's `3NT` raise now treats
+  opponents' suits as stopped when partner's live natural notrump bid was
+  made over them. Pueue 31 (`scripts/ab-partner-notrump-stops.sh`, a35c2ba5,
+  `SEED_BASE=1796757990343650051`, ladder vs BBA, 1,638,400/arm/cell):
+  `trust` minus `base` won plain 4/4 (+0.0060 / +0.0111 / +0.0058 / +0.0111,
+  none / ns / ew / both) and PD 4/4 (+0.0053 / +0.0094 / +0.0054 / +0.0094),
+  12,338 boards. CLI becomes `--ns-no-partner-notrump-stops` to turn it off;
+  runner `base` arm passes it. User impact: the ladder arm raises partner's
+  notrump to game without its own stopper; `american()` is byte-identical.
 - **Flip `decision.instinct.three_level_double_floor` to `Some(15)`
   (2026-12-10, flipped).** Pueue 41 `smoke-double-floor` (400,000 boards,
   seed 1, control e9c57310) is IDENTICAL on `american()`, clearing jdh8's

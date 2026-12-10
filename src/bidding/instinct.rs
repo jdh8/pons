@@ -798,8 +798,10 @@ pub struct InstinctProfile {
     /// Trust partner's natural notrump for the stoppers when raising it to
     /// `3NT`
     ///
-    /// **Default off** (the `3NT` game bid asks our own hand to stop every
-    /// suit they bid; A/B owed, `scripts/ab-partner-notrump-stops.sh`).  On,
+    /// **Default on** since 2026-12-10 (jdh8): it won 4/4 on plain DD and on
+    /// perfect defense vs BBA (+0.0058 to +0.0111 plain IMPs/board,
+    /// `scripts/ab-partner-notrump-stops.sh`).  Off, the `3NT` game bid asks
+    /// our own hand to stop every suit they bid.  On,
     /// when partner's `1NT` or `2NT` is the live bid, RHO has passed and the
     /// reading leaves it natural (no five-card suit shown), their suits
     /// count as stopped: partner bid notrump over them.  The count is
@@ -1165,7 +1167,7 @@ impl Default for InstinctProfile {
             reraise_fit: Some(9),
             game_level_fit: None,
             three_level_fit: None,
-            partner_notrump_stops: false,
+            partner_notrump_stops: true,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,
