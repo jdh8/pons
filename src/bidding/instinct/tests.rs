@@ -5345,3 +5345,105 @@ fn trusted_one_notrump_count_asks_more_of_the_one_notrump_raise() {
         game
     );
 }
+
+fn high_level_double(high: Option<u8>, over_our_game: Option<u8>) -> Agreements {
+    let mut agreements = Agreements::default();
+    agreements.decision.instinct.high_level_double = high;
+    agreements.decision.instinct.double_over_our_game = over_our_game;
+    agreements
+}
+
+#[test]
+fn high_level_double_doubles_their_game_on_the_combined_count() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.high_level_double, None);
+    assert_eq!(off.decision.instinct.double_over_our_game, None);
+    // `1♠ (4♥)`: 13 HCP facing an opening whose shown floor is nine.
+    let responder = "Q3.K94.AJ84.KT53";
+    assert_eq!(ladder_call(&off, none, "1♠ 4♥", responder), Call::Pass);
+    assert_eq!(
+        ladder_call(&high_level_double(Some(22), None), none, "1♠ 4♥", responder),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&high_level_double(Some(23), None), none, "1♠ 4♥", responder),
+        Call::Pass
+    );
+    // Our last bid there was no game, so the other count is silent.
+    assert_eq!(
+        ladder_call(&high_level_double(None, Some(0)), none, "1♠ 4♥", responder),
+        Call::Pass
+    );
+    // Opener leaves the double in: the advance stops at the three level.
+    assert_eq!(
+        ladder_call(
+            &high_level_double(Some(22), None),
+            none,
+            "1♠ 4♥ X P",
+            "AKJ84.Q2.KJ3.Q72"
+        ),
+        Call::Pass
+    );
+    // `1NT - 3NT (4♠)`: they bid over our game, 15 HCP facing a shown nine.
+    let opener = "K3.AQ94.KJ84.Q53";
+    let over_game = "1NT P 3NT 4♠";
+    assert_eq!(ladder_call(&off, none, over_game, opener), Call::Pass);
+    assert_eq!(
+        ladder_call(&high_level_double(None, Some(24)), none, over_game, opener),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&high_level_double(None, Some(25)), none, over_game, opener),
+        Call::Pass
+    );
+    // The lower of the two counts decides.
+    assert_eq!(
+        ladder_call(
+            &high_level_double(Some(30), Some(24)),
+            none,
+            over_game,
+            opener
+        ),
+        Call::Double
+    );
+    // Never their notrump, never the six level.
+    let every = high_level_double(Some(0), Some(0));
+    for auction in ["1♠ 2♥ 4♠ 4NT", "1♠ 2♥ 4♠ 6♥"] {
+        let hand = "AKJ84.Q2.KJ3.Q72";
+        assert_eq!(
+            ladder_call(&every, none, auction, hand),
+            ladder_call(&off, none, auction, hand),
+            "{auction}"
+        );
+    }
+    // The known fit outranks the double: `1♠ (3♥) 3♠ (4♥)` on seven spades.
+    assert_eq!(
+        ladder_call(&every, none, "1♠ 3♥ 3♠ 4♥", "AQJT842.4.984.K9"),
+        call(4, Strain::Spades)
+    );
+}
+
+#[test]
+fn high_level_double_is_inert_under_the_net_floor() {
+    // Their live bid makes the node contested, so the shipped system's net
+    // answers and never consults the rule.
+    let (on, off) = (high_level_double(Some(0), Some(0)), Agreements::default());
+    let over_four_hearts = [call(1, Strain::Spades), call(4, Strain::Hearts)];
+    let over_our_game = [
+        call(1, Strain::Notrump),
+        Call::Pass,
+        call(3, Strain::Notrump),
+        call(4, Strain::Spades),
+    ];
+    for (auction, hand) in [
+        (&over_four_hearts[..], "Q3.K94.AJ84.KT53"),
+        (&over_our_game[..], "K3.AQ94.KJ84.Q53"),
+    ] {
+        assert_eq!(
+            system_call(&on, auction, hand).1,
+            system_call(&off, auction, hand).1,
+            "{hand} at {auction:?}",
+        );
+    }
+}

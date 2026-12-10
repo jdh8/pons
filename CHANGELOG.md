@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add the ladder's penalty double of their four- or five-level suit bid,
+  default off, and queue its A/B (2026-12-11).** Added `high_level_double`
+  and `double_over_our_game` on `InstinctProfile`, exposed via `bba-gen`
+  flags `--ns-high-level-double HCP` and `--ns-double-over-our-game HCP`;
+  both default to `None`, so every default is unchanged and nothing ships
+  until the run is read. At anchor `f5237c0c`, the net doubles where the
+  ladder passes on 4,160 boards of 409,600 for +11,206 plain / +218 PD IMPs,
+  and the ladder passes such a contract out on 141,891 table-boards. Queued
+  `scripts/ab-high-level-double.sh` with arms `g14`, `h19` and `g14h19`;
+  trace in `docs/ml-opt-out.md` §5.
 - **Add five default-off ladder knobs and queue their A/Bs (2026-12-11).**
   Each is an unqueued lead of `docs/ml-opt-out.md` §5; every default is
   unchanged, so nothing ships until a run is read. All four runners are

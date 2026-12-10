@@ -912,7 +912,8 @@ where the net also passes.
 
 The "net acts, ladder passes" move is 41,045 boards, +77,715 plain / +31,666
 PD, 57% of the plain worth. Its largest pairs by net call (`X` is not worth
-copying, with no PD worth):
+copying, with no PD worth; reversed on 2026-12-11, see "The ladder's
+high-level pass" below):
 
 | Net call | Boards | Plain | PD |
 | --- | ---: | ---: | ---: |
@@ -2174,6 +2175,174 @@ cell, the other two 1,638,400.
 Status: queued 2026-12-11 behind `anchor-f5237c0c` as
 `three-level-double-shape`, `game-level-fit-five`, `three-level-fit-split`,
 and `trusted-notrump-count`; all four reads are owed.
+
+### The ladder's high-level pass: traced and authored (2026-12-11)
+
+**Scope and method.** Anchor snapshot `f5237c0c`
+(`ab-results/anchor/2026-12-10-f5237c0c/`), 409,600 boards, vulnerabilities
+none and both. `diff.floor.{none,both}.jsonl` is the net-minus-ladder diff at
+one table, read with an ad hoc script. This is a trace, not a measurement:
+boards where both floors pass are not in the diff. At this anchor the net
+floor's paired worth is +0.237 plain / +0.203 PD IMPs/board over 88,958
+divergent boards (was +0.289 plain / +0.297 PD at `a8db8257`); the full
+fourth worklist is still owed.
+
+**The pair.** "Net doubles, ladder passes" is 9,607 boards,
++17,283 plain / -305 PD for the net: the largest single pair, untouched for
+three anchors (8,919 boards, +16,312 plain / +57 PD at `9285a501`; 9,113,
++16,267 plain / +176 PD at `a8db8257`). The 2026-12-08 trace above set it
+aside as "not worth copying, with no PD worth". That reading is reversed
+here: PD already doubles every contract that fails, so a real double of a
+failing contract earns nothing under PD and all of it under plain, and
+against BBA plain is the verdict (`docs/measurement.md`).
+
+By level of the bid doubled:
+
+| Level | Boards | Plain | PD |
+| ---: | ---: | ---: | ---: |
+| 1 | 2,139 | +2,145 | +495 |
+| 2 | 2,069 | +1,400 | -108 |
+| 3 | 1,082 | +1,994 | -1,375 |
+| 4 | 2,851 | +6,109 | +455 |
+| 5 | 1,449 | +5,620 | +228 |
+| 6 | 17 | +15 | 0 |
+
+Their four- or five-level suit bid is 4,160 boards, +11,206 plain / +218 PD
+(65% of the pair's plain worth). The net's double ends the auction on 3,433
+of them (+10,347 plain; net wins 2,651, loses 778); the ladder's pass ends
+the auction on 3,582.
+
+| Cut of the 4,160 | Boards | Plain | Plain/board |
+| --- | ---: | ---: | ---: |
+| Our side had bid a game | 1,309 | +5,198 | +3.97 |
+| Our side had bid below game | 1,933 | +4,481 | +2.32 |
+| Our side had only passed or doubled | 918 | +1,527 | +1.66 |
+| We opened | 2,343 | +7,021 | +3.00 |
+| They opened | 1,817 | +4,185 | +2.30 |
+
+By their bid (boards, plain): `4♠` 1,361 (+3,031), `4♥` 842 (+1,683),
+`5♣` 577 (+2,489), `5♦` 523 (+2,124), `5♥` 317 (+981), `4♦` 329 (+470),
+`4♣` 164 (+410).
+
+**Why the ladder passes.** No ladder rule doubles above the three level. Both
+takeout doubles are bounded by `their_live_bid_at_most(3)`, and the only
+penalty doubles are the chases after our doubled `1NT`, the
+unusual-versus-unusual chase, and the penalty latch. The net arm prices this
+node with the competitive accountant (`competitive_gate`), which the ladder
+does not run.
+
+**The census.** The diff holds only the boards where the net doubles. To see
+the whole population, every ladder-arm auction in the snapshot was read at
+both tables (819,200 table-boards): the ladder passes out their undoubled
+four- or five-level suit contract on 141,891 of them. The anchor's DD cache
+has a table for 126,325 (89%; it holds only deals where our table and BBA's
+reached different contracts, so the sample leans to swing boards). Each was
+scored as if doubled and left in, against the other table. Doubling all of
+them loses 269,581 IMPs; 36% go down.
+
+By what our side had bid:
+
+| Our prior bidding | Table-boards | Down | IMPs | IMPs/board |
+| --- | ---: | ---: | ---: | ---: |
+| A game | 10,580 | 72% | +26,824 | +2.54 |
+| Below game | 69,776 | 37% | -150,151 | -2.15 |
+| Nothing, or doubles only | 45,969 | 27% | -146,254 | -3.18 |
+
+By true combined HCP (IMPs/board):
+
+| True combined HCP | Over our game | We had bid below game |
+| --- | ---: | ---: |
+| 16-17 | -1.12 | -2.56 |
+| 18-19 | +1.14 | -1.37 |
+| 20-21 | +2.84 | -0.20 |
+| 22-23 | +4.27 | +1.32 |
+| 24-25 | +5.11 | +2.72 |
+
+So the double pays from 18 true combined HCP when they bid over our game and
+from 22 where we had bid below game.
+
+**Authored (default off).** Two `Option<u8>` knobs on `InstinctProfile`
+(`decision.instinct`), both defaulting to `None`, so the ladder and
+`american()` are byte-identical until one is set:
+
+- `high_level_double = Some(n)`: double their live undoubled suit bid at the
+  four or five level when our HCP plus the HCP floor partner has shown (from
+  `Inferences`; the shown floor when no HCP floor was read) reach `n`.
+- `double_over_our_game = Some(n)`: the same double with its own count when
+  our side's last bid was a game (`3NT`, four of a major, five of a minor);
+  the lower of the counts that apply decides.
+
+Never over their notrump, never from the six level. Rule weight is 85, below
+the raise ladder (120) and the known fit `game_level_fit` (125), which still
+bid on. Partner leaves it in, because the advance of a double stops at the
+three level. The count is HCP, not support points, since ruffs in our suit
+are not defensive tricks. The rule is an opaque predicate, so the double
+reads as nothing: it names no suit and needs no alert. CLI:
+`bba-gen --ns-high-level-double HCP` and `--ns-double-over-our-game HCP`; no
+web toggle. A ladder rule the net arm never runs (§4, first row). Tests:
+`high_level_double_doubles_their_game_on_the_combined_count` and
+`high_level_double_is_inert_under_the_net_floor`.
+
+Examples: `1♠ (4♥)` with `Q3.K94.AJ84.KT53` (13 HCP facing an opening whose
+shown floor is 9) doubles at `high_level_double = Some(22)` and passes at
+`Some(23)`. `1NT - 3NT (4♠)` with `K3.AQ94.KJ84.Q53` (15 facing a shown 9)
+doubles at `double_over_our_game = Some(24)` and passes at `Some(25)`.
+`1♠ (3♥) 3♠ (4♥)` with `AQJT842.4.984.K9` still bids `4♠`.
+
+**The replay.** All 126,325 census positions were replayed through the rule
+in both seats (a throwaway example on a debug build) to find the count at
+which each seat doubles; a board fires at `n` when either seat's count
+reaches `n`. Fired boards are scored as in the census.
+
+| Class | n | Fired table-boards | Share down | IMPs | IMPs per fired board |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| over our game | 12 | 9,965 | 74% | +27,991 | +2.81 |
+| over our game | 13 | 9,568 | 76% | +28,267 | +2.95 |
+| over our game | 14 | 8,968 | 77% | +28,250 | +3.15 |
+| over our game | 16 | 7,385 | 81% | +26,114 | +3.54 |
+| over our game | 18 | 5,345 | 84% | +21,156 | +3.96 |
+| otherwise | 17 | 15,626 | 59% | +6,887 | +0.44 |
+| otherwise | 18 | 10,772 | 63% | +10,283 | +0.95 |
+| otherwise | 19 | 7,113 | 68% | +11,163 | +1.57 |
+| otherwise | 20 | 4,862 | 72% | +10,271 | +2.11 |
+| otherwise | 22 | 2,259 | 78% | +6,487 | +2.87 |
+
+At exactly one count, IMPs per board: over our game 12: -0.70, 13: +0.03,
+14: +1.14, 15: +1.52; otherwise 17: -0.70, 18: -0.24, 19: +0.40, 20: +1.36.
+The break-even counts are 14 and 19. The shown floor sits under the hand:
+true combined HCP averages 18.5 at a count of 14 over our game and 21.4 at a
+count of 19 otherwise (an opening shows a floor of 9), which is how these
+counts meet the census's 18 and 22.
+
+At 14 and 19 together: 16,081 table-boards of 819,200 (2.0%), +39,413 IMPs,
+which would be +0.096 IMPs/board if every double stood. By their bid, IMPs
+per fired board: `4♠` +1.97 (6,528), `4♥` +1.62 (2,527), `4♦` +1.23 (759),
+`4♣` +0.70 (703), `5♣` +4.16 (1,788), `5♦` +4.09 (2,088), `5♥` +3.15 (1,507),
+`5♠` +1.88 (181). By vulnerability: none +2.28 (8,918), both +2.66 (7,163).
+Limits: the replay scores the double as final (they neither run nor
+redouble); it is double dummy; it covers the 89% with a cached table; and
+the counts were sized on the same boards they are scored on. It sizes the
+arms. It is not a verdict.
+
+**Runner.** `scripts/ab-high-level-double.sh`: ladder vs BBA
+(`--our-floor american-instinct`), four cells, 819,200 boards per arm per
+cell, one fresh seed, arms `base`, `g14` (`double_over_our_game = Some(14)`),
+`h19` (`high_level_double = Some(19)`) and `g14h19` (both). Plain DD is the
+verdict and PD the guard, delta = 0.002 IMPs/board; the decision rule is
+pre-registered in the runner's header. A plain win with a PD wash is the
+expected shape here and is not a doubling artifact.
+
+**Not authored.** The low-level remainder of the pair: 5,067 boards at levels
+one to three, +5,319 plain / -1,108 PD, diffuse. Its largest slice is the
+balancing double after they opened and both of us passed (1,627 boards,
++2,046 plain / +614 PD), most of it a 9 to 11 HCP doubler at the one level
+(1,047 boards, +1,130 plain); the ladder's shape takeout double asks 12 HCP.
+That is a candidate next lead. Doubles of their notrump bids are 380
+boards, +758 plain / +585 PD. A trump-stack double regardless of count was
+not pursued (five or more trumps: 2,378 census table-boards, +1,858 IMPs).
+
+**Status.** Queued 2026-12-11 as `high-level-double`; the read is owed. A
+flip is jdh8's call and owes `scripts/smoke-identity.sh` with `default`.
 
 ### Candidates from the anchor buckets
 

@@ -873,6 +873,34 @@ pub struct InstinctProfile {
     /// trusted `1NT` raises under 24 true combined HCP were the one negative
     /// class, 473 boards of 6,553,600 for −496 plain / −1,424 PD IMPs.
     pub trusted_one_notrump_count: Option<u8>,
+    /// Combined HCP for a penalty double of their four- or five-level suit
+    /// bid
+    ///
+    /// **Default `None`** (the ladder never doubles above the three level;
+    /// A/B owed, `scripts/ab-high-level-double.sh`).  `Some(n)` doubles their
+    /// live undoubled suit bid at the four or five level when our HCP plus
+    /// the HCP floor partner has shown reach `n`.  Partner leaves it in: the
+    /// advance of a double stops at the three level.  It ranks below the
+    /// raise ladder and the known fit
+    /// ([`game_level_fit`][Self::game_level_fit]), which still bid on.
+    /// `docs/ml-opt-out.md` §5: at the anchor `f5237c0c` the net doubles
+    /// their four- or five-level suit bid where the ladder passes on 4,160
+    /// boards of 409,600, +11,206 plain / +218 PD IMPs for the net; the
+    /// ladder passes such a contract out on 141,891 table-boards, and by
+    /// true combined HCP a double gains from 22 up where we had bid below
+    /// game.
+    pub high_level_double: Option<u8>,
+    /// Combined HCP for a penalty double of their bid over our game
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-high-level-double.sh`).
+    /// `Some(n)` is [`high_level_double`][Self::high_level_double] with its
+    /// own count when our side's last bid was a game (`3NT`, four of a
+    /// major, five of a minor) and they have bid a suit over it at the four
+    /// or five level; the lower of the two counts that apply decides.
+    /// `docs/ml-opt-out.md` §5: such a contract was passed out on 10,580
+    /// table-boards at the anchor `f5237c0c` and went down on 72% of them;
+    /// by true combined HCP a double gains from 18 up.
+    pub double_over_our_game: Option<u8>,
     /// Raise partner's minor to the four level on three-card support and 13
     /// points
     ///
@@ -1237,6 +1265,8 @@ impl Default for InstinctProfile {
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: true,
             trusted_one_notrump_count: None,
+            high_level_double: None,
+            double_over_our_game: None,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,
@@ -1314,6 +1344,8 @@ impl InstinctProfile {
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: false,
             trusted_one_notrump_count: None,
+            high_level_double: None,
+            double_over_our_game: None,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
             doubled_artificial_runout: false,
@@ -2543,6 +2575,60 @@ fn doubled_artificial_runout_suit(hand: Hand, context: &Context<'_>) -> Option<S
             )
         })
         .map(|(suit, _)| suit)
+}
+
+/// Our side holds the count for a penalty double of their four- or five-level
+/// suit bid ([`high_level_double`][InstinctProfile::high_level_double],
+/// [`double_over_our_game`][InstinctProfile::double_over_our_game])
+///
+/// False while both knobs are `None`, over their notrump, over a doubled bid
+/// and from the six level.  The count is our HCP plus the HCP floor partner
+/// has shown, the defensive figure: support points count ruffs we will not
+/// take.
+fn high_level_double() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        let profile = pinned(context);
+        let over_our_game = profile
+            .double_over_our_game
+            .filter(|_| our_last_bid_is_game(context.auction()));
+        let Some(count) = [profile.high_level_double, over_our_game]
+            .into_iter()
+            .flatten()
+            .min()
+        else {
+            return false;
+        };
+        let inferences = context.inferences();
+        let partner = inferences.partner();
+        let shown = partner
+            .strength
+            .hcp_floor()
+            .unwrap_or_else(|| partner.strength.shown_floor());
+        their_live_game_bid(context)
+            .is_some_and(|theirs| theirs.strain.suit().is_some() && theirs.level.get() <= 5)
+            && raw_hcp(hand) + shown >= count
+    })
+}
+
+/// The last bid of the side to act was a game or higher
+fn our_last_bid_is_game(auction: &[Call]) -> bool {
+    auction
+        .iter()
+        .rev()
+        .skip(1)
+        .step_by(2)
+        .find_map(|call| match call {
+            Call::Bid(bid) => Some(*bid),
+            _ => None,
+        })
+        .is_some_and(|bid| {
+            bid.level.get()
+                >= match bid.strain {
+                    Strain::Notrump => 3,
+                    Strain::Hearts | Strain::Spades => 4,
+                    Strain::Clubs | Strain::Diamonds => 5,
+                }
+        })
 }
 
 /// Partner's natural notrump is the live bid, so their suits are his to stop
@@ -7877,6 +7963,12 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 responder_over_reopening_1nt() & hcp(6..),
             );
     }
+
+    // Penalty double of their four- or five-level suit bid on the combined
+    // count (`high_level_double`, `double_over_our_game`, both default off).
+    // Below the raise ladder and the known fit (120, 125), which still bid
+    // on; the takeout doubles stop at the three level, so nothing overlaps.
+    rules = rules.rule(Call::Double, 85, high_level_double());
 
     // Takeout double of their low suit bid: shape with opening values, or
     // any strong hand planning to bid again.  The penalty latch steps these

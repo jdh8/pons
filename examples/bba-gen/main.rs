@@ -811,6 +811,18 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_trusted_one_notrump_count: Option<u8>,
 
+    /// Combined HCP for a penalty double of their four- or five-level suit
+    /// bid (`InstinctProfile::high_level_double`, crate default off).  An
+    /// arm of `scripts/ab-high-level-double.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_high_level_double: Option<u8>,
+
+    /// Combined HCP for a penalty double of their bid over our game
+    /// (`InstinctProfile::double_over_our_game`, crate default off).  An arm
+    /// of `scripts/ab-high-level-double.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_double_over_our_game: Option<u8>,
+
     /// Turn OFF the run from RHO's double of partner's artificial bid to a
     /// suit partner has shown (`InstinctProfile::doubled_artificial_runout`,
     /// crate default on).  The `base` arm of
@@ -3717,6 +3729,8 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.decision.instinct.three_level_fit_not_vulnerable =
         args.ns_three_level_fit_not_vulnerable;
     agreements.decision.instinct.trusted_one_notrump_count = args.ns_trusted_one_notrump_count;
+    agreements.decision.instinct.high_level_double = args.ns_high_level_double;
+    agreements.decision.instinct.double_over_our_game = args.ns_double_over_our_game;
     if args.no_ns_doubled_artificial_runout {
         agreements.decision.instinct.doubled_artificial_runout = false;
     }
