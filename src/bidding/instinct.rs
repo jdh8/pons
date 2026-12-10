@@ -818,10 +818,12 @@ pub struct InstinctProfile {
     /// Raise partner's minor to the four level on three-card support and 13
     /// points
     ///
-    /// **Default on** (the raise ladder's top rung in every suit; A/B owed,
-    /// `scripts/ab-ladder-overbids.sh`).  Off, the rung is for the majors
-    /// only: four of a minor is not game, and over partner's own live `3m`
-    /// it raises nobody's contract.  `docs/ml-opt-out.md` §5: at the anchor
+    /// **Default off since 2026-12-10** (jdh8): the rung is for the majors
+    /// only, since four of a minor is not game and over partner's own live
+    /// `3m` it raises nobody's contract.  On, it is the raise ladder's top
+    /// rung in every suit.  Off won plain and PD 4/4 vs BBA on the ladder
+    /// (`scripts/ab-ladder-overbids.sh`) and on `american()`
+    /// (`scripts/ab-default-flip-american.sh`).  `docs/ml-opt-out.md` §5: at the anchor
     /// `a8db8257` the ladder bids `4♣` or `4♦` where the net passes on 1,778
     /// boards of 409,600, +3,481 plain / +7,750 PD IMPs for the net, 1,102
     /// of them over partner's live three-level bid.
@@ -1172,7 +1174,7 @@ impl Default for InstinctProfile {
             game_level_fit: Some(10),
             three_level_fit: None,
             partner_notrump_stops: true,
-            four_level_minor_raise: true,
+            four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,
             new_suit_veto: false,
@@ -6234,7 +6236,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // again needs the trumps for the level.
         //
         // The four-level rung is the game raise of a major; in a minor it
-        // answers to `four_level_minor_raise` (default on).
+        // answers to `four_level_minor_raise` (default off).
         let minor = matches!(suit, Suit::Clubs | Suit::Diamonds);
         for (level, threshold) in [(2u8, 6u8), (3, 10), (4, 13)] {
             let raise = partner_suit_is(suit)

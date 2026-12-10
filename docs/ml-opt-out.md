@@ -1973,6 +1973,17 @@ arms, the `docs/bidding-options.md` row, and `scripts/smoke-identity.sh`.
 | Uncontested, 5 NS calls       |      6 |              0 |              0 |
 | Contested (opp non-pass call) |     26 |            -29 |            -57 |
 
+**Flipped (2026-12-10, jdh8).** `decision.instinct.four_level_minor_raise` now
+defaults to `false`. The `bba-gen` flag is inverted:
+`--ns-no-four-level-minor-raise` is gone, and `--ns-four-level-minor-raise`
+re-enables the rung (no web toggle). `scripts/ab-ladder-overbids.sh` and
+`scripts/ab-four-level-minor-raise-d15.sh` spell their arms out so reruns
+measure the same pairs. Because the flip moves `american()` by design (pueue
+42: 969 of 400,000 `smoke-default` auctions), byte identity cannot hold; the
+`american()` pair (pueue 45, win 4/4 plain and PD) is the ship proof. A fresh
+`smoke-default` census is queued as `smoke-minor-reraise` (expected
+MOVED, about 969).
+
 
 ### Partner's notrump stops their suit: traced and authored (2026-12-08)
 

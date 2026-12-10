@@ -5101,12 +5101,13 @@ fn three_level_fit_bids_three_on_the_known_trumps() {
 
 #[test]
 fn overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump() {
-    let default = Agreements::default();
-    assert!(default.decision.instinct.four_level_minor_raise);
-    assert!(!default.decision.instinct.notrump_overcall_over_notrump);
+    // Both off by default (the minor re-raise since 2026-12-10).
     let mut no_minor = Agreements::default();
-    no_minor.decision.instinct.four_level_minor_raise = false;
-    let no_notrump = &default;
+    assert!(!no_minor.decision.instinct.four_level_minor_raise);
+    assert!(!no_minor.decision.instinct.notrump_overcall_over_notrump);
+    let mut default = Agreements::default();
+    default.decision.instinct.four_level_minor_raise = true;
+    let no_notrump = &no_minor.clone();
     let mut notrump = Agreements::default();
     notrump.decision.instinct.notrump_overcall_over_notrump = true;
     let auction = |text: &str| -> Vec<Call> {
@@ -5150,7 +5151,7 @@ fn overbid_gates_stop_the_minor_reraise_and_notrump_over_notrump() {
         assert_eq!(calls(no_notrump, text, balanced), Call::Pass, "{text}");
     }
     // Neither knob moves the other's auction.
-    assert_eq!(calls(&notrump, "1♣ 1♦ 3♣ P", clubs), call(4, Strain::Clubs));
+    assert_eq!(calls(&notrump, "1♣ 1♦ 3♣ P", clubs), Call::Pass);
     no_minor.decision.instinct.notrump_overcall_over_notrump = true;
     assert_eq!(
         calls(&no_minor, "1NT P P", balanced),

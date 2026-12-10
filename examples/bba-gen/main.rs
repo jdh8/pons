@@ -747,11 +747,12 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_three_level_double_floor: Option<u8>,
 
-    /// Turn OFF the four-level raise of partner's minor on three-card
+    /// Turn ON the four-level raise of partner's minor on three-card
     /// support and 13 points (`InstinctProfile::four_level_minor_raise`,
-    /// crate default on).  The `no4m` arm of `scripts/ab-ladder-overbids.sh`.
+    /// crate default off since 2026-12-10).  The `base` arm of
+    /// `scripts/ab-ladder-overbids.sh`.
     #[arg(long)]
-    ns_no_four_level_minor_raise: bool,
+    ns_four_level_minor_raise: bool,
 
     /// Turn ON the natural notrump overcall over their notrump
     /// (`InstinctProfile::notrump_overcall_over_notrump`, crate default off
@@ -3664,8 +3665,8 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_no_partner_notrump_stops {
         agreements.decision.instinct.partner_notrump_stops = false;
     }
-    if args.ns_no_four_level_minor_raise {
-        agreements.decision.instinct.four_level_minor_raise = false;
+    if args.ns_four_level_minor_raise {
+        agreements.decision.instinct.four_level_minor_raise = true;
     }
     if args.ns_notrump_overcall_over_notrump {
         agreements.decision.instinct.notrump_overcall_over_notrump = true;

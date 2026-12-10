@@ -94,9 +94,12 @@ DIFF_JSONL=${DIFF_JSONL-1}
 # `notrump_overcall_over_notrump` was on when this was measured and is
 # default off since 2026-12-09; both arms spell it out so a rerun still
 # measures the same pair.
+# FLIPPED 2026-12-10 (jdh8): four_level_minor_raise is off by default and the
+# flag is now --ns-four-level-minor-raise (on).  The arms below are spelled
+# out so a rerun still measures the same pair.
 for vul in $VULS; do
-    arm d15 "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump --ns-three-level-double-floor 15
-    arm no4m "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump --ns-three-level-double-floor 15 --ns-no-four-level-minor-raise
+    arm d15 "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump --ns-three-level-double-floor 15 --ns-four-level-minor-raise
+    arm no4m "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump --ns-three-level-double-floor 15
     diffpair no4m d15 "$vul"
 done
 log "=== four-level-minor-raise-d15 A/B done"

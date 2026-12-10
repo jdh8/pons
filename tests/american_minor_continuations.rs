@@ -477,8 +477,9 @@ fn opener_passes_a_passed_hands_major_response() {
 
 /// `response.preemptive_minor_raise_pass` through the real stance: over the
 /// weak `1♣ - 3♣`, a minimum passes and a balanced 18 bids `3NT`, where the
-/// floor raises both to `4♣` (the anchor's worst boards).  An unbalanced
-/// maximum still falls through to the floor.
+/// floor passes both (and raised both to `4♣`, the anchor's worst boards,
+/// while `four_level_minor_raise` was on).  An unbalanced maximum still falls
+/// through to the floor.
 #[test]
 fn opener_passes_or_bids_notrump_over_the_preemptive_minor_raise() {
     let mut agreements = Agreements::default();
@@ -489,8 +490,20 @@ fn opener_passes_or_bids_notrump_over_the_preemptive_minor_raise() {
     let minimum = "765.AQJ5.J9.AQ97";
     let balanced = "KJ98.AK3.QJ5.AT2";
     let unbalanced = "AK86.J8.95.AKQJ2";
-    assert_eq!(best_call(&floor, &raised, minimum), call(4, Strain::Clubs));
-    assert_eq!(best_call(&floor, &raised, balanced), call(4, Strain::Clubs));
+    // The floor passes both since 2026-12-10 (`four_level_minor_raise` off);
+    // with the rung on it raises both to `4♣`.
+    assert_eq!(best_call(&floor, &raised, minimum), P);
+    assert_eq!(best_call(&floor, &raised, balanced), P);
+    agreements.decision.instinct.four_level_minor_raise = true;
+    let raising = american(&agreements).bind();
+    assert_eq!(
+        best_call(&raising, &raised, minimum),
+        call(4, Strain::Clubs)
+    );
+    assert_eq!(
+        best_call(&raising, &raised, balanced),
+        call(4, Strain::Clubs)
+    );
     assert_eq!(best_call(&system, &raised, minimum), P);
     assert_eq!(
         best_call(&system, &raised, balanced),

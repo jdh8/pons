@@ -67,6 +67,8 @@
 # preempt is a plain wash (1428 boards, +0.17 / +0.46; ew -23 IMPs plain);
 # contested is 26 boards.  Positive in every seat in every cell.  The
 # default is unchanged here; the flip awaits jdh8 (docs/ml-opt-out.md).
+# FLIPPED 2026-12-10 (jdh8): the default is off and the flag is now
+# --ns-four-level-minor-raise (on); a rerun of this pair reads base - flip.
 #
 # MEASURED 2026-12-10 at 2ff841c6 (pueue 46, --ns-three-level-fit 10,
 # SEED_BASE=1796895226678138130, 1638400 bd/arm/vul), flip - base, total

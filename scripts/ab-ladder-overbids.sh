@@ -124,10 +124,13 @@ SEED_BASE=$(seed_for)
 
 log "=== ladder-overbids A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
+# FLIPPED 2026-12-10 (jdh8): four_level_minor_raise is off by default and the
+# flag is now --ns-four-level-minor-raise (on).  The arms below are spelled
+# out so a rerun still measures the same pair.
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump
-    arm no4m "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump --ns-no-four-level-minor-raise
-    arm no2nt "$vul" --our-floor american-instinct
+    arm base "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump --ns-four-level-minor-raise
+    arm no4m "$vul" --our-floor american-instinct --ns-notrump-overcall-over-notrump
+    arm no2nt "$vul" --our-floor american-instinct --ns-four-level-minor-raise
     diffpair no4m base "$vul"
     diffpair no2nt base "$vul"
 done

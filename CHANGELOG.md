@@ -1191,6 +1191,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Default `decision.instinct.four_level_minor_raise` off (2026-12-10, jdh8;
+  win 4/4 plain and PD on `american()` and the ladder).** Now `false` (was
+  `true`): the 13-point four-level raise on three-card support is majors-only;
+  `4♣`/`4♦` (not game) falls through to pass/`3NT`/`5m`/double in `american()`
+  and `american_instinct()`. Off minus on vs BBA (95% CI, none/ns/ew/both,
+  819,200/arm/cell, IMPs/board): `american()` pueue 45 (4,199 divergent)
+  plain +0.0011 ±0.0002 / +0.0017 ±0.0003 / +0.0011 ±0.0002 / +0.0015 ±0.0003,
+  PD +0.0017 ±0.0003 / +0.0026 ±0.0003 / +0.0017 ±0.0003 / +0.0025 ±0.0004;
+  ladder pueue 37 plain +0.0015 to +0.0094, PD +0.0101 to +0.0230. Gain is
+  uncontested `1m - 2m - 2NT - 3m` then `4m` (1,770, +1.64 plain / +2.49
+  PD/fired); `3♣`/`3♦` preempt raise was a plain wash (1,428, +0.17 / +0.46).
+  Moves `american()` by design (pueue 42: 969/400,000, 954 `3♣`/`3♦` passes;
+  `smoke-minor-reraise` census queued); CLI flag inverted to `--ns-four-level-minor-raise` (no web
+  toggle); tests: floor now passes `1♣ - 3♣`. User impact: the default system
+  stops raising partner's minor to the four level on 13 points and three-card
+  support; measured +0.0011 to +0.0017 IMPs/board plain against BBA.
 - **Game-level fit (2026-12-10, jdh8).** Sets default `Some(10)` for
   `decision.instinct.game_level_fit`. Over their live undoubled suit game or
   higher (`4♥`, `4♠`, five-level or higher suits), the ladder bids our suit
