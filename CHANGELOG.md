@@ -49,6 +49,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`--ns-trusted-one-notrump-count`) asks a combined HCP count before
   `partner_notrump_stops` trusts a live `1NT`,
   `scripts/ab-trusted-notrump-count.sh`.
+- **Read the two double-shape gates of the ladder's three-level takeout
+  double (2026-12-11).** `scripts/ab-three-level-double-shape.sh` (snapshot
+  `9d51c7a6` / `6a2132b4`, `SEED_BASE=1796921681949242298`, 819,200
+  boards/arm/cell, ladder vs BBA, delta 0.002) measured `m3` (minor support
+  `Some(3)`), `s2` (shortness `Some(2)`), and `s1` (`Some(1)`) vs `base` (HCP
+  floor 15, no shape gate). All arms win 4/4 on PD; on plain, `m3` wins 4/4
+  (+0.0008 to +0.0032 IMPs/board), `s2` wins 4/4 (+0.0022 to +0.0065,
+  positive in every class), and `s1` is `non-inferior` at none (+0.0005) and
+  wins 3/4, with the doubleton (`s1 - s2`) losing at none (-0.0018) and
+  winning when we are vulnerable (+0.0035 ns, +0.0055 both). User impact: no
+  default changes; both flips (`m3` per rule, `s2` as agent recommendation)
+  are proposed and are jdh8's decision.
 
 - **Measure `decision.instinct.three_level_fit` at `Some(10)` on `american()`
   (2026-12-10, non-inferior, not a win; default stays `None`).** Pueue 46

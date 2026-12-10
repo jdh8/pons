@@ -2182,7 +2182,111 @@ cell, the other two 1,638,400.
 
 Status: queued 2026-12-11 behind `anchor-f5237c0c` as
 `three-level-double-shape`, `game-level-fit-five`, `three-level-fit-split`,
-and `trusted-notrump-count`; all four reads are owed.
+and `trusted-notrump-count`. `three-level-double-shape` is read (below); the
+other three reads are owed.
+
+**Measured (2026-12-11), the two double-shape gates: `m3` and `s2` win 4/4 on
+plain and PD; `s1` wins 3/4 on plain (`non-inferior` at none) and splits on
+vulnerability.** `scripts/ab-three-level-double-shape.sh` (pueue task
+`three-level-double-shape`, worktree snapshot `9d51c7a6`, later committed as
+`6a2132b4`, `SEED_BASE=1796921681949242298`, results
+`ab-results/three-level-double-shape`) ran ladder
+(`--our-floor american-instinct`) vs BBA over 819,200 boards/arm/cell across
+the four cells (delta 0.002) with arms `base` (HCP floor 15, no shape gate),
+`m3` (`three_level_double_minor_support = Some(3)`: pass instead of the
+generic takeout double of their three-level bid with three or more cards in a
+minor partner bid), `s2` (`three_level_double_shortness = Some(2)`: pass with
+three or more cards in their suit), and `s1` (`Some(1)`: pass with a
+doubleton too). Every divergent board (4,565 for `m3`, 9,203 for `s2`, 21,786
+for `s1`, pooled over the four cells) parts at `base`'s double of their live
+three-level bid where the arm passes; none parts elsewhere.
+
+Per-cell deltas vs `base` in IMPs/board (95% CI), plus `s1 - s2` (the
+doubleton alone: 12,706 boards, all with exactly two cards in their suit):
+
+| Arm | Cell | Plain (95% CI) | PD (95% CI) | Fired |
+| --- | --- | --- | --- | ---: |
+| `m3` | none | +0.0008 ±0.0005 | +0.0096 ±0.0008 | 1,370 |
+| `m3` | ns | +0.0028 ±0.0006 | +0.0083 ±0.0008 | 956 |
+| `m3` | ew | +0.0021 ±0.0005 | +0.0113 ±0.0009 | 1,316 |
+| `m3` | both | +0.0032 ±0.0006 | +0.0089 ±0.0008 | 923 |
+| `s2` | none | +0.0022 ±0.0007 | +0.0195 ±0.0012 | 2,814 |
+| `s2` | ns | +0.0044 ±0.0008 | +0.0142 ±0.0011 | 1,743 |
+| `s2` | ew | +0.0061 ±0.0008 | +0.0233 ±0.0013 | 2,844 |
+| `s2` | both | +0.0065 ±0.0008 | +0.0170 ±0.0012 | 1,802 |
+| `s1` | none | +0.0005 ±0.0011 | +0.0390 ±0.0017 | 6,594 |
+| `s1` | ns | +0.0078 ±0.0012 | +0.0308 ±0.0017 | 4,186 |
+| `s1` | ew | +0.0072 ±0.0012 | +0.0454 ±0.0019 | 6,665 |
+| `s1` | both | +0.0120 ±0.0012 | +0.0369 ±0.0018 | 4,341 |
+| `s1 - s2` | none | -0.0018 ±0.0008 | +0.0195 | 3,815 |
+| `s1 - s2` | ns | +0.0035 ±0.0009 | +0.0166 | 2,466 |
+| `s1 - s2` | ew | +0.0012 ±0.0009 | +0.0221 | 3,860 |
+| `s1 - s2` | both | +0.0055 ±0.0010 | +0.0199 | 2,565 |
+
+Verdicts: `m3` and `s2` win 4/4 on plain and 4/4 on PD; `s1` is
+`non-inferior` on plain at none (not a win) and wins at ns, ew, and both,
+with PD win 4/4; `s1 - s2` is a plain `loss` at none and wins 4/4 on PD. PD
+wins everywhere, leaving no PD loss to record.
+
+Pre-registered rule applied: `m3` wins plain in all four cells and beats its
+prediction of about +0.0018 plain IMPs/board (pooled +0.0022), so `Some(3)`
+is proposed to jdh8 as the default. For shortness, the rule proposes the
+tighter arm that wins plain 4/4 and is not beaten on plain by the other in
+any cell beyond delta: `s1` fails 4/4 (none is only `non-inferior`), so it
+stays off; `s2` wins 4/4, but `s1` beats it beyond delta at ns (+0.0035) and
+both (+0.0055), so by the letter of the rule neither arm is proposed
+outright. Reading the numbers, `Some(2)` is safe in every cell and a strict
+improvement on `base`, while the doubleton pass is a vulnerability question
+(it wins when we are vulnerable, loses at none, and is small at ew). Agent
+recommendation: flip `Some(2)` now and treat the doubleton as a separate
+vulnerable-only lead, which needs a new knob and its own fresh-seed A/B
+because the vulnerability split is post hoc on this seed.
+
+Class breakdown, pooled over the four cells (positive = the pass gains;
+per-board values are plain or plain / PD):
+
+- `m3` (4,565 boards, +7,288 plain IMPs, +1.60 / +6.83 a board): by HCP, 15
+  is the only losing strength (768 boards, -0.20 / +4.22), while 16 is +1.42,
+  17 +2.27, 18 +2.19, 19 +2.16, and 20+ +1.09 plain. By length in partner's
+  minor: three 1,599 boards (+2.00), four 1,599 (+1.85), five 1,002 (+0.98),
+  six 327 (+0.68), and seven or more 38 boards, negative (-71 plain IMPs). By
+  who has acted: the doubler's first action facing partner's minor bid loses
+  on plain (404 boards, -2.04 / +2.77, -823 plain IMPs), while after the
+  doubler has already acted it gains +1.95 / +7.23 over 4,161 boards;
+  exempting the doubler's first action would return about 823 plain IMPs over
+  3,276,800 boards (+0.00025 a board), a small lead not authored. By their
+  bid: `3♠` 2,233 boards (+2.50), `3♥` 1,767 (+1.07), `3♦` 510 (-0.35), `3♣`
+  55 (-0.20) plain. By whose minor: partner bid it first 3,158 boards (+1.94
+  / +7.46); doubler bid it first and partner raised 1,407 boards (+0.83 /
+  +5.43). By length in their suit: positive at every length from void to five
+  (singleton +1.48, doubleton +1.64, three +1.48, four +3.02 plain). By
+  vulnerability: none +0.48, ew +1.33, ns +2.37, both +2.85 plain a board.
+- `s2` (9,203 boards, +15,704 plain IMPs, +1.71 / +6.59 a board): positive in
+  every class, covering every HCP 15 to 20+ (+0.87 to +2.19 plain), every
+  length (three 7,427 boards +1.37, four 1,350 +2.94, five 314 +4.29), all
+  four opponent suits (`3♠` +2.38, `3♣` +1.65, `3♥` +1.62, `3♦` +1.04), every
+  acted class (weakest: second action with partner silent, 1,699 boards
+  +0.86), and every cell (none +0.65, ew +1.75, ns +2.05, both +2.96).
+- Doubleton (`s1 - s2`, 12,706 boards, +6,861 plain IMPs, +0.54 / +5.04 a
+  board): by cell, none -0.38, ew +0.25, ns +1.15, both +1.76 plain a board.
+  Losing classes on plain: doubler's first action with partner silent (2,908
+  boards, -0.93), 20+ HCP (1,206 boards, -0.97), their `3♣` (2,004 boards,
+  -0.38), and their `3♦` (2,899 boards, -0.45). Winning classes on plain:
+  after doubler has acted and partner has bid (6,306 boards, +1.41), their
+  `3♠` (3,798 boards, +1.66), and their `3♥` (4,005 boards, +0.65).
+
+Overlap and proposal: `m3` and `s2` share 1,174 divergent boards (363 / 228 /
+361 / 222 by cell: none / ns / ew / both), with the same auction on all but
+2. Counting the union of their divergent boards once gives 12,594 boards for
++0.0026 / +0.0065 / +0.0074 / +0.0089 plain and +0.0262 / +0.0205 / +0.0311 /
++0.0236 PD IMPs/board (none / ns / ew / both); this is arithmetic on the two
+measured arms, not a measured combined arm. Proposed to jdh8: flip
+`three_level_double_minor_support` to `Some(3)` (per rule) and
+`three_level_double_shortness` to `Some(2)` (agent recommendation), leaving
+`Some(1)` off and deferring the vulnerable-only doubleton to a new knob and
+fresh-seed A/B. Nothing is flipped; both flips are jdh8's decision. Each flip
+owes `scripts/smoke-identity.sh <control> <out> 400000 default` (the guard
+that `american()` does not move); no follow-up A/B was queued.
 
 ### The ladder's high-level pass: traced and authored (2026-12-11)
 

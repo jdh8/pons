@@ -45,6 +45,41 @@
 # has acted (first action, second, partner bid), their bid, and our
 # vulnerability; for m3 also by whether the minor was ours first.
 #
+# MEASURED 2026-12-11 at 9d51c7a6 (pueue `three-level-double-shape`, the
+# tree of 6a2132b4, SEED_BASE=1796921681949242298, 819200 bd/arm/vul): m3
+# WINS plain 4/4 and PD 4/4 and is proposed to jdh8 as the default.  s2 WINS
+# plain 4/4 and PD 4/4; s1 is non-inferior at none, so it stays off, but it
+# beats s2 beyond delta at ns and both, so the rule's second clause fails
+# and neither shortness arm is proposed by its letter.  s2 is recommended
+# (safe in every cell); the doubleton is a vulnerable-only lead owing its
+# own knob and seed.  IMPs/board, 95% CI, plain / PD:
+#   m3-base  none  +0.0008 +-0.0005 / +0.0096 +-0.0008    1370 fired
+#            ns    +0.0028 +-0.0006 / +0.0083 +-0.0008     956 fired
+#            ew    +0.0021 +-0.0005 / +0.0113 +-0.0009    1316 fired
+#            both  +0.0032 +-0.0006 / +0.0089 +-0.0008     923 fired
+#   s2-base  none  +0.0022 +-0.0007 / +0.0195 +-0.0012    2814 fired
+#            ns    +0.0044 +-0.0008 / +0.0142 +-0.0011    1743 fired
+#            ew    +0.0061 +-0.0008 / +0.0233 +-0.0013    2844 fired
+#            both  +0.0065 +-0.0008 / +0.0170 +-0.0012    1802 fired
+#   s1-base  none  +0.0005 +-0.0011 / +0.0390 +-0.0017    6594 fired
+#            ns    +0.0078 +-0.0012 / +0.0308 +-0.0017    4186 fired
+#            ew    +0.0072 +-0.0012 / +0.0454 +-0.0019    6665 fired
+#            both  +0.0120 +-0.0012 / +0.0369 +-0.0018    4341 fired
+#   s1-s2    none  -0.0018 +-0.0008 / +0.0195 +-0.0013    3815 fired
+#            ns    +0.0035 +-0.0009 / +0.0166 +-0.0013    2466 fired
+#            ew    +0.0012 +-0.0009 / +0.0221 +-0.0014    3860 fired
+#            both  +0.0055 +-0.0010 / +0.0199 +-0.0013    2565 fired
+# All 4565 m3, 9203 s2 and 21786 s1 boards part at base's double of their
+# three-level bid where the arm passes.  Classes, pooled, plain per board
+# (positive = the pass gains): m3 loses only at 15 HCP (768, -0.20), as the
+# doubler's first action (404, -2.04) and over their 3D/3C (565, -0.34);
+# s2 is positive in every class; the doubleton (s1-s2) loses at none
+# (-0.38), as the first action with partner silent (2908, -0.93), on 20+
+# HCP (1206, -0.97) and over their 3C/3D (4903, -0.42).  m3 and s2 share
+# 1174 boards; their union, by arithmetic and not measured, is +0.0026 /
+# +0.0065 / +0.0074 / +0.0089 plain.  docs/ml-opt-out.md section 5 has
+# the full breakdown.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-three-level-double-shape.sh RESULTS_DIR}
