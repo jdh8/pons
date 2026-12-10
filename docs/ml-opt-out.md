@@ -153,9 +153,14 @@ is judged on.
 
 | change | verdict | guard |
 | --- | --- | --- |
-| A ladder rule that the net arm never runs | A/B on the ladder arm, both arms `--our-floor american-instinct` | seeded `smoke-default` byte-identity of `american()` |
+| A ladder rule that the net arm never runs | A/B on the ladder arm, both arms `--our-floor american-instinct` | seeded `smoke-default` byte-identity of `american()` (`scripts/smoke-identity.sh` with fourth argument `default`) |
 | A contested or defensive book node (both arms run it) | one experiment, four arms, one seed: the ladder pair is the campaign verdict | the `american()` pair, under the existing ship rules, decides the default |
 | Anything else | as today, on `american()` | the next re-anchor's `diff.window.instinct.*` records what it did to the target arm |
+
+A refactor (KR2 or KR3) is none of these rows: it proves both arms
+byte-identical with `scripts/smoke-identity.sh`, because the ladder rules the
+net arm never runs are invisible to an `american()`-only dump, and an arm that
+moved owes its own plain-DD non-inferiority A/B (2026-12-11).
 
 For the second row: a pass on both pairs ships default-on. A win on the ladder
 pair with a loss on the `american()` pair ships as an opt-in knob, default off,

@@ -2,16 +2,23 @@
 //!
 //! Built at two commits and diffed, this answers exactly one question — did a
 //! refactor move a bid in the default system?  Nothing here is measurement; it
-//! is a byte-identity check, so it takes no knobs and no arms on purpose.
+//! is a byte-identity check, so it takes no knobs on purpose.
+//!
+//! Until the ML flip (`docs/ml-opt-out.md` §6) it takes one arm switch: the
+//! ladder arm `american_instinct()` is the campaign target and the next
+//! default, and most of its contested and defensive ladder rules never run
+//! under the shipped net floor, so a refactor proven inert on `american()`
+//! alone may still move it.  `scripts/smoke-identity.sh` dumps both.
 //!
 //! ```text
 //! cargo run --release --example smoke-default -- --count 20000 --seed 1
+//! cargo run --release --example smoke-default -- --count 20000 --seed 1 --arm instinct
 //! ```
 
 use clap::Parser;
 use contract_bridge::auction::Auction;
 use contract_bridge::{AbsoluteVulnerability, Seat};
-use pons::american_default;
+use pons::{american_default, american_instinct_default};
 use rayon::prelude::*;
 use std::io::{BufWriter, Write};
 
@@ -29,11 +36,27 @@ struct Args {
     /// Deal seed base (board i keyed on (base, i))
     #[arg(long, default_value = "1")]
     seed: u64,
+
+    /// System to dump: the shipped default or the ladder arm
+    #[arg(long, value_enum, default_value = "default")]
+    arm: Arm,
+}
+
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum Arm {
+    /// `american()`, the shipped default (net floor in contested auctions)
+    Default,
+    /// `american_instinct()`, the same books over the ladder
+    Instinct,
 }
 
 fn main() {
     let args = Args::parse();
-    let partnership = american_default().bind();
+    let partnership = match args.arm {
+        Arm::Default => american_default(),
+        Arm::Instinct => american_instinct_default(),
+    }
+    .bind();
     // Rayon is safe here because a built partnership pins the knob state it was
     // built under: the workers read the partnership, never their own thread-locals.
     // A harness that arms a *non*-default knob does the same — arm, build,

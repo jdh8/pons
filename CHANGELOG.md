@@ -1210,6 +1210,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The non-inferiority proof now covers the ladder arm (2026-12-11).**
+  `smoke-default --arm instinct` dumps `american_instinct()`, and
+  `scripts/smoke-identity.sh` compares both arms by default, printing
+  `IDENTICAL` or `MOVED` per arm (a fourth argument `default` keeps the
+  old `american()`-only guard for ladder rules). Until the ML flip a KR2 or
+  KR3 change must leave both byte-identical, or pass an A/B on the arm that
+  moved: most of the ladder's contested and defensive rules never run under
+  the shipped net floor, so an `american()`-only dump could not see a
+  refactor move them. The default dump is unchanged. The script now refuses
+  a control equal to the candidate, and a control older than `--arm` when
+  the instinct arm is asked for, before building anything. `CLAUDE.md`'s
+  objective now reads KR1 on both arms and words KR2 as a legible system of
+  authored books and knobs; "no learned weights" is a one-way ratchet (no
+  net added or retrained; removing one stays gated on KR1).
+
 - **Default `decision.instinct.four_level_minor_raise` off (2026-12-10, jdh8;
   win 4/4 plain and PD on `american()` and the ladder).** Now `false` (was
   `true`): the 13-point four-level raise on three-card support is majors-only;

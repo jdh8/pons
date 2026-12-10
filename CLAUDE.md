@@ -15,19 +15,32 @@ theory. For 5-card major systems see my
 Make `pons` the best open-source bridge engine. Key results, in order:
 
 1. **KR1 — bridge score** (IMPs, per [docs/measurement.md](docs/measurement.md)).
-2. **KR2 — clean software architecture.**
+   Until the ML flip it is read on two arms: `american()` is the shipped
+   default and `american_instinct()` (the same books over the ladder, the
+   default after the flip) is the campaign target. Which arm judges which
+   change: [docs/ml-opt-out.md](docs/ml-opt-out.md) §4.
+2. **KR2 — clean, legible architecture.** A system is an authored book plus
+   knobs, simple enough to read and to configure (knobs × systems), with no
+   learned weights.
 3. **KR3 — acceptable performance.**
 
-A KR2 or KR3 win ships only with a KR1 **non-inferiority proof**: a seeded
-`smoke-default` byte-identity of the default system, or an A/B non-inferior on
-plain DD (every vulnerability cell's 95% lower bound above −δ,
-δ = 0.002 IMPs/board; PD reported beside it). A CI that merely straddles 0 is
-not a proof.
+A KR2 or KR3 win ships only with a KR1 **non-inferiority proof** on both
+arms: a seeded `smoke-default` byte-identity (`scripts/smoke-identity.sh`),
+and for each arm it reports `MOVED`, an A/B on that arm non-inferior on plain
+DD (every vulnerability cell's 95% lower bound above −δ, δ = 0.002 IMPs/board;
+PD reported beside it). A CI that merely straddles 0 is not a proof. The
+ladder arm counts because most of its contested and defensive rules never run
+under the net floor: a refactor that leaves `american()` byte-identical can
+still move them.
 
-**No new ML (jdh8, 2026-12-02).** The shipped nets stay in place until the
-authored book and deterministic ladder match them; no net is retrained or
-added. Campaign work is judged on the ladder arm (`american_instinct()`).
-Plan, freeze list, and flip gate: [docs/ml-opt-out.md](docs/ml-opt-out.md).
+**No new ML (jdh8, 2026-12-02).** KR2's "no learned weights" is a one-way
+ratchet: no net is retrained or added, even for a KR1 gain, while removing a
+shipped net stays gated on KR1. The policy net floors the contested and
+defensive books of `american()` until the flip, which needs the ladder arm
+non-inferior to `american()` (an earlier flip is jdh8's call, as a recorded
+trade-off). The trick evaluator, which the ladder arm also runs, goes after
+the flip, on its own A/B. Plan, freeze list, and flip gate:
+[docs/ml-opt-out.md](docs/ml-opt-out.md).
 
 ## Read before working
 

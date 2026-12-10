@@ -144,8 +144,10 @@ the parts that do not churn: protocol, interpretation, and ship rules.
 11. **Ship per the [ship rules](#ship-rules)**; record the result in
     `CHANGELOG.md` (and the relevant `docs/ai-bidder/*ledger*` if applicable).
 12. **A refactor claimed inert must be *proven* inert** — a seeded
-    byte-identity diff of the default system across the two commits
-    (`smoke-default`), never an argument from knob defaults: the RKCB knob
+    byte-identity diff across the two commits (`scripts/smoke-identity.sh`,
+    which dumps `smoke-default` for both `american()` and, until the ML flip,
+    the ladder arm `american_instinct()`; an arm that moved owes its own A/B),
+    never an argument from knob defaults: the RKCB knob
     cull's `announced()` overlay was inert only because an unrelated global
     split happened to be off ([bba-kickback.md](ai-bidder/bba-kickback.md)
     ledger). The same bar covers a **performance** change: if it moves any
@@ -1115,7 +1117,8 @@ These produced actual wrong conclusions; each has a memory/ledger trail.
 - **Campaign changes are judged on the ladder arm** (2026-12-02,
   [ml-opt-out.md](ml-opt-out.md) §4). For a ladder rule that the net arm never
   runs, A/B with both arms on `--our-floor american-instinct` and confirm that
-  `american()` is byte-identical via a seeded `smoke-default` run. For a
+  `american()` is byte-identical via `scripts/smoke-identity.sh` with
+  fourth argument `default` (the ladder arm is meant to move). For a
   contested or defensive book node, run one four-arm experiment on a single
   seed: the `american()` pair decides the default under the rules above, and
   the ladder pair decides campaign credit. A ladder win that loses on
