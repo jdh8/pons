@@ -92,6 +92,9 @@
 # About half of the PD loss above was the double-dummy lead; the rest
 # survives it where they are vulnerable.
 #
+# FLIPPED 2026-12-10 (jdh8): the rail is on by default.  The arms below are
+# spelled out so a rerun still measures it: base = --ns-no-one-nt-runout-rails.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-one-nt-runout-rails.sh RESULTS_DIR}
@@ -103,9 +106,9 @@ SEED_BASE=$(seed_for)
 log "=== one-nt-runout-rails A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --filter-1nt --wide-1nt
-    arm rails "$vul" --filter-1nt --wide-1nt --ns-one-nt-runout-rails
-    arm noxx "$vul" --filter-1nt --wide-1nt --ns-one-nt-runout-rails --ns-runout-xx-min 38
+    arm base "$vul" --filter-1nt --wide-1nt --ns-no-one-nt-runout-rails
+    arm rails "$vul" --filter-1nt --wide-1nt
+    arm noxx "$vul" --filter-1nt --wide-1nt --ns-runout-xx-min 38
     DENSITY=$(density_of "$R/base-$vul")
     diffpair rails base "$vul"
     diffpair rails noxx "$vul"

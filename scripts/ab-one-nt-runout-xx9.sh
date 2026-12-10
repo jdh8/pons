@@ -83,6 +83,9 @@
 # the 9 gives up about half the plain win and keeps a PD loss in ew / both
 # (docs/floor-rail-campaign.md).
 #
+# FLIPPED 2026-12-10 (jdh8): the rail is on by default.  The arms below are
+# spelled out so a rerun still measures it: base = --ns-no-one-nt-runout-rails.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-one-nt-runout-xx9.sh RESULTS_DIR}
@@ -94,8 +97,8 @@ SEED_BASE=$(seed_for)
 log "=== one-nt-runout-xx9 A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --filter-1nt --wide-1nt
-    arm xx9 "$vul" --filter-1nt --wide-1nt --ns-one-nt-runout-rails --ns-runout-xx-min 9
+    arm base "$vul" --filter-1nt --wide-1nt --ns-no-one-nt-runout-rails
+    arm xx9 "$vul" --filter-1nt --wide-1nt --ns-runout-xx-min 9
     DENSITY=$(density_of "$R/base-$vul")
     diffpair xx9 base "$vul"
 done

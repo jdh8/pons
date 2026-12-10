@@ -78,6 +78,9 @@
 # rare (7% of divergent boards against 29%) and a plain wash, and the win is
 # the escapes.
 #
+# FLIPPED 2026-12-10 (jdh8): the rail is on by default.  The arms below are
+# spelled out so a rerun still measures it: base = --ns-no-one-nt-runout-rails.
+#
 # Resumable while the fleet manifest is unchanged; SEED_BASE persists in
 # $R/ben-one-nt-runout-rails.seed.  Iron rule: do NOT rebuild binaries or
 # restart the BEN fleet while this runs.
@@ -101,10 +104,10 @@ SEED_BASE=$(seed_for ben-one-nt-runout-rails)
 log "=== ben-one-nt-runout-rails start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS, $NOTE"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" -t f --note "$NOTE" --our-floor american --filter-1nt --wide-1nt
-    arm rails "$vul" -t f --note "$NOTE" --our-floor american --filter-1nt --wide-1nt --ns-one-nt-runout-rails
+    arm base "$vul" -t f --note "$NOTE" --our-floor american --filter-1nt --wide-1nt --ns-no-one-nt-runout-rails
+    arm rails "$vul" -t f --note "$NOTE" --our-floor american --filter-1nt --wide-1nt
     DENSITY=$(density_of "$R/base-$vul")
     diffpair rails base "$vul"
-    sddiff rails base "$vul" --on-ns-one-nt-runout-rails --on-ns-runout-xx-min 7
+    sddiff rails base "$vul" --off-ns-no-one-nt-runout-rails --on-ns-runout-xx-min 7
 done
 log "=== ben-one-nt-runout-rails done"

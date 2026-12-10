@@ -172,11 +172,11 @@ struct Args {
     /// Read the OFF arm with this major-first mode of the `(1NT) X (XX)` runout.
     #[arg(long, value_enum, default_value = "longer")]
     off_ns_xx_dont_major_first: XxMajorFirstArg,
-    /// Read the ON arm with the doubled-1NT runout nodes railed to the ladder
-    /// (`decision.instinct.one_nt_runout_rails`, `bba-gen
-    /// --ns-one-nt-runout-rails`).
+    /// Read the OFF arm without the doubled-1NT runout rails
+    /// (`decision.instinct.one_nt_runout_rails`, default on since 2026-12-10;
+    /// `bba-gen --ns-no-one-nt-runout-rails`).
     #[arg(long, default_value_t = false)]
-    on_ns_one_nt_runout_rails: bool,
+    off_ns_no_one_nt_runout_rails: bool,
     /// Read the ON arm's business redouble of `1NT (X)` from this many HCP
     /// (`decision.instinct.runout_xx_min`, `bba-gen --ns-runout-xx-min`).
     #[arg(long, value_name = "HCP")]
@@ -519,7 +519,6 @@ fn main() {
     let mut on_arm = pons::bidding::agreements::Agreements::default();
     on_arm.decision.reading.natural_overcall_points = (lo, hi);
     on_arm.competition.free_bids = args.on_ns_free_bids;
-    on_arm.decision.instinct.one_nt_runout_rails = args.on_ns_one_nt_runout_rails;
     if let Some(min) = args.on_ns_runout_xx_min {
         on_arm.decision.instinct.runout_xx_min = min;
     }
@@ -608,6 +607,9 @@ fn main() {
     let mut off_arm = pons::bidding::agreements::Agreements::default();
     off_arm.decision.reading.natural_overcall_points = (lo, hi);
     off_arm.competition.free_bids = false;
+    if args.off_ns_no_one_nt_runout_rails {
+        off_arm.decision.instinct.one_nt_runout_rails = false;
+    }
     off_arm.competition.negative_double_shape = shape(&args.off_ns_negative_double_shape);
     off_arm.competition.free_bid_style = FreeBidStyle::Forcing;
     off_arm.competition.free_1nt_floor = 6;

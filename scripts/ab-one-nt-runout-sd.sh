@@ -68,6 +68,9 @@
 # to 178 (xx9) per cell reach the same contract by another route.  Sampling
 # fallback: 1.2% to 2.3% of worlds, 2.5% to 4.2% of boards, both arms alike.
 #
+# FLIPPED 2026-12-10 (jdh8): the rail is on by default.  The arms below are
+# spelled out so a rerun still measures it: the off arm reads with --off-ns-no-one-nt-runout-rails.
+#
 # Resumable: a scored cell is skipped.  Iron rule: do NOT rebuild binaries
 # while this runs.
 BUILD_EXTRA='--example ab-dump-sd'
@@ -80,7 +83,7 @@ for pair in one-nt-runout-rails:rails:7 one-nt-runout-xx9:xx9:9; do
     rest=${pair#*:}
     for vul in none ns ew both; do
         DENSITY=$(density_of "$R/base-$vul")
-        sddiff "${rest%%:*}" base "$vul" --on-ns-one-nt-runout-rails \
+        sddiff "${rest%%:*}" base "$vul" --off-ns-no-one-nt-runout-rails \
             --on-ns-runout-xx-min "${rest##*:}"
     done
     log "=== one-nt-runout-sd: $R done"

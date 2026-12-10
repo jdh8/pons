@@ -599,9 +599,16 @@ fn xx_runout_rails_leave_the_reading_unchanged() {
     }
 }
 
+/// The default since 2026-12-10, and its off switch.
 fn one_nt_rails() -> Agreements {
+    let agreements = Agreements::default();
+    assert!(agreements.decision.instinct.one_nt_runout_rails);
+    agreements
+}
+
+fn no_one_nt_rails() -> Agreements {
     let mut agreements = Agreements::default();
-    agreements.decision.instinct.one_nt_runout_rails = true;
+    agreements.decision.instinct.one_nt_runout_rails = false;
     agreements
 }
 
@@ -641,7 +648,7 @@ fn one_nt_runout_rails_are_auction_determined_and_follow_the_runout() {
 
     // Default off: the net owns every node.
     for node in nodes {
-        assert!(!forced_under(&Agreements::default(), node), "{node:?}");
+        assert!(!forced_under(&no_one_nt_rails(), node), "{node:?}");
     }
 
     // On: every runout node goes to the ladder, also behind leading passes.
@@ -692,7 +699,7 @@ fn one_nt_runout_rails_are_auction_determined_and_follow_the_runout() {
 #[test]
 fn one_nt_runout_rails_hand_the_whole_node_to_the_ladder() {
     let on = one_nt_rails();
-    let off = Agreements::default();
+    let off = no_one_nt_rails();
     let doubled = [call(1, Strain::Notrump), Call::Double];
 
     // Responder: a weak five-plus suit runs, values redouble, a flat bust sits.
@@ -733,7 +740,7 @@ fn one_nt_runout_rails_leave_the_reading_unchanged() {
     // The runout calls are the ladder's either way; the rail moves who
     // *answers* the node, never what the answer reads as.
     use crate::bidding::american::american;
-    let (on, off) = (one_nt_rails(), Agreements::default());
+    let (on, off) = (one_nt_rails(), no_one_nt_rails());
     let nt = call(1, Strain::Notrump);
     for auction in [
         vec![nt, Call::Double, Call::Redouble],

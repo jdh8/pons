@@ -274,8 +274,8 @@ are measured as separate arms of `scripts/ab-xx-runout-rails.sh`.
 | rail | knob | shipped | plain | PD | fired | seed |
 | --- | --- | --- | --- | --- | ---: | --- |
 | *(owed)* XX runouts, forced delegation (exact auction) | `xx_runout_rails` | **off**, A/B owed | — | — | — | — |
-| our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss 4/4; SD pair 2026-12-09: plain SD win 4/4, SD-PD loss ew / both; flip is jdh8's) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
-| the same rail vs BEN Tier F (the tie-break, 51,200 boards/cell) | `one_nt_runout_rails` | **off** (plain win 4/4, PD win none, non-inferior ns / ew / both; SD pair alike; pooled plain +0.0069 ±0.0030: the tie breaks for the rail, flip is jdh8's) | +0.0075 / +0.0077 / +0.0055 / +0.0068 | +0.0049 / +0.0038 / +0.0020 / +0.0021 | 184 / 182 / 184 / 186 | 1796794721006169951 |
+| our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **on** since 2026-12-10 (jdh8; plain win 4/4, PD loss 4/4; SD pair 2026-12-09: plain SD win 4/4, SD-PD loss ew / both) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
+| the same rail vs BEN Tier F (the tie-break, 51,200 boards/cell) | `one_nt_runout_rails` | **on** since 2026-12-10 (plain win 4/4, PD win none, non-inferior ns / ew / both; SD pair alike; pooled plain +0.0069 ±0.0030: the tie breaks for the rail, flipped on 2026-12-10) | +0.0075 / +0.0077 / +0.0055 / +0.0068 | +0.0049 / +0.0038 / +0.0020 / +0.0021 | 184 / 182 / 184 / 186 | 1796794721006169951 |
 | the same with `--ns-runout-xx-min 9` (a cost record: the threshold stays 7) | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss ew / both; SD pair: plain SD win 4/4, SD-PD loss both; reopen trigger met 0/4) | +0.0018 / +0.0020 / +0.0010 / +0.0012 | −0.0003 / −0.0006 / −0.0012 / −0.0011 | 1492 / 1526 / 1483 / 1504 | 1796663385249522336 |
 
 **Owner ruling (2026-12-08, jdh8): the 2026-10-19 owner exception to the
@@ -441,6 +441,21 @@ the opener-turn PD figure (−1.95 per board on 135) is the one negative PD
 slice, recorded, not a veto against BEN. State of evidence for the flip at 7:
 plain DD win 4/4 vs BBA and vs BEN, plain SD win 4/4 vs both, PD loss vs BBA
 only.
+
+**Flipped (2026-12-10, jdh8).** `decision.instinct.one_nt_runout_rails` now
+defaults ON in `american()` after the BEN tie-break; `american_instinct()`
+does not move (inert under the instinct floor). On `--filter-1nt --wide-1nt`
+(density about 0.25), rails minus base gives plain DD win 4/4 vs BBA and vs
+BEN, plain SD win 4/4 vs both, and PD loss vs BBA only (recorded, not a veto
+against BBA). `runout_xx_min` stays 7 HCP (one threshold per jdh8's 2026-12-08
+ruling). CLI: `bba-gen` and `ben-gen` take `--ns-no-one-nt-runout-rails` to
+turn it off, `ab-dump-sd` reads the off arm via
+`--off-ns-no-one-nt-runout-rails`, and all four runners spell their arms.
+Discrepancy: earlier notes said the flip owes `scripts/smoke-identity.sh`, but
+the rail moves `american()` by design, so byte identity cannot hold and is not
+the ship proof; the `american()` A/Bs above are (`docs/ml-opt-out.md`, ship
+rules, "anything else" row), and `smoke-runout-rails` is queued only as a
+`smoke-default` census (expected MOVED).
 
 ## Per-rail runbook
 

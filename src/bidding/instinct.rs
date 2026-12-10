@@ -306,8 +306,11 @@ pub struct InstinctProfile {
     ///
     /// The same exact-auction delegation as
     /// [`xx_runout_rails`][Self::xx_runout_rails], on our side of the table.
-    /// Measured 2026-12-08 vs BBA (`scripts/ab-one-nt-runout-rails.sh`): a
-    /// plain win and a PD loss in all four cells, so it stays off.
+    /// **Default on** since 2026-12-10 (jdh8).  Vs BBA
+    /// (`scripts/ab-one-nt-runout-rails.sh`) a plain win and a PD loss in
+    /// all four cells; vs BEN (`scripts/ab-ben-one-nt-runout-rails.sh`) a
+    /// plain win in all four with PD a win or non-inferior, which broke the
+    /// tie.
     pub one_nt_runout_rails: bool,
     /// HCP floor at which a strong-`1NT` responder forces game off the floor
     ///
@@ -1133,7 +1136,7 @@ impl Default for InstinctProfile {
             latch_style: LatchStyle::Penalty,
             advancer_xx_runout: true,
             xx_runout_rails: false,
-            one_nt_runout_rails: false,
+            one_nt_runout_rails: true,
             nt_responder_game_floor: 9,
             suppress_nt_gf_over_double: true,
             correct_3nt_to_major: true,

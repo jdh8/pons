@@ -674,13 +674,13 @@ struct Args {
     #[arg(long, default_value_t = false)]
     ns_xx_runout_rails: bool,
 
-    /// Turn ON the rails that hand the doubled-`1NT` runout nodes
+    /// Turn OFF the rails that hand the doubled-`1NT` runout nodes
     /// (`1NT (X) ?`, opener's next turn, the balancing seat and the SOS
     /// answers) to the deterministic ladder instead of the net
-    /// (`InstinctProfile::one_nt_runout_rails`, crate default off).  The `on`
-    /// arm of `scripts/ab-one-nt-runout-rails.sh`.
+    /// (`InstinctProfile::one_nt_runout_rails`, crate default on since
+    /// 2026-12-10).  The `base` arm of `scripts/ab-one-nt-runout-rails.sh`.
     #[arg(long, default_value_t = false)]
-    ns_one_nt_runout_rails: bool,
+    ns_no_one_nt_runout_rails: bool,
 
     /// HCP floor of responder's business redouble of a doubled `1NT`
     /// (`InstinctProfile::runout_xx_min`, crate default 7); 38 means never.
@@ -3613,7 +3613,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.decision.instinct.their_2nt_unusual_veto = args.ns_2nt_unusual_veto;
     agreements.decision.instinct.silent_cue_veto = args.ns_silent_cue_veto;
     agreements.decision.instinct.xx_runout_rails = args.ns_xx_runout_rails;
-    agreements.decision.instinct.one_nt_runout_rails = args.ns_one_nt_runout_rails;
+    if args.ns_no_one_nt_runout_rails {
+        agreements.decision.instinct.one_nt_runout_rails = false;
+    }
     if let Some(min) = args.ns_runout_xx_min {
         agreements.decision.instinct.runout_xx_min = min;
     }

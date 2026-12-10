@@ -1164,6 +1164,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Doubled-1NT runout rail (2026-12-10, jdh8).** Defaults ON for
+  `decision.instinct.one_nt_runout_rails` (`american_instinct()` inert). In
+  `american()`, on doubled `1NT` (`1NT (X) ?`, opener rebid, balancing/SOS,
+  `1NT` overcall), the ladder replaces the net (nearly always sat): 5-card
+  escape, 7 HCP XX (`runout_xx_min`), balancing SOS XX. A/B (density ~0.25,
+  `--filter-1nt --wide-1nt`): BBA pueue 17 (819,200/arm/cell) DD +0.0031 to
+  +0.0052 (4/4), PD -0.0007 to -0.0026 (loss 4/4, not veto); pueue 26 SD 4/4,
+  SD-PD loss ew/both; BEN Tier F pueue 38 (51,200) plain +0.0055 to +0.0077
+  (4/4, pooled +0.0069 +/-0.0030 95%), PD +0.0020 to +0.0049 (win none, NI
+  rest). CLI: `--ns-no-one-nt-runout-rails` (`bba-gen`, `ben-gen`),
+  `--off-ns-no-one-nt-runout-rails` (`ab-dump-sd`), 4 runners explicit. No
+  `scripts/smoke-identity.sh` proof (A/Bs govern, `docs/ml-opt-out.md`);
+  `smoke-runout-rails` is a census. User impact: `american()` runs from and
+  redoubles doubled `1NT`; gain +0.003 to +0.008 IMPs/1NT-filtered board.
 - **Flip `decision.instinct.partner_notrump_stops` to on (2026-12-10,
   flipped).** Pueue 43 `smoke-partner-nt` (`scripts/smoke-identity.sh`,
   400,000 boards, seed 1, control e9c57310) is IDENTICAL on `american()`,
