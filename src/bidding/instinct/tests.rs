@@ -5193,3 +5193,155 @@ fn partner_notrump_stops_their_suit_for_the_game_raise() {
     // A doubled notrump is not raised on trust.
     assert_eq!(calls(&on, "2♥ 2NT X", no_stopper), Call::Pass);
 }
+
+/// The ladder's call on `hand` after `text` (space-delimited calls, every
+/// one written out), at our vulnerability `vul`
+fn ladder_call(
+    agreements: &Agreements,
+    vul: RelativeVulnerability,
+    text: &str,
+    hand: &str,
+) -> Call {
+    use crate::bidding::american::american_instinct;
+    let auction: Vec<Call> = text
+        .split_whitespace()
+        .map(|word| word.parse().expect("valid call"))
+        .collect();
+    let hand: Hand = hand.parse().expect("valid test hand");
+    let (logits, _) = american_instinct(agreements)
+        .bind()
+        .classify_with_provenance(hand, vul, &auction)
+        .expect("a legal auction classifies");
+    (&logits.0)
+        .into_iter()
+        .max_by(|(_, a), (_, b)| a.partial_cmp(b).expect("logits are never NaN"))
+        .map(|(call, _)| call)
+        .expect("array is never empty")
+}
+
+#[test]
+fn three_level_double_minor_support_bars_the_double() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.three_level_double_minor_support, None);
+    let mut three = Agreements::default();
+    three.decision.instinct.three_level_double_minor_support = Some(3);
+    // `1♣ - 1♦ (3♠)`: with three of partner's diamonds the 15-count is a
+    // raise that has no rung, not a takeout double.
+    let support = "6.AQ8.KJ2.KQ7432";
+    assert_eq!(ladder_call(&off, none, "1♣ P 1♦ 3♠", support), Call::Double);
+    assert_eq!(ladder_call(&three, none, "1♣ P 1♦ 3♠", support), Call::Pass);
+    // Two diamonds keep the double.
+    let short = "6.AQJ2.K2.KQ7432";
+    assert_eq!(ladder_call(&three, none, "1♣ P 1♦ 3♠", short), Call::Double);
+    // `1♦ (1♠) 2♦ (3♠)`: partner's raise of our own minor counts too.
+    let raised = "62.AQ8.KJ932.AQ4";
+    assert_eq!(ladder_call(&off, none, "1♦ 1♠ 2♦ 3♠", raised), Call::Double);
+    assert_eq!(ladder_call(&three, none, "1♦ 1♠ 2♦ 3♠", raised), Call::Pass);
+    // Partner's major and their two-level bid are not this knob's.
+    for (auction, hand) in [("1♣ P 1♥ 3♠", "6.KJ2.AQ8.KQ7432"), ("1♣ P 1♦ 2♠", support)]
+    {
+        assert_eq!(
+            ladder_call(&three, none, auction, hand),
+            ladder_call(&off, none, auction, hand),
+        );
+    }
+}
+
+#[test]
+fn three_level_double_shortness_asks_shape_of_the_strong_double() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.three_level_double_shortness, None);
+    let most = |most| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.three_level_double_shortness = Some(most);
+        agreements
+    };
+    // 18 HCP with three small spades: the 17-point double asks no shape.
+    let flat = "843.AKJ8.KQ9.AJ7";
+    assert_eq!(ladder_call(&off, none, "3♠", flat), Call::Double);
+    assert_eq!(ladder_call(&most(2), none, "3♠", flat), Call::Pass);
+    assert_eq!(ladder_call(&most(3), none, "3♠", flat), Call::Double);
+    // A singleton doubles under every arm.
+    let shapely = "6.AKJ8.KQ92.AJ74";
+    assert_eq!(ladder_call(&most(1), none, "3♠", shapely), Call::Double);
+    // Their two-level bid is not this knob's.
+    assert_eq!(
+        ladder_call(&most(1), none, "2♠", flat),
+        ladder_call(&off, none, "2♠", flat),
+    );
+}
+
+#[test]
+fn game_level_fit_over_five_is_the_five_level_cut() {
+    let none = RelativeVulnerability::NONE;
+    let on = Agreements::default();
+    assert!(on.decision.instinct.game_level_fit_over_five);
+    let mut cut = Agreements::default();
+    cut.decision.instinct.game_level_fit_over_five = false;
+    // `1♠ (3♥) 3♠ (5♥)`: eight spades facing a raise are eleven trumps.
+    let eight = "AQJT8432.4.98.K9";
+    let five_spades = call(5, Strain::Spades);
+    assert_eq!(ladder_call(&on, none, "1♠ 3♥ 3♠ 5♥", eight), five_spades);
+    assert_eq!(ladder_call(&cut, none, "1♠ 3♥ 3♠ 5♥", eight), Call::Pass);
+    // Their four of a major is still answered.
+    assert_eq!(
+        ladder_call(&cut, none, "1♠ 3♥ 3♠ 4♥", "AQJT842.4.984.K9"),
+        call(4, Strain::Spades)
+    );
+}
+
+#[test]
+fn three_level_fit_splits_by_our_vulnerability() {
+    let (white, red) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .three_level_fit_not_vulnerable,
+        None
+    );
+    let mut split = Agreements::default();
+    split.decision.instinct.three_level_fit = Some(9);
+    split.decision.instinct.three_level_fit_not_vulnerable = Some(8);
+    // `(1♥) 1♠ (3♥)`: three spades facing the overcall are eight trumps.
+    let three = "Q74.62.K9872.853";
+    let three_spades = call(3, Strain::Spades);
+    assert_eq!(ladder_call(&split, white, "1♥ 1♠ 3♥", three), three_spades);
+    assert_eq!(ladder_call(&split, red, "1♥ 1♠ 3♥", three), Call::Pass);
+    // Nine trumps bid at either vulnerability.
+    let four = "Q743.62.K9872.83";
+    assert_eq!(ladder_call(&split, red, "1♥ 1♠ 3♥", four), three_spades);
+    // The split alone bids only when we are not vulnerable.
+    let mut alone = Agreements::default();
+    alone.decision.instinct.three_level_fit_not_vulnerable = Some(9);
+    assert_eq!(ladder_call(&alone, white, "1♥ 1♠ 3♥", four), three_spades);
+    assert_eq!(ladder_call(&alone, red, "1♥ 1♠ 3♥", four), Call::Pass);
+}
+
+#[test]
+fn trusted_one_notrump_count_asks_more_of_the_one_notrump_raise() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.trusted_one_notrump_count, None);
+    let count = |count| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.trusted_one_notrump_count = Some(count);
+        agreements
+    };
+    let game = call(3, Strain::Notrump);
+    // `(1♠) X - 1NT -`: the doubler raises the advance on its spade stopper.
+    let doubler = "82.AK93.KQ98.AQ4"; // 20 HCP
+    assert_eq!(ladder_call(&off, none, "1♠ X P 1NT P", doubler), game);
+    assert_eq!(ladder_call(&count(0), none, "1♠ X P 1NT P", doubler), game);
+    assert_eq!(
+        ladder_call(&count(38), none, "1♠ X P 1NT P", doubler),
+        Call::Pass
+    );
+    // Partner's `2NT` is not counted.
+    assert_eq!(
+        ladder_call(&count(38), none, "2♥ 2NT P", "A93.82.KJ98.Q754"),
+        game
+    );
+}

@@ -2116,8 +2116,8 @@ jdh8 as the default. The flip is jdh8's decision and owes
 `scripts/smoke-identity.sh`, which is a real gate rather than a formality:
 a sibling flip on 2026-12-09 (`three_level_fit`, pueue 32) showed the ladder
 floors `american()` in some seats, so if the identity moves, the flip owes an `american()` A/B pair
-first. Unqueued lead: a true-count check on the `1NT` raise (the under-24
-combined class).
+first. Lead (authored 2026-12-11, "Five queued leads"): a true-count check
+on the `1NT` raise (the under-24 combined class).
 
 **Flipped (2026-12-10, jdh8).** Pueue 43 `smoke-partner-nt`
 (`scripts/smoke-identity.sh`, 400,000 boards, seed 1, control e9c57310) is
@@ -2132,6 +2132,43 @@ none / ns / ew / both) and PD 4/4 (+0.0053 / +0.0094 / +0.0054 / +0.0094)
 across 12,338 boards. The CLI flag becomes `--ns-no-partner-notrump-stops`,
 which turns it back off, and the runner's `base` arm is spelled with it.
 
+
+### Five queued leads: authored (2026-12-11)
+
+The five leads the sections above left unqueued are now knobs of
+`InstinctProfile` (`decision.instinct`), all default-off or default-unchanged,
+so the ladder and `american()` are byte-identical until one is flipped. Each
+is a ladder rule (§4, first row). The runners are ladder vs BBA
+(`--our-floor american-instinct`), plain DD the verdict and PD the guard,
+δ = 0.002 IMPs/board, one fresh seed each, with the decision rule
+pre-registered in the runner's header. No number is read yet.
+
+| Knob | `bba-gen` flag | What it does | Evidence | Runner, arms |
+| --- | --- | --- | --- | --- |
+| `three_level_double_minor_support` (`None`) | `--ns-three-level-double-minor-support` | `Some(n)`: no generic takeout double of their three-level bid with `n` cards in a minor partner bid (reading: natural) | pueue 37: 3,316 such doubles of 3,276,800, all 15+ HCP, −5,847 plain IMPs (−1.76 / −5.06 a board) | `ab-three-level-double-shape.sh`: `m3` |
+| `three_level_double_shortness` (`None`) | `--ns-three-level-double-shortness` | `Some(n)`: no generic takeout double of their three-level suit bid with more than `n` cards in it | pueue 28: 15,070 doubles on 16+ HCP with a doubleton or longer, −11,670 plain IMPs | same runner: `s2`, `s1` |
+| `game_level_fit_over_five` (on) | `--ns-no-game-level-fit-over-five` | off: `game_level_fit` answers their `4♥` and `4♠` only | pueue 35: 755 boards at ns over their five-level bid, −827 plain / −2,058 PD IMPs | `ab-game-level-fit-five.sh`: `cut` |
+| `three_level_fit_not_vulnerable` (`None`) | `--ns-three-level-fit-not-vulnerable` | `Some(n)`: the `three_level_fit` threshold while we are not vulnerable | pueue 29: the ninth trump on top of ten, +0.0100 (none) / +0.0077 (ew) plain, a loss at ns and both | `ab-three-level-fit-split.sh`: `t10`, `split` |
+| `trusted_one_notrump_count` (`None`) | `--ns-trusted-one-notrump-count` | `Some(n)`: `partner_notrump_stops` trusts a live `1NT` only when our HCP plus partner's shown floor reach `n` | pueue 31: 473 trusted `1NT` raises under 24 true combined HCP of 6,553,600 boards, −496 plain / −1,424 PD IMPs | `ab-trusted-notrump-count.sh`: `c26`, `c27` |
+
+Scope. The minor-support bar is scoped to their three-level bid, where the
+evidence is, and it counts our own minor that partner raised
+(`1♦ (1♠) 2♦ (3♠)`), since the trace's raises included those. The two double
+gates overlap and share one `base` arm; each is read against `base` and they
+are not summed. The shortness gate binds the 17-point double (the shape
+double is already short) and is silent over their `3NT`. The fit split runs
+the cells none and ew only: at ns and both `split` is `t10` by construction,
+and pueue 29 stands there. `three_level_fit` itself is held at `None` by its
+`american()` pair, so a ladder win for the split flips nothing alone and
+owes the split on `american()`. The notrump count is worth about +0.0001
+plain IMPs/board if only the negative class goes, and it counts the shown
+floor where the trace counted true HCP; a recorded wash is the expected
+read. The double-shape and fit-split runs are 819,200 boards per arm per
+cell, the other two 1,638,400.
+
+Status: queued 2026-12-11 behind `anchor-f5237c0c` as
+`three-level-double-shape`, `game-level-fit-five`, `three-level-fit-split`,
+and `trusted-notrump-count`; all four reads are owed.
 
 ### Candidates from the anchor buckets
 

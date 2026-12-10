@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add five default-off ladder knobs and queue their A/Bs (2026-12-11).**
+  Each is an unqueued lead of `docs/ml-opt-out.md` §5; every default is
+  unchanged, so nothing ships until a run is read. All four runners are
+  ladder (`--our-floor american-instinct`) vs BBA with pre-registered rules.
+  `decision.instinct.three_level_double_minor_support`
+  (`--ns-three-level-double-minor-support`) passes instead of the takeout
+  double of their three-level bid with `n` cards in partner's bid minor, and
+  `three_level_double_shortness` (`--ns-three-level-double-shortness`) with
+  more than `n` cards in their suit; both in
+  `scripts/ab-three-level-double-shape.sh`. `game_level_fit_over_five`
+  (`--ns-no-game-level-fit-over-five` turns it off) is the five-level cut of
+  the fit bid over their game, `scripts/ab-game-level-fit-five.sh`.
+  `three_level_fit_not_vulnerable` (`--ns-three-level-fit-not-vulnerable`)
+  is a separate `three_level_fit` threshold when we are not vulnerable,
+  `scripts/ab-three-level-fit-split.sh`. `trusted_one_notrump_count`
+  (`--ns-trusted-one-notrump-count`) asks a combined HCP count before
+  `partner_notrump_stops` trusts a live `1NT`,
+  `scripts/ab-trusted-notrump-count.sh`.
+
 - **Measure `decision.instinct.three_level_fit` at `Some(10)` on `american()`
   (2026-12-10, non-inferior, not a win; default stays `None`).** Pueue 46
   (`three-level-fit-american`, `scripts/ab-default-flip-american.sh`,

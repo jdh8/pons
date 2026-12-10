@@ -718,6 +718,33 @@ pub struct InstinctProfile {
     /// already bidding it is 1,219 boards and +3,603 / +8,913.  `Some(38)`
     /// never doubles there.
     pub three_level_double_floor: Option<u8>,
+    /// Length in a minor partner has bid that bars the takeout double of
+    /// their three-level bid
+    ///
+    /// **Default `None`** (no bar; A/B owed,
+    /// `scripts/ab-three-level-double-shape.sh`).  `Some(n)` passes instead
+    /// of either generic takeout double when their live bid is at the three
+    /// level and we hold `n` cards in a minor partner has bid that the
+    /// reading leaves natural (three cards shown): support for partner's
+    /// suit is not takeout shape.  `docs/ml-opt-out.md` §5: with
+    /// [`four_level_minor_raise`][Self::four_level_minor_raise] off, 3,316
+    /// hands of 3,276,800 that used to raise the minor double instead, all
+    /// on 15+ HCP, for −5,847 plain IMPs, losing at every strength and every
+    /// length in their suit.
+    pub three_level_double_minor_support: Option<u8>,
+    /// Most cards in their suit for the takeout double of their three-level
+    /// suit bid
+    ///
+    /// **Default `None`** (no demand beyond each rule's own; A/B owed,
+    /// `scripts/ab-three-level-double-shape.sh`).  `Some(n)` passes instead
+    /// of either generic takeout double when their live bid is a three-level
+    /// suit bid and we hold more than `n` cards in it.  The shape double is
+    /// already short; this binds the 17-point double, which asks no shape.
+    /// `docs/ml-opt-out.md` §5 (`scripts/ab-three-level-double-floor.sh`):
+    /// above the floor of 15, the doubles on 16+ HCP with a doubleton or
+    /// longer in their suit are 15,070 boards of 3,276,800 and −11,670 plain
+    /// IMPs.
+    pub three_level_double_shortness: Option<u8>,
     /// HCP below which a `1NT` overcaller in the pass-out seat is spared the
     /// [`wide_two_level_double_floor`][Self::wide_two_level_double_floor]
     ///
@@ -783,6 +810,16 @@ pub struct InstinctProfile {
     /// four-level bid where the ladder passes on 3,469 boards of 409,600,
     /// +13,904 plain / +8,274 PD IMPs for the net.
     pub game_level_fit: Option<u8>,
+    /// Let [`game_level_fit`][Self::game_level_fit] bid over their
+    /// five-level suit bid
+    ///
+    /// **Default on** (the rule as shipped; A/B owed,
+    /// `scripts/ab-game-level-fit-five.sh`).  Off, the fit bid answers only
+    /// their `4♥` and `4♠`.  The pre-registered next cut of
+    /// `scripts/ab-game-level-fit-game.sh` (`docs/ml-opt-out.md` §5): the
+    /// bids over their five-level suit bid were 755 boards at ns for −827
+    /// plain / −2,058 PD IMPs.
+    pub game_level_fit_over_five: bool,
     /// Known combined trumps for bidding our suit at the three level over
     /// their bid
     ///
@@ -799,6 +836,16 @@ pub struct InstinctProfile {
     /// true combined trumps nine is +1.54 plain a board and eight +1.00
     /// with a PD loss.
     pub three_level_fit: Option<u8>,
+    /// [`three_level_fit`][Self::three_level_fit] when we are not vulnerable
+    ///
+    /// **Default `None`** (one threshold at both vulnerabilities; A/B owed,
+    /// `scripts/ab-three-level-fit-split.sh`).  `Some(n)` replaces the
+    /// threshold with `n` while our side is not vulnerable, even when
+    /// [`three_level_fit`][Self::three_level_fit] is `None`.
+    /// `docs/ml-opt-out.md` §5 (`scripts/ab-three-level-fit.sh`): the ninth
+    /// trump on top of ten gained +0.0100 / +0.0077 plain IMPs/board in the
+    /// two cells where we are not vulnerable and lost in the other two.
+    pub three_level_fit_not_vulnerable: Option<u8>,
     /// Trust partner's natural notrump for the stoppers when raising it to
     /// `3NT`
     ///
@@ -815,6 +862,17 @@ pub struct InstinctProfile {
     /// of 409,600, +2,175 plain / +1,933 PD IMPs for the net, and his `1NT`
     /// on 165, +576 / +444.
     pub partner_notrump_stops: bool,
+    /// Combined HCP for raising partner's live `1NT` to `3NT` on his stoppers
+    ///
+    /// **Default `None`** (the game count alone, 25; A/B owed,
+    /// `scripts/ab-trusted-notrump-count.sh`).  `Some(n)` lets
+    /// [`partner_notrump_stops`][Self::partner_notrump_stops] trust a `1NT`
+    /// only when our HCP plus the HCP floor partner has shown reach `n`; his
+    /// `2NT` and a hand with its own stoppers are untouched.
+    /// `docs/ml-opt-out.md` §5 (`scripts/ab-partner-notrump-stops.sh`): the
+    /// trusted `1NT` raises under 24 true combined HCP were the one negative
+    /// class, 473 boards of 6,553,600 for −496 plain / −1,424 PD IMPs.
+    pub trusted_one_notrump_count: Option<u8>,
     /// Raise partner's minor to the four level on three-card support and 13
     /// points
     ///
@@ -1168,12 +1226,17 @@ impl Default for InstinctProfile {
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
             three_level_double_floor: Some(15),
+            three_level_double_minor_support: None,
+            three_level_double_shortness: None,
             passout_overcaller_double_below: None,
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
             game_level_fit: Some(10),
+            game_level_fit_over_five: true,
             three_level_fit: None,
+            three_level_fit_not_vulnerable: None,
             partner_notrump_stops: true,
+            trusted_one_notrump_count: None,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,
@@ -1240,12 +1303,17 @@ impl InstinctProfile {
             two_level_double_floor: None,
             wide_two_level_double_floor: None,
             three_level_double_floor: None,
+            three_level_double_minor_support: None,
+            three_level_double_shortness: None,
             passout_overcaller_double_below: None,
             silent_rebid_length: None,
             reraise_fit: None,
             game_level_fit: None,
+            game_level_fit_over_five: true,
             three_level_fit: None,
+            three_level_fit_not_vulnerable: None,
             partner_notrump_stops: false,
+            trusted_one_notrump_count: None,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
             doubled_artificial_runout: false,
@@ -2237,7 +2305,10 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 ///
 /// The [`three_level_double_floor`][InstinctProfile::three_level_double_floor]
 /// binds on top of all of them whenever their live bid is at the three
-/// level, whoever has acted.
+/// level, whoever has acted, and so do the two shape gates
+/// [`three_level_double_minor_support`][InstinctProfile::three_level_double_minor_support]
+/// and
+/// [`three_level_double_shortness`][InstinctProfile::three_level_double_shortness].
 fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
     pred(|hand: Hand, context: &Context<'_>| {
         let profile = pinned(context);
@@ -2264,14 +2335,41 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
             }
             _ => None,
         };
-        let three_level = context.last_bid().is_some_and(|bid| bid.level.get() == 3);
+        let three_level = context.last_bid().filter(|bid| bid.level.get() == 3);
+        let supports_partner_minor = |support: u8| {
+            let inferences = context.inferences();
+            let partner = inferences.partner();
+            seat_calls(auction, 2).filter_map(call_suit).any(|suit| {
+                matches!(suit, Suit::Clubs | Suit::Diamonds)
+                    && partner.length(suit).min >= 3
+                    && hand[suit].len() >= usize::from(support)
+            })
+        };
         floor.is_none_or(|floor| {
             raw_hcp(hand) >= floor || seat_calls(auction, 2).any(|call| call != Call::Pass)
-        }) && (!three_level
-            || profile
+        }) && three_level.is_none_or(|theirs| {
+            profile
                 .three_level_double_floor
-                .is_none_or(|floor| raw_hcp(hand) >= floor))
+                .is_none_or(|floor| raw_hcp(hand) >= floor)
+                && profile
+                    .three_level_double_minor_support
+                    .is_none_or(|support| !supports_partner_minor(support))
+                && profile.three_level_double_shortness.is_none_or(|most| {
+                    theirs
+                        .strain
+                        .suit()
+                        .is_none_or(|suit| hand[suit].len() <= usize::from(most))
+                })
+        })
     })
+}
+
+/// The suit of a suit bid
+fn call_suit(call: Call) -> Option<Suit> {
+    match call {
+        Call::Bid(bid) => bid.strain.suit(),
+        _ => None,
+    }
 }
 
 /// The player to act opened one of a suit and RHO has just acted
@@ -2347,9 +2445,17 @@ fn reraise_fit_ok(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
 /// [`three_level_fit`][InstinctProfile::three_level_fit]
 ///
 /// False while the knob is `None`, unless three is the cheapest level of
-/// the suit, in a suit they bid, and over their notrump.
+/// the suit, in a suit they bid, and over their notrump.  Not vulnerable,
+/// [`three_level_fit_not_vulnerable`][InstinctProfile::three_level_fit_not_vulnerable]
+/// replaces the threshold.
 fn three_level_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
-    let Some(fit) = pinned(context).three_level_fit else {
+    let profile = pinned(context);
+    let not_vulnerable = !context.vul().contains(RelativeVulnerability::WE);
+    let Some(fit) = profile
+        .three_level_fit_not_vulnerable
+        .filter(|_| not_vulnerable)
+        .or(profile.three_level_fit)
+    else {
         return false;
     };
     let shown = context.inferences().partner().length(suit).min;
@@ -2368,7 +2474,8 @@ fn three_level_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
 /// five-level bid of the suit, in a suit they bid, over their notrump, and
 /// over their four of a minor, which is not a game.
 fn game_level_fit_now(suit: Suit, level: u8, hand: Hand, context: &Context<'_>) -> bool {
-    let Some(fit) = pinned(context).game_level_fit else {
+    let profile = pinned(context);
+    let Some(fit) = profile.game_level_fit else {
         return false;
     };
     let shown = context.inferences().partner().length(suit).min;
@@ -2377,8 +2484,11 @@ fn game_level_fit_now(suit: Suit, level: u8, hand: Hand, context: &Context<'_>) 
         && their_live_game_bid(context).is_some_and(|theirs| {
             // A game or higher: four of a minor is neither, notrump is out.
             theirs.strain.suit().is_some()
-                && (theirs.level.get() >= 5
-                    || matches!(theirs.strain, Strain::Hearts | Strain::Spades))
+                && if theirs.level.get() >= 5 {
+                    profile.game_level_fit_over_five
+                } else {
+                    matches!(theirs.strain, Strain::Hearts | Strain::Spades)
+                }
         })
         && context
             .min_level(Strain::from(suit))
@@ -2442,8 +2552,9 @@ fn doubled_artificial_runout_suit(hand: Hand, context: &Context<'_>) -> Option<S
 /// by RHO's pass, when they have bid no suit, and when the reading shows
 /// partner a five-card suit (the unusual notrump).
 fn partner_notrump_stops() -> Cons<impl Constraint + Clone> {
-    pred(|_: Hand, context: &Context<'_>| {
-        if !pinned(context).partner_notrump_stops {
+    pred(|hand: Hand, context: &Context<'_>| {
+        let profile = pinned(context);
+        if !profile.partner_notrump_stops {
             return false;
         }
         let &[.., Call::Bid(bid), Call::Pass] = context.auction() else {
@@ -2451,8 +2562,16 @@ fn partner_notrump_stops() -> Cons<impl Constraint + Clone> {
         };
         let inferences = context.inferences();
         let partner = inferences.partner();
+        let shown = partner
+            .strength
+            .hcp_floor()
+            .unwrap_or_else(|| partner.strength.shown_floor());
         bid.strain == Strain::Notrump
             && bid.level.get() <= 2
+            && (bid.level.get() == 2
+                || profile
+                    .trusted_one_notrump_count
+                    .is_none_or(|count| raw_hcp(hand) + shown >= count))
             && context.their_suits().next().is_some()
             && Suit::ASC
                 .into_iter()

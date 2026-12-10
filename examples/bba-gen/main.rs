@@ -780,6 +780,37 @@ struct Args {
     #[arg(long, value_name = "TRUMPS")]
     ns_game_level_fit: Option<u8>,
 
+    /// Length in partner's bid minor that bars the takeout double of their
+    /// three-level bid (`InstinctProfile::three_level_double_minor_support`,
+    /// crate default off).  An arm of
+    /// `scripts/ab-three-level-double-shape.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_three_level_double_minor_support: Option<u8>,
+
+    /// Most cards in their suit for the takeout double of their three-level
+    /// suit bid (`InstinctProfile::three_level_double_shortness`, crate
+    /// default off).  An arm of `scripts/ab-three-level-double-shape.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_three_level_double_shortness: Option<u8>,
+
+    /// Turn OFF the fit bid over their five-level suit bid
+    /// (`InstinctProfile::game_level_fit_over_five`, crate default on).  The
+    /// `cut` arm of `scripts/ab-game-level-fit-five.sh`.
+    #[arg(long)]
+    ns_no_game_level_fit_over_five: bool,
+
+    /// `--ns-three-level-fit` while we are not vulnerable
+    /// (`InstinctProfile::three_level_fit_not_vulnerable`, crate default
+    /// off).  An arm of `scripts/ab-three-level-fit-split.sh`.
+    #[arg(long, value_name = "TRUMPS")]
+    ns_three_level_fit_not_vulnerable: Option<u8>,
+
+    /// Combined HCP for raising partner's live `1NT` to `3NT` on his
+    /// stoppers (`InstinctProfile::trusted_one_notrump_count`, crate default
+    /// off).  An arm of `scripts/ab-trusted-notrump-count.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_trusted_one_notrump_count: Option<u8>,
+
     /// Turn OFF the run from RHO's double of partner's artificial bid to a
     /// suit partner has shown (`InstinctProfile::doubled_artificial_runout`,
     /// crate default on).  The `base` arm of
@@ -3674,6 +3705,18 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_three_level_double_floor.is_some() {
         agreements.decision.instinct.three_level_double_floor = args.ns_three_level_double_floor;
     }
+    agreements
+        .decision
+        .instinct
+        .three_level_double_minor_support = args.ns_three_level_double_minor_support;
+    agreements.decision.instinct.three_level_double_shortness =
+        args.ns_three_level_double_shortness;
+    if args.ns_no_game_level_fit_over_five {
+        agreements.decision.instinct.game_level_fit_over_five = false;
+    }
+    agreements.decision.instinct.three_level_fit_not_vulnerable =
+        args.ns_three_level_fit_not_vulnerable;
+    agreements.decision.instinct.trusted_one_notrump_count = args.ns_trusted_one_notrump_count;
     if args.no_ns_doubled_artificial_runout {
         agreements.decision.instinct.doubled_artificial_runout = false;
     }
