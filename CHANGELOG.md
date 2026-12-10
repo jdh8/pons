@@ -49,6 +49,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`--ns-trusted-one-notrump-count`) asks a combined HCP count before
   `partner_notrump_stops` trusts a live `1NT`,
   `scripts/ab-trusted-notrump-count.sh`.
+- **Default the two shape gates on the ladder's three-level takeout double
+  (2026-12-11).** In `InstinctProfile` (`decision.instinct`),
+  `three_level_double_minor_support` now defaults to `Some(3)` (was `None`)
+  and `three_level_double_shortness` now defaults to `Some(2)` (was `None`).
+  Minor support `Some(3)` passes instead of either generic takeout double of
+  their three-level bid with three cards in a minor partner has bid that the
+  reading leaves natural (counting our own minor that partner raised,
+  `1♦ (1♠) 2♦ (3♠)`). Shortness `Some(2)` passes instead of either generic
+  takeout double of their three-level suit bid with more than two cards in
+  their suit (silent over their `3NT`). Measured in
+  `scripts/ab-three-level-double-shape.sh` (pueue `three-level-double-shape`,
+  tree `9d51c7a6`, ladder vs BBA, 819,200 boards/arm/cell, read 2026-12-11,
+  commit `0b881ae2`; arm minus base, none / ns / ew / both): `m3` won 4/4
+  plain (+0.0008 / +0.0028 / +0.0021 / +0.0032, 4,565 fired) and 4/4 PD
+  (+0.0096 / +0.0083 / +0.0113 / +0.0089), per the pre-registered rule; `s2`
+  won 4/4 plain (+0.0022 / +0.0044 / +0.0061 / +0.0065, 9,203 fired) and 4/4
+  PD (+0.0195 / +0.0142 / +0.0233 / +0.0170), flipped by jdh8's call (`s1`
+  stays off). The two gates were measured separately, never as one arm (1,174
+  shared divergent boards; arithmetic union +0.0026 / +0.0065 / +0.0074 /
+  +0.0089 plain IMPs/board, recorded gap). In `bba-gen`,
+  `--ns-three-level-double-minor-support CARDS` and
+  `--ns-three-level-double-shortness CARDS` now override only when given
+  (`14` and `13` never bar), and the runner spells both flags out on its arms
+  (`base` is `14` and `13`). Both are ladder rules with no web toggle. User
+  impact: on the ladder arm (`american_instinct()`) only, the takeout double
+  of their three-level bid now passes with three cards in partner's bid minor
+  or three or more in their suit; `american()` is expected unchanged pending
+  the `smoke-double-shape` smoke identity (`scripts/smoke-identity.sh` with
+  `0b881ae2 ab-results/smoke-double-shape 400000 default`).
 - **Read the two double-shape gates of the ladder's three-level takeout
   double (2026-12-11).** `scripts/ab-three-level-double-shape.sh` (snapshot
   `9d51c7a6` / `6a2132b4`, `SEED_BASE=1796921681949242298`, 819,200

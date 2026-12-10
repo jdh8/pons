@@ -5222,10 +5222,13 @@ fn ladder_call(
 #[test]
 fn three_level_double_minor_support_bars_the_double() {
     let none = RelativeVulnerability::NONE;
-    let off = Agreements::default();
-    assert_eq!(off.decision.instinct.three_level_double_minor_support, None);
-    let mut three = Agreements::default();
-    three.decision.instinct.three_level_double_minor_support = Some(3);
+    let three = Agreements::default();
+    assert_eq!(
+        three.decision.instinct.three_level_double_minor_support,
+        Some(3)
+    );
+    let mut off = Agreements::default();
+    off.decision.instinct.three_level_double_minor_support = None;
     // `1♣ - 1♦ (3♠)`: with three of partner's diamonds the 15-count is a
     // raise that has no rung, not a takeout double.
     let support = "6.AQ8.KJ2.KQ7432";
@@ -5251,8 +5254,15 @@ fn three_level_double_minor_support_bars_the_double() {
 #[test]
 fn three_level_double_shortness_asks_shape_of_the_strong_double() {
     let none = RelativeVulnerability::NONE;
-    let off = Agreements::default();
-    assert_eq!(off.decision.instinct.three_level_double_shortness, None);
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .three_level_double_shortness,
+        Some(2)
+    );
+    let mut off = Agreements::default();
+    off.decision.instinct.three_level_double_shortness = None;
     let most = |most| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.three_level_double_shortness = Some(most);

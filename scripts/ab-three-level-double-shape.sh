@@ -8,10 +8,13 @@
 #   BOARDS=819200 scripts/queue-ab.sh three-level-double-shape \
 #       scripts/ab-three-level-double-shape.sh ab-results/three-level-double-shape
 #
-#   base    … (the default: the HCP floor of 15, no shape gate)
+#   base    … the HCP floor of 15, no shape gate
 #   m3      … --ns-three-level-double-minor-support 3
 #   s2      … --ns-three-level-double-shortness 2
 #   s1      … --ns-three-level-double-shortness 1
+# Both gates are the default since 2026-12-11 (minor support 3, shortness
+# 2), so every arm now spells both flags out: 14 cards of support and 13 of
+# their suit never bar, and a rerun measures the same pairs.
 #
 # Why.  docs/ml-opt-out.md §5, two unqueued leads.
 #   m3: with the four-level minor raise off (default since 2026-12-10), 3,316
@@ -91,10 +94,14 @@ SEED_BASE=$(seed_for)
 log "=== three-level-double-shape A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
-    arm m3 "$vul" --our-floor american-instinct --ns-three-level-double-minor-support 3
-    arm s2 "$vul" --our-floor american-instinct --ns-three-level-double-shortness 2
-    arm s1 "$vul" --our-floor american-instinct --ns-three-level-double-shortness 1
+    arm base "$vul" --our-floor american-instinct \
+        --ns-three-level-double-minor-support 14 --ns-three-level-double-shortness 13
+    arm m3 "$vul" --our-floor american-instinct \
+        --ns-three-level-double-minor-support 3 --ns-three-level-double-shortness 13
+    arm s2 "$vul" --our-floor american-instinct \
+        --ns-three-level-double-minor-support 14 --ns-three-level-double-shortness 2
+    arm s1 "$vul" --our-floor american-instinct \
+        --ns-three-level-double-minor-support 14 --ns-three-level-double-shortness 1
     diffpair m3 base "$vul"
     diffpair s2 base "$vul"
     diffpair s1 base "$vul"

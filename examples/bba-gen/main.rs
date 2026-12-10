@@ -782,14 +782,15 @@ struct Args {
 
     /// Length in partner's bid minor that bars the takeout double of their
     /// three-level bid (`InstinctProfile::three_level_double_minor_support`,
-    /// crate default off).  An arm of
+    /// crate default 3 since 2026-12-11; `14` never bars).  An arm of
     /// `scripts/ab-three-level-double-shape.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_three_level_double_minor_support: Option<u8>,
 
     /// Most cards in their suit for the takeout double of their three-level
     /// suit bid (`InstinctProfile::three_level_double_shortness`, crate
-    /// default off).  An arm of `scripts/ab-three-level-double-shape.sh`.
+    /// default 2 since 2026-12-11; `13` never bars).  An arm of
+    /// `scripts/ab-three-level-double-shape.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_three_level_double_shortness: Option<u8>,
 
@@ -3717,12 +3718,16 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_three_level_double_floor.is_some() {
         agreements.decision.instinct.three_level_double_floor = args.ns_three_level_double_floor;
     }
-    agreements
-        .decision
-        .instinct
-        .three_level_double_minor_support = args.ns_three_level_double_minor_support;
-    agreements.decision.instinct.three_level_double_shortness =
-        args.ns_three_level_double_shortness;
+    if args.ns_three_level_double_minor_support.is_some() {
+        agreements
+            .decision
+            .instinct
+            .three_level_double_minor_support = args.ns_three_level_double_minor_support;
+    }
+    if args.ns_three_level_double_shortness.is_some() {
+        agreements.decision.instinct.three_level_double_shortness =
+            args.ns_three_level_double_shortness;
+    }
     if args.ns_no_game_level_fit_over_five {
         agreements.decision.instinct.game_level_fit_over_five = false;
     }

@@ -721,8 +721,10 @@ pub struct InstinctProfile {
     /// Length in a minor partner has bid that bars the takeout double of
     /// their three-level bid
     ///
-    /// **Default `None`** (no bar; A/B owed,
-    /// `scripts/ab-three-level-double-shape.sh`).  `Some(n)` passes instead
+    /// **Default `Some(3)`** since 2026-12-11 (jdh8): it won 4/4 on plain DD
+    /// and on perfect defense vs BBA (+0.0008 to +0.0032 plain IMPs/board,
+    /// `scripts/ab-three-level-double-shape.sh`).  `None` is no bar.
+    /// `Some(n)` passes instead
     /// of either generic takeout double when their live bid is at the three
     /// level and we hold `n` cards in a minor partner has bid that the
     /// reading leaves natural (three cards shown): support for partner's
@@ -735,8 +737,11 @@ pub struct InstinctProfile {
     /// Most cards in their suit for the takeout double of their three-level
     /// suit bid
     ///
-    /// **Default `None`** (no demand beyond each rule's own; A/B owed,
-    /// `scripts/ab-three-level-double-shape.sh`).  `Some(n)` passes instead
+    /// **Default `Some(2)`** since 2026-12-11 (jdh8): it won 4/4 on plain DD
+    /// and on perfect defense vs BBA (+0.0022 to +0.0065 plain IMPs/board,
+    /// `scripts/ab-three-level-double-shape.sh`); `Some(1)` is only
+    /// non-inferior when nobody is vulnerable.  `None` is no demand beyond
+    /// each rule's own.  `Some(n)` passes instead
     /// of either generic takeout double when their live bid is a three-level
     /// suit bid and we hold more than `n` cards in it.  The shape double is
     /// already short; this binds the 17-point double, which asks no shape.
@@ -1254,8 +1259,8 @@ impl Default for InstinctProfile {
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
             three_level_double_floor: Some(15),
-            three_level_double_minor_support: None,
-            three_level_double_shortness: None,
+            three_level_double_minor_support: Some(3),
+            three_level_double_shortness: Some(2),
             passout_overcaller_double_below: None,
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),

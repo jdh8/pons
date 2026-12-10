@@ -2288,6 +2288,38 @@ fresh-seed A/B. Nothing is flipped; both flips are jdh8's decision. Each flip
 owes `scripts/smoke-identity.sh <control> <out> 400000 default` (the guard
 that `american()` does not move); no follow-up A/B was queued.
 
+**Flipped (2026-12-11, jdh8).**
+`decision.instinct.three_level_double_minor_support` now defaults to `Some(3)`
+and `decision.instinct.three_level_double_shortness` now defaults to `Some(2)`
+(both were `None` on `InstinctProfile`). In `bba-gen`,
+`--ns-three-level-double-minor-support CARDS` and
+`--ns-three-level-double-shortness CARDS` now override only when given
+(before, an absent flag wrote `None` over the crate default); `14` cards of
+support and `13` of their suit never bar, and
+`scripts/ab-three-level-double-shape.sh` now spells both flags out on its
+arms (`base` is `14` and `13`) so reruns measure the same pairs. In pueue
+`three-level-double-shape` (tree `9d51c7a6`, ladder vs BBA, 819,200
+boards/arm/cell, read 2026-12-11, commit `0b881ae2`; arm minus base, none /
+ns / ew / both), `m3` won 4/4 on plain (+0.0008 / +0.0028 / +0.0021 /
++0.0032, 4,565 fired) and PD (+0.0096 / +0.0083 / +0.0113 / +0.0089),
+matching the pre-registered rule's proposal; `s2` won 4/4 on plain (+0.0022 /
++0.0044 / +0.0061 / +0.0065, 9,203 fired) and PD (+0.0195 / +0.0142 /
++0.0233 / +0.0170) and every class, flipped by jdh8's call because by the
+rule's letter neither shortness arm was proposed (`s1`, `Some(1)`, beats `s2`
+beyond delta at ns and both, yet is only non-inferior on plain at none at
++0.0005 ±0.0011 and stays off). The two gates were measured separately, never
+as one arm: they share 1,174 divergent boards, and the arithmetic union is
++0.0026 / +0.0065 / +0.0074 / +0.0089 plain IMPs/board (a recorded gap, not a
+measurement). Open lead, not authored: the doubleton pass (`Some(1)`) pays
+only when we are vulnerable (`s1` minus `s2` plain -0.0018 / +0.0035 /
++0.0012 / +0.0055), which would need a vulnerability-split knob and a
+fresh-seed A/B. Both are ladder rules with no web toggle:
+`american_instinct()` moves by design, while `smoke-double-shape`
+(`scripts/smoke-identity.sh` with
+`0b881ae2 ab-results/smoke-double-shape 400000 default`) is queued to
+verify `american()` does not move (read owed; a `MOVED` result owes an
+`american()` pair).
+
 ### The ladder's high-level pass: traced and authored (2026-12-11)
 
 **Scope and method.** Anchor snapshot `f5237c0c`
