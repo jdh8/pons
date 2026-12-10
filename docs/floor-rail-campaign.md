@@ -457,6 +457,40 @@ the ship proof; the `american()` A/Bs above are (`docs/ml-opt-out.md`, ship
 rules, "anything else" row), and `smoke-runout-rails` is queued only as a
 `smoke-default` census (expected MOVED).
 
+**Census (2026-12-10): the flips move 1,011 of 400,000 `smoke-default`
+auctions.** Pueue 47 (`smoke-runout-rails`) ran
+`scripts/smoke-identity.sh d6c65038 ab-results/smoke-runout-rails`, comparing
+candidate `ba1c487e` (`one_nt_runout_rails` on plus
+`game_level_fit = Some(10)`) against control `d6c65038` on `smoke-default`
+(shipped `american()`, both sides, 400,000 boards, seed 1). The run reported
+`MOVED` on 1,011 lines (0.25%, about one `smoke-default` board in 400);
+`smoke-identity.sh` exits 1 on a move so pueue lists it Failed, which is the
+census rather than a crash or a gate (the ship proof is the A/Bs above).
+Attributed by the first diverging call (leading passes stripped), 1,009 moves
+belong to the doubled-1NT rail and 2 to `game_level_fit`, matching pueue 44
+(2 of 400,000), with nothing moving outside those two knobs' positions.
+Responder's direct call after `1NT (X)` accounts for 83% of moved lines (840:
+63% of all moves are two-level suit escapes from 1NT doubled, 19% are `XX`),
+and opener's reopening redouble after `1NT (X) - -` accounts for another 15%
+(148 of 166 opener-turn moves; 2 later in the auction and 1 in a doubled 1NT
+overcall complete the rail's 1,009).
+
+| Position | Change (control -> candidate) | Lines |
+| --- | --- | ---: |
+| `1NT (X) ?` | pass -> two-level suit (`2♣` 141, `2♦` 197, `2♥` 147, `2♠` 145) | 630 |
+| `1NT (X) ?` | pass -> `XX` | 193 |
+| `1NT (X) ?` | pass -> `4♥`/`4♠` | 4 |
+| `1NT (X) ?` | other bid -> bid (e.g. `3♥` -> `4♥` 3, `3♦` -> `4♥` 2, `4♠` -> `2♠` 2, `3♥` -> `2♥` 2) | 13 |
+| `1NT (X) - - ?` | pass -> `XX` | 148 |
+| `1NT (X) - - ?` | pass -> two-level suit | 7 |
+| `1NT (X) - - ?` | action -> pass (`XX` 4, `2♦` 4, other two-level suit 3) | 11 |
+| `1NT (X) 2♣ - ?` | `2♠` -> pass | 1 |
+| `1NT (X) - - XX - ?` | `2♦` -> `2♠` | 1 |
+| `(1♠) 1NT (X) 2♦ (2♠) ?` | `3♥` -> pass | 1 |
+| `1NT (2♥) 3♣ (4♥) ?` (game fit) | pass -> `5♦` | 1 |
+| `1NT - 4♣ (4♠) ?` (game fit) | pass -> `5♥` | 1 |
+| **Total** | **1,009 rail + 2 game-level fit** | **1,011** |
+
 ## Per-rail runbook
 
 1. **Trace.** Join the slice's rows back to the dumps, confirm the reference
