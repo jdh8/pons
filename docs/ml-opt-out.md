@@ -1120,6 +1120,22 @@ against BBA is recorded, not a veto. Default remains `None`; the flip is
 jdh8's and owes `scripts/smoke-identity.sh`, plus an `american()` pair if
 that identity moves.
 
+**Identity read (2026-12-10).** Pueue 44 `smoke-game-fit`
+(`scripts/smoke-identity.sh`, 400,000 boards, seed 1, control e9c57310,
+candidate `game_level_fit: Some(10)`) MOVED 2 of 400,000 (exit 1 verdict). On
+`- 1NT (2♥) 3♣ (4♥)` opener bids `5♦` passed out (control: pass, then
+`5♣ 5♥ X`); on `1NT - 4♣ (4♠)` opener bids `5♥` passed out (control: pass,
+pass, double). Both are the knob working as stated: 1NT opener bidding the
+known ten-card fit of responder's transfer suit over their game. Pueue 35
+(`scripts/ab-game-level-fit-game.sh`, ladder vs BBA) had `g10` win plain 4/4
+(+0.0085 / +0.0021 / +0.0136 / +0.0067). Gate rules hold
+`decision.instinct.game_level_fit` = `Some(10)` for an `american()` pair, but
+at one board in 200,000 a 1,638,400 boards/cell pair would fire on about four
+boards per cell and cannot be read. Precedent: the three-level overbid flip
+moved 2 of 400,000 and jdh8 accepted it on 2026-12-07. Put to jdh8 (accept
+and flip, or leave `None`); no run queued.
+
+
 ### The doubled artificial bid: traced and authored (2026-12-08)
 
 **Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor

@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Hold `decision.instinct.game_level_fit` flip for jdh8 decision
+  (2026-12-10, held).** Pueue 44 `smoke-game-fit` (400,000 boards, seed 1,
+  control e9c57310, `game_level_fit: Some(10)`) MOVED 2 of 400,000 (exit 1
+  verdict). Both show 1NT opener bidding the known ten-card fit of
+  responder's transfer suit over their game: `- 1NT (2♥) 3♣ (4♥)` now goes
+  `5♦` passed out (control: pass, then `5♣ 5♥ X`), and `1NT - 4♣ (4♠)` now
+  goes `5♥` passed out (control: pass, pass, double). Ladder pueue 35
+  (`scripts/ab-game-level-fit-game.sh` vs BBA): `g10` won plain 4/4 (+0.0085
+  / +0.0021 / +0.0136 / +0.0067). At 1 in 200,000, a 1,638,400/cell pair
+  would fire on about four boards/cell and cannot be read. Precedent:
+  three-level overbid moved 2/400,000, accepted 2026-12-07; put to jdh8 (flip
+  or leave `None`), nothing queued. User impact: none; default unchanged.
 - **Hold `decision.instinct.four_level_minor_raise` flip and queue pair
   (2026-12-10, held).** Pueue 42 `smoke-minor-raise` (400,000 boards, seed 1,
   control e9c57310, `four_level_minor_raise: false`) MOVED 969/400,000
