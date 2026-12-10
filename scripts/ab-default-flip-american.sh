@@ -68,6 +68,23 @@
 # contested is 26 boards.  Positive in every seat in every cell.  The
 # default is unchanged here; the flip awaits jdh8 (docs/ml-opt-out.md).
 #
+# MEASURED 2026-12-10 at 2ff841c6 (pueue 46, --ns-three-level-fit 10,
+# SEED_BASE=1796895226678138130, 1638400 bd/arm/vul), flip - base, total
+# IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                    PD
+#   none   17      +10 (+0.000006 +-0.000029)  -2  (-0.000001 +-0.000031)
+#   ns     12      -6  (-0.000004 +-0.000023)  -20 (-0.000012 +-0.000029)
+#   ew     17      +14 (+0.000009 +-0.000033)  -5  (-0.000003 +-0.000034)
+#   both   12      -5  (-0.000003 +-0.000025)  -16 (-0.000010 +-0.000030)
+# Non-inferior plain 4/4 and PD 4/4, no cell void, but no plain win and no
+# PD win in any cell: the "anything else" branch.  The default stays None;
+# the ladder win (pueue 29) ships opt-in with a row in the flip ledger.
+# All 58 divergent boards (17 deals) part at the knob's call: 1NT opener,
+# first seat, bids three of responder's transfer suit over their overcall
+# where base passes (46) or doubles (12).  Over (2S) 24 boards -44 plain /
+# -39 PD, over a three-level overcall 34 boards +57 / -4.  Too thin to
+# read a class.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

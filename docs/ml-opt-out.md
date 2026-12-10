@@ -1665,6 +1665,51 @@ pueue 34 used a CLI arm and is unaffected. Flip stays held (`flip3.patch`
 uncommitted, default `None`); runner converts to CLI arms and re-queues
 `three-level-fit-american` with `--ns-three-level-fit 10`.
 
+**The CLI pair (2026-12-10): non-inferior, not a win; default stays `None`.**
+Pueue 46 (`three-level-fit-american`, `scripts/ab-default-flip-american.sh`,
+snapshot `2ff841c6`, content equal to `d6c65038`,
+`SEED_BASE=1796895226678138130`) re-ran the inert two-build pair (pueue 40)
+with CLI arms at 1,638,400 boards/arm/cell of shipped `american()` (net
+floor) vs BBA, `flip` (`--ns-three-level-fit 10`, `Some(10)`) minus `base`
+(`decision.instinct.three_level_fit = None`): none (17 fired) plain +10 IMPs
+(+0.000006 ±0.000029), PD -2 (-0.000001 ±0.000031); ns (12) plain -6
+(-0.000004 ±0.000023), PD -20 (-0.000012 ±0.000029); ew (17) plain +14
+(+0.000009 ±0.000033), PD -5 (-0.000003 ±0.000034); both (12) plain -5
+(-0.000003 ±0.000025), PD -16 (-0.000010 ±0.000030) (95% CIs in IMPs/board).
+Under the pre-registered runner rule (delta = 0.002 IMPs/board), the knob is
+non-inferior 4/4 on plain DD and 4/4 on PD with no void cell, but wins plain
+in 0/4 cells (two positive, two negative, every interval straddles 0) and PD
+in 0/4 (negative 4/4). Neither flip branch ("plain win 4/4" or "plain
+non-inferior 4/4 with PD win 4/4") is met, so the "anything else" branch
+applies: default stays `None`, `ab-results/pending-flips/flip3.patch` stays
+uncommitted, and the ladder win (pueue 29, `t10` won plain 4/4 on
+`american_instinct()`) ships opt-in with a §6 flip-ledger row, to be turned
+on at the flip. Under the net floor the knob is close to inert: 58 fired
+cell-boards over 6,553,600 (17 distinct deals; the 12 NS-vulnerable are a
+subset), about 1 in 96,000 to 137,000 per cell vs ~29 per cell expected from
+the identity census (7 of 400,000, pueue 32). Every divergent board parts at
+the knob's call, always first-seat 1NT opener's fifth call (dealer North or
+South; no leading pass fired), bidding three of responder's transfer suit
+over their overcall; seat/actor collapses to this single position, where the
+ladder floors `american()` (matching the identity census). Pooled over the
+four cells: 24 boards over a two-level overcall (-44 plain / -39 PD) and 34
+over a three-level overcall (+57 / -4); by base action, base passes on 46
+(+36 plain / -17 PD) and doubles on 12 (-23 / -26). The largest single swing
+is one deal (`1NT - 2♦ (2♠) 3♥ (4♠) X` vs base
+`1NT - 2♦ (2♠) - (4♠) 5♣ (5♠) X`), scoring -12 to -14 plain in all four cells
+(-52 of the -44 on the `(2♠)` row). Too thin to read any class; no trace is
+owed and none is queued.
+
+| Opener's call (pooled) | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| `1NT - 2♦ (2♠) 3♥` | 24 | -44 | -39 |
+| `1NT - 2♥ (3♣) 3♠` | 8 | +2 | -4 |
+| `1NT - 2♥ (3♦) 3♠` | 10 | +4 | -14 |
+| `1NT - 2♥ (3♥) 3♠` | 8 | +25 | -8 |
+| `1NT - 2♦ (3♣) 3♥` | 4 | +22 | +28 |
+| `1NT - 2♦ (3♦) 3♥` | 4 | +4 | -6 |
+| Total | 58 | +13 | -43 |
+
 
 ### Two overbids: the minor re-raise and notrump over notrump (2026-12-08)
 
@@ -2254,7 +2299,7 @@ be turned on at the flip.
 
 | knob | ladder pair | `american()` pair | commit |
 | --- | --- | --- | --- |
-| *(none yet)* | | | |
+| `decision.instinct.three_level_fit` = `Some(10)` | pueue 29: plain win 4/4, PD win none / ew, non-inferior ns / both | pueue 46: 12 to 17 fired per cell, plain and PD non-inferior 4/4, no win (not a loss) | af88d435 |
 
 ## 7. Deletion, after the flip
 

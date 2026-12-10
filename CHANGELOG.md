@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.three_level_fit` at `Some(10)` on `american()`
+  (2026-12-10, non-inferior, not a win; default stays `None`).** Pueue 46
+  (`three-level-fit-american`, `scripts/ab-default-flip-american.sh`,
+  `2ff841c6` = `d6c65038`, `SEED_BASE=1796895226678138130`, CLI-arm re-run of
+  pueue 40): 1,638,400 boards/arm/cell of `american()` vs BBA
+  (`--ns-three-level-fit 10` vs `None`). 58/6,553,600 cell-boards fired (17
+  deals, 12 NS-vul; all first-seat 1NT opener's fifth call): plain/PD IMPs
+  none (17) +10/-2, ns (12) -6/-20, ew (17) +14/-5, both (12) -5/-16 (plain
+  95% CIs all straddle 0; PD negative 4/4). Non-inferior 4/4 plain DD and PD
+  (delta = 0.002), no flip branch met; `ab-results/pending-flips/flip3.patch`
+  stays uncommitted, pueue 29 ladder win stays opt-in (`docs/ml-opt-out.md`
+  §6), no trace queued. User impact: none; default unchanged.
 - **Measure `decision.instinct.four_level_minor_raise` off on `american()`
   (2026-12-10, win 4/4, flip awaits jdh8).** Pueue 45
   `four-level-minor-raise-american` (`scripts/ab-default-flip-american.sh`,
