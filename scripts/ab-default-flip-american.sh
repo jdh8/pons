@@ -39,6 +39,17 @@
 # suit where base passes).  Break down by who has acted and by seat: this
 # names the positions where the ladder floors `american()`.
 #
+# MEASURED 2026-12-10 at 48df6a5a (pueue 40, three_level_fit 'Some(10)',
+# SEED_BASE=1796846023783851018, 1638400 bd/arm/vul): INERT, not a verdict.
+# 0 boards fired in every cell and all 6553600 board records are identical
+# between the arms.  `bba-gen` (`arm_knobs`) assigns `three_level_fit` from
+# `--ns-three-level-fit` unconditionally, so with no flag both builds ran
+# `None`; the candidate's flipped default never reached the bidder.  The same
+# holds for `game_level_fit`, `partner_notrump_stops` and
+# `three_level_double_floor`.  `smoke-default` reads the crate default (7 of
+# 400,000 moved, pueue 32).  The flip stays held; the pair is owed with a
+# CLI arm.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).  The
 # two binaries are built once into $R/bin and reused on a resume.  Run it
 # only in a queue worktree: it edits and restores src/bidding/instinct.rs.

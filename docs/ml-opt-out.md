@@ -1605,6 +1605,22 @@ is queued as `three-level-fit-american-flip`
 the default flipped); 0 boards fired in a cell is void there, since the
 identity shows the flip does move `american()`.
 
+**Pair inert (2026-12-10).** Pueue 40 `three-level-fit-american-flip`
+(`scripts/ab-default-flip-american.sh`, 48df6a5a plus only
+`decision.instinct.three_level_fit` = `Some(10)`, 1,638,400/arm/cell,
+`SEED_BASE=1796846023783851018`, none/ns/ew/both vs BBA) fired 0 boards per
+cell, with all 6,553,600 board records identical. Neither VOID nor identity:
+the run measured nothing. In `examples/bba-gen/main.rs`, `arm_knobs` assigns
+`three_level_fit` from `--ns-three-level-fit` unconditionally, so without a
+flag both builds ran `None` and overwrote `Some(10)` (`smoke-default` reads
+the crate default, so pueue 32 moved 7 of 400,000). The same overwrite covers
+`game_level_fit`, `partner_notrump_stops`, and `three_level_double_floor`,
+making the two-build runner inert for any knob `bba-gen` sets from a flag;
+pueue 34 used a CLI arm and is unaffected. Flip stays held (`flip3.patch`
+uncommitted, default `None`); runner converts to CLI arms and re-queues
+`three-level-fit-american` with `--ns-three-level-fit 10`.
+
+
 ### Two overbids: the minor re-raise and notrump over notrump (2026-12-08)
 
 **Scope and method.** Read `diff.floor.{none,both}.jsonl` of BBA anchor

@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Read the two-build `american()` pair of `three_level_fit` as inert
+  (2026-12-10, inert).** Pueue 40 `three-level-fit-american-flip`
+  (`scripts/ab-default-flip-american.sh`, 48df6a5a, 1,638,400/arm/cell,
+  `SEED_BASE=1796846023783851018`, none/ns/ew/both vs BBA) fired 0 boards per
+  cell; all 6,553,600 records match. Neither VOID nor identity: `bba-gen`
+  (`arm_knobs`, `examples/bba-gen/main.rs`) assigns `three_level_fit` from
+  `--ns-three-level-fit` unconditionally, so both builds ran `None` and
+  overwrote `Some(10)` (`smoke-default` reads the crate default; pueue 32
+  moved 7 of 400,000). `game_level_fit`, `partner_notrump_stops`, and
+  `three_level_double_floor` share this overwrite; pueue 34 used a CLI arm
+  and is unaffected. Flip stays held (`flip3.patch` uncommitted, default
+  `None`); runner switches to CLI arms, re-queuing `three-level-fit-american`
+  with `--ns-three-level-fit 10`. User impact: none; default unchanged.
 - **Measure the doubled-1NT runout rail against BEN (2026-12-10, tie breaks
   for rail).** Pueue 38 (`scripts/ab-ben-one-nt-runout-rails.sh`, snapshot
   1d5b9b46, SEED_BASE=1796794721006169951): `american()` with
