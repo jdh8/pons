@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure the doubled-1NT runout rail against BEN (2026-12-10, tie breaks
+  for rail).** Pueue 38 (`scripts/ab-ben-one-nt-runout-rails.sh`, snapshot
+  1d5b9b46, SEED_BASE=1796794721006169951): `american()` with
+  `--ns-one-nt-runout-rails` (`decision.instinct.one_nt_runout_rails`,
+  `runout_xx_min` 7 HCP) minus `base` vs BEN Tier F (16 servers, density
+  0.2530, `--filter-1nt --wide-1nt`, 51,200 boards/arm/cell,
+  `ab-results/ben-one-nt-runout-rails`). Plain DD and 16-world plain SD win
+  4/4; PD and SD-PD win on none and are non-inferior on ns / ew / both (delta
+  = 0.002 scaled by density). Pooled per deal (95% CI): plain +0.0069 ±0.0030,
+  PD +0.0032 ±0.0035; 736 divergent boards (0.36%, 212 deals, all at railed
+  nodes). Reversing BBA (pueue 17), BEN sat for `1NT (X) XX` 0/51 times (7%,
+  plain wash −0.71 / +4.92), and escapes carried the plain win. Pre-registered
+  branch 1 holds, proposing the flip at 7 to jdh8 (owes
+  `scripts/smoke-identity.sh`). User impact: none yet; default unchanged until
+  the flip.
 - **Measure `decision.instinct.four_level_minor_raise` on `d15` (2026-12-09,
   `no4m` wins plain and PD 4/4, proposed off conditional on floor 15).**
   Pueue 37 (`3f3ee67e`, `scripts/ab-four-level-minor-raise-d15.sh`,

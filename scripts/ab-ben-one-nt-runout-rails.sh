@@ -52,6 +52,32 @@
 # how often BEN sits for our XX against how often BBA did.  No isolation
 # gate: the rail also fires after our 1NT overcall, on boards they open.
 #
+# MEASURED 2026-12-10 at 1d5b9b46 (pueue 38, SEED_BASE=1796794721006169951,
+# 51200 bd/arm/vul, density 0.2530): branch 1, the tie breaks FOR the rail.
+# Plain DD WIN 4/4; PD win none, non-inferior ns / ew / both.  The flip at 7
+# is jdh8's.  rails-base, IMPs/board, 95% CI, plain / PD, fired:
+#   none  +0.0075 +-0.0028 / +0.0049 +-0.0034   184
+#   ns    +0.0077 +-0.0034 / +0.0038 +-0.0040   182
+#   ew    +0.0055 +-0.0029 / +0.0020 +-0.0035   184
+#   both  +0.0068 +-0.0037 / +0.0021 +-0.0043   186
+#   pooled per deal (212 deals fired)  +0.0069 +-0.0030 / +0.0032 +-0.0035
+# Single dummy (blind lead, 16 worlds), plain SD / SD-PD, auction-divergent:
+#   none  +0.0065 +-0.0029 / +0.0046 +-0.0034   300
+#   ns    +0.0067 +-0.0035 / +0.0038 +-0.0040   298
+#   ew    +0.0055 +-0.0030 / +0.0031 +-0.0035   305
+#   both  +0.0064 +-0.0036 / +0.0025 +-0.0043   306
+# All 736 divergent boards part at a railed node, none after our overcall.
+# By first divergent call, pooled, boards / plain per board / PD per board:
+#   responder escape    546  +2.05  +1.22
+#   opener balancing    135  +2.61  -1.95   (117 the SOS redouble)
+#   responder XX         51  -0.71  +4.92   (7 HCP 34 +0.26 +5.15, 8 HCP 9
+#                                            +3.33 +8.89, 9 HCP 8 -9.38 -0.50)
+#   opener over 2S        4  -7.75  -0.50
+# BEN sat for `1NT (X) XX` on 0 of 51; BBA passed it out on 989 of 1967
+# (pueue 17).  The PD loss against BBA was BBA sitting; here the redouble is
+# rare (7% of divergent boards against 29%) and a plain wash, and the win is
+# the escapes.
+#
 # Resumable while the fleet manifest is unchanged; SEED_BASE persists in
 # $R/ben-one-nt-runout-rails.seed.  Iron rule: do NOT rebuild binaries or
 # restart the BEN fleet while this runs.

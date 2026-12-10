@@ -275,6 +275,7 @@ are measured as separate arms of `scripts/ab-xx-runout-rails.sh`.
 | --- | --- | --- | --- | --- | ---: | --- |
 | *(owed)* XX runouts, forced delegation (exact auction) | `xx_runout_rails` | **off**, A/B owed | — | — | — | — |
 | our doubled-`1NT` runout, forced delegation (exact auctions), vs BBA, none / ns / ew / both | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss 4/4; SD pair 2026-12-09: plain SD win 4/4, SD-PD loss ew / both; flip is jdh8's) | +0.0041 / +0.0052 / +0.0031 / +0.0039 | −0.0007 / −0.0010 / −0.0024 / −0.0026 | 1671 / 1724 / 1648 / 1687 | 1796645823091385362 |
+| the same rail vs BEN Tier F (the tie-break, 51,200 boards/cell) | `one_nt_runout_rails` | **off** (plain win 4/4, PD win none, non-inferior ns / ew / both; SD pair alike; pooled plain +0.0069 ±0.0030: the tie breaks for the rail, flip is jdh8's) | +0.0075 / +0.0077 / +0.0055 / +0.0068 | +0.0049 / +0.0038 / +0.0020 / +0.0021 | 184 / 182 / 184 / 186 | 1796794721006169951 |
 | the same with `--ns-runout-xx-min 9` (a cost record: the threshold stays 7) | `one_nt_runout_rails` | **off** (plain win 4/4, PD loss ew / both; SD pair: plain SD win 4/4, SD-PD loss both; reopen trigger met 0/4) | +0.0018 / +0.0020 / +0.0010 / +0.0012 | −0.0003 / −0.0006 / −0.0012 / −0.0011 | 1492 / 1526 / 1483 / 1504 | 1796663385249522336 |
 
 **Owner ruling (2026-12-08, jdh8): the 2026-10-19 owner exception to the
@@ -394,6 +395,52 @@ contract-divergent boards equal the DD figures exactly in all eight cells
 (`decision.instinct.one_nt_runout_rails`) stays off; flipping the rail at 7 is
 jdh8's decision, now with plain DD win 4/4, plain SD win 4/4, PD loss 4/4,
 and SD-PD loss in ew / both, and a flip would owe `scripts/smoke-identity.sh`.
+
+Pueue 38 (`scripts/ab-ben-one-nt-runout-rails.sh`, snapshot 1d5b9b46,
+SEED_BASE=1796794721006169951, read 2026-12-10) is the "tie-break against BEN"
+jdh8 asked for on 2026-12-09 on `decision.instinct.one_nt_runout_rails`
+(default off: rails doubled-1NT runout nodes `1NT (X) ?`, opener's next turn,
+balancing, and SOS to the ladder; business XX from 7 HCP, `runout_xx_min`),
+after the BBA runs gave plain DD win 4/4, plain SD win 4/4, PD loss 4/4, and
+SD-PD loss on ew / both. Arm `rails` (`american()` with
+`--ns-one-nt-runout-rails`) minus arm `base` (`american()` as shipped) played
+51,200 boards/arm/cell vs BEN Tier F (16 servers, manifest sha256 81a95838...)
+with `--filter-1nt --wide-1nt`, density 0.2530, delta = 0.002 IMPs/board
+scaled by density (results in `ab-results/ben-one-nt-runout-rails`). In
+IMPs/board with 95% CI half-width for cells none / ns / ew / both: plain DD
++0.0075 ±0.0028, +0.0077 ±0.0034, +0.0055 ±0.0029, +0.0068 ±0.0037 (win 4/4);
+PD +0.0049 ±0.0034 (win), +0.0038 ±0.0040, +0.0020 ±0.0035, +0.0021 ±0.0043
+(the last three non-inferior); contract-divergent fired 184 / 182 / 184 / 186
+(0.36%), 736 total over 212 distinct deals. Single-dummy (blind lead, 16
+worlds): plain SD +0.0065 ±0.0029, +0.0067 ±0.0035, +0.0055 ±0.0030,
++0.0064 ±0.0036 (win 4/4); SD-PD +0.0046 ±0.0034 (win), +0.0038 ±0.0040,
++0.0031 ±0.0035, +0.0025 ±0.0043 (the last three non-inferior); SD fired
+(auction-divergent) 300 / 298 / 305 / 306. Pooled per deal over the four cells
+(same deals in every cell): plain +0.0069 ±0.0030, PD +0.0032 ±0.0035. Under
+the pre-registered rule written 2026-12-09 before any number, branch 1 (plain
+DD win or non-inferior in every cell and pooled per-deal plain interval
+excluding zero) breaks the tie FOR the rail and proposes the flip at 7 to
+jdh8. Branch 1 holds; the flip is jdh8's and owes `scripts/smoke-identity.sh`,
+and the knob stays off until then.
+
+Read-first checks: all 736 divergent boards part at a railed node (0
+elsewhere), none after our 1NT overcall. By first divergent call, pooled
+(boards, plain / PD per board): responder escape 546, +2.05 / +1.22; opener's
+balancing turn after `1NT (X) - -` 135 (117 of them the SOS redouble), +2.61 /
+−1.95; responder business XX 51, −0.71 / +4.92 (7 HCP: 34, +0.26 / +5.15; 8
+HCP: 9, +3.33 / +8.89; 9 HCP: 8, −9.38 / −0.50); opener's turn after a `2♠`
+escape 4, −7.75 / −0.50. The picture is the reverse of BBA's. Against BBA
+(pueue 17, 6,730 divergent), the business XX was 1,967 boards (29%) at +4.25 /
+−2.80 and carried most of the plain win and all the PD loss, and BBA passed
+out `1NT (X) XX` on 989 of the 1,967 (50%). Against BEN, the XX is 51 of 736
+(7%), BEN sat for it 0 times in 51 (it ran immediately or after one pass), the
+XX is a plain wash, and the plain win is the escapes; so the PD loss vs BBA
+was BBA sitting for the redouble, and BEN does not. Caveat: 51 XX boards is
+thin, and the 9 HCP row (8 boards, −9.38 plain) is noise-sized, not a finding;
+the opener-turn PD figure (−1.95 per board on 135) is the one negative PD
+slice, recorded, not a veto against BEN. State of evidence for the flip at 7:
+plain DD win 4/4 vs BBA and vs BEN, plain SD win 4/4 vs both, PD loss vs BBA
+only.
 
 ## Per-rail runbook
 
