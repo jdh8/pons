@@ -774,8 +774,8 @@ struct Args {
 
     /// Known combined trumps for bidding our suit at the four level over
     /// their suit game or higher (`4♥`, `4♠`, the five level), one more at
-    /// the five level (`InstinctProfile::game_level_fit`, crate default off;
-    /// 10 is the Law).  An arm of `scripts/ab-game-level-fit-game.sh`.
+    /// the five level (`InstinctProfile::game_level_fit`, crate default 10, the
+    /// Law; `14` never bids).  An arm of `scripts/ab-game-level-fit-game.sh`.
     #[arg(long, value_name = "TRUMPS")]
     ns_game_level_fit: Option<u8>,
 
@@ -3657,7 +3657,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_reraise_fit.is_some() {
         agreements.decision.instinct.reraise_fit = args.ns_reraise_fit;
     }
-    agreements.decision.instinct.game_level_fit = args.ns_game_level_fit;
+    if args.ns_game_level_fit.is_some() {
+        agreements.decision.instinct.game_level_fit = args.ns_game_level_fit;
+    }
     agreements.decision.instinct.three_level_fit = args.ns_three_level_fit;
     if args.ns_no_partner_notrump_stops {
         agreements.decision.instinct.partner_notrump_stops = false;

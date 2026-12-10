@@ -1135,6 +1135,21 @@ boards per cell and cannot be read. Precedent: the three-level overbid flip
 moved 2 of 400,000 and jdh8 accepted it on 2026-12-07. Put to jdh8 (accept
 and flip, or leave `None`); no run queued.
 
+**Flipped (2026-12-10, jdh8).** `decision.instinct.game_level_fit` defaults to
+`Some(10)`, with jdh8 accepting the identity move. Over their live undoubled
+suit game or higher (`4♥`, `4♠`, any suit bid from the five level), the ladder
+bids our suit cheaply when combined length reaches 10 at level four or 11 at
+level five, never slam. Pueue 35 (`scripts/ab-game-level-fit-game.sh`,
+`5372b053`, ladder vs BBA, 1,638,400/arm/cell), `g10` minus `base` (none / ns
+/ ew / both): plain +0.0085 / +0.0021 / +0.0136 / +0.0067 (4/4), PD +0.0053 /
+-0.0007 / +0.0096 / +0.0038 (win none / ew / both; ns loss by rule, lower
+bound -0.0013, inside delta; recorded, not a veto). Pueue 44 `smoke-game-fit`
+MOVED 2/400,000 `smoke-default` `american()` auctions (1NT opener bidding
+transfer fit: `- 1NT (2♥) 3♣ (4♥) 5♦`, `1NT - 4♣ (4♠) 5♥`); no byte identity
+or `american()` pair (~4 boards/cell), recorded trade-off, not a proof (cf.
+2026-12-07 three-level overbid). CLI: `--ns-game-level-fit TRUMPS` overrides
+only when given; `14` never bids and spells the two runners' `base` arms.
+
 
 ### The doubled artificial bid: traced and authored (2026-12-08)
 

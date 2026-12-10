@@ -77,6 +77,9 @@
 # The next cut, recorded and not applied: the bid over their five-level suit
 # bid alone loses at ns (755 boards, -827 plain / -2058 PD in all).
 #
+# FLIPPED 2026-12-10 (jdh8): the default is Some(10).  The base arm is
+# spelled --ns-game-level-fit 14 (never bids) so a rerun still measures it.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-game-level-fit-game.sh RESULTS_DIR}
@@ -88,7 +91,7 @@ SEED_BASE=$(seed_for)
 log "=== game-level-fit-game A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    arm base "$vul" --our-floor american-instinct --ns-game-level-fit 14
     arm g10 "$vul" --our-floor american-instinct --ns-game-level-fit 10
     diffpair g10 base "$vul"
 done

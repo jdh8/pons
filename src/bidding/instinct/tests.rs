@@ -4839,7 +4839,10 @@ fn game_level_fit_bids_the_known_fit_over_their_game() {
         agreements
     };
     let (off, law) = (fit(None), fit(Some(10)));
-    assert_eq!(Agreements::default().decision.instinct.game_level_fit, None);
+    assert_eq!(
+        Agreements::default().decision.instinct.game_level_fit,
+        Some(10)
+    );
     let four_spades = call(4, Strain::Spades);
     // `1♠ (3♥) 3♠ (4♥)`: seven spades facing a raise is a ten-card fit.
     let raised = [

@@ -768,9 +768,10 @@ pub struct InstinctProfile {
     /// Known combined trumps for bidding our suit over their game or higher
     /// suit bid
     ///
-    /// **Default `None`** (the ladder passes; A/B owed,
-    /// `scripts/ab-game-level-fit-game.sh`).  `Some(n)` bids our suit at the
-    /// cheapest level when their live undoubled bid is a suit game or higher
+    /// **Default `Some(10)`** since 2026-12-10 (jdh8): it won 4/4 on plain DD
+    /// vs BBA (+0.0021 to +0.0136 IMPs/board,
+    /// `scripts/ab-game-level-fit-game.sh`).  `None` passes.  `Some(n)` bids
+    /// our suit at the cheapest level when their live undoubled bid is a suit game or higher
     /// (`4♥`, `4♠`, or any suit bid from the five level; until 2026-12-09
     /// also `4♣` / `4♦`, the slice that lost in
     /// `scripts/ab-game-level-fit.sh`), the suit is not one they bid, and our
@@ -1168,7 +1169,7 @@ impl Default for InstinctProfile {
             passout_overcaller_double_below: None,
             silent_rebid_length: Some(7),
             reraise_fit: Some(9),
-            game_level_fit: None,
+            game_level_fit: Some(10),
             three_level_fit: None,
             partner_notrump_stops: true,
             four_level_minor_raise: true,

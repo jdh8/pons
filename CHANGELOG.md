@@ -1164,6 +1164,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Game-level fit (2026-12-10, jdh8).** Sets default `Some(10)` for
+  `decision.instinct.game_level_fit`. Over their live undoubled suit game or
+  higher (`4♥`, `4♠`, five-level or higher suits), the ladder bids our suit
+  cheaply on 10+ combined length at four or 11+ at five, never slam. Pueue 35
+  (`scripts/ab-game-level-fit-game.sh`, `5372b053`, ladder vs BBA,
+  1,638,400/arm/cell), `g10` minus `base` (none/ns/ew/both): plain +0.0085 /
+  +0.0021 / +0.0136 / +0.0067 (4/4), PD +0.0053 / -0.0007 / +0.0096 / +0.0038
+  (win none/ew/both; ns loss, lower bound -0.0013, inside delta; not a veto).
+  Pueue 44 `smoke-game-fit` MOVED 2/400,000 `smoke-default` `american()`
+  auctions (transfer fit over game); no identity proof or `american()` pair
+  (~4 boards/cell), trade-off accepted (cf. 2026-12-07). CLI:
+  `--ns-game-level-fit TRUMPS` overrides only when given; `14` never bids
+  (`base` arms). User impact: the ladder competes to level 4/5 on a 10/11-card
+  fit over game; `american()` moves ~1 in 200,000 auctions.
 - **Doubled-1NT runout rail (2026-12-10, jdh8).** Defaults ON for
   `decision.instinct.one_nt_runout_rails` (`american_instinct()` inert). In
   `american()`, on doubled `1NT` (`1NT (X) ?`, opener rebid, balancing/SOS,
