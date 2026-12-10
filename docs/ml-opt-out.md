@@ -2193,7 +2193,7 @@ one table, read with an ad hoc script. This is a trace, not a measurement:
 boards where both floors pass are not in the diff. At this anchor the net
 floor's paired worth is +0.237 plain / +0.203 PD IMPs/board over 88,958
 divergent boards (was +0.289 plain / +0.297 PD at `a8db8257`); the full
-fourth worklist is still owed.
+fourth worklist is in §5, "The fourth worklist".
 
 **The pair.** "Net doubles, ladder passes" is 9,607 boards,
 +17,283 plain / -305 PD for the net: the largest single pair, untouched for
@@ -2503,6 +2503,71 @@ beats the net remain our doubled 1NT: `1NT (X)` in seats one to three sums to
 −719 plain IMPs (−0.0018 IMPs/board) and +182 PD, the lead behind
 `decision.instinct.one_nt_runout_rails`.
 
+### The fourth worklist (`f5237c0c`, read 2026-12-11)
+
+The seven ladder defaults (all `decision.instinct.*`:
+`doubled_artificial_runout` on in `ef2e3555`; `notrump_overcall_over_notrump`
+off in `2139eb3d`; `three_level_double_floor = Some(15)` in `d14794cf`;
+`partner_notrump_stops` on in `eb0a5e57`; `one_nt_runout_rails` on in
+`08260888`; `game_level_fit = Some(10)` in `ba1c487e`; and
+`four_level_minor_raise` off in `f5237c0c`) cut the net floor's paired worth
+(`diff.floor.*`, direct A/B net minus ladder at one table in
+`ab-results/anchor/2026-12-10-f5237c0c/`) from +0.289 plain / +0.297 PD at
+`a8db8257` to +0.237 plain / +0.203 PD (cells none / both: plain +0.2552
+±0.0117 at 23.05% fired and +0.2188 ±0.0143 at 20.38% fired; PD +0.1811
+±0.0132 / +0.2241 ±0.0163; 88,958 divergent boards of 409,600, down from
+92,546). This window closed 0.052 plain / 0.094 PD, bringing the total closed
+since the `bc64fc7a` baseline (+0.389 / +0.466) to 0.152 plain / 0.263 PD
+(39% / 56% of baseline worth). PD worth is now below plain (it was level at
+`a8db8257`, 0.08 above before that). Over the paired window (`f5237c0c` −
+`a8db8257`, same deals, 95% CI, none / both), the instinct arm gained +0.0382
+±0.0042 / +0.0749 ±0.0052 plain (5,937 / 5,208 boards fired, `win` both,
+pooled +0.057) and +0.0811 ±0.0053 / +0.1119 ±0.0063 PD (`win` both, pooled
++0.097); the shipping arm gained +0.0024 ±0.0008 / +0.0028 ±0.0010 plain
+(+491 / +579 IMPs, pooled +0.0026) and +0.0013 ±0.0009 / +0.0023 ±0.0011 PD
+(+271 / +464 IMPs, pooled +0.0018) on 381 / 389 boards fired (`win` in
+all four cells, on the three ladder flips that reach
+`american()`: the runout rail, the game-level fit, and the minor re-raise
+off). Instinct
+minus shipping over the window is +0.054 plain / +0.095 PD, matching the
+0.052 / 0.094 drop in the floor's paired worth.
+
+In `lanes.floor.txt` (net minus ladder over all 409,600 boards, plain / PD
+IMPs/board unless IMPs are stated), "net acts, ladder passes" moved from
+44,414 boards (+0.1986 / +0.0710) to 44,101 (+0.1723 / +0.0336), now 73% of
+the plain worth, while "net passes, ladder acts" fell from 26,993 (+0.0509 /
++0.1836) to 23,908 (+0.0289 / +0.1324); by phase on plain, defensive fell
+from +0.1602 to +0.1333 and competitive from +0.1291 to +0.1037. The "net
+passes, ladder doubles" pair fell from 5,982 boards (+0.0241 / +0.0690) to
+4,470 (+0.0131 / +0.0436) on the three-level double floor of 15. The largest
+single pair on plain remains "net doubles, ladder passes" at 9,607 boards,
++0.0422 plain / −305 IMPs PD (was 9,113, +0.0397 / +0.0004 per board),
+untouched for three anchors and a plain-only worth; traced on 2026-12-11
+(section "The ladder's high-level pass"), its default-off knobs
+`high_level_double` and `double_over_our_game` are queued as
+`high-level-double` with the read owed. Net's `4♠` where the ladder passes
+fell to 2,110 boards, +0.0176 / +0.0122 (was 2,432, +0.0214 / +0.0154) after
+`game_level_fit = Some(10)`. Where the net bids at three and the ladder
+passes (plain), `3♥` is 4,892 boards, +0.0146 (was 4,926, +0.0182); `3♠`
+3,090, +0.0122 (was 2,960, +0.0131); `3♦` 3,514, +0.0102 (was 3,606,
++0.0131); `3♣` 2,726, +0.0079 (was 2,922, +0.0101), with `three_level_fit`
+as the lead (held at `None` by its `american()` pair; `three-level-fit-split`
+queued). Net's `3NT` where the ladder passes collapsed to 652 boards, +597
+plain / −486 PD IMPs (was 1,093, +3,479 / +2,340) after
+`partner_notrump_stops`; the mirror, ladder bids `3NT` where the net passes,
+is now the largest pair where the ladder beats the net at 1,129 boards, −896
+plain / +2,493 PD IMPs (was 1,109, −400 / +3,091). Ladder's `4♣` where the
+net passes fell to 181 boards, +793 plain IMPs (was 862, +1,806) after the
+minor re-raise off, while the mirror grew: net bids `4♣` where the ladder
+passes reached 1,304 boards, +1,133 plain / −503 PD IMPs (was 998, +714 /
+−173), and `4♦` 1,233, +1,358 / −1,125 (was 851, +988 / −118), plain-only
+worth with PD negative. Our doubled `1NT` (`1NT (X)`) shrank to 55 boards in
+seats two and three, −228 plain IMPs (was −719 over three seats; the
+first-seat lane is no longer among the forty worst), the runout rail's effect. Queued reads
+bearing on this worklist are `high-level-double`, `three-level-fit-split`,
+`game-level-fit-five`, and `trusted-notrump-count`;
+`three-level-double-shape` is read (its own section).
+
 ## 6. The flip
 
 **Gate.** A fresh-seed A/B against BBA: `american_instinct()` with the flip
@@ -2604,3 +2669,4 @@ All five were decided by jdh8 on 2026-12-07; none is owed any more.
 | 2026-11-29 | `bc64fc7a` | +0.389 / +0.466 | baseline at the decision |
 | 2026-12-05 | `9285a501` | +0.330 / +0.410 | after the doubled-rebid runout, the redoubled-takeout runout and the second-double floor; instinct window +0.072 / +0.049 paired |
 | 2026-12-08 | `a8db8257` | +0.289 / +0.297 | after the three-level overbid gates and the two two-level double floors (15, wide 19); instinct window +0.042 / +0.114 paired |
+| 2026-12-11 | `f5237c0c` | +0.237 / +0.203 | after seven ladder defaults (doubled artificial runout, no notrump over notrump, three-level double floor 15, partner's notrump stops, the runout rail, game-level fit 10, minor re-raise off); instinct window +0.057 / +0.097 paired, shipping +0.0026 / +0.0018 |

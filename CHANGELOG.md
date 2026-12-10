@@ -1439,6 +1439,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bba-gen`, `--ns-double-jump-overcall` becomes
   `--no-ns-double-jump-overcall`.
 
+- **BBA re-anchor (2026-12-11, `f5237c0c`)**: pueue `anchor-f5237c0c`
+  (`scripts/anchor.sh`, seed 1783375064, 409,600 boards/arm, 45 min zoo, 12
+  new DD tables, 100.00% replay / 0 mismatches;
+  `ab-results/anchor/2026-12-10-f5237c0c/`). Window since `a8db8257` ships
+  seven `decision.instinct.*` defaults (`ef2e3555`
+  `doubled_artificial_runout`, `2139eb3d` `notrump_overcall_over_notrump`
+  off, `d14794cf` `three_level_double_floor = Some(15)`, `eb0a5e57`
+  `partner_notrump_stops`, `08260888` `one_nt_runout_rails`, `ba1c487e`
+  `game_level_fit = Some(10)`, `f5237c0c` `four_level_minor_raise` off; the
+  last three also move `american()`). Vs BBA (plain / PD): instinct −0.544 /
+  −0.379 (was −0.648 / −0.561; #5/#6 swapped), shipping −0.087 / +0.011 (was
+  −0.092 / +0.008; #2/#3 swapped). Paired `f5237c0c` − `a8db8257`: instinct
+  +0.0382 / +0.0749 plain (pooled +0.057) and +0.0811 / +0.1119 PD (+0.097),
+  `win` all four; shipping 381 / 389 boards fired, +0.0024 / +0.0028 plain
+  (+0.0026) and +0.0013 / +0.0023 PD (+0.0018), `win` all four.
+  `diff.floor.*` fell to +0.237 / +0.203 from
+  +0.289 / +0.297 (closing 0.052 / 0.094; 39% / 56% of `bc64fc7a` baseline;
+  88,958 divergent boards; PD now below plain). In `lanes.floor.txt`, net
+  `3NT`, ladder `4♣`, ladder doubles, and `1NT (X)` shrank; largest plain
+  pair remains "net doubles, ladder passes" (+0.0422 plain,
+  `high-level-double` queued). User impact: none; defaults unchanged.
 - **BBA re-anchor (2026-12-08, `a8db8257`)**: pueue 22 `anchor-a8db8257`
   (`scripts/anchor.sh`, seed 1783375064, 409,600 boards/arm, 37 min zoo, 7 new
   DD tables, 100.00% replay / 0 mismatches;
