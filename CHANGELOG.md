@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measure `decision.instinct.four_level_minor_raise` off on `american()`
+  (2026-12-10, win 4/4, flip awaits jdh8).** Pueue 45
+  `four-level-minor-raise-american` (`scripts/ab-default-flip-american.sh`,
+  snapshot a4b32ce8, `SEED_BASE=1796888002591216836`, 819,200 boards/arm/cell,
+  shipped `american()` net floor vs BBA, `flip` minus `base`) wins 4/4 plain
+  DD and 4/4 PD (IMPs/board, 95% CI; no cell void): none (1,047 fired) plain
+  +0.0011 ±0.0002 / PD +0.0017 ±0.0003; ns (1,059) +0.0017 ±0.0003 / +0.0026
+  ±0.0003; ew (1,039) +0.0011 ±0.0002 / +0.0017 ±0.0003; both (1,054) +0.0015
+  ±0.0003 / +0.0025 ±0.0004 (+0.84 to +1.28 plain, +1.33 to +2.05 PD per fired
+  board). All 4,199 divergent boards part at the knob's NS call (4,179 pass vs
+  `4♣`/`4♦`); the gain is the constructive minor re-raise, not `3♣`/`3♦`
+  preempt raises (plain wash). Pre-registered flip branch met; flipping the
+  default to `false` awaits jdh8's go-ahead (owes source default, tests,
+  inverted CLI flag, runner arms, `docs/bidding-options.md`,
+  `scripts/smoke-identity.sh`). User impact: none; default unchanged.
 - **Hold `decision.instinct.game_level_fit` flip for jdh8 decision
   (2026-12-10, held).** Pueue 44 `smoke-game-fit` (400,000 boards, seed 1,
   control e9c57310, `game_level_fit: Some(10)`) MOVED 2 of 400,000 (exit 1

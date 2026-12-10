@@ -52,6 +52,22 @@
 # 400,000 moved, pueue 32).  The flip stays held; the pair is owed with a
 # CLI arm.
 #
+# MEASURED 2026-12-10 at a4b32ce8 (pueue 45, --ns-no-four-level-minor-raise,
+# SEED_BASE=1796888002591216836, 819200 bd/arm/vul), flip - base, IMPs/board:
+#   vul    fired   plain DD            PD
+#   none   1047    +0.0011 +-0.0002    +0.0017 +-0.0003
+#   ns     1059    +0.0017 +-0.0003    +0.0026 +-0.0003
+#   ew     1039    +0.0011 +-0.0002    +0.0017 +-0.0003
+#   both   1054    +0.0015 +-0.0003    +0.0025 +-0.0004
+# Plain win 4/4 and PD win 4/4, no cell void: the flip branch is met.  All
+# 4199 divergent boards part at the knob's call, by NS: base bids 4C/4D
+# where flip passes (4179), bids 3NT (17) or 4D for 4C (3).  The gain is the
+# uncontested re-raise of partner's minor rebid (1m - 2m - 2NT - 3m: 1770
+# boards, +1.64 plain / +2.49 PD per fired); the raise of partner's 3m
+# preempt is a plain wash (1428 boards, +0.17 / +0.46; ew -23 IMPs plain);
+# contested is 26 boards.  Positive in every seat in every cell.  The
+# default is unchanged here; the flip awaits jdh8 (docs/ml-opt-out.md).
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

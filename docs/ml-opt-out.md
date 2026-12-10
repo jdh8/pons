@@ -1885,6 +1885,49 @@ PD 4/4 vs BBA) also measured. Queued `four-level-minor-raise-american`
 (`scripts/ab-default-flip-american.sh`, `--ns-no-four-level-minor-raise`,
 819,200/arm/cell); flips on plain 4/4, or plain non-inferior 4/4 with PD 4/4.
 
+**The `american()` pair (2026-12-10).** Pueue 45
+`four-level-minor-raise-american` (`scripts/ab-default-flip-american.sh`,
+snapshot a4b32ce8 (content equals d6c65038), `SEED_BASE=1796888002591216836`,
+819,200 boards per arm per cell) compares shipped `american()` (net floor) vs
+BBA between `base` (as shipped, knob on) and `flip`
+(`--ns-no-four-level-minor-raise`, i.e.
+`decision.instinct.four_level_minor_raise = false`). Deltas are `flip` minus
+`base`, IMPs/board (95% CI): none (1,047 fired) plain +0.0011 ±0.0002, PD
++0.0017 ±0.0003; ns (1,059) plain +0.0017 ±0.0003, PD +0.0026 ±0.0003; ew
+(1,039) plain +0.0011 ±0.0002, PD +0.0017 ±0.0003; both (1,054) plain
++0.0015 ±0.0003, PD +0.0025 ±0.0004. Plain win 4/4 and PD win 4/4 (+0.84 to
++1.28 IMPs/fired board plain, +1.33 to +2.05 PD), meeting the pre-registered
+rule in the runner header (`flip` wins plain 4/4, flip goes ahead); no cell
+void. Every one of the 4,199 divergent boards parts at the knob's call, always
+by NS: `base` bids `4♣` (1,845) or `4♦` (2,334) where `flip` passes on 4,179;
+on 17 `flip` bids `3NT` instead; on 3 `flip` bids `4♦` instead of `4♣`.
+
+The gain is the constructive re-raise of partner's minor rebid, not the
+preempt raise; it agrees with the ladder pair (pueue 37, `no4m` won plain and
+PD 4/4 vs BBA) and the identity census (pueue 42, 954 of 969 moved boards
+uncontested). In the pooled class breakdown below (IMPs total and per fired;
+4 calls = `1m - 2m - 2NT - 3m` then the re-raise, 2 calls = e.g. `1♦ - 3♦` or
+`1♥ - 3♣`, 3 calls = e.g. `2♦ - 2♠ - 3♦`), raising partner's opening `3♣`/`3♦`
+preempt is a plain wash (per-cell plain: none +31, ns +204, ew -23, both +27;
+its ew cell is the only negative class-cell) and contested auctions (an
+opponent has made a non-pass call) are too thin to read. By seat of the
+parting bidder from dealer (boards; plain, PD per fired): 1st 1,318 (+1.36,
++2.15), 2nd 345 (+1.66, +2.49), 3rd 1,780 (+0.72, +1.32), 4th 756 (+0.94,
++1.35); positive in every seat in every cell, with 3rd seat lower because the
+preempt raises sit there (responder to a first-seat preempt). The default is
+unchanged in this commit; flipping `four_level_minor_raise = false` is jdh8's
+go-ahead and owes the source default, tests, an inverted CLI flag, the runner
+arms, the `docs/bidding-options.md` row, and `scripts/smoke-identity.sh`.
+
+| Prior auction (pooled)        | Boards | Plain (per)    | PD (per)       |
+| ----------------------------- | -----: | -------------: | -------------: |
+| Uncontested, 4 NS calls       |  1,770 | +2,904 (+1.64) | +4,412 (+2.49) |
+| Uncontested, `3♣`/`3♦` raise  |  1,428 |   +239 (+0.17) |   +656 (+0.46) |
+| Uncontested, 2 NS calls       |    664 |   +930 (+1.40) | +1,521 (+2.29) |
+| Uncontested, 3 NS calls       |    305 |   +318 (+1.04) |   +532 (+1.74) |
+| Uncontested, 5 NS calls       |      6 |              0 |              0 |
+| Contested (opp non-pass call) |     26 |            -29 |            -57 |
+
 
 ### Partner's notrump stops their suit: traced and authored (2026-12-08)
 
