@@ -1,26 +1,28 @@
 #!/bin/sh
 # ab-default-flip-american.sh — one `InstinctProfile` default flip on the
-# SHIPPED system (`american()`, the net floor) vs BBA, as a TWO-BUILD pair,
-# four cells, plain DD + perfect defense from one solve.  Arms are
-# sequential and share one fresh seed.
+# SHIPPED system (`american()`, the net floor) vs BBA, four cells, plain DD
+# + perfect defense from one solve.  Arms are sequential and share one fresh
+# seed.
 #
 #   BOARDS=819200 scripts/queue-ab.sh SLUG scripts/ab-default-flip-american.sh \
-#       ab-results/SLUG KNOB VALUE
+#       ab-results/SLUG FLAG...
 #
-#   base    … the checkout as queued (the control binary)
-#   flip    … the same checkout with `KNOB: VALUE` in
-#             `impl Default for InstinctProfile` (the candidate binary)
+#   base    … american() as queued
+#   flip    … FLAG...  (the `--ns-*` spelling of the candidate default)
 #
-# Neither arm passes a flag: the candidate is the flip itself, the same
-# build `scripts/smoke-identity.sh` compares, so the pair reads exactly what
-# would ship.  (A `--ns-*` arm reaches `american()` just as well.  This
-# runner was written on 2026-12-09 in the belief that it does not; that was
-# a misreading, see the MEASURED header of
-# `scripts/ab-three-level-double-floor-american.sh`.)
+# CLI arms since 2026-12-10.  The first version built two binaries (control
+# and a default-flipped candidate) and passed no flag; that pair is inert,
+# because `bba-gen` assigns these knobs from their flags whether given or
+# not (see MEASURED below).  A `--ns-*` arm does reach `american()`.
 #
 # Queued 2026-12-09 for the held flip jdh8 decided that day:
 #   three_level_fit 'Some(10)'            ladder pair pueue 29, 4/4 plain;
 #                                         identity MOVED 7 of 400,000 (pueue 32)
+# Queued 2026-12-10 with CLI arms:
+#   --ns-three-level-fit 10               the same flip, re-queued
+#   --ns-no-four-level-minor-raise        ladder pair pueue 37, 4/4 plain and
+#                                         PD; identity MOVED 969 of 400,000
+#                                         (pueue 42)
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the
@@ -50,53 +52,21 @@
 # 400,000 moved, pueue 32).  The flip stays held; the pair is owed with a
 # CLI arm.
 #
-# Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).  The
-# two binaries are built once into $R/bin and reused on a resume.  Run it
-# only in a queue worktree: it edits and restores src/bidding/instinct.rs.
-R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR KNOB VALUE}
-KNOB=${2:?usage: ab-default-flip-american.sh RESULTS_DIR KNOB VALUE}
-VALUE=${3:?usage: ab-default-flip-american.sh RESULTS_DIR KNOB VALUE}
+# Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
+# Iron rule: do NOT rebuild binaries while this runs.
+R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}
+shift
+[ $# -gt 0 ] || { echo "usage: ab-default-flip-american.sh RESULTS_DIR FLAG..." >&2; exit 2; }
 SHOW=${SHOW:-50}
 VULS=${VULS:-none ns ew both}
-SRC=src/bidding/instinct.rs
-# A resume after a crash mid-build must not take the flipped tree as control.
-(cd "$(dirname "$0")/.." && git checkout --quiet -- "$SRC")
 . "$(dirname "$0")/ab-lib.sh"
 SEED_BASE=$(seed_for)
 
-# Rewrite `KNOB: ...,` inside `impl Default for InstinctProfile`; exactly one
-# line must change or the build is not the experiment.
-flip_default() {
-    awk -v k="$KNOB" -v v="$VALUE" '
-        /^impl Default for InstinctProfile/ { inside = 1 }
-        inside && $0 ~ "^ +" k ": " { sub(k ": .*,", k ": " v ","); n++ }
-        inside && /^}/ { inside = 0 }
-        { print }
-        END { if (n != 1) exit 1 }' "$SRC" >"$SRC.flip" && mv "$SRC.flip" "$SRC"
-}
-
-bins=$(cd "$R" && pwd)/bin
-if [ ! -x "$bins/bba-gen-base" ] || [ ! -x "$bins/bba-gen-flip" ]; then
-    mkdir -p "$bins"
-    cp target/release/examples/bba-gen "$bins/bba-gen-base"
-    flip_default || { echo "ab-default-flip-american: no single default line for $KNOB" >&2; exit 2; }
-    git diff -- "$SRC" >"$R/flip.diff"
-    cargo build --release --features serde --example bba-gen
-    cp target/release/examples/bba-gen "$bins/bba-gen-flip"
-    git checkout --quiet -- "$SRC"
-fi
-if cmp -s "$bins/bba-gen-base" "$bins/bba-gen-flip"; then
-    echo "ab-default-flip-american: the two binaries are identical" >&2
-    exit 2
-fi
-
-log "=== default-flip-american A/B start, sha=$SHA, flip=$KNOB: $VALUE, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
+log "=== default-flip-american A/B start, sha=$SHA, flip=$*, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    BBA_GEN=$bins/bba-gen-base; export BBA_GEN
     arm base "$vul"
-    BBA_GEN=$bins/bba-gen-flip; export BBA_GEN
-    arm flip "$vul"
+    arm flip "$vul" "$@"
     diffpair flip base "$vul"
     if grep -q ': 0 fired' "$R/diff.flip.vs.base.$vul.plain.txt"; then
         log "VOID: 0 boards fired at $vul; the flip does not move american() here"
