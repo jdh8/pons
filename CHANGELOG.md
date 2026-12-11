@@ -21,6 +21,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `american()`/`american_instinct()` untouched. Not measured; queued: smoke
   identity `smoke-multi-double`, A/Bs `strawberry-multi-ask` (book vs. house,
   `docs/book-lab.md` §5 first question), `strawberry-multi` (open vs. pass).
+- **Read the ladder's high-level penalty double: every arm wins plain 4/4,
+  the flip is proposed (2026-12-12).** `scripts/ab-high-level-double.sh`
+  (pueue `high-level-double`, ladder vs BBA, 819,200 boards/arm/cell, four
+  cells). Against the default, plain IMPs/board at none / ns / ew / both:
+  `--ns-double-over-our-game 14` +0.0319 / +0.0028 / +0.1004 / +0.0362;
+  `--ns-high-level-double 19` +0.0349 / +0.0040 / +0.0990 / +0.0327; both
+  together +0.0446 / +0.0037 / +0.1284 / +0.0462 over 67,644 boards, with PD
+  a wash (−0.0006 to −0.0013). The wide count adds +0.0127 / +0.0010 /
+  +0.0281 / +0.0099 on top of the narrow one. Both knobs stay `None` until
+  jdh8 flips; a step sweep one count either side is queued as
+  `high-level-double-step`. Breakdown in `docs/ml-opt-out.md` §5.
 - **Add the ladder's penalty double of their four- or five-level suit bid,
   default off, and queue its A/B (2026-12-11).** Added `high_level_double`
   and `double_over_our_game` on `InstinctProfile`, exposed via `bba-gen`

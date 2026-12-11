@@ -45,6 +45,33 @@
 # apart from the games), by seat (direct, pass-out), by whether they stood
 # the double, and by our vulnerability.
 #
+# MEASURED 2026-12-12 at 5dc792ab (pueue `high-level-double`, the tree of
+# ef04c37a, SEED_BASE=1796971912920845886, 819200 bd/arm/vul): all three
+# arms WIN plain 4/4 with the expected PD wash; g14h19 is the widest and its
+# step over g14 is no plain loss, so g14h19 is proposed to jdh8 as the
+# default.  Both knobs stay `None` until he flips.  IMPs/board, 95% CI,
+# plain / PD:
+#   g14-base     none  +0.0319 +-0.0014 / -0.0003 +-0.0003    9936 fired
+#                ns    +0.0028 +-0.0008 / -0.0003 +-0.0002    4483 fired
+#                ew    +0.1004 +-0.0024 / +0.0002 +-0.0004   15265 fired
+#                both  +0.0362 +-0.0016 / -0.0005 +-0.0003    8645 fired
+#   h19-base     none  +0.0349 +-0.0016 / -0.0010 +-0.0003   13099 fired
+#                ns    +0.0040 +-0.0011 / -0.0005 +-0.0003    6889 fired
+#                ew    +0.0990 +-0.0025 / -0.0012 +-0.0005   17848 fired
+#                both  +0.0327 +-0.0017 / -0.0009 +-0.0004   10169 fired
+#   g14h19-base  none  +0.0446 +-0.0018 / -0.0012 +-0.0004   18241 fired
+#                ns    +0.0037 +-0.0013 / -0.0006 +-0.0003    9826 fired
+#                ew    +0.1284 +-0.0029 / -0.0013 +-0.0005   24588 fired
+#                both  +0.0462 +-0.0021 / -0.0010 +-0.0004   14989 fired
+#   g14h19-g14   none  +0.0127 +-0.0012 / -0.0008 +-0.0003    8388 fired
+#                ns    +0.0010 +-0.0010 / -0.0003 +-0.0002    5366 fired
+#                ew    +0.0281 +-0.0017 / -0.0015 +-0.0004    9449 fired
+#                both  +0.0099 +-0.0013 / -0.0006 +-0.0003    6409 fired
+# 67640 of the 67644 g14h19 - base boards part at the double where base
+# passes; the double stands on 66260.  Not cut by the rule's own count (the
+# diff carries no inferences): true combined HCP breaks even at 18 over our
+# game and 22 otherwise.  docs/ml-opt-out.md section 5 has the breakdown.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-high-level-double.sh RESULTS_DIR}
