@@ -795,7 +795,48 @@ this round, so it asks two questions and owes two runs, both
    `scripts/ab-strawberry-lanes.sh` with `BEFORE_SHA` at the last commit
    before the round (`059db8d2`).  `strawberry vs before` prices the opening
    with everything under it; about 1.4% of boards.  Queued as
-   `strawberry-multi` (409,600 a cell); the read is owed.
+   `strawberry-multi` (409,600 a cell).
+
+   **Read 2026-12-12: opening the Multi wins plain in both cells; PD is
+   inconclusive at none and a loss at both.**  Pueue `strawberry-multi`,
+   checkout snapshot `6c43eb11` (the tree of `048078c1`), `before` =
+   `059db8d2`, `SEED_BASE=1796992487328068927`, 409,600 boards a cell.
+   `strawberry vs before`, IMPs/board (95% CI):
+
+   | Cell | Plain | PD | Contract-divergent |
+   | --- | --- | --- | ---: |
+   | none | +0.0094 ±0.0027 (win) | −0.0007 ±0.0031 (inconclusive) | 9,371 |
+   | both | +0.0119 ±0.0034 (win) | −0.0055 ±0.0040 (loss) | 9,382 |
+
+   It fires on 2.29% of boards, not the 1.4% expected.  Every divergent
+   board parts at the opening: `2♦` where `before` passes on all but 23 /
+   24 boards (there it opened `1♥`, `3♥` or `4♥`).  By seat, boards and
+   plain / PD IMPs:
+
+   | Seat | none | both |
+   | --- | --- | --- |
+   | first | 6,148: +2,640 / −522 | 6,148: +3,499 / −1,972 |
+   | second | 2,602: +479 / −408 | 2,610: +421 / −1,002 |
+   | third | 598: +778 / +687 | 600: +938 / +705 |
+
+   Positive on plain in every seat and both cells; third seat is worth
+   most a board (+1.30 / +1.56) and wins on PD too.  The PD loss is first
+   and second seat vulnerable.  Against BBA a PD loss is recorded and is no
+   veto, and this is an obstruction question, where double dummy counts
+   the overbid in full and the guess it forces only in part
+   ([book-lab.md §4](book-lab.md#4-what-a-verdict-can-and-cannot-say)): a
+   plain win is evidence for the page, understated.  Nothing changes; the
+   book is told "no change" (`research/multi-opening.md` in polish.club).
+
+   The same run's `strawberry vs advanced` (the whole system against
+   `american()`, context only) is −0.0181 ±0.0071 / −0.0312 ±0.0090 plain
+   and −0.0551 ±0.0081 / −0.0709 ±0.0104 PD.  Of the Multi's own prefixes
+   there, the worst are `2♦ - 2NT - 3♦` (375 / 393 boards, −565 / −835
+   plain) and `2♦ - 2NT - 3♣` (363 / 380, −519 / −837): against the house
+   weak two and its Ogust, the minimum replies lose about 1.4 to 2.2 IMPs
+   a board.  Item 1 found the two Multi tables equal, so this is the Multi
+   ask against the weak-two ask, not the page's table; it is the lead for
+   the next round.
 
 ## 7. Decisions owed to jdh8
 

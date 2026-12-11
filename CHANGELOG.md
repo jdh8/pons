@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `american()`/`american_instinct()` untouched. Not measured; queued: smoke
   identity `smoke-multi-double`, A/Bs `strawberry-multi-ask` (book vs. house,
   `docs/book-lab.md` §5 first question), `strawberry-multi` (open vs. pass).
+- **Read Strawberry's Multi `2♦` opening against passing those hands: a
+  plain win (2026-12-12).** `scripts/ab-strawberry-lanes.sh` (pueue
+  `strawberry-multi`, `--our-floor strawberry` vs BBA, 409,600 boards a
+  cell, control `059db8d2`): +0.0094 ±0.0027 / +0.0119 ±0.0034 plain and
+  −0.0007 ±0.0031 / −0.0055 ±0.0040 PD IMPs/board at none / both, over
+  2.29% of boards, positive on plain in every opening seat. The PD loss
+  against BBA is recorded, not a veto. Nothing changes in the code or the
+  defaults; `docs/strawberry.md` §6 round 12, `docs/book-lab.md` §5.
 - **Read Strawberry's Multi `2♦ - 2NT` reply table against the house
   table: a wash, the page's table stays (2026-12-12).**
   `scripts/ab-strawberry-outlets.sh` (pueue `strawberry-multi-ask`,

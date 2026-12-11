@@ -199,6 +199,20 @@
 #   BEFORE_SHA=059db8d2 BOARDS=409600 scripts/queue-ab.sh strawberry-multi \
 #       scripts/ab-strawberry-lanes.sh ab-results/strawberry-multi
 #
+# MEASURED 2026-12-12 (pueue `strawberry-multi`, snapshot 6c43eb11, the tree
+# of 048078c1; seed 1796992487328068927; 409,600 bd/cell).  IMPs/board
+# none / both:
+#
+#   strawberry vs before    plain +0.0094 / +0.0119  PD -0.0007 / -0.0055
+#                           (win / win; PD inconclusive / loss);
+#                           fired 2.29% / 2.29%
+#   strawberry vs advanced  plain -0.0181 / -0.0312  PD -0.0551 / -0.0709
+#
+# Every divergent board parts at the opening.  Plain by seat: first +2640 /
+# +3499 (6148 bd), second +479 / +421 (2602 / 2610), third +778 / +938
+# (598 / 600, PD positive too).  The opening stays; the PD loss against BBA
+# is recorded and is no veto.
+#
 # Verdict per docs/measurement.md: plain DD is the verdict, PD the guard;
 # delta = 0.002 IMPs/board.  Strawberry is not the default, so nothing ships
 # on this run: a lane that loses is traced and re-authored.
