@@ -31,6 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the ladder passes such a contract out on 141,891 table-boards. Queued
   `scripts/ab-high-level-double.sh` with arms `g14`, `h19` and `g14h19`;
   trace in `docs/ml-opt-out.md` §5.
+- **Read the higher count for trusting partner's `1NT`: it loses, the knob
+  stays `None` (2026-12-11).** `scripts/ab-trusted-notrump-count.sh` (pueue
+  `trusted-notrump-count`, ladder vs BBA, 1,638,400 boards/arm/cell):
+  `--ns-trusted-one-notrump-count 26` minus the default is −0.0007 / −0.0019
+  / −0.0005 / −0.0018 plain IMPs/board (none / ns / ew / both) over 2,751
+  boards, and `27` −0.0009 / −0.0024 / −0.0008 / −0.0022 over 3,137, a loss
+  on PD too. Partner's shown floor understates him: only 456 of the 2,751
+  raises at a shown count of 25 hold under 24 true combined HCP. No default
+  changes. Trace in `docs/ml-opt-out.md` §5.
 - **Read the not-vulnerable split of the three-level fit bid: a plain win,
   nothing flips yet (2026-12-11).** `scripts/ab-three-level-fit-split.sh`
   (pueue `three-level-fit-split`, ladder vs BBA, 819,200 boards/arm/cell,

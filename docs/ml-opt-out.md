@@ -2131,7 +2131,8 @@ jdh8 as the default. The flip is jdh8's decision and owes
 a sibling flip on 2026-12-09 (`three_level_fit`, pueue 32) showed the ladder
 floors `american()` in some seats, so if the identity moves, the flip owes an `american()` A/B pair
 first. Lead (authored 2026-12-11, "Five queued leads"): a true-count check
-on the `1NT` raise (the under-24 combined class).
+on the `1NT` raise (the under-24 combined class). Read 2026-12-11: refuted, a
+shown count of 26 or 27 loses in every cell.
 
 **Flipped (2026-12-10, jdh8).** Pueue 43 `smoke-partner-nt`
 (`scripts/smoke-identity.sh`, 400,000 boards, seed 1, control e9c57310) is
@@ -2182,8 +2183,7 @@ cell, the other two 1,638,400.
 
 Status: queued 2026-12-11 behind `anchor-f5237c0c` as
 `three-level-double-shape`, `game-level-fit-five`, `three-level-fit-split`,
-and `trusted-notrump-count`. `three-level-double-shape`, `game-level-fit-five` and
-`three-level-fit-split` are read (below); `trusted-notrump-count` is owed.
+and `trusted-notrump-count`. All four are read (below).
 
 **Measured (2026-12-11), the two double-shape gates: `m3` and `s2` win 4/4 on
 plain and PD; `s1` wins 3/4 on plain (`non-inferior` at none) and splits on
@@ -2481,6 +2481,84 @@ boards where the fit bid replaces `t10`'s double, the bidder with 0 to 4 HCP
 more. Status: nothing flips; `three_level_fit` stays `None` and
 `three_level_fit_not_vulnerable` stays `None`. Owed next is the `split` pair
 on `american()`, and after it the decision is jdh8's.
+
+**Measured (2026-12-11), the trusted `1NT` count: both raised thresholds lose
+plain and PD in all four cells, so `trusted_one_notrump_count` stays `None`
+and the pueue 31 lead is refuted in this form.**
+
+`scripts/ab-trusted-notrump-count.sh` (pueue task `trusted-notrump-count`,
+worktree snapshot `61175245`, the tree of `6a2132b4`,
+`SEED_BASE=1796954963639705355`, results `ab-results/trusted-notrump-count`)
+ran Ladder (`--our-floor american-instinct`) vs BBA, 1,638,400
+boards/arm/cell, four cells, delta 0.002 IMPs/board. Arms: `base` (default
+`trusted_one_notrump_count` `None`: `partner_notrump_stops` trusts partner's
+live `1NT` when our HCP plus his shown floor reach 25), `c26`
+(`--ns-trusted-one-notrump-count 26`), and `c27`
+(`--ns-trusted-one-notrump-count 27`). Sanity: every divergent board (2,751
+for `c26 - base`, 386 for `c27 - c26`, pooled over four cells; 3,137 for
+`c27 - base`) parts at `base`'s `3NT` over partner's live `1NT` after RHO's
+pass, where the arm passes instead (always a pass, never an invitation). None
+parts elsewhere, and all are contested auctions. Table values are IMPs/board;
+the reader's verdict is `loss` on plain and on PD in every row.
+
+| Pair         | Cell | Plain (95% CI)  | PD (95% CI)     | Fired |
+| ------------ | ---- | --------------- | --------------- | ----: |
+| `c26 - base` | none | -0.0007 ±0.0002 | -0.0004 ±0.0002 |   542 |
+| `c26 - base` | ns   | -0.0019 ±0.0003 | -0.0014 ±0.0003 |   851 |
+| `c26 - base` | ew   | -0.0005 ±0.0002 | -0.0003 ±0.0002 |   527 |
+| `c26 - base` | both | -0.0018 ±0.0003 | -0.0012 ±0.0003 |   831 |
+| `c27 - base` | none | -0.0009 ±0.0002 | -0.0006 ±0.0002 |   635 |
+| `c27 - base` | ns   | -0.0024 ±0.0003 | -0.0018 ±0.0004 |   954 |
+| `c27 - base` | ew   | -0.0008 ±0.0002 | -0.0005 ±0.0002 |   619 |
+| `c27 - base` | both | -0.0022 ±0.0003 | -0.0016 ±0.0004 |   929 |
+| `c27 - c26`  | none | -0.0002 ±0.0001 | -0.0002 ±0.0001 |    93 |
+| `c27 - c26`  | ns   | -0.0005 ±0.0001 | -0.0004 ±0.0001 |   103 |
+| `c27 - c26`  | ew   | -0.0002 ±0.0001 | -0.0002 ±0.0001 |    92 |
+| `c27 - c26`  | both | -0.0004 ±0.0001 | -0.0004 ±0.0001 |    98 |
+
+By the pre-registered rule (third branch), both arms lose plain in all four
+cells, so `trusted_one_notrump_count` stays `None`. The header expected a
+recorded wash; it is a loss instead, and on PD too. `c27` exceeds delta at ns
+and both (-0.0024, -0.0022), which owes a trace; the breakdown below is that
+trace, and it finds no unauthored continuation or over-broad trigger beyond
+the gate itself: the raises the count removes are good raises. The lead from
+pueue 31 is closed as refuted in this form. Why it failed: the knob counts
+our HCP plus partner's shown floor, whereas the trace in pueue 31 counted
+true combined HCP. The raises at a shown count of exactly 25 (the
+`c26 - base` boards) are 2,751 boards worth +8,097 plain / +5,380 PD IMPs to
+the raise (+2.94 / +1.96 a board); at a shown count of exactly 26 (the
+`c27 - c26` boards), 386 boards worth +2,144 / +2,007 (+5.55 / +5.20 a
+board). The shown floor understates partner far more often than it overstates
+him. Class breakdown of `c26 - base` (pooled over four cells, 2,751 boards,
+-8,097 plain / -5,380 PD IMPs, -2.94 / -1.96 a board; positive = the arm's
+pass gains; per-board values are plain / PD):
+
+- By true combined HCP: under 24, 456 boards, +655 plain / +1,683 PD IMPs
+  (+1.44 / +3.69 a board): the negative class of pueue 31 replicates (there
+  473 boards of 6,553,600, here 456), and passing it does gain. Exactly 24:
+  644 boards (-0.84 / +0.36). 25: 679 (-3.48 / -2.66). 26: 528 (-5.20 /
+  -4.75). 27 or more: 444 boards, -3,094 plain IMPs (-6.97 a board). Only 17%
+  of the boards at a shown count of 25 are truly under 24, and 1,651 of 2,751
+  (60%) are truly 25 or more.
+- By who opened: the `3NT` bidder (partner's `1NT` is a response over their
+  overcall) 1,463 boards (-3.25 / -2.35); partner (his `1NT` rebid) 589
+  (-1.59 / -0.32); they opened and partner overcalled `1NT` 699 boards
+  (-3.45 / -2.50; RHO opened 647, LHO 52).
+- By our vulnerability: none -2.05 / -1.29 (542 boards); ew -1.68 / -0.85
+  (527); ns -3.72 / -2.62 (851); both -3.53 / -2.42 (831). Worse when we are
+  vulnerable, as a missed game is.
+- By where the arm ends: we play `1NT` on 2,272 boards (-3.57 / -2.72, -8,104
+  plain IMPs, the whole loss); they buy the contract on 263 boards (+370
+  plain IMPs together); we play something else on 216.
+- `c27 - c26` (shown count exactly 26; 386 boards, -5.55 / -5.20 a board):
+  every true count is 26 or more and every class loses; by cell none -3.74,
+  ew -3.76, ns -7.21, both -7.21 plain a board.
+
+Open lead (not authored, post hoc): the arithmetic runs the other way. If a
+shown count of 25 is worth +2.94 plain a board and 26 is +5.55, a shown count
+of 24 may still pay, which is a question about the `3NT` raise's own gate and
+not this knob. Status: default unchanged (`trusted_one_notrump_count`
+`None`); the knob stays as an opt-in. No follow-up queued.
 
 ### The ladder's high-level pass: traced and authored (2026-12-11)
 
@@ -2862,11 +2940,11 @@ passes reached 1,304 boards, +1,133 plain / −503 PD IMPs (was 998, +714 /
 worth with PD negative. Our doubled `1NT` (`1NT (X)`) shrank to 55 boards in
 seats two and three, −228 plain IMPs (was −719 over three seats; the
 first-seat lane is no longer among the forty worst), the runout rail's effect. Queued reads
-bearing on this worklist are `high-level-double` and
-`trusted-notrump-count`; `three-level-double-shape`, `game-level-fit-five`
-(the five-level bid stays) and `three-level-fit-split` (the ninth trump wins
-plain when we are not vulnerable; its `american()` pair is owed) are read
-(§5, "Five queued leads").
+bearing on this worklist: `high-level-double`. Read (§5, "Five queued
+leads"): `three-level-double-shape`, `game-level-fit-five` (the five-level
+bid stays), `three-level-fit-split` (the ninth trump wins plain when we are
+not vulnerable; its `american()` pair is owed) and `trusted-notrump-count`
+(a higher count loses; the knob stays `None`).
 
 ## 6. The flip
 

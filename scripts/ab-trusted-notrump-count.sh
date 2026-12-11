@@ -36,6 +36,27 @@
 # bid it.  Break down by true combined HCP, by our HCP plus the shown floor
 # (the quantity the knob counts), by who opened, and by our vulnerability.
 #
+# MEASURED 2026-12-11 at 61175245 (pueue `trusted-notrump-count`, the tree
+# of 6a2132b4, SEED_BASE=1796954963639705355, 1638400 bd/arm/vul): both arms
+# LOSE plain and PD in all four cells (third branch), not the expected wash;
+# the knob stays `None`.  IMPs/board, 95% CI, plain / PD:
+#   c26-base  none  -0.0007 +-0.0002 / -0.0004 +-0.0002     542 fired
+#             ns    -0.0019 +-0.0003 / -0.0014 +-0.0003     851 fired
+#             ew    -0.0005 +-0.0002 / -0.0003 +-0.0002     527 fired
+#             both  -0.0018 +-0.0003 / -0.0012 +-0.0003     831 fired
+#   c27-base  none  -0.0009 +-0.0002 / -0.0006 +-0.0002     635 fired
+#             ns    -0.0024 +-0.0003 / -0.0018 +-0.0004     954 fired
+#             ew    -0.0008 +-0.0002 / -0.0005 +-0.0002     619 fired
+#             both  -0.0022 +-0.0003 / -0.0016 +-0.0004     929 fired
+#   c27-c26   none  -0.0002 +-0.0001 / -0.0002 +-0.0001      93 fired
+#             ns    -0.0005 +-0.0001 / -0.0004 +-0.0001     103 fired
+#             ew    -0.0002 +-0.0001 / -0.0002 +-0.0001      92 fired
+#             both  -0.0004 +-0.0001 / -0.0004 +-0.0001      98 fired
+# Every divergent board parts at base's 3NT where the arm passes.  Of the
+# 2751 raises at a shown count of 25, only 456 are truly under 24 combined
+# (+1.44 plain a board to the pass); 1651 are truly 25 or more.  The shown
+# floor understates partner.  docs/ml-opt-out.md section 5 has the trace.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-trusted-notrump-count.sh RESULTS_DIR}
