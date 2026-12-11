@@ -747,7 +747,10 @@ a wash: the lane's floors in points, the gauge the book uses elsewhere.
 [§7.4b](#74b-the-multi-2); the first question of
 [book-lab.md §5](book-lab.md#5-ledger)).  Strawberry opened no Multi before
 this round, so it asks two questions and owes two runs, both
-`--our-floor strawberry` vs BBA, cells none and both:
+`--our-floor strawberry` vs BBA, cells none and both.  The KR1 guard holds:
+`scripts/smoke-identity.sh 059db8d2` (pueue `smoke-multi-double`, snapshot
+`d7f7f0a9`, read 2026-12-12) is IDENTICAL on `default` and on `instinct`
+over 400,000 boards, seed 1, so neither house arm moved across the round.
 
 1. **The table** (the ledger question; accuracy, with a right-siding part).
    `scripts/ab-strawberry-outlets.sh` with one arm, `champion`: a snapshot

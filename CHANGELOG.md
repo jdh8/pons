@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `american()`/`american_instinct()` untouched. Not measured; queued: smoke
   identity `smoke-multi-double`, A/Bs `strawberry-multi-ask` (book vs. house,
   `docs/book-lab.md` §5 first question), `strawberry-multi` (open vs. pass).
+- **Smoke identity across Strawberry round 12 and the two default-off
+  high-level double knobs: identical (2026-12-12).**
+  `scripts/smoke-identity.sh 059db8d2` (pueue `smoke-multi-double`): both
+  `american()` and `american_instinct()` are byte-identical over 400,000
+  boards, seed 1. User impact: none.
 - **Read Strawberry's Multi `2♦` opening against passing those hands: a
   plain win (2026-12-12).** `scripts/ab-strawberry-lanes.sh` (pueue
   `strawberry-multi`, `--our-floor strawberry` vs BBA, 409,600 boards a
