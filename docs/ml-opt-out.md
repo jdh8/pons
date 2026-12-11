@@ -2492,7 +2492,52 @@ more. Status: nothing flips; `three_level_fit` stays `None` and
 `three_level_fit_not_vulnerable` stays `None`. Owed next is the `split` pair
 on `american()`, queued 2026-12-11 as `three-level-fit-split-american`
 (`scripts/ab-default-flip-american.sh` with both flags, 1,638,400
-boards/arm/cell, read owed); after it the decision is jdh8's.
+boards/arm/cell).
+
+**Measured (2026-12-12), the not-vulnerable fit split on `american()`:
+non-inferior on plain in all four cells with no win 4/4 and no PD win, so
+both knobs stay `None` and the split joins the flip ledger (§6).**
+
+Run `scripts/ab-default-flip-american.sh` (pueue task
+`three-level-fit-split-american`, tree `6a9f49c1`,
+`SEED_BASE=1797000515839628704`, results
+`ab-results/three-level-fit-split-american`): `american()` against BBA,
+`flip` = `--ns-three-level-fit 10 --ns-three-level-fit-not-vulnerable 9`,
+1,638,400 boards/arm/cell, delta 0.002 IMPs/board. `flip - base`, total IMPs
+(IMPs/board ± 95%):
+
+| Cell | Fired | Plain | PD |
+| --- | ---: | --- | --- |
+| none | 119 | +79 (+0.000048 ±0.000077) | +79 (+0.000048 ±0.000083) |
+| ns | 10 | +25 (+0.000015 ±0.000025) | −3 (−0.000002 ±0.000023) |
+| ew | 110 | +2 (+0.000001 ±0.000089) | −4 (−0.000002 ±0.000099) |
+| both | 10 | +63 (+0.000038 ±0.000028) | +37 (+0.000023 ±0.000026) |
+
+No cell is void. The reader calls plain a win at both and non-inferior in
+the other three, and PD non-inferior in all four: the pre-registered
+"anything else" branch. The split is a ladder win (above) that ships opt-in.
+Where we are vulnerable the arm is `t10` again and fires on 10 boards, as
+pueue 46 did on 12; the ninth trump adds about 105 boards a cell where we
+are not.
+
+All 249 divergent boards part at the knob's call, and all are the `1NT`
+opener bidding three of responder's transfer suit over their overcall
+(first seat on 247, second on 2). Pooled over none and ew (229 boards):
+
+- Over their three-level bid, where `base` passes: 84 boards, +81 plain /
+  −50 PD IMPs.
+- Over their three-level bid, where `base` doubles: 67 boards, −86 / −41.
+- Over their two-level bid, where `base` doubles: 66 boards, +80 / +165.
+- Over their two-level bid, where `base` passes: 12 boards, +6 / +1.
+
+As on the ladder arm, the fit bid loses where it replaces a double of their
+three-level bid and gains elsewhere. A fifth of an IMP a board on 249
+boards is too thin to read further. So the ladder floors `american()` here
+only at the notrump opener's rebid over an overcall of a transfer, which is
+also where the double-shape flip moved it (above).
+
+Status: `three_level_fit` and `three_level_fit_not_vulnerable` stay `None`;
+turning them on waits for the flip, or for jdh8.
 
 **Measured (2026-12-11), the trusted `1NT` count: both raised thresholds lose
 plain and PD in all four cells, so `trusted_one_notrump_count` stays `None`
@@ -3064,7 +3109,9 @@ first-seat lane is no longer among the forty worst), the runout rail's effect. R
 leads"): `three-level-double-shape`, `game-level-fit-five` (the five-level
 bid stays), `three-level-fit-split` (the ninth trump wins plain when we are
 not vulnerable; its `american()` pair is owed) and `trusted-notrump-count`
-(a higher count loses; the knob stays `None`).
+(a higher count loses; the knob stays `None`). Read 2026-12-12:
+`three-level-fit-split-american` (non-inferior on `american()`, 249 boards;
+the split goes to the flip ledger).
 
 ## 6. The flip
 
@@ -3093,6 +3140,7 @@ be turned on at the flip.
 | knob | ladder pair | `american()` pair | commit |
 | --- | --- | --- | --- |
 | `decision.instinct.three_level_fit` = `Some(10)` | pueue 29: plain win 4/4, PD win none / ew, non-inferior ns / both | pueue 46: 12 to 17 fired per cell, plain and PD non-inferior 4/4, no win (not a loss) | af88d435 |
+| `decision.instinct.three_level_fit_not_vulnerable` = `Some(9)`, on top of the row above | `three-level-fit-split`: plain win against `t10` at none and ew (+0.0105 / +0.0090), PD loss (−0.0037 / −0.0053) | `three-level-fit-split-american`: 119 / 10 / 110 / 10 fired, plain and PD non-inferior 4/4, a plain win only at both (not a loss) | d62531e3 |
 
 ## 7. Deletion, after the flip
 

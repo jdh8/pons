@@ -109,6 +109,24 @@
 # -39 PD, over a three-level overcall 34 boards +57 / -4.  Too thin to
 # read a class.
 #
+# MEASURED 2026-12-12 at 6a9f49c1 (pueue `three-level-fit-split-american`,
+# --ns-three-level-fit 10 --ns-three-level-fit-not-vulnerable 9,
+# SEED_BASE=1797000515839628704, 1638400 bd/arm/vul), flip - base, total
+# IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                    PD
+#   none   119     +79 (+0.000048 +-0.000077)  +79 (+0.000048 +-0.000083)
+#   ns     10      +25 (+0.000015 +-0.000025)  -3  (-0.000002 +-0.000023)
+#   ew     110     +2  (+0.000001 +-0.000089)  -4  (-0.000002 +-0.000099)
+#   both   10      +63 (+0.000038 +-0.000028)  +37 (+0.000023 +-0.000026)
+# Non-inferior plain 4/4 (a win only at both) and PD 4/4, no cell void: the
+# "anything else" branch.  Both knobs stay None; the split ships opt-in with
+# a row in the flip ledger.  All 249 divergent boards part at the knob's
+# call: 1NT opener (first seat 247, second 2) bids three of responder's
+# transfer suit over their overcall where base passes (116) or doubles
+# (133).  Pooled none + ew: over a three-level bid replacing a pass 84
+# boards +81 plain / -50 PD, replacing a double 67 boards -86 / -41; over a
+# two-level bid replacing a double 66 boards +80 / +165.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

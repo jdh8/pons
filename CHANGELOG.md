@@ -21,6 +21,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `american()`/`american_instinct()` untouched. Not measured; queued: smoke
   identity `smoke-multi-double`, A/Bs `strawberry-multi-ask` (book vs. house,
   `docs/book-lab.md` §5 first question), `strawberry-multi` (open vs. pass).
+- **Measure the not-vulnerable three-level fit split on `american()`:
+  non-inferior, the default stays (2026-12-12).**
+  `scripts/ab-default-flip-american.sh` (pueue
+  `three-level-fit-split-american`, `american()` vs BBA, 1,638,400
+  boards/arm/cell) with `--ns-three-level-fit 10
+  --ns-three-level-fit-not-vulnerable 9`: 119 / 10 / 110 / 10 boards fired
+  at none / ns / ew / both for +79 / +25 / +2 / +63 plain and +79 / −3 /
+  −4 / +37 PD IMPs, non-inferior in every cell on both scores and a plain
+  win only at both. Both knobs stay `None`; the split is added to the flip
+  ledger (`docs/ml-opt-out.md` §6). User impact: none.
 - **Smoke identity of the double-shape flip: `american()` moved
   (2026-12-12).** `scripts/smoke-identity.sh 0b881ae2` on `default` (pueue
   `smoke-double-shape`, candidate `5b1c6f39`): 244 of 400,000 auctions
