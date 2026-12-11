@@ -37,6 +37,22 @@
 # doubles.  Break down as pueue 29 did: who named the suit, seat, their
 # bid, the bidder's HCP, and who buys the contract.
 #
+# MEASURED 2026-12-11 at 1d26c87e (pueue `three-level-fit-split`, the tree
+# of 6a2132b4, SEED_BASE=1796950056062201549, 819200 bd/arm/vul): split WINS
+# plain against t10 in both cells (first branch) with a PD loss in both,
+# matching the prediction; recorded as the better ladder setting.  Nothing
+# flips: the split pair on `american()` is owed.  IMPs/board, 95% CI,
+# plain / PD:
+#   split-t10   none  +0.0105 +-0.0013 / -0.0037 +-0.0015   10693 fired
+#               ew    +0.0090 +-0.0015 / -0.0053 +-0.0018   10692 fired
+#   split-base  none  +0.0146 +-0.0014 / -0.0012 +-0.0016   13344 fired
+#               ew    +0.0130 +-0.0017 / -0.0029 +-0.0020   13325 fired
+#   t10-base    none  +0.0041 +-0.0007 / +0.0025 +-0.0007    2653 fired
+#               ew    +0.0040 +-0.0008 / +0.0025 +-0.0009    2635 fired
+# 21381 of the 21385 split - t10 boards part at split's three-level suit
+# bid where t10 passes (20849) or doubles (532, the one losing class).
+# docs/ml-opt-out.md section 5 has the full breakdown.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-three-level-fit-split.sh RESULTS_DIR}

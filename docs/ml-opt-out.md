@@ -2182,8 +2182,8 @@ cell, the other two 1,638,400.
 
 Status: queued 2026-12-11 behind `anchor-f5237c0c` as
 `three-level-double-shape`, `game-level-fit-five`, `three-level-fit-split`,
-and `trusted-notrump-count`. `three-level-double-shape` and `game-level-fit-five` are
-read (below); the other two reads are owed.
+and `trusted-notrump-count`. `three-level-double-shape`, `game-level-fit-five` and
+`three-level-fit-split` are read (below); `trusted-notrump-count` is owed.
 
 **Measured (2026-12-11), the two double-shape gates: `m3` and `s2` win 4/4 on
 plain and PD; `s1` wins 3/4 on plain (`non-inferior` at none) and splits on
@@ -2393,6 +2393,94 @@ pass in `cut` gains, per-board values are plain / PD):
 
 Status: default unchanged (`game_level_fit_over_five` on); the knob stays as
 the opt-in cut. No follow-up queued.
+
+**Measured (2026-12-11), the not-vulnerable fit split: `split` wins plain
+against `t10` in both not-vulnerable cells, replicating pueue 29 on a fresh
+seed and recording `three_level_fit = Some(10)` with
+`three_level_fit_not_vulnerable = Some(9)` as the better ladder setting;
+nothing flips yet pending the `american()` pair.**
+
+Run `scripts/ab-three-level-fit-split.sh` (pueue task `three-level-fit-split`,
+worktree snapshot `1d26c87e`, the tree of `6a2132b4`,
+`SEED_BASE=1796950056062201549`, results `ab-results/three-level-fit-split`)
+compared ladder (`--our-floor american-instinct`) against BBA at 819,200
+boards/arm/cell with delta 0.002 IMPs/board. Only the none and ew cells were
+run: we sit N/S, so at ns and both `split` is `t10` by construction and pueue
+29 stands there. Arms: `base` (default, `three_level_fit` `None`: the
+three-level raise asks ten points), `t10` (`--ns-three-level-fit 10`), and
+`split` (`--ns-three-level-fit 10 --ns-three-level-fit-not-vulnerable 9`:
+the fit bid on nine shown trumps while we are not vulnerable). Sanity: of the
+21,385 `split - t10` divergent boards pooled over the two cells, 21,381 part
+at `split`'s three-level suit bid where `t10` passes (20,849) or doubles
+(532); the other 4 (two deals, each in both cells) part where the fit bid
+replaces another bid of ours (`2♠`, `3♠`), +8 plain IMPs together. True
+combined length in the suit (from the deal; the rule counts shown trumps) is
+nine on 18,919 boards, ten on 2,260, and eleven or twelve on 202. Per-cell
+results below are in IMPs/board (95% CI), with reader verdict in parentheses.
+
+| Pair | Cell | Plain (95% CI) | PD (95% CI) | Fired |
+| --- | --- | --- | --- | ---: |
+| `split - t10` | none | +0.0105 ±0.0013 (win) | -0.0037 ±0.0015 (loss) | 10,693 |
+| `split - t10` | ew | +0.0090 ±0.0015 (win) | -0.0053 ±0.0018 (loss) | 10,692 |
+| `split - base` | none | +0.0146 ±0.0014 (win) | -0.0012 ±0.0016 (inconclusive) | 13,344 |
+| `split - base` | ew | +0.0130 ±0.0017 (win) | -0.0029 ±0.0020 (loss) | 13,325 |
+| `t10 - base` | none | +0.0041 ±0.0007 (win) | +0.0025 ±0.0007 (win) | 2,653 |
+| `t10 - base` | ew | +0.0040 ±0.0008 (win) | +0.0025 ±0.0009 (win) | 2,635 |
+
+By the pre-registered rule (first branch), `split` wins plain against `t10`
+in both cells, so `three_level_fit = Some(10)` with
+`three_level_fit_not_vulnerable = Some(9)` is recorded as the better ladder
+setting. The pre-registered prediction from pueue 29's seed was about +0.009
+plain / -0.007 PD; the fresh seed gives +0.0105 / +0.0090 plain and -0.0037 /
+-0.0053 PD, so pueue 29's gain replicated. Nothing flips on this run:
+`three_level_fit` itself is held at `None` by its `american()` pair
+(non-inferior, no win), so the pair owed next is `split` on `american()`. The
+PD loss against BBA is recorded, not a veto (the real doubles are already in
+plain; `docs/measurement.md`). DD caveat: a three-level raise on trumps alone
+is part obstruction, which double dummy cannot see, so plain if anything
+understates it.
+
+- Pooled `split - t10` (both cells): 21,381 boards, +16,015 plain / -7,419 PD
+  IMPs (+0.75 / -0.35 a board). Positive means the nine-trump bid gains;
+  per-board values below are plain / PD.
+- By cell: none 10,691 boards (+0.81 / -0.28); ew 10,690 (+0.69 / -0.41).
+- By what `t10` did instead: pass 20,849 boards (+0.79 / -0.33); double 532
+  (-0.66 / -1.14), the one losing class of size: the fit bid replaces a
+  double there.
+- By who named the suit: partner 19,030 boards (+0.75 / -0.33); the bidder,
+  re-raising his own suit, 1,885 (+0.84 / -0.40); nobody (a new suit) 466
+  (+0.48 / -0.78).
+- By seat: directly over their bid 14,062 boards (+0.78 / -0.27); in the
+  pass-out seat 7,319 (+0.69 / -0.50).
+- By their bid: `2♥` 2,919 boards (+1.13 / +0.22), `2♠` 4,845
+  (+0.95 / -0.09), `2♦` 921 (+0.95 / +0.40), `3♣` 5,613 (+0.61 / -0.44),
+  `3♦` 4,265 (+0.61 / -0.48), `3♥` 2,818 (+0.43 / -1.23). Positive on plain
+  over every bid of theirs; the jump over a two-level bid is worth more than
+  the three-over-three.
+- By our bid: `3♦` 4,367 boards (+1.21 / +0.40), `3♣` 3,199 (+0.97 / +0.10),
+  `3♥` 6,469 (+0.67 / -0.47), `3♠` 7,346 (+0.45 / -0.88). The minors win on
+  PD too; the PD loss is in the majors.
+- By the bidder's HCP: 0 to 4 is flat on plain (2,697 boards, -123 plain
+  IMPs, -0.05 a board; PD -1.19 a board), 5 to 7 gains (9,504 boards, +5,573,
+  +0.59), 8 to 9 gains most (8,343 boards, +10,599, +1.27, and positive on
+  PD); 15 or more loses (649 boards, -0.36 / -1.21).
+- By the bidder's own trumps: three 4,007 boards (+0.40 / -0.39), four 15,788
+  (+0.81 / -0.32), five 1,188 (+0.98 / -0.69).
+- By who buys the contract under `split`: they do on 11,436 boards (+0.67 /
+  +1.32); we do on 9,945 (+0.84 / -2.26). When we buy: three undoubled 4,663
+  boards (+1.27 / -2.12), three doubled 1,708 (+0.10 / -2.04), four undoubled
+  2,572 (+1.28 / -2.76), four doubled 933 (-1.57 / -2.44). When they buy: at
+  the three level 3,973 boards (+1.72 / +2.05), at four 5,512 (+0.27 /
+  +0.91), at five 1,558 (+0.41 / +1.86), in a slam 348 (-3.40 plain a board,
+  -1,183 plain IMPs). The whole PD loss is the contracts we buy; BBA doubles
+  2,641 of the 9,945.
+
+Open leads from the breakdown (post hoc on this seed, not authored): the 532
+boards where the fit bid replaces `t10`'s double, the bidder with 0 to 4 HCP
+(flat on plain, the bulk of the PD loss per board), and the bidder with 15 or
+more. Status: nothing flips; `three_level_fit` stays `None` and
+`three_level_fit_not_vulnerable` stays `None`. Owed next is the `split` pair
+on `american()`, and after it the decision is jdh8's.
 
 ### The ladder's high-level pass: traced and authored (2026-12-11)
 
@@ -2774,10 +2862,11 @@ passes reached 1,304 boards, +1,133 plain / −503 PD IMPs (was 998, +714 /
 worth with PD negative. Our doubled `1NT` (`1NT (X)`) shrank to 55 boards in
 seats two and three, −228 plain IMPs (was −719 over three seats; the
 first-seat lane is no longer among the forty worst), the runout rail's effect. Queued reads
-bearing on this worklist are `high-level-double`, `three-level-fit-split`,
-and `trusted-notrump-count`; `three-level-double-shape` and
-`game-level-fit-five` (the five-level bid stays) are read (§5, "Five queued
-leads").
+bearing on this worklist are `high-level-double` and
+`trusted-notrump-count`; `three-level-double-shape`, `game-level-fit-five`
+(the five-level bid stays) and `three-level-fit-split` (the ninth trump wins
+plain when we are not vulnerable; its `american()` pair is owed) are read
+(§5, "Five queued leads").
 
 ## 6. The flip
 

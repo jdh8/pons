@@ -31,6 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the ladder passes such a contract out on 141,891 table-boards. Queued
   `scripts/ab-high-level-double.sh` with arms `g14`, `h19` and `g14h19`;
   trace in `docs/ml-opt-out.md` §5.
+- **Read the not-vulnerable split of the three-level fit bid: a plain win,
+  nothing flips yet (2026-12-11).** `scripts/ab-three-level-fit-split.sh`
+  (pueue `three-level-fit-split`, ladder vs BBA, 819,200 boards/arm/cell,
+  cells none and ew): `--ns-three-level-fit 10
+  --ns-three-level-fit-not-vulnerable 9` minus `--ns-three-level-fit 10` is
+  +0.0105 / +0.0090 plain and −0.0037 / −0.0053 PD IMPs/board over 21,385
+  boards, replicating pueue 29's ninth trump on a fresh seed; against the
+  default it is +0.0146 / +0.0130 plain. Both knobs stay `None`: the flip
+  owes the pair on `american()`. Breakdown in `docs/ml-opt-out.md` §5.
 - **Read the five-level cut of the fit bid over their game: it loses, the
   default stays (2026-12-11).** `scripts/ab-game-level-fit-five.sh` (pueue
   `game-level-fit-five`, ladder vs BBA, 1,638,400 boards/arm/cell):
