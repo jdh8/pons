@@ -2314,11 +2314,21 @@ measurement). Open lead, not authored: the doubleton pass (`Some(1)`) pays
 only when we are vulnerable (`s1` minus `s2` plain -0.0018 / +0.0035 /
 +0.0012 / +0.0055), which would need a vulnerability-split knob and a
 fresh-seed A/B. Both are ladder rules with no web toggle:
-`american_instinct()` moves by design, while `smoke-double-shape`
-(`scripts/smoke-identity.sh` with
-`0b881ae2 ab-results/smoke-double-shape 400000 default`) is queued to
-verify `american()` does not move (read owed; a `MOVED` result owes an
-`american()` pair).
+`american_instinct()` moves by design. `american()` moves too:
+`smoke-double-shape` (`scripts/smoke-identity.sh` with
+`0b881ae2 ab-results/smoke-double-shape 400000 default`, candidate
+`5b1c6f39`, read 2026-12-12) is `MOVED default`, 244 of 400,000 auctions.
+All 244 are one call: the notrump opener's takeout double of their
+three-level overcall after responder has acted, which becomes a pass (243
+after our `1NT`, one after `2NT`). By their bid: `3♣` 172, `3♦` 44, `3♥` 19,
+`3♠` 9; 150 are `1NT (2♣) 2♦ (3♣)` and `1NT (2♣) 2♥ (3♣)`, their raised
+overcall. The smoke run cannot say which of the two gates bars it. So the
+flip owes its pair on `american()`: queued as
+`three-level-double-shape-american`
+(`scripts/ab-default-flip-american.sh` with
+`--ns-three-level-double-minor-support 14 --ns-three-level-double-shortness
+13`, the old defaults as the `flip` arm, so the flip made here is read as
+`base - flip`).
 
 **Measured (2026-12-11), the five-level cut: `cut` loses plain in three of
 four vulnerability cells, so `game_level_fit_over_five` stays on and no

@@ -21,6 +21,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `american()`/`american_instinct()` untouched. Not measured; queued: smoke
   identity `smoke-multi-double`, A/Bs `strawberry-multi-ask` (book vs. house,
   `docs/book-lab.md` §5 first question), `strawberry-multi` (open vs. pass).
+- **Smoke identity of the double-shape flip: `american()` moved
+  (2026-12-12).** `scripts/smoke-identity.sh 0b881ae2` on `default` (pueue
+  `smoke-double-shape`, candidate `5b1c6f39`): 244 of 400,000 auctions
+  differ, every one the notrump opener's takeout double of their
+  three-level overcall turning into a pass (`3♣` 172, `3♦` 44, `3♥` 19,
+  `3♠` 9). The 2026-12-11 entry expected `american()` unchanged; it is not,
+  so the flip owes an `american()` pair, queued as
+  `three-level-double-shape-american`. User impact: the shipped system
+  passes those hands until the pair is read.
 - **Smoke identity across Strawberry round 12 and the two default-off
   high-level double knobs: identical (2026-12-12).**
   `scripts/smoke-identity.sh 059db8d2` (pueue `smoke-multi-double`): both

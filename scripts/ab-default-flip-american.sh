@@ -33,6 +33,18 @@
 #                                         pueue 46's flip again (expect its
 #                                         12 fired); the ninth trump can
 #                                         only move none and ew.
+# Queued 2026-12-12 (pueue `three-level-double-shape-american`, 1638400
+# bd/arm/vul):
+#   --ns-three-level-double-minor-support 14
+#   --ns-three-level-double-shortness 13   the OLD defaults: both gates were
+#                                         flipped on 2026-12-11 (5b1c6f39)
+#                                         and the identity MOVED 244 of
+#                                         400,000 (`smoke-double-shape`), so
+#                                         `flip` is the control here and the
+#                                         flip made is read as base - flip.
+#                                         Expect the notrump opener's double
+#                                         of their three-level overcall
+#                                         (flip) against a pass (base).
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the
