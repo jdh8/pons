@@ -31,6 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the ladder passes such a contract out on 141,891 table-boards. Queued
   `scripts/ab-high-level-double.sh` with arms `g14`, `h19` and `g14h19`;
   trace in `docs/ml-opt-out.md` §5.
+- **Read the five-level cut of the fit bid over their game: it loses, the
+  default stays (2026-12-11).** `scripts/ab-game-level-fit-five.sh` (pueue
+  `game-level-fit-five`, ladder vs BBA, 1,638,400 boards/arm/cell):
+  `--ns-no-game-level-fit-over-five` minus the default is −0.0010 / +0.0008 /
+  −0.0025 / −0.0006 plain IMPs/board (none / ns / ew / both; PD +0.0004 /
+  +0.0016 / −0.0002 / +0.0007) over 4,907 boards, a plain loss in three
+  cells, so `game_level_fit_over_five` stays on and no default changes. The
+  five-level bid loses only at unfavourable vulnerability, on two seeds.
+  Breakdown in `docs/ml-opt-out.md` §5.
 - **Add five default-off ladder knobs and queue their A/Bs (2026-12-11).**
   Each is an unqueued lead of `docs/ml-opt-out.md` §5; every default is
   unchanged, so nothing ships until a run is read. All four runners are

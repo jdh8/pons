@@ -33,6 +33,19 @@
 # Break down by their bid, our suit (major or minor), combined shown
 # trumps, our vulnerability, and who buys the contract.
 #
+# MEASURED 2026-12-11 at 69da3b7b (pueue `game-level-fit-five`, the tree of
+# 6a2132b4, SEED_BASE=1796937954711853214, 1638400 bd/arm/vul): cut LOSES
+# plain in three cells, so `game_level_fit_over_five` stays on (second
+# branch).  The ns result of pueue 35 replicated, so it is not one seed's:
+# the five-level bid loses at unfavourable vulnerability only.  IMPs/board,
+# 95% CI, plain / PD:
+#   cut-base none  -0.0010 +-0.0003 / +0.0004 +-0.0003    1317 fired
+#            ns    +0.0008 +-0.0003 / +0.0016 +-0.0003     933 fired
+#            ew    -0.0025 +-0.0004 / -0.0002 +-0.0004    1471 fired
+#            both  -0.0006 +-0.0004 / +0.0007 +-0.0004    1186 fired
+# All 4907 divergent boards part at base's five-level suit bid where cut
+# passes.  docs/ml-opt-out.md section 5 has the full breakdown.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-game-level-fit-five.sh RESULTS_DIR}

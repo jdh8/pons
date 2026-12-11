@@ -2182,8 +2182,8 @@ cell, the other two 1,638,400.
 
 Status: queued 2026-12-11 behind `anchor-f5237c0c` as
 `three-level-double-shape`, `game-level-fit-five`, `three-level-fit-split`,
-and `trusted-notrump-count`. `three-level-double-shape` is read (below); the
-other three reads are owed.
+and `trusted-notrump-count`. `three-level-double-shape` and `game-level-fit-five` are
+read (below); the other two reads are owed.
 
 **Measured (2026-12-11), the two double-shape gates: `m3` and `s2` win 4/4 on
 plain and PD; `s1` wins 3/4 on plain (`non-inferior` at none) and splits on
@@ -2319,6 +2319,80 @@ fresh-seed A/B. Both are ladder rules with no web toggle:
 `0b881ae2 ab-results/smoke-double-shape 400000 default`) is queued to
 verify `american()` does not move (read owed; a `MOVED` result owes an
 `american()` pair).
+
+**Measured (2026-12-11), the five-level cut: `cut` loses plain in three of
+four vulnerability cells, so `game_level_fit_over_five` stays on and no
+default changes.**
+
+Run via `scripts/ab-game-level-fit-five.sh` (pueue task
+`game-level-fit-five`, worktree snapshot `69da3b7b`, the tree of `6a2132b4`,
+`SEED_BASE=1796937954711853214`, results `ab-results/game-level-fit-five`).
+Ladder (`--our-floor american-instinct`) vs BBA, 1,638,400 boards/arm/cell,
+four vulnerability cells, delta 0.002 IMPs/board. Arm `base` is the default
+(`game_level_fit` 10 answers their `4♥`, `4♠`, and any five-level suit bid);
+arm `cut` uses `--ns-no-game-level-fit-over-five` (`game_level_fit_over_five`
+off: their `4♥` and `4♠` only). Sanity: all 4,907 divergent boards (pooled
+over four cells) part at `base`'s five-level suit bid over their live,
+undoubled five-level suit bid where `cut` passes; none parts elsewhere.
+Per-cell `cut - base` in IMPs/board (95% CI), reader verdicts, and fired
+counts:
+
+| Cell | Plain IMPs/board (95% CI) | PD IMPs/board (95% CI) | Fired |
+| --- | --- | --- | ---: |
+| none | -0.0010 ±0.0003 (loss) | +0.0004 ±0.0003 (win) | 1,317 |
+| ns | +0.0008 ±0.0003 (win) | +0.0016 ±0.0003 (win) | 933 |
+| ew | -0.0025 ±0.0004 (loss) | -0.0002 ±0.0004 (non-inferior) | 1,471 |
+| both | -0.0006 ±0.0004 (loss) | +0.0007 ±0.0004 (win) | 1,186 |
+
+By the pre-registered rule, `cut` loses plain in three cells (second branch),
+so `game_level_fit_over_five` stays on; nothing is proposed and no default
+changes. Only the ew loss exceeds delta at its lower bound (-0.0029). One
+clause of the rule was wrong and is flagged: it stated that after a plain
+loss, "the loss at ns in pueue 35 is then one seed's". It is not: the ns
+result replicated on this fresh seed (in pueue 35, the five-level bids at ns
+were 755 boards for -827 plain / -2,058 PD IMPs; here cutting them at ns
+gains +1,288 plain / +2,615 PD IMPs over 933 boards, +1.38 / +2.80 a board).
+The five-level bid therefore loses at unfavourable vulnerability only (we
+vulnerable, they not) and gains in the other three cells; at both vulnerable
+`cut` still loses (-0.77 plain a board), so it is not simply "when we are
+vulnerable". Open lead, not authored: an unfavourable-only cut is worth
+about +0.0008 plain IMPs/board in one cell of four (about +0.0002 averaged),
+under delta, and would need a vulnerability-split knob and its own run;
+recommendation: not worth a knob. PD favours `cut` in three cells, meaning
+the five-level bid would lose to perfect doubling, but against BBA the real
+doubles are already in plain, so PD is recorded and is not a veto
+(`docs/measurement.md`). DD caveat: the bid is part push, which double dummy
+cannot price. Pooled over four cells, the 4,907 divergent boards total
+-5,366 plain / +4,113 PD IMPs (-1.09 / +0.84 a board; positive means the
+pass in `cut` gains, per-board values are plain / PD):
+
+- By cell: none -1.28 / +0.52; ns +1.38 / +2.80; ew -2.75 / -0.27; both
+  -0.77 / +1.01.
+- By their bid: `5♣` 1,791 boards (-1.08 / +0.87), `5♦` 1,768 (-1.01 / +0.87),
+  `5♥` 1,348 (-1.22 / +0.76). No bid of theirs favours `cut` on plain.
+- By our suit: a major 4,663 boards (-1.08 / +0.88), of which `5♠` 3,183
+  (-0.96 / +1.01) and `5♥` 1,480 (-1.34 / +0.61); a minor (`5♦` over their
+  `5♣`) 244 boards (-1.31 / +0.06).
+- By true combined trumps (counted from the deal, not the shown count the rule
+  uses): eleven 4,070 boards (-0.56 / +1.44), twelve 791 (-3.53 / -2.02),
+  thirteen 39 (-7.33 / -4.62), ten or fewer 7 boards. The pass costs more with
+  each extra trump.
+- By seat: directly over their bid 2,022 boards (-1.14 / +0.52); in the
+  pass-out seat 2,885 (-1.06 / +1.06).
+- By who buys the contract in `base`: we play five doubled 3,112 boards
+  (+0.42 / +1.87: the only large class where passing gains on plain); we play
+  five undoubled 1,164 (-4.52 / +0.42: most of the loss, -5,267 plain IMPs);
+  they bid on to six 549 (-2.08 / -3.85: pushing them a level gains for the
+  bid even at PD); the remaining 82 boards are scattered (they play five 23,
+  they play seven 12, we play six or seven 47).
+- By vulnerability and buyer: at ns, where we buy in `base`, 865 boards are
+  +1.44 / +3.04 for the pass; at ew, 1,256 boards are -2.79 / +0.47.
+- By the bidder's HCP (post hoc on this seed): with 1 to 5 HCP the pass gains
+  (804 boards, +1,067 plain IMPs, +1.33 a board); with 6 or more it loses
+  (4,085 boards, -6,323 plain IMPs, -1.55 a board), worst at 14+.
+
+Status: default unchanged (`game_level_fit_over_five` on); the knob stays as
+the opt-in cut. No follow-up queued.
 
 ### The ladder's high-level pass: traced and authored (2026-12-11)
 
@@ -2701,8 +2775,9 @@ worth with PD negative. Our doubled `1NT` (`1NT (X)`) shrank to 55 boards in
 seats two and three, −228 plain IMPs (was −719 over three seats; the
 first-seat lane is no longer among the forty worst), the runout rail's effect. Queued reads
 bearing on this worklist are `high-level-double`, `three-level-fit-split`,
-`game-level-fit-five`, and `trusted-notrump-count`;
-`three-level-double-shape` is read (its own section).
+and `trusted-notrump-count`; `three-level-double-shape` and
+`game-level-fit-five` (the five-level bid stays) are read (§5, "Five queued
+leads").
 
 ## 6. The flip
 
