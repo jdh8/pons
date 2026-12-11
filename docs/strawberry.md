@@ -759,7 +759,36 @@ this round, so it asks two questions and owes two runs, both
    `2♦ - 2NT` can move, roughly one board in 600: read
    `bucket.node.champion.*.txt` at `2♦ - 2NT -` and below before the
    headline, and run enough boards for it (1,638,400 a cell).  Queued as
-   `strawberry-multi-ask`, control snapshot `0516a319`; the read is owed.
+   `strawberry-multi-ask`, control snapshot `0516a319`.
+
+   **Read 2026-12-12: a wash on plain, PD leans to the page; the page's
+   table stays.**  Pueue `strawberry-multi-ask`, checkout snapshot
+   `31223c5e` (the tree of `048078c1`), `SEED_BASE=1796985605289020906`,
+   1,638,400 boards a cell.  `champion vs base`, IMPs/board (95% CI):
+
+   | Cell | Plain | PD | Contract-divergent |
+   | --- | --- | --- | ---: |
+   | none | +0.0000 ±0.0002 (non-inferior) | −0.0003 ±0.0003 (loss) | 3,275 |
+   | both | −0.0000 ±0.0003 (non-inferior) | −0.0004 ±0.0004 (non-inferior) | 3,591 |
+
+   Plain is +9 and −46 IMPs with both bounds inside ±δ, so the two tables
+   are equivalent on the verdict score in either direction.  In the page's
+   terms: plain 0, PD +0.0003 / +0.0004 for the page.  Every divergent
+   board is under `2♦ - 2NT` (5,135 / 5,659 boards differ in a call).  The
+   PD lean is one place: after opener's `3♣`/`3♦` reply the house table's
+   responder bids `3NT` where the page's signs off in `3♥`/`3♠`
+   (first seat: `3♣` then `3NT` vs `3♥` on 139 / 139 boards, −63 / −28
+   plain, −308 / −302 PD IMPs; `3♦` then `3NT` vs `3♠` on 119 / 121,
+   −42 / −18 plain, −229 / −222 PD), which is the whole PD figure at none
+   (−537 of −476; −524 of −632 at both).  The same two buckets after a pass (`- 2♦ - 2NT`) are
+   +84 / +146 and +67 / +107 plain, so position does not carry it.  The
+   reply itself (`3♥` vs `3♣`, `3♠` vs `3♦`, the two tables naming the
+   same hand) moves the contract on 2,043 / 2,266 boards for −143 / −547
+   plain: a quarter of an IMP a board at most.  The right-siding part of the question is not visible:
+   double dummy prices it only when declarer moves
+   ([book-lab.md §4](book-lab.md#4-what-a-verdict-can-and-cannot-say)).
+   Nothing changes: `PAGE_ASK` stays `true`, and the book is told "no
+   change" (`research/multi-2nt-replies.md` in polish.club).
 2. **The chapter** (does opening the Multi beat passing those hands;
    obstruction, which double dummy prices only in part,
    [book-lab.md §4](book-lab.md#4-what-a-verdict-can-and-cannot-say)).

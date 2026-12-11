@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `american()`/`american_instinct()` untouched. Not measured; queued: smoke
   identity `smoke-multi-double`, A/Bs `strawberry-multi-ask` (book vs. house,
   `docs/book-lab.md` §5 first question), `strawberry-multi` (open vs. pass).
+- **Read Strawberry's Multi `2♦ - 2NT` reply table against the house
+  table: a wash, the page's table stays (2026-12-12).**
+  `scripts/ab-strawberry-outlets.sh` (pueue `strawberry-multi-ask`,
+  `--our-floor strawberry` vs BBA, 1,638,400 boards a cell, none and both):
+  the house champion table minus the page's is +0.0000 ±0.0002 / −0.0000
+  ±0.0003 plain and −0.0003 / −0.0004 PD IMPs/board over 3,275 / 3,591
+  boards. Nothing changes in the code or the defaults; verdict recorded in
+  `docs/strawberry.md` §6 round 12 and `docs/book-lab.md` §5.
 - **Read the ladder's high-level penalty double: every arm wins plain 4/4,
   the flip is proposed (2026-12-12).** `scripts/ab-high-level-double.sh`
   (pueue `high-level-double`, ladder vs BBA, 819,200 boards/arm/cell, four

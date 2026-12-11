@@ -58,6 +58,19 @@
 #       strawberry-multi-ask \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-multi-ask
 #
+# MEASURED 2026-12-12 (pueue `strawberry-multi-ask`, snapshot 31223c5e, the
+# tree of 048078c1; champion 0516a319; seed 1796985605289020906; 1,638,400
+# bd/cell).  champion vs base, IMPs/board none / both:
+#
+#   plain +0.0000 +-0.0002 / -0.0000 +-0.0003  (non-inferior both)
+#   PD    -0.0003 +-0.0003 / -0.0004 +-0.0004  (loss / non-inferior)
+#   contract-divergent 3275 / 3591, all under `2D - 2NT`
+#
+# A wash on plain, PD leaning to the page's table: the house table's
+# responder bids 3NT over the 3C/3D reply where the page's signs off in 3M
+# (-537 PD IMPs at none, -524 at both).  PAGE_ASK stays true; the book is
+# told "no change".
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
