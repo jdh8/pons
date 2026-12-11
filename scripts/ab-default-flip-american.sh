@@ -23,6 +23,16 @@
 #   --ns-no-four-level-minor-raise        ladder pair pueue 37, 4/4 plain and
 #                                         PD; identity MOVED 969 of 400,000
 #                                         (pueue 42)
+# Queued 2026-12-11 (pueue `three-level-fit-split-american`, 1638400
+# bd/arm/vul):
+#   --ns-three-level-fit 10 --ns-three-level-fit-not-vulnerable 9
+#                                         ladder pair pueue
+#                                         `three-level-fit-split`: plain win
+#                                         against t10 at none and ew, PD
+#                                         loss.  At ns and both this is
+#                                         pueue 46's flip again (expect its
+#                                         12 fired); the ninth trump can
+#                                         only move none and ew.
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the

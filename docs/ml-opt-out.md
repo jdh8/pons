@@ -2480,7 +2480,9 @@ boards where the fit bid replaces `t10`'s double, the bidder with 0 to 4 HCP
 (flat on plain, the bulk of the PD loss per board), and the bidder with 15 or
 more. Status: nothing flips; `three_level_fit` stays `None` and
 `three_level_fit_not_vulnerable` stays `None`. Owed next is the `split` pair
-on `american()`, and after it the decision is jdh8's.
+on `american()`, queued 2026-12-11 as `three-level-fit-split-american`
+(`scripts/ab-default-flip-american.sh` with both flags, 1,638,400
+boards/arm/cell, read owed); after it the decision is jdh8's.
 
 **Measured (2026-12-11), the trusted `1NT` count: both raised thresholds lose
 plain and PD in all four cells, so `trusted_one_notrump_count` stays `None`
