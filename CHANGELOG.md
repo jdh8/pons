@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add a default-off free advance of partner's takeout double to the ladder
+  (2026-12-12).** Added `decision.instinct.free_advance: Option<u8>` (default
+  `None`, byte-identical) on `InstinctProfile`, exposed via
+  `bba-gen --ns-free-advance HCP`. With `Some(n)`, when partner doubled their
+  one-level suit opening and RHO bid at the one level (a new suit or `1NT`,
+  with any number of leading passes, also after a balancing double), the
+  ladder bids a five-card or longer suit they have not bid, at the cheapest
+  level, on `n` HCP (weight 110, plus 5 for a major). The doubler's side
+  (`rein_advance_raise`) and the reading needed no change. Traced on anchor
+  `f5237c0c` (482 boards of 409,600, +719 plain / +737 PD for the net), with
+  `scripts/ab-free-advance.sh` queued as pueue `free-advance` (arms `6`, `4`,
+  `0` vs BBA, 819,200 boards per arm per cell) and recorded in
+  `docs/ml-opt-out/free-advance.md`. User impact: none until the knob is set.
 - **Record the balancing double A/B: all three arms win, `Some(8)` proposed
   (2026-12-12).** Pueue 2 `balancing-double`
   (`scripts/ab-balancing-double.sh`, snapshot `572992ef`, tree of `68cb5824`,

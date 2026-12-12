@@ -923,6 +923,24 @@ pub struct InstinctProfile {
     /// net doubles there where the ladder passes on 962 boards of 409,600,
     /// +869 plain / +235 PD IMPs.
     pub balancing_double: Option<u8>,
+    /// HCP for a free advance of partner's takeout double
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-free-advance.sh`): once RHO
+    /// bids over partner's double the advance is no longer forced, and the
+    /// ladder is left with its overcall rule (a five-card suit on 8 points
+    /// at the one level, 10 at the two level).  `Some(n)` bids a five-card
+    /// suit they have not bid at the cheapest level on `n` HCP when partner
+    /// doubled their one-level suit opening and RHO bid at the one level
+    /// (`P* (1x) X (1y)`, `P* (1x) X (1NT)`, and the same after a balancing
+    /// double): partner asked for our suit, and RHO's bid does not take it
+    /// away.  The doubler's side needs nothing new: a suit named after our
+    /// double already reads as a possibly bust advance
+    /// ([`rein_advance_raise`][Self::rein_advance_raise]), and the reader
+    /// claims four cards and no points for it.
+    /// `docs/ml-opt-out/free-advance.md`: at the anchor `f5237c0c` the net
+    /// bids a five-card or longer suit there where the ladder passes on 482
+    /// boards of 409,600, +719 plain / +737 PD IMPs.
+    pub free_advance: Option<u8>,
     /// Raise partner's minor to the four level on three-card support and 13
     /// points
     ///
@@ -1290,6 +1308,7 @@ impl Default for InstinctProfile {
             high_level_double: Some(19),
             double_over_our_game: Some(14),
             balancing_double: None,
+            free_advance: None,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,
@@ -1370,6 +1389,7 @@ impl InstinctProfile {
             high_level_double: None,
             double_over_our_game: None,
             balancing_double: None,
+            free_advance: None,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
             doubled_artificial_runout: false,
@@ -2679,6 +2699,34 @@ fn advancing_a_balancing_double() -> Cons<impl Constraint + Clone> {
                 .iter()
                 .rposition(|&call| call == Call::Double)
                 .is_some_and(|index| balancing_seat(&auction[..index]).is_some())
+    })
+}
+
+/// RHO bid at the one level over partner's takeout double of their
+/// one-level suit opening: `P* (1x) X (1y)`, also after a balancing double
+fn free_advance_seat(auction: &[Call]) -> bool {
+    let &[ref before @ .., Call::Double, Call::Bid(rho)] = auction else {
+        return false;
+    };
+    let mut acts = before.iter().filter(|&&call| call != Call::Pass);
+    rho.level.get() == 1
+        && matches!(
+            acts.next(),
+            Some(Call::Bid(opening)) if opening.level.get() == 1 && opening.strain.suit().is_some()
+        )
+        && acts.next().is_none()
+}
+
+/// The free advance of partner's takeout double
+/// ([`free_advance`][InstinctProfile::free_advance])
+///
+/// False while the knob is `None`.  Hand-conditioned on HCP only; the rule
+/// adds the five-card suit.
+fn free_advance() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        pinned(context)
+            .free_advance
+            .is_some_and(|floor| raw_hcp(hand) >= floor && free_advance_seat(context.auction()))
     })
 }
 
@@ -6605,6 +6653,17 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     & len(suit, 5..)
                     & points(floor..=16)
                     & !they_bid(strain),
+            );
+        }
+
+        // Free advance of partner's takeout double (`free_advance`, default
+        // off): RHO's one-level bid lifts the force, not the request.  At
+        // the forced advance's five-card weight, above the overcall rule.
+        for level in 1u8..=2 {
+            rules = rules.rule(
+                Bid::new(level, strain),
+                110 + major_bonus,
+                free_advance() & min_level_is(level, strain) & len(suit, 5..) & !they_bid(strain),
             );
         }
     }

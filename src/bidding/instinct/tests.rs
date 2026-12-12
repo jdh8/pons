@@ -5496,6 +5496,71 @@ fn balancing_double_doubles_light_in_the_pass_out_seat() {
 }
 
 #[test]
+fn free_advance_bids_a_five_card_suit_over_rhos_bid() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.free_advance, None);
+    let on = |count| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.free_advance = Some(count);
+        agreements
+    };
+    // `(1♥) X (1♠) ?`: 6 HCP and five diamonds, short of the overcall rule.
+    let advancer = "Q3.T963.A6542.96";
+    let two_diamonds = call(2, Strain::Diamonds);
+    assert_eq!(ladder_call(&off, none, "1♥ X 1♠", advancer), Call::Pass);
+    assert_eq!(ladder_call(&on(6), none, "1♥ X 1♠", advancer), two_diamonds);
+    assert_eq!(ladder_call(&on(7), none, "1♥ X 1♠", advancer), Call::Pass);
+    // Over their `1NT`, after leading passes, and after a balancing double.
+    assert_eq!(
+        ladder_call(&on(6), none, "1♥ X 1NT", advancer),
+        two_diamonds
+    );
+    assert_eq!(
+        ladder_call(&on(6), none, "P 1♥ X 1♠", advancer),
+        two_diamonds
+    );
+    assert_eq!(
+        ladder_call(&on(6), none, "1♣ P P X 1♥", "QJ432.JT.KT8.543"),
+        call(1, Strain::Spades)
+    );
+    // Not over a two-level bid, not in a suit they bid, not on four cards.
+    assert_eq!(ladder_call(&on(6), none, "1♥ X 2♥", advancer), Call::Pass);
+    assert_eq!(ladder_call(&on(6), none, "1♠ X 2♣", advancer), Call::Pass);
+    assert_eq!(
+        ladder_call(&on(0), none, "1♥ X 1♠", "AJ542.T963.Q3.96"),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on(0), none, "1♥ X 1♠", "Q32.T963.AJ54.96"),
+        Call::Pass
+    );
+    // The forced advance is untouched: RHO passed.
+    assert_eq!(
+        ladder_call(&on(6), none, "1♥ X P", advancer),
+        ladder_call(&off, none, "1♥ X P", advancer)
+    );
+}
+
+#[test]
+fn free_advance_is_inert_under_the_net_floor() {
+    // They opened, so the node is defensive: the shipped system's net answers
+    // and never consults the rule.
+    let off = Agreements::default();
+    let mut on = Agreements::default();
+    on.decision.instinct.free_advance = Some(0);
+    let auction = [
+        call(1, Strain::Hearts),
+        Call::Double,
+        call(1, Strain::Spades),
+    ];
+    assert_eq!(
+        system_call(&on, &auction, "Q3.T963.A6542.96").1,
+        system_call(&off, &auction, "Q3.T963.A6542.96").1,
+    );
+}
+
+#[test]
 fn balancing_double_is_inert_under_the_net_floor() {
     // They opened, so the node is defensive: the shipped system's net answers
     // and never consults the rule.
