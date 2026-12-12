@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Record the free advance A/B: all three arms lose, knob stays `None`
+  (2026-12-13).** Pueue 3 `free-advance` (`scripts/ab-free-advance.sh`,
+  snapshot `8b43231f`, `SEED_BASE=1797089441133787425`,
+  `--our-floor american-instinct` against BBA, four vulnerability cells,
+  819,200 boards/arm/cell, plain DD and PD from one solve, delta = 0.002
+  IMPs/board) tested `decision.instinct.free_advance` at `f6`, `f4` and `f0`
+  (`--ns-free-advance 6`, `4`, `0`) against `base`. Every arm lost plain DD in
+  at least two cells (`f6 - base` -713 / -1,358 plain / PD IMPs across 2,101
+  fired boards; `f4 - base` -1,824 / -4,162 across 3,377; `f0 - base`
+  -2,542 / -6,961 across 4,927), so by the pre-registered runner rule nothing
+  is proposed. Tracing found two drivers: the `(1NT)` lane lost on its own
+  (`f6 - base` 785 boards, -813 / -834), and the free bidder leaped to four of
+  his own suit over partner's raise via the weight-130 preemptive-jump and
+  weight-150 game rules (up to 1,316 boards and -2,146 / -5,132 in
+  `f0 - base`); the remaining suit lane was +0.12 to +0.24 plain IMPs per
+  fired board and negative on PD. Recorded in
+  `docs/ml-opt-out/free-advance.md` and `docs/bidding-options.md`, with the
+  base-arm preemptive-jump misfire taken up as a separate follow-up. User
+  impact: none; `decision.instinct.free_advance` remains `None` by default.
 - **Add a default-off free advance of partner's takeout double to the ladder
   (2026-12-12).** Added `decision.instinct.free_advance: Option<u8>` (default
   `None`, byte-identical) on `InstinctProfile`, exposed via

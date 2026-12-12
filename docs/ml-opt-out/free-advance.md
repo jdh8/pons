@@ -109,3 +109,97 @@ count does not see; a first-action four-level overcall over their four-level
 bid is 235 boards, +1,002 / +669; a three-level first action over their
 two-level bid is 759 boards, +1,096 / +966, but it is a mix (214 over their
 `(1♥) - (2NT)`, 107 over a strong `(2♣)`) with no single rule.
+
+## The free advance: read (2026-12-13)
+
+**Verdict.** Pueue 3 `free-advance` (`scripts/ab-free-advance.sh`, snapshot
+`8b43231f`, parent `91b383ca`, docs-only diff from `5d45d52d`,
+`SEED_BASE=1797089441133787425`) ran `--our-floor american-instinct` against
+BBA across four vulnerability cells, 819,200 boards/arm/cell (plain DD
+verdict, PD guard, one solve, delta = 0.002 IMPs/board; arms `base`, `f6`,
+`f4`, `f0` for `--ns-free-advance 6`, `4`, `0`). Every arm lost plain in at
+least two cells, so by the pre-registered rule (any plain loss traces worst
+boards first) `decision.instinct.free_advance` stays `None` with nothing
+proposed. `loss` marks a 95% interval below zero on the Verdict line; on plain no
+cell's lower bound reached -delta (worst: `f0 - base` at both, -0.0012
+±0.0006).
+
+**Per cell.** IMPs/board (95% half-width) below; PD lost in every cell of
+`f4 - base`, `f0 - base`, `f4 - f6` and `f0 - f4`, plus `ew` and `both` of
+`f6 - base` (no veto vs BBA; plain lost too). Every divergent board (2,101,
+3,377 and 4,927 across four cells of the same deals for `f6`, `f4` and `f0`
+vs `base`) parted at the free-advance bid where the other passed: totals
+-713 / -1,358, -1,824 / -4,162 and -2,542 / -6,961 plain / PD IMPs. In
+`f6 - base`: one-level 237 (-28 / -372), two-level 1,864 (-685 / -986);
+direct 1,910 (-641 / -1,173), balancing 191 (-72 / -185). Next: LHO bid 949
+(-748 / -625), doubled 388 (-11 / +103), RHO bid 387 (-210 / -333), doubler
+raised 118 (+83 / -194), stood 221 (+72 / -391).
+
+| Pair | Cell | Fired | Plain | PD | Plain verdict |
+| --- | --- | ---: | ---: | ---: | --- |
+| `f6 - base` | none | 516 | -0.0000 ±0.0003 | -0.0003 ±0.0003 | non-inferior |
+| `f6 - base` | ns | 537 | -0.0001 ±0.0003 | -0.0002 ±0.0004 | non-inferior |
+| `f6 - base` | ew | 515 | -0.0003 ±0.0003 | -0.0006 ±0.0004 | loss |
+| `f6 - base` | both | 533 | -0.0004 ±0.0003 | -0.0006 ±0.0004 | loss |
+| `f4 - base` | none | 839 | -0.0002 ±0.0004 | -0.0010 ±0.0004 | non-inferior |
+| `f4 - base` | ns | 848 | -0.0004 ±0.0004 | -0.0010 ±0.0005 | non-inferior |
+| `f4 - base` | ew | 839 | -0.0008 ±0.0004 | -0.0016 ±0.0005 | loss |
+| `f4 - base` | both | 851 | -0.0008 ±0.0005 | -0.0015 ±0.0006 | loss |
+| `f0 - base` | none | 1,234 | -0.0002 ±0.0005 | -0.0015 ±0.0005 | non-inferior |
+| `f0 - base` | ns | 1,222 | -0.0006 ±0.0005 | -0.0019 ±0.0006 | loss |
+| `f0 - base` | ew | 1,237 | -0.0010 ±0.0006 | -0.0024 ±0.0007 | loss |
+| `f0 - base` | both | 1,234 | -0.0012 ±0.0006 | -0.0026 ±0.0007 | loss |
+| `f4 - f6` | none | 323 | -0.0002 ±0.0002 | -0.0007 ±0.0003 | non-inferior |
+| `f4 - f6` | ns | 311 | -0.0003 ±0.0003 | -0.0008 ±0.0003 | loss |
+| `f4 - f6` | ew | 324 | -0.0004 ±0.0003 | -0.0010 ±0.0003 | loss |
+| `f4 - f6` | both | 318 | -0.0004 ±0.0003 | -0.0010 ±0.0004 | loss |
+| `f0 - f4` | none | 395 | +0.0000 ±0.0003 | -0.0005 ±0.0003 | non-inferior |
+| `f0 - f4` | ns | 374 | -0.0002 ±0.0003 | -0.0009 ±0.0004 | non-inferior |
+| `f0 - f4` | ew | 398 | -0.0002 ±0.0004 | -0.0008 ±0.0004 | non-inferior |
+| `f0 - f4` | both | 383 | -0.0004 ±0.0004 | -0.0011 ±0.0004 | loss |
+
+**The `(1NT)` lane.** `(1NT)` lost on its own as a bridge effect, not a
+missing continuation: in `f6 - base`, RHO `1NT` was 785 boards (-813 / -834,
+-1.04 plain/board) vs suit 1,316 (+100 / -524). Where `base` passed `1NT`
+out (116 boards), bidding cost -395 / -686, releasing them from a beaten
+`1NT` into two of a major with half the deck or more ours; on 260 boards
+`base`'s doubler doubled again, reaching three and pushing them to three
+while the arm sold out at two (-451 / -708). Steps: `f4 - f6` 300
+(-37 / -455), `f0 - f4` 329 (+93 / -129).
+
+**The bidder's leap.** Over partner's raise of our free bid, two rules
+written for partner's suit jumped to four of ours: weight-130 preemptive
+jump (under 6 HCP, five-card support, 3+ shown) mistook our suit and five
+cards for partner's; weight-150 point-count game fired on 6+ HCP on fewer
+boards. Under `probe-decision` (`PROBE_FLOOR=instinct`), on
+`(1♣) X (1♦) 1♥ (1♠) 2♥ -` both `A5.T9862.764.652` (130) and
+`Q3.JT763.8764.KJ` (150) bid `4♥`; on `(1♥) X (1♠) 2♣ (2♥) 3♣ -`,
+`QT763.65.6.T7632` bid `4♣` (130). Four-cell leaps vs the rest follow; steps
+were `f4 - f6` 493 (-974 / -2,180 of -1,111 / -2,804) and `f0 - f4` 732
+(-1,084 / -2,605 of -718 / -2,799), worst over two-level raises (`f0 - base`
+573, -1,688 / -2,741, -2.95 plain/board, vs 743, -458 / -2,391 over three).
+Scanning `base-none` (819,200 boards, both tables) for 5 HCP or fewer
+jumping to four of its own 5+ suit over partner's bid found about
+1,775/table for us (1,799, 1,751) vs 390 for BBA (417, 367): of the 1,799,
+1,060 after a double by our side (`JT962.K53.T75.T4`,
+`(1♥) X - 1♠ (2♥) 2♠ - 4♠`) and 739 without one, 732 of them after our
+opening (`86532.A843.J87.4`, `1♣ (1♥) 1♠ - 2♠ - 4♠`); a count, not a price
+(rule unseen).
+
+| Pair | Leap (boards, plain / PD) | No leap `(1NT)` lane | No leap suit lane |
+| --- | ---: | ---: | ---: |
+| `f6 - base` | 91, -88 / -347 | 775, -918 / -905 | 1,235, +293 / -106 |
+| `f4 - base` | 584, -1,062 / -2,527 | 1,005, -969 / -1,118 | 1,788, +207 / -517 |
+| `f0 - base` | 1,316, -2,146 / -5,132 | 1,198, -974 / -1,202 | 2,413, +578 / -627 |
+
+**What is left.** The no-leap suit lane above was positive plain and
+negative PD in every arm (+0.12 to +0.24 plain IMPs/fired board, at most
++0.0002 IMPs/board, below 0.0003 to 0.0006 per-cell half-widths). Anchor
+`f5237c0c` sized the net at +719 / +737 on 482 boards (about +1.5/board);
+the rule also bid where the net passed.
+
+**Next.** The knob stays `None`. The leap misfire is a base-arm lead and
+gets its own knob and A/B (preemptive jump only in a suit partner named
+first), queued next. Re-running without `(1NT)` is worth box time only if
+that follow-up wins and flips; best case here is flat plain and a PD loss,
+staying `None`.

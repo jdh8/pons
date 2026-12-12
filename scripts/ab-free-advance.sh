@@ -43,6 +43,50 @@
 # level, by the bidder's HCP, and by what followed (the bid stood, the
 # doubler raised, they bid on, they doubled).
 #
+# MEASURED 2026-12-13 at 8b43231f (pueue `free-advance`, the tree of
+# 5d45d52d but for docs, SEED_BASE=1797089441133787425, 819200 bd/arm/vul):
+# every arm LOSES plain in two or more cells, so the knob stays `None` and
+# nothing is proposed.  IMPs/board, 95% CI, plain / PD, the scorer's plain
+# verdict:
+#   f6-base   none  -0.0000 +-0.0003 / -0.0003 +-0.0003     516 fired  ni
+#             ns    -0.0001 +-0.0003 / -0.0002 +-0.0004     537 fired  ni
+#             ew    -0.0003 +-0.0003 / -0.0006 +-0.0004     515 fired  loss
+#             both  -0.0004 +-0.0003 / -0.0006 +-0.0004     533 fired  loss
+#   f4-base   none  -0.0002 +-0.0004 / -0.0010 +-0.0004     839 fired  ni
+#             ns    -0.0004 +-0.0004 / -0.0010 +-0.0005     848 fired  ni
+#             ew    -0.0008 +-0.0004 / -0.0016 +-0.0005     839 fired  loss
+#             both  -0.0008 +-0.0005 / -0.0015 +-0.0006     851 fired  loss
+#   f0-base   none  -0.0002 +-0.0005 / -0.0015 +-0.0005    1234 fired  ni
+#             ns    -0.0006 +-0.0005 / -0.0019 +-0.0006    1222 fired  loss
+#             ew    -0.0010 +-0.0006 / -0.0024 +-0.0007    1237 fired  loss
+#             both  -0.0012 +-0.0006 / -0.0026 +-0.0007    1234 fired  loss
+#   f4-f6     none  -0.0002 +-0.0002 / -0.0007 +-0.0003     323 fired  ni
+#             ns    -0.0003 +-0.0003 / -0.0008 +-0.0003     311 fired  loss
+#             ew    -0.0004 +-0.0003 / -0.0010 +-0.0003     324 fired  loss
+#             both  -0.0004 +-0.0003 / -0.0010 +-0.0004     318 fired  loss
+#   f0-f4     none  +0.0000 +-0.0003 / -0.0005 +-0.0003     395 fired  ni
+#             ns    -0.0002 +-0.0003 / -0.0009 +-0.0004     374 fired  ni
+#             ew    -0.0002 +-0.0004 / -0.0008 +-0.0004     398 fired  ni
+#             both  -0.0004 +-0.0004 / -0.0011 +-0.0004     383 fired  loss
+# Every divergent board (2101 f6, 3377 f4, 4927 f0 against base, four cells)
+# parts at the arm's suit bid in the seat where the other arm passes.  The
+# trace (plain / PD IMPs over the four cells):
+#   - RHO's 1NT loses by itself: f6-base 785 boards -813 / -834, RHO's
+#     suit 1316 boards +100 / -524.  Base beats 1NT passed out (116 boards,
+#     -395 / -686 for bidding) or its doubler doubles again and we push them
+#     to the three level (260 boards, -451 / -708).
+#   - The free bidder leaps to four of his suit over the doubler's raise, on
+#     two rules not written for a suit we named: under 6 HCP the preemptive
+#     jump to game (weight 130), on 6+ a point-count game rule (weight 150).
+#     f6-base 91 boards -88 / -347; f4-base 584, -1062 / -2527; f0-base
+#     1316, -2146 / -5132 (over a two-level raise 573, -1688 / -2741).
+#   - The rest of the suit lane: f6 1235 boards +293 / -106; f4 1788, +207 /
+#     -517; f0 2413, +578 / -627.  At most +0.0002 IMPs/board plain, under
+#     this size's resolution, and PD negative.
+# The base arm makes the under-6 leap without the knob (about 1775 boards
+# per table of 819200 in `base-none`), so that rule is a lead of its own.
+# Lane note: docs/ml-opt-out/free-advance.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-free-advance.sh RESULTS_DIR}
