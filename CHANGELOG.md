@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Identity guard `smoke-balancing-double` returned MOVED for `american()`
+  with `decision.instinct.balancing_double` set to `Some(8)` (2026-12-13).**
+  On 400,000 `american()` self-play auctions (`a8225c79` against `5d45d52d`,
+  seed 1), 1,051 (0.26%) diverged after `P* (1x) - - X` under the lowered
+  8-point reading: 757 parted at advancer (512 at first call, 485 lower) and
+  294 at doubler (238 at second call, 170 higher), changing 914 final
+  contracts (355 doubling-side games no longer reached, 65 newly reached).
+  A plain-DD non-inferiority A/B against BBA (`balancing-double-american`,
+  four cells, 819,200 boards per arm per cell) is queued; the default stays
+  `Some(8)` meanwhile. User impact: `american()` bids differently after its
+  own balancing double on about 1 auction in 380, mostly the advancer no
+  longer jumping to game; the price is not yet known.
 - **Record the free advance A/B: all three arms lose, knob stays `None`
   (2026-12-13).** Pueue 3 `free-advance` (`scripts/ab-free-advance.sh`,
   snapshot `8b43231f`, `SEED_BASE=1797089441133787425`,

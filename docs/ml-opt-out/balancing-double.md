@@ -209,3 +209,25 @@ default`) is queued, read owed; `MOVED` owes an `american()` pair
 (`scripts/ab-default-flip-american.sh`). A re-anchor is queued behind it
 (`scripts/anchor.sh`, its pueue label carrying this flip's sha): the fifth
 worklist, the first since the high-level double and double-shape flips.
+
+**Identity read (2026-12-13): `american()` moved.** The queued guard ran as
+pueue 4 `smoke-balancing-double` (`scripts/smoke-identity.sh 5d45d52d
+ab-results/smoke-balancing-double 400000 default`), candidate `a8225c79`
+against `5d45d52d`, seed 1, `american()` in self-play, and returned MOVED
+on 1,051 of 400,000 auctions (0.26%, exit 1; pueue shows Failed for the
+verdict), the largest ladder-flip move so far (prior high: minor re-raise
+969). All 1,051 followed `P* (1x) - - X`, where both builds made the net's
+double; the lowered 8-point reading moved later calls. 757 parted at
+advancer (512 at first call: 485 lower, 27 higher; 245 later) and 294 at
+doubler (238 at second call: 170 higher, 68 lower; 56 later). Typical
+shifts: `(1♠) - - X - 4♥` became `2♥` (31), `(1♦) - - X (1♠) X` became a
+pass (24), and after `(1♠) - - X (2♠) - -` the doubler doubled again where
+control passed (10). Final contracts changed on 914 (137 unchanged):
+control reached a doubling-side game on 355 where candidate stopped in a
+partscore (205) or defended theirs (150), versus 65 the reverse. Under the
+project's rule, the owed plain-DD non-inferiority A/B is queued as pueue
+`balancing-double-american` (`scripts/ab-default-flip-american.sh
+ab-results/balancing-double-american --ns-balancing-double 0`), `american()`
+against BBA, four cells, 819,200 boards per arm per cell, fresh seed (about
+2,000 fired a cell); `flip` holds the old default, so `a8225c79` reads as
+`base` minus `flip`. Default stays `Some(8)` meanwhile.
