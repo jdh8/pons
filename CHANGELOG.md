@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add a default-off light balancing double to the ladder (2026-12-12).**
+  Added `decision.instinct.balancing_double: Option<u8>` (default `None`,
+  byte-identical) on `InstinctProfile`, exposed via
+  `bba-gen --ns-balancing-double HCP`. With `Some(n)`, over their one-level
+  suit opening and two passes (`(1x) - -`, with any number of leading
+  passes), the ladder doubles on `n` HCP with at most two cards in their suit
+  and three or more in each other suit (weight 90; the existing 12-HCP shape
+  double is unchanged). Under the knob the advancer (`(1x) - - X -`, also
+  over their redouble) gives the king back, jumping to `4M` on 14 points
+  where it asked 11 and bidding `3NT` on 16 HCP where it asked 13
+  (cheapest-level advances unchanged), and our balancing double reads as `n`
+  points (capped at 11) where the natural walk claimed 11. Traced on anchor
+  `f5237c0c` (962 boards of 409,600, +869 plain / +235 PD for the net; 643 in
+  the rule's shape, +784 / +437), with `scripts/ab-balancing-double.sh`
+  queued as pueue `balancing-double` (arms `10`, `9`, `8` vs BBA, 819,200
+  boards per arm per cell) and recorded in `docs/ml-opt-out.md` section 5.
+  User impact: none until the knob is set.
 - **Keep high-level double flip after `american()` pair (2026-12-12).** Commit
   `4ea002b0` flipped `decision.instinct.high_level_double` to `Some(19)` and
   `decision.instinct.double_over_our_game` to `Some(14)` (penalty double of

@@ -5436,10 +5436,87 @@ fn high_level_double_doubles_their_game_on_the_combined_count() {
 }
 
 #[test]
+fn balancing_double_doubles_light_in_the_pass_out_seat() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.balancing_double, None);
+    let on = |count| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.balancing_double = Some(count);
+        agreements
+    };
+    // `(1♥) - - ?`: 11 HCP, a doubleton heart and three or more elsewhere.
+    let balancer = "KJ84.93.AJ84.Q53";
+    assert_eq!(ladder_call(&off, none, "1♥ P P", balancer), Call::Pass);
+    assert_eq!(ladder_call(&on(11), none, "1♥ P P", balancer), Call::Double);
+    assert_eq!(ladder_call(&on(12), none, "1♥ P P", balancer), Call::Pass);
+    // After leading passes too, but never in the direct seat, over a
+    // two-level opening, or once partner has acted.
+    assert_eq!(
+        ladder_call(&on(11), none, "P 1♥ P P", balancer),
+        Call::Double
+    );
+    assert_eq!(ladder_call(&on(11), none, "1♥", balancer), Call::Pass);
+    assert_eq!(ladder_call(&on(11), none, "2♥ P P", balancer), Call::Pass);
+    // Three hearts (4=3=3=3), or a doubleton outside (4=2=2=5): no light
+    // double.
+    assert_eq!(
+        ladder_call(&on(9), none, "1♥ P P", "KJ84.932.AJ8.Q53"),
+        Call::Pass
+    );
+    assert_ne!(
+        ladder_call(&on(9), none, "1♥ P P", "KJ84.93.A8.QJ542"),
+        Call::Double
+    );
+    // `(1♥) - - X - ?`: the advancer's jump to `4♠` gives the king back, 13
+    // HCP bidding `1♠`.
+    let advancer = "AQ93.842.K93.A84"; // 13 HCP
+    let game = call(4, Strain::Spades);
+    assert_eq!(ladder_call(&off, none, "1♥ P P X P", advancer), game);
+    assert_eq!(
+        ladder_call(&on(11), none, "1♥ P P X P", advancer),
+        call(1, Strain::Spades)
+    );
+    // The reading follows the knob: partner's double shows 9 points, not 11.
+    let read = |agreements: &Agreements| {
+        use crate::bidding::american::american_instinct;
+        let auction: Vec<Call> = "1♥ P P X P"
+            .split_whitespace()
+            .map(|word| word.parse().expect("valid call"))
+            .collect();
+        american_instinct(agreements)
+            .bind()
+            .infer(none, &auction)
+            .partner()
+            .strength
+            .shown_floor()
+    };
+    assert_eq!(read(&off), 11);
+    assert_eq!(read(&on(9)), 9);
+}
+
+#[test]
+fn balancing_double_is_inert_under_the_net_floor() {
+    // They opened, so the node is defensive: the shipped system's net answers
+    // and never consults the rule.
+    let off = Agreements::default();
+    let mut on = Agreements::default();
+    on.decision.instinct.balancing_double = Some(0);
+    let balancing = [call(1, Strain::Hearts), Call::Pass, Call::Pass];
+    assert_eq!(
+        system_call(&on, &balancing, "KJ84.93.AJ84.Q53").1,
+        system_call(&off, &balancing, "KJ84.93.AJ84.Q53").1,
+    );
+}
+
+#[test]
 fn high_level_double_is_inert_under_the_net_floor() {
     // Their live bid makes the node contested, so the shipped system's net
     // answers and never consults the rule.
-    let (on, off) = (high_level_double(Some(0), Some(0)), high_level_double(None, None));
+    let (on, off) = (
+        high_level_double(Some(0), Some(0)),
+        high_level_double(None, None),
+    );
     let over_four_hearts = [call(1, Strain::Spades), call(4, Strain::Hearts)];
     let over_our_game = [
         call(1, Strain::Notrump),

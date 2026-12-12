@@ -806,6 +806,12 @@ struct Args {
     #[arg(long, value_name = "TRUMPS")]
     ns_three_level_fit_not_vulnerable: Option<u8>,
 
+    /// HCP for a light takeout double in the pass-out seat
+    /// (`InstinctProfile::balancing_double`, crate default off).  An arm of
+    /// `scripts/ab-balancing-double.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_balancing_double: Option<u8>,
+
     /// Combined HCP for raising partner's live `1NT` to `3NT` on his
     /// stoppers (`InstinctProfile::trusted_one_notrump_count`, crate default
     /// off).  An arm of `scripts/ab-trusted-notrump-count.sh`.
@@ -3736,6 +3742,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.decision.instinct.three_level_fit_not_vulnerable =
         args.ns_three_level_fit_not_vulnerable;
     agreements.decision.instinct.trusted_one_notrump_count = args.ns_trusted_one_notrump_count;
+    agreements.decision.instinct.balancing_double = args.ns_balancing_double;
     // `0` is off: a count of zero would double everything, never an arm.
     if let Some(count) = args.ns_high_level_double {
         agreements.decision.instinct.high_level_double = Some(count).filter(|&n| n > 0);

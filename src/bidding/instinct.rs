@@ -910,6 +910,19 @@ pub struct InstinctProfile {
     /// table-boards at the anchor `f5237c0c` and went down on 72% of them;
     /// by true combined HCP a double gains from 18 up.
     pub double_over_our_game: Option<u8>,
+    /// HCP for a light takeout double in the pass-out seat
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-balancing-double.sh`): the
+    /// ladder's shape double asks 12 HCP in every seat.  `Some(n)` doubles
+    /// their one-level suit opening after two passes (`P* (1x) - -`) on `n`
+    /// HCP with at most two cards in their suit and three or more in each
+    /// other suit: the balancer bids partner's trapped values, a king light.
+    /// Partner gives the king back: his jump to four of a major asks 14
+    /// points for 11 and his `3NT` 16 HCP for 13, and the double reads as
+    /// `n` points.  `docs/ml-opt-out.md` §5: at the anchor `f5237c0c` the
+    /// net doubles there where the ladder passes on 962 boards of 409,600,
+    /// +869 plain / +235 PD IMPs.
+    pub balancing_double: Option<u8>,
     /// Raise partner's minor to the four level on three-card support and 13
     /// points
     ///
@@ -1276,6 +1289,7 @@ impl Default for InstinctProfile {
             trusted_one_notrump_count: None,
             high_level_double: Some(19),
             double_over_our_game: Some(14),
+            balancing_double: None,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,
@@ -1355,6 +1369,7 @@ impl InstinctProfile {
             trusted_one_notrump_count: None,
             high_level_double: None,
             double_over_our_game: None,
+            balancing_double: None,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
             doubled_artificial_runout: false,
@@ -2616,6 +2631,54 @@ fn high_level_double() -> Cons<impl Constraint + Clone> {
         their_live_game_bid(context)
             .is_some_and(|theirs| theirs.strain.suit().is_some() && theirs.level.get() <= 5)
             && raw_hcp(hand) + shown >= count
+    })
+}
+
+/// Their suit when `auction` leaves us in the pass-out seat over their
+/// one-level suit opening: `P* (1x) - -`
+fn balancing_seat(auction: &[Call]) -> Option<Suit> {
+    let &[ref passes @ .., Call::Bid(opening), Call::Pass, Call::Pass] = auction else {
+        return None;
+    };
+    (opening.level.get() == 1 && passes.iter().all(|&call| call == Call::Pass))
+        .then(|| opening.strain.suit())
+        .flatten()
+}
+
+/// The light takeout double of the pass-out seat
+/// ([`balancing_double`][InstinctProfile::balancing_double])
+///
+/// False while the knob is `None`.  Short in their suit with support for the
+/// other three, so whatever partner advances has a fit.
+fn balancing_double() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        let Some(floor) = pinned(context).balancing_double else {
+            return false;
+        };
+        balancing_seat(context.auction()).is_some_and(|theirs| {
+            raw_hcp(hand) >= floor
+                && Suit::ASC.into_iter().all(|suit| {
+                    if suit == theirs {
+                        hand[suit].len() <= 2
+                    } else {
+                        hand[suit].len() >= 3
+                    }
+                })
+        })
+    })
+}
+
+/// Partner's live double was a
+/// [`balancing_double`][InstinctProfile::balancing_double], so our jumps
+/// give back the king he borrowed
+fn advancing_a_balancing_double() -> Cons<impl Constraint + Clone> {
+    pred(|_: Hand, context: &Context<'_>| {
+        let auction = context.auction();
+        pinned(context).balancing_double.is_some()
+            && auction
+                .iter()
+                .rposition(|&call| call == Call::Double)
+                .is_some_and(|index| balancing_seat(&auction[..index]).is_some())
     })
 }
 
@@ -6372,6 +6435,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             130,
             advancing_a_double()
                 & hcp(13..)
+                & (hcp(16..) | !advancing_a_balancing_double())
                 & stopper_in_their_suits()
                 & level_available(3, Strain::Notrump),
         )
@@ -6392,6 +6456,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             advancing_a_double()
                 & len(major, 4..)
                 & points(11..)
+                & (points(14..) | !advancing_a_balancing_double())
                 & level_available(4, strain)
                 & !they_bid(strain),
         );
@@ -7978,6 +8043,10 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     // Below the raise ladder and the known fit (120, 125), which still bid
     // on; the takeout doubles stop at the three level, so nothing overlaps.
     rules = rules.rule(Call::Double, 85, high_level_double());
+
+    // Light takeout double in the pass-out seat (`balancing_double`, default
+    // off), at the shape double's weight.
+    rules = rules.rule(Call::Double, 90, balancing_double());
 
     // Takeout double of their low suit bid: shape with opening values, or
     // any strong hand planning to bid again.  The penalty latch steps these

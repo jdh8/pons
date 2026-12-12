@@ -849,7 +849,21 @@ impl Inferences {
                         && index != opening_index
                         && opening_bid.strain.is_suit()
                     {
-                        players[who].narrow_points(Range::at_least(11, POINTS_CAP));
+                        // Our own light double of the pass-out seat
+                        // (`InstinctProfile::balancing_double`, default
+                        // off) promises its own count, not the eleven.
+                        let balancing = context
+                            .decision_profile()
+                            .instinct
+                            .balancing_double
+                            .filter(|_| {
+                                !matches!(relative_of(len, index), Relative::Lho | Relative::Rho)
+                                    && index == opening_index + 3
+                                    && opening_bid.level.get() == 1
+                                    && auction[opening_index + 1..index] == [Call::Pass; 2]
+                            });
+                        let floor = balancing.map_or(11, |count| count.min(11));
+                        players[who].narrow_points(Range::at_least(floor, POINTS_CAP));
                     }
                     lane_doubled[lane] = true;
                     side_acted[lane % 2] = true;
