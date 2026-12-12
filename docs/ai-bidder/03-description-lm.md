@@ -59,6 +59,36 @@ rules. Nothing learned ships in `pons`.
 
 ## Role 2 — The runtime meaning-encoder (the portability dream)
 
+> **Retired 2026-12-13.** This role is no longer a goal. It closed with the
+> other open milestones on 2026-12-02 ([../ml-opt-out.md](../ml-opt-out.md)
+> §3). The tag features (M5.1) were built; the meaning encoder (M5.3) will
+> not be. The design below is kept as history.
+>
+> A call has an *intention* and a *rule*. The intention is the same in every
+> system; the rule is not. `1♠` is a constructive opening on a five-card suit
+> in 2/1, Polish Club and Precision. Its range differs in each. This role
+> asked a net to turn intentions into rules at run time. jdh8's verdict:
+> that is virtually impossible for a net that runs locally, and the task
+> belongs to a human or a frontier LLM. That task is Role 1 (the authoring
+> compiler), now all of Component A.
+>
+> What supports the verdict:
+>
+> - Nothing needs this translation at run time. It happens once per system,
+>   when the book is authored.
+> - A net learns portability from how many systems it has seen, not how many
+>   deals. This repo has two or three systems. A frontier LLM was trained on
+>   the bridge literature.
+> - The learned chooser did not port. Against BBA, it scores −0.634 / −0.729
+>   plain IMPs/board (none / both) under BBA's book, and −0.267 / −0.270
+>   under our own book
+>   ([../portable-judgement.md](../portable-judgement.md) §2).
+> - Compiling an intention is whole-system work. A call's range is what is
+>   left after the rest of the system takes its share: a strong `1♣` takes
+>   the top of `1♠`. A mistake leaves a hole or overlap in the partition. An
+>   LLM's candidate is checked mechanically (`bidding::verify`), then priced
+>   by A/B. A net's mistake would be silent.
+
 **What:** at classification time, the policy net reads not just the raw call
 tokens but the *meaning* of each prior call, as a learned vector. "Read tags and
 descriptions from each call", literally.
@@ -126,6 +156,9 @@ signal the tags miss.
 Steps 1–2 are tractable now and high-leverage. Step 3 depends on Component B
 reaching its sequence-model phase; the cross-system payoff of step 4 additionally
 depends on a second system's corpus existing.
+
+*Since 2026-12-13:* steps 1–2 are the whole sequence. Step 3 was built as
+M5.1. Step 4 is retired (see the note under Role 2).
 
 ---
 

@@ -713,6 +713,8 @@ ranked by what they remove from §1's table:
    prior call's reading as a vector the net attends over, the long-run
    design. Phase 2's union corpus is the second-system corpus M5.3 has
    waited on since 2026-06; this plan produces it as a by-product.
+   *Retired 2026-12-13:* M5.3 will not be built. See
+   [ai-bidder/03-description-lm.md](ai-bidder/03-description-lm.md) (Role 2).
 
 ### Phase 4 — the arithmetic half, made a pipeline step
 

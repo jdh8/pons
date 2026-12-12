@@ -25,6 +25,12 @@ jdh8's reasons:
   IntoBridge) lets them change dozens of agreements across several systems and
   presets. A net fits one fixed, unintelligible system that nobody played
   before. That is not what pons is building.
+- **Players think in intentions; a book is written in rules** (added
+  2026-12-13). `1♠` has the same intention in 2/1, Polish Club and
+  Precision: a constructive opening on a five-card suit. Its range differs
+  in each. Turning intentions into rules is authoring work for a human or a
+  frontier LLM. That task is virtually impossible for a net small enough to
+  run locally.
 
 The repo's own record agrees:
 
@@ -110,9 +116,11 @@ Frozen:
   blobs in `src/bidding/weights/` stay byte-identical until they are deleted.
 - The unstarted and parked milestones of
   [ai-bidder/plan.md](ai-bidder/plan.md) are closed, not owed: the LSTM floor
-  (`park/lstm-floor`), the second-system corpus, live search
-  (`park/m8-search`), the evaluator scale-up, and the remaining
-  logit-calibration steps.
+  (`park/lstm-floor`), the second-system corpus and the meaning encoder that
+  waited on it (M5.3), live search (`park/m8-search`), the evaluator
+  scale-up, and the remaining logit-calibration steps. M5.3 was permanently
+  retired on 2026-12-13
+  ([ai-bidder/03-description-lm.md](ai-bidder/03-description-lm.md)).
 - The retrain batch ([next-steps.md](next-steps.md), item 5) is closed as a
   retrain. Its members (the B2.5 axis mask, the phantom-suit input fix, the
   `1♦` ♦3 atom, and the rail re-arbitration) re-enter only as ladder or book

@@ -1517,6 +1517,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Retired the runtime meaning encoder (M5.3) as a goal (2026-12-13).**
+  jdh8's view: players think in intentions, but a book is written in rules,
+  so turning intentions into rules is authoring work for a human or frontier
+  LLM, not for a net that runs locally. Recorded in `docs/ml-opt-out.md` §1
+  and §3, `docs/ai-bidder/03-description-lm.md` (Role 2),
+  `docs/ai-bidder/plan.md` (M5.3) and `docs/portable-judgement.md`
+  (Phase 3). No code changed. User impact: none.
 - **Enable the ladder's light balancing double by default (2026-12-12).**
   `decision.instinct.balancing_double` now defaults to `Some(8)` on
   `InstinctProfile` (was `None`). Over their one-level suit opening and two

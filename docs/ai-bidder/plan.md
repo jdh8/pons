@@ -489,6 +489,10 @@ The portability dream. Last, because it needs the most prerequisites.
   spanning more than one system to be measurable; with the codebase now 2/1-only,
   that cross-system measurement is out of scope until a second system's corpus
   exists.
+  **Retired 2026-12-13.** Closed with the rest on 2026-12-02. Turning
+  meanings into rules is authoring work for a human or frontier LLM, not for
+  a net at run time. That work is M4's compiler. Reasons:
+  [`03-description-lm.md`](03-description-lm.md), Role 2.
 
 Exit M5: the 2/1 policy is driven by written meanings rather than baked-in
 weights, laying the groundwork for cross-system portability.
