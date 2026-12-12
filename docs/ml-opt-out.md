@@ -181,7 +181,8 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [Candidates from the anchor buckets](ml-opt-out/worklists.md#candidates-from-the-anchor-buckets) | none | pre-worklist backlog (four themes) |
 | [The second worklist (`9285a501`, read 2026-12-05)](ml-opt-out/worklists.md#the-second-worklist-9285a501-read-2026-12-05) | none | superseded (+0.330 / +0.410 plain / PD) |
 | [The third worklist (`a8db8257`, read 2026-12-08)](ml-opt-out/worklists.md#the-third-worklist-a8db8257-read-2026-12-08) | none | superseded (+0.289 / +0.297 plain / PD) |
-| [The fourth worklist (`f5237c0c`, read 2026-12-11)](ml-opt-out/worklists.md#the-fourth-worklist-f5237c0c-read-2026-12-11) | none | current worklist (+0.237 / +0.203 plain / PD) |
+| [The fourth worklist (`f5237c0c`, read 2026-12-11)](ml-opt-out/worklists.md#the-fourth-worklist-f5237c0c-read-2026-12-11) | none | superseded (+0.237 / +0.203 plain / PD) |
+| [The fifth worklist (`a8225c79`, read 2026-12-13)](ml-opt-out/worklists.md#the-fifth-worklist-a8225c79-read-2026-12-13) | none | current worklist (+0.188 / +0.176 plain / PD) |
 | [First lane: the doubled minor rebid (traced 2026-12-02)](ml-opt-out/doubled-minor-rebid.md) | `doubled_rebid_runout` | default on |
 | [Worklist item 1 traced: the ladder's doubles (2026-12-02)](ml-opt-out/ladder-doubles.md) | `redoubled_takeout_runout`, `second_double_floor` | default on (five-trump sit); default `Some(18)` |
 | [Worklist item 2 traced: the ladder's three-level overbids (2026-12-03)](ml-opt-out/three-level-overbids.md#worklist-item-2-traced-the-ladders-three-level-overbids-2026-12-03) | none | trace only; authored 2026-12-05 |
@@ -301,3 +302,4 @@ All five were decided by jdh8 on 2026-12-07; none is owed any more.
 | 2026-12-05 | `9285a501` | +0.330 / +0.410 | after the doubled-rebid runout, the redoubled-takeout runout and the second-double floor; instinct window +0.072 / +0.049 paired |
 | 2026-12-08 | `a8db8257` | +0.289 / +0.297 | after the three-level overbid gates and the two two-level double floors (15, wide 19); instinct window +0.042 / +0.114 paired |
 | 2026-12-11 | `f5237c0c` | +0.237 / +0.203 | after seven ladder defaults (doubled artificial runout, no notrump over notrump, three-level double floor 15, partner's notrump stops, the runout rail, game-level fit 10, minor re-raise off); instinct window +0.057 / +0.097 paired, shipping +0.0026 / +0.0018 |
+| 2026-12-13 | `a8225c79` | +0.188 / +0.176 | after three ladder defaults (the three-level double's shape gates 3 and 2, the high-level double 14 and 19, the balancing double 8); instinct window +0.051 / +0.027 paired, shipping +0.0000 / +0.0017 |

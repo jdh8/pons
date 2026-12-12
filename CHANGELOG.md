@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Recorded the fifth anchor worklist at `a8225c79` in
+  `docs/ml-opt-out/worklists.md` (2026-12-13).** Anchor run `anchor-a8225c79`
+  (`ab-results/anchor/2026-12-12-a8225c79/`, seed 1783375064, 409,600 boards,
+  100.00% replay) measured the three `decision.instinct.*` double flips
+  (`5b1c6f39`, `4ea002b0`, `a8225c79`), cutting the net floor's paired worth
+  from +0.237 plain / +0.203 PD at `f5237c0c` to +0.188 / +0.176 (closing
+  0.049 / 0.026 in the window and 0.201 / 0.290, or 52% / 62%, since
+  `bc64fc7a`). Paired against `2026-12-10-f5237c0c`, `american_instinct()` won
+  both vulnerability cells (+0.051 / +0.027 pooled), while `american()`
+  finished `non-inferior` on plain (+25 / -29 IMPs, none / both) and `win` on
+  PD (+347 / +358 IMPs). Also logged `balancing-double` (4/4), `free-advance`
+  (held at `None`), and queued `balancing-double-american`. User impact: none;
+  this is a measurement record.
 - **Identity guard `smoke-balancing-double` returned MOVED for `american()`
   with `decision.instinct.balancing_double` set to `Some(8)` (2026-12-13).**
   On 400,000 `american()` self-play auctions (`a8225c79` against `5d45d52d`,
