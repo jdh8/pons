@@ -45,6 +45,20 @@
 #                                         Expect the notrump opener's double
 #                                         of their three-level overcall
 #                                         (flip) against a pass (base).
+# Queued 2026-12-12 (pueue `high-level-double-american`, 1638400
+# bd/arm/vul):
+#   --ns-double-over-our-game 0 --ns-high-level-double 0
+#                                         flipped to 14 and 19 on 2026-12-12
+#                                         (jdh8) and the identity MOVED 84
+#                                         of 400,000
+#                                         (`smoke-high-level-double`), so
+#                                         `flip` is the control here and the
+#                                         flip made is read as base - flip.
+#                                         Expect the opening side's double
+#                                         of their four- or five-level suit
+#                                         bid after our 1NT or strong 2C
+#                                         (base) against a pass (flip); 62
+#                                         of the 84 kept their contract.
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the

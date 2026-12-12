@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Smoke identity across the high-level double flip: `american()` moved on
+  84 of 400,000 (2026-12-12).** Pueue `smoke-high-level-double`
+  (`scripts/smoke-identity.sh 42545e30 ab-results/smoke-high-level-double
+  400000 default`, snapshot `c1ebb12b`, seed 1) returned MOVED on 84 of
+  400,000 auctions: 77 after our `1NT` opening and their overcall and 7 after
+  our strong `2♣` (5 after `2♣ - 2♦`, 2 after `2♣ (X)`). 62 final contracts
+  were unchanged (58 where partner doubled the same bid two calls later) and
+  22 changed (16 doubled instead of passed out, 6 doubled instead of bidding
+  on). Because `american()` moved, the flip owes an `american()` pair, queued
+  as pueue `high-level-double-american`
+  (`scripts/ab-default-flip-american.sh`, 1,638,400 boards per arm per cell).
+  User impact: after our contested `1NT` or strong `2♣`, the shipped system
+  now doubles their four- or five-level suit bid on the ladder's counts; the
+  pair decides whether that stays.
 - **Open the Multi `2♦` in Strawberry and author the book's `2NT` reply table
   (2026-12-11).** `strawberry()` (Polish Club, `--our-floor strawberry`) opens
   `2♦!` on 4-10 HCP, exact 6-card major, seats 1-3 (was pass/`1M`), grafting

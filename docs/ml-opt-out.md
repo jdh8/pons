@@ -2976,6 +2976,38 @@ ab-results/smoke-high-level-double 400000 default`) is queued, read owed
 (MOVED owes an `american()` pair). Unauthored leads: a vulnerability-split
 count and a four- against five-level split of `high_level_double`.
 
+**Identity read (2026-12-12): `american()` moved.** The queued guard ran as
+pueue `smoke-high-level-double` (`scripts/smoke-identity.sh 42545e30
+ab-results/smoke-high-level-double 400000 default`) on snapshot `c1ebb12b`
+(the flip on top of `42545e30`, taken before the unrelated `balancing_double`
+edits), seed 1, and returned MOVED on 84 of 400,000 auctions (exit 1). All 84
+parted at the same call: the opening side doubled their live four- or
+five-level suit bid where the control passed. 77 followed our `1NT` opening
+and their overcall (typical: `1NT (2♦) 3♥ (4♦)`, opener doubling) and 7
+followed our strong `2♣` (5 after `2♣ - 2♦`, 2 after `2♣ (X)`).
+By their bid: `4♠` 31, `4♦` 26, `4♥` 19, `4♣` 6, `5♦` 2. On 62 of the 84 the
+final contract was unchanged, 58 of them because the control's partner
+doubled the same bid two calls later (`... - - X` became `... X`) and 4
+because the auction ran on to the same contract after the double. 22 final
+contracts changed (1 auction in 18,000): 16 were a contract the control
+passed out undoubled and the candidate doubled; in the other 6 the control's
+side bid on (to `4♥`, `4♠`, a five-level bid, once a slam) and the candidate
+doubled instead. So the unit test
+`high_level_double_is_inert_under_the_net_floor` covers only the two auctions
+it names; these are the lanes where the ladder, not the net, floors
+`american()` (our `1NT` contested and our strong `2♣`), the same lanes
+earlier flips moved (`game_level_fit` 2 of 400,000, the three-level double
+shape 244). Under the project's rule, a moved arm owes its own plain-DD
+non-inferiority A/B, queued as pueue `high-level-double-american`
+(`scripts/ab-default-flip-american.sh ab-results/high-level-double-american
+--ns-double-over-our-game 0 --ns-high-level-double 0`), `american()` vs BBA,
+1,638,400 boards per arm per cell, four cells, fresh seed. The `flip` arm
+there is the old default, so the flip jdh8 made reads as `base` minus `flip`
+(the same convention as `three-level-double-shape-american`). Expect a thin
+pair: 22 changed contracts in 400,000 is at most about 90 boards a cell (the
+smoke is self-play, so both pairs fire there). The flip
+stands in the tree meanwhile; whether it stays is jdh8's call on that read.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the
