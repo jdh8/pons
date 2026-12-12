@@ -127,6 +127,26 @@
 # boards +81 plain / -50 PD, replacing a double 67 boards -86 / -41; over a
 # two-level bid replacing a double 66 boards +80 / +165.
 #
+# MEASURED 2026-12-12 at 2c757fe2 (queued as 6b793418 before signing; pueue
+# `three-level-double-shape-american`, --ns-three-level-double-minor-support
+# 14 --ns-three-level-double-shortness 13, SEED_BASE=1797022623115334032,
+# 1638400 bd/arm/vul).  `flip` is the OLD default, so this is base - flip,
+# total IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                     PD
+#   none   148     +260 (+0.000159 +-0.000092)  +863 (+0.000527 +-0.000136)
+#   ns     95      +454 (+0.000277 +-0.000089)  +868 (+0.000530 +-0.000131)
+#   ew     153     +203 (+0.000124 +-0.000113)  +796 (+0.000486 +-0.000154)
+#   both   98      +478 (+0.000292 +-0.000101)  +874 (+0.000533 +-0.000140)
+# Plain win 4/4 and PD win 4/4, no cell void: the flip made on 2026-12-11
+# stands on `american()`.  All 494 divergent boards part at the opener's
+# takeout double of their three-level overcall after responder has acted
+# (flip) against a pass (base): 490 after our 1NT, 4 after 2C - 2D (3C).
+# The doubler holds 3+ cards in their suit on every board (3: 438, 4: 48,
+# 5: 8), so the shortness gate alone accounts for them; responder's calls
+# are transfers and give the minor-support gate nothing to count.  By their
+# bid, plain / PD per fired: 3C 216 boards +1.61 / +6.46, 3D 174 +3.63 /
+# +7.32, 3H 54 +3.57 / +6.44, 3S 50 +4.46 / +7.68.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

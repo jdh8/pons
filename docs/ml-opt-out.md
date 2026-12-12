@@ -2330,6 +2330,30 @@ flip owes its pair on `american()`: queued as
 13`, the old defaults as the `flip` arm, so the flip made here is read as
 `base - flip`).
 
+**Read on `american()` (2026-12-12): the flip holds.** Pueue task
+`three-level-double-shape-american` (`scripts/ab-default-flip-american.sh`,
+commit `2c757fe2`, `SEED_BASE=1797022623115334032`,
+`ab-results/three-level-double-shape-american`) ran `american()` vs BBA over
+1,638,400 boards per arm per vulnerability cell with
+`--ns-three-level-double-minor-support 14
+--ns-three-level-double-shortness 13` (old defaults) as `flip`; positive base
+minus flip favors the new defaults. Across none/ns/ew/both, 494 boards fired
+(148/95/153/98): +260/+454/+203/+478 plain DD IMPs (+0.000159 ±0.000092,
++0.000277 ±0.000089, +0.000124 ±0.000113, +0.000292 ±0.000101 IMPs/board,
+95%; +1.76/+4.78/+1.33/+4.88 per fired board, larger when we are vulnerable)
+and +863/+868/+796/+874 perfect-defense (PD) IMPs (+0.000527 ±0.000136,
++0.000530 ±0.000131, +0.000486 ±0.000154, +0.000533 ±0.000140). Under the
+pre-registered rule (delta 0.002 IMPs/board, plain DD verdict, PD guard), all
+four cells win plain and PD, none void; nothing to revert. All 494 part at
+opener passing instead of a takeout double of a three-level overcall after
+responder acted: 490 after `1NT`, 4 after `2♣` (`2♣ - 2♦ (3♣)`, -2 plain IMPs
+each). Every doubler held 3+ cards in their suit (3/4/5 on 438/48/8 boards;
+plain/PD +2.67/+6.69, +3.90/+8.40, +5.00/+8.25), so only the shortness gate
+fired (transfers leave no natural minor). Gains hold across bids (`3♣` 216,
++1.61/+6.46; `3♦` 174, +3.63/+7.32; `3♥` 54, +3.57/+6.44; `3♠` 50,
++4.46/+7.68) and top prefixes (`1NT - 2♦ (3♣)` 115, +1.57; `1NT - 2♥ (3♦)`
+100, +5.10; `1NT - 2♥ (3♣)` 84, +1.54; `1NT - 2♦ (3♦)` 57, +0.49 plain).
+
 **Measured (2026-12-11), the five-level cut: `cut` loses plain in three of
 four vulnerability cells, so `game_level_fit_over_five` stays on and no
 default changes.**

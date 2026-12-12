@@ -31,6 +31,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   −4 / +37 PD IMPs, non-inferior in every cell on both scores and a plain
   win only at both. Both knobs stay `None`; the split is added to the flip
   ledger (`docs/ml-opt-out.md` §6). User impact: none.
+- **Confirm three-level double defaults on `american()` (2026-12-12).** The
+  A/B pair for the 2026-12-11 flip of
+  `decision.instinct.three_level_double_minor_support` to `Some(3)` and
+  `decision.instinct.three_level_double_shortness` to `Some(2)`
+  (`three-level-double-shape-american`, commit `2c757fe2`,
+  `SEED_BASE=1797022623115334032`, 1,638,400 boards per arm per vulnerability
+  cell vs BBA) confirms the new defaults. Across none/ns/ew/both (base minus
+  old defaults), 494 boards diverged (148/95/153/98), gaining
+  +260/+454/+203/+478 plain DD IMPs (+1.76/+4.78/+1.33/+4.88 per fired board)
+  and +863/+868/+796/+874 perfect-defense (PD) IMPs: plain and PD wins in all
+  four cells, none void. All 494 are opener passing instead of a takeout
+  double of a three-level overcall with 3+ cards in their suit (490 after
+  `1NT`, 4 after `2♣`), via the shortness gate alone. User impact: the
+  shipped system keeps passing those hands; the default is confirmed, no
+  behavior changes with this entry.
 - **Smoke identity of the double-shape flip: `american()` moved
   (2026-12-12).** `scripts/smoke-identity.sh 0b881ae2` on `default` (pueue
   `smoke-double-shape`, candidate `5b1c6f39`): 244 of 400,000 auctions
