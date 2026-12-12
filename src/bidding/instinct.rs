@@ -881,8 +881,10 @@ pub struct InstinctProfile {
     /// Combined HCP for a penalty double of their four- or five-level suit
     /// bid
     ///
-    /// **Default `None`** (the ladder never doubles above the three level;
-    /// A/B owed, `scripts/ab-high-level-double.sh`).  `Some(n)` doubles their
+    /// **Default `Some(19)`** (flipped 2026-12-12; `None`, the ladder never
+    /// doubling above the three level, lost plain DD 4/4 to it in
+    /// `scripts/ab-high-level-double.sh`, and 18 and 20 are no better,
+    /// `scripts/ab-high-level-double-step.sh`).  `Some(n)` doubles their
     /// live undoubled suit bid at the four or five level when our HCP plus
     /// the HCP floor partner has shown reach `n`.  Partner leaves it in: the
     /// advance of a double stops at the three level.  It ranks below the
@@ -897,7 +899,9 @@ pub struct InstinctProfile {
     pub high_level_double: Option<u8>,
     /// Combined HCP for a penalty double of their bid over our game
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-high-level-double.sh`).
+    /// **Default `Some(14)`** (flipped 2026-12-12 with
+    /// [`high_level_double`][Self::high_level_double]; 13 and 15 are no
+    /// better, `scripts/ab-high-level-double-step.sh`).
     /// `Some(n)` is [`high_level_double`][Self::high_level_double] with its
     /// own count when our side's last bid was a game (`3NT`, four of a
     /// major, five of a minor) and they have bid a suit over it at the four
@@ -1270,8 +1274,8 @@ impl Default for InstinctProfile {
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: true,
             trusted_one_notrump_count: None,
-            high_level_double: None,
-            double_over_our_game: None,
+            high_level_double: Some(19),
+            double_over_our_game: Some(14),
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,
@@ -7970,7 +7974,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     }
 
     // Penalty double of their four- or five-level suit bid on the combined
-    // count (`high_level_double`, `double_over_our_game`, both default off).
+    // count (`high_level_double`, `double_over_our_game`).
     // Below the raise ladder and the known fit (120, 125), which still bid
     // on; the takeout doubles stop at the three level, so nothing overlaps.
     rules = rules.rule(Call::Double, 85, high_level_double());

@@ -1379,6 +1379,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Enable ladder high-level penalty doubles by default (2026-12-12).**
+  `decision.instinct.high_level_double` now defaults to `Some(19)` and
+  `decision.instinct.double_over_our_game` to `Some(14)` on `InstinctProfile`
+  (both were `None`). The ladder doubles their live undoubled four- or
+  five-level suit bids for penalty when our HCP plus partner's shown floor
+  reach 19, or 14 after our game bid, below raises and `game_level_fit`.
+  Backed by `high-level-double` (`c573d660`, `g14h19` won plain DD 4/4 over
+  67,644 divergent boards, PD a wash) and `high-level-double-step`
+  (`42545e30`, no neighbour in 13, 15, 18, 20 won plain 4/4). In `bba-gen`,
+  `--ns-high-level-double HCP` and `--ns-double-over-our-game HCP` override
+  only when given (`0` = off), and `scripts/ab-high-level-double.sh` spells
+  both on every arm (`base` is `0` and `0`). User impact: the ladder arm
+  (`american_instinct()`, `--our-floor american-instinct`) now doubles their
+  four- and five-level suit bids on those counts, worth +0.004 to +0.128 plain
+  IMPs/board against BBA by cell; the shipped default system is expected
+  unchanged, pending the smoke identity.
 - **The non-inferiority proof now covers the ladder arm (2026-12-11).**
   `smoke-default --arm instinct` dumps `american_instinct()`, and
   `scripts/smoke-identity.sh` compares both arms by default, printing

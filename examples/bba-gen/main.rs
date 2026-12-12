@@ -813,14 +813,16 @@ struct Args {
     ns_trusted_one_notrump_count: Option<u8>,
 
     /// Combined HCP for a penalty double of their four- or five-level suit
-    /// bid (`InstinctProfile::high_level_double`, crate default off).  An
-    /// arm of `scripts/ab-high-level-double.sh`.
+    /// bid (`InstinctProfile::high_level_double`, crate default 19).
+    /// Overrides only when given; `0` turns the double off.  An arm of
+    /// `scripts/ab-high-level-double.sh`.
     #[arg(long, value_name = "HCP")]
     ns_high_level_double: Option<u8>,
 
     /// Combined HCP for a penalty double of their bid over our game
-    /// (`InstinctProfile::double_over_our_game`, crate default off).  An arm
-    /// of `scripts/ab-high-level-double.sh`.
+    /// (`InstinctProfile::double_over_our_game`, crate default 14).
+    /// Overrides only when given; `0` turns the count off.  An arm of
+    /// `scripts/ab-high-level-double.sh`.
     #[arg(long, value_name = "HCP")]
     ns_double_over_our_game: Option<u8>,
 
@@ -3734,8 +3736,13 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.decision.instinct.three_level_fit_not_vulnerable =
         args.ns_three_level_fit_not_vulnerable;
     agreements.decision.instinct.trusted_one_notrump_count = args.ns_trusted_one_notrump_count;
-    agreements.decision.instinct.high_level_double = args.ns_high_level_double;
-    agreements.decision.instinct.double_over_our_game = args.ns_double_over_our_game;
+    // `0` is off: a count of zero would double everything, never an arm.
+    if let Some(count) = args.ns_high_level_double {
+        agreements.decision.instinct.high_level_double = Some(count).filter(|&n| n > 0);
+    }
+    if let Some(count) = args.ns_double_over_our_game {
+        agreements.decision.instinct.double_over_our_game = Some(count).filter(|&n| n > 0);
+    }
     if args.no_ns_doubled_artificial_runout {
         agreements.decision.instinct.doubled_artificial_runout = false;
     }

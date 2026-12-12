@@ -8,10 +8,14 @@
 #   BOARDS=819200 scripts/queue-ab.sh high-level-double \
 #       scripts/ab-high-level-double.sh ab-results/high-level-double
 #
-#   base    … (the default: the ladder never doubles above the three level)
-#   g14     … --ns-double-over-our-game 14
-#   h19     … --ns-high-level-double 19
+#   base    … --ns-double-over-our-game 0 --ns-high-level-double 0  (the
+#             default when this ran: no double above the three level)
+#   g14     … --ns-double-over-our-game 14 --ns-high-level-double 0
+#   h19     … --ns-double-over-our-game 0 --ns-high-level-double 19
 #   g14h19  … --ns-double-over-our-game 14 --ns-high-level-double 19
+#
+# FLIPPED 2026-12-12 (jdh8): the defaults are 14 and 19, so every arm now
+# spells both counts out (`0` = off) and a rerun measures the same pairs.
 #
 # Why.  docs/ml-opt-out.md §5, "The ladder's high-level pass" (anchor
 # `f5237c0c`): the net doubles their four- or five-level suit bid where the
@@ -83,9 +87,14 @@ SEED_BASE=$(seed_for)
 log "=== high-level-double A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
-    arm g14 "$vul" --our-floor american-instinct --ns-double-over-our-game 14
-    arm h19 "$vul" --our-floor american-instinct --ns-high-level-double 19
+    # Both counts are spelled out on every arm (`0` = off): they default to
+    # 14 and 19 since 2026-12-12, and `base` is the old default.
+    arm base "$vul" --our-floor american-instinct --ns-double-over-our-game 0 \
+        --ns-high-level-double 0
+    arm g14 "$vul" --our-floor american-instinct --ns-double-over-our-game 14 \
+        --ns-high-level-double 0
+    arm h19 "$vul" --our-floor american-instinct --ns-double-over-our-game 0 \
+        --ns-high-level-double 19
     arm g14h19 "$vul" --our-floor american-instinct --ns-double-over-our-game 14 \
         --ns-high-level-double 19
     diffpair g14 base "$vul"

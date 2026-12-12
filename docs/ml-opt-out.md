@@ -2957,6 +2957,25 @@ lose at ew) and a four-versus-five-level split on `high_level_double`. Both
 knobs stay `None` on `american_instinct()`; flipping to 14 and 19 is jdh8's
 decision and owes `scripts/smoke-identity.sh` with `default`.
 
+**Flipped (2026-12-12, jdh8).** `decision.instinct.high_level_double` now
+defaults to `Some(19)` and `decision.instinct.double_over_our_game` to
+`Some(14)` on `InstinctProfile` (both were `None`). In pueue
+`high-level-double` (`scripts/ab-high-level-double.sh`, ladder vs BBA, 819,200
+boards/arm/cell, read 2026-12-12, commit `c573d660`), `g14h19` won plain DD
+4/4 against the old default (+0.0446 / +0.0037 / +0.1284 / +0.0462 IMPs/board
+at none / ns / ew / both over 67,644 divergent boards; PD -0.0006 to -0.0013,
+a wash); each knob alone also won 4/4. In pueue `high-level-double-step`
+(`scripts/ab-high-level-double-step.sh`, same size, read 2026-12-12, commit
+`42545e30`), one count either side (13, 15; 18, 20) had no neighbour win plain
+4/4 and every step lose plain in at least one cell, so 14 and 19 stood.
+`american_instinct()` moves by design; shipped `american()` should not move
+because their live bid makes the node contested and the net floor answers
+there (`high_level_double_is_inert_under_the_net_floor`). Guard pueue
+`smoke-high-level-double` (`scripts/smoke-identity.sh 42545e30
+ab-results/smoke-high-level-double 400000 default`) is queued, read owed
+(MOVED owes an `american()` pair). Unauthored leads: a vulnerability-split
+count and a four- against five-level split of `high_level_double`.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the

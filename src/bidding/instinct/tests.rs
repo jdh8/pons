@@ -5366,9 +5366,10 @@ fn high_level_double(high: Option<u8>, over_our_game: Option<u8>) -> Agreements 
 #[test]
 fn high_level_double_doubles_their_game_on_the_combined_count() {
     let none = RelativeVulnerability::NONE;
-    let off = Agreements::default();
-    assert_eq!(off.decision.instinct.high_level_double, None);
-    assert_eq!(off.decision.instinct.double_over_our_game, None);
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.high_level_double, Some(19));
+    assert_eq!(default.decision.instinct.double_over_our_game, Some(14));
+    let off = high_level_double(None, None);
     // `1♠ (4♥)`: 13 HCP facing an opening whose shown floor is nine.
     let responder = "Q3.K94.AJ84.KT53";
     assert_eq!(ladder_call(&off, none, "1♠ 4♥", responder), Call::Pass);
@@ -5438,7 +5439,7 @@ fn high_level_double_doubles_their_game_on_the_combined_count() {
 fn high_level_double_is_inert_under_the_net_floor() {
     // Their live bid makes the node contested, so the shipped system's net
     // answers and never consults the rule.
-    let (on, off) = (high_level_double(Some(0), Some(0)), Agreements::default());
+    let (on, off) = (high_level_double(Some(0), Some(0)), high_level_double(None, None));
     let over_four_hearts = [call(1, Strain::Spades), call(4, Strain::Hearts)];
     let over_our_game = [
         call(1, Strain::Notrump),
