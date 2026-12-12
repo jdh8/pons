@@ -5547,6 +5547,25 @@ fn free_advance_bids_a_five_card_suit_over_rhos_bid() {
 }
 
 #[test]
+fn own_suit_preemptive_jump_off_keeps_the_jump_for_partners_suit() {
+    let none = RelativeVulnerability::NONE;
+    let on = Agreements::default();
+    assert!(on.decision.instinct.own_suit_preemptive_jump);
+    let mut off = Agreements::default();
+    off.decision.instinct.own_suit_preemptive_jump = false;
+    let four_spades = call(4, Strain::Spades);
+    // `(1♥) X - 1♠ (2♥) 2♠ -`: a bust that named spades itself.
+    let bust = "JT962.K53.T75.T4";
+    let own = "1♥ X P 1♠ 2♥ 2♠ P";
+    assert_eq!(ladder_call(&on, none, own, bust), four_spades);
+    assert_eq!(ladder_call(&off, none, own, bust), Call::Pass);
+    // `(1♥) 1♠ (2♥) ?`: partner named spades, the weak raise stands.
+    let theirs = "1♥ 1♠ 2♥";
+    assert_eq!(ladder_call(&on, none, theirs, bust), four_spades);
+    assert_eq!(ladder_call(&off, none, theirs, bust), four_spades);
+}
+
+#[test]
 fn free_advance_is_inert_under_the_net_floor() {
     // They opened, so the node is defensive: the shipped system's net answers
     // and never consults the rule.

@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.own_suit_preemptive_jump: bool` on
+  `InstinctProfile` (2026-12-13).** Defaults to `true` (byte-identical to
+  prior behavior); `bba-gen --ns-no-own-suit-preemptive-jump` turns it off,
+  with no web toggle. The deterministic ladder's preemptive jump to game rule
+  (weight 130) bids four of partner's last suit when partner has shown three
+  or more, with five-card support and under 6 HCP. Because it tests partner's
+  last suit, a bust leaps to four once partner raises a suit the bidder named
+  first. Off requires partner to have named the suit first, leaving the weak
+  raise of partner's own suit unchanged and the 6+ HCP weight-150 rule
+  untouched (test:
+  `own_suit_preemptive_jump_off_keeps_the_jump_for_partners_suit`). Queued
+  A/B: `scripts/ab-own-suit-jump.sh` (pueue `own-suit-jump`). User impact:
+  none until the knob is turned off.
 - **Recorded the fifth anchor worklist at `a8225c79` in
   `docs/ml-opt-out/worklists.md` (2026-12-13).** Anchor run `anchor-a8225c79`
   (`ab-results/anchor/2026-12-12-a8225c79/`, seed 1783375064, 409,600 boards,

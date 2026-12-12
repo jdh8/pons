@@ -198,6 +198,7 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [The ladder's high-level pass: traced and authored (2026-12-11)](ml-opt-out/high-level-pass.md) | `double_over_our_game`, `high_level_double` | default `Some(14)`, `Some(19)` |
 | [The balancing double: traced and authored (2026-12-12)](ml-opt-out/balancing-double.md) | `balancing_double` | default `Some(8)` (flipped 2026-12-12); `american()` moved 1,051 of 400,000, pair `balancing-double-american` owed |
 | [The free advance: traced and authored (2026-12-12)](ml-opt-out/free-advance.md) | `free_advance` | stays `None` (every arm loses plain, read 2026-12-13) |
+| [Follow-up authored (2026-12-13): the jump in our own suit](ml-opt-out/free-advance.md) | `own_suit_preemptive_jump` | default on; `own-suit-jump` queued, read owed |
 
 ## 6. The flip
 

@@ -942,6 +942,18 @@ pub struct InstinctProfile {
     /// bids a five-card or longer suit there where the ladder passes on 482
     /// boards of 409,600, +719 plain / +737 PD IMPs.
     pub free_advance: Option<u8>,
+    /// Let the weak jump to game fire in a suit the bidder named first
+    ///
+    /// **Default on** (the behavior before the knob; A/B owed,
+    /// `scripts/ab-own-suit-jump.sh`).  The preemptive jump to game (five-card
+    /// support, under 6 HCP) is the weak raise of partner's suit, but its
+    /// test is "partner's last suit": once partner raises a suit we named,
+    /// our own five cards count as support and a bust leaps to the four
+    /// level.  Off, the jump needs partner to have named the suit first.
+    /// `docs/ml-opt-out/free-advance.md`: the leap cost the free advance
+    /// 2 to 3 plain IMPs a board, and the base arm makes it on about 1,800
+    /// boards of 819,200.
+    pub own_suit_preemptive_jump: bool,
     /// Raise partner's minor to the four level on three-card support and 13
     /// points
     ///
@@ -1310,6 +1322,7 @@ impl Default for InstinctProfile {
             double_over_our_game: Some(14),
             balancing_double: Some(8),
             free_advance: None,
+            own_suit_preemptive_jump: true,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,
@@ -1391,6 +1404,7 @@ impl InstinctProfile {
             double_over_our_game: None,
             balancing_double: None,
             free_advance: None,
+            own_suit_preemptive_jump: true,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
             doubled_artificial_runout: false,
@@ -2700,6 +2714,26 @@ fn advancing_a_balancing_double() -> Cons<impl Constraint + Clone> {
                 .iter()
                 .rposition(|&call| call == Call::Double)
                 .is_some_and(|index| balancing_seat(&auction[..index]).is_some())
+    })
+}
+
+/// The player to act bid `suit` before partner did
+///
+/// Our side's calls sit at even distances from the end of the auction, the
+/// player's own at multiples of four (see [`i_bid_suit`]).
+fn i_named_suit_first(suit: Suit) -> Cons<impl Constraint + Clone> {
+    let strain = Strain::from(suit);
+    pred(move |_: Hand, context: &Context<'_>| {
+        let auction = context.auction();
+        let len = auction.len();
+        auction
+            .iter()
+            .enumerate()
+            .find(|&(index, &call)| {
+                (len - index).is_multiple_of(2)
+                    && matches!(call, Call::Bid(bid) if bid.strain == strain)
+            })
+            .is_some_and(|(index, _)| (len - index).is_multiple_of(4))
     })
 }
 
@@ -6631,7 +6665,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // Preemptive jump to game: five-card support but too weak to invite —
         // the weak distributional raise, distinct from the point-showing raises
         // above.  Now that the floor owns advances of an overcall, this is the
-        // weak end the book's `advances` used to cover.
+        // weak end the book's `advances` used to cover.  A suit we named
+        // first is not partner's to raise (`own_suit_preemptive_jump`).
         rules = rules.rule(
             Bid::new(4, strain),
             130,
@@ -6639,7 +6674,9 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 & partner_shown_len(suit, 3..)
                 & support(5..)
                 & hcp(..6)
-                & level_available(4, strain),
+                & level_available(4, strain)
+                & (pred(|_: Hand, context: &Context<'_>| pinned(context).own_suit_preemptive_jump)
+                    | !i_named_suit_first(suit)),
         );
 
         // Overcall a five-card suit if we have not bid; the strength floor

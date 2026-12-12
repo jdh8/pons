@@ -747,6 +747,12 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_three_level_double_floor: Option<u8>,
 
+    /// Turn OFF the weak jump to game in a suit the bidder named first
+    /// (`InstinctProfile::own_suit_preemptive_jump`, crate default on).  The
+    /// `off` arm of `scripts/ab-own-suit-jump.sh`.
+    #[arg(long)]
+    ns_no_own_suit_preemptive_jump: bool,
+
     /// Turn ON the four-level raise of partner's minor on three-card
     /// support and 13 points (`InstinctProfile::four_level_minor_raise`,
     /// crate default off since 2026-12-10).  The `base` arm of
@@ -3726,6 +3732,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_four_level_minor_raise {
         agreements.decision.instinct.four_level_minor_raise = true;
+    }
+    if args.ns_no_own_suit_preemptive_jump {
+        agreements.decision.instinct.own_suit_preemptive_jump = false;
     }
     if args.ns_notrump_overcall_over_notrump {
         agreements.decision.instinct.notrump_overcall_over_notrump = true;
