@@ -59,6 +59,20 @@
 #                                         bid after our 1NT or strong 2C
 #                                         (base) against a pass (flip); 62
 #                                         of the 84 kept their contract.
+# Queued 2026-12-13 (pueue `balancing-double-american`, 819200
+# bd/arm/vul):
+#   --ns-balancing-double 0               flipped to 8 on 2026-12-12 (jdh8,
+#                                         a8225c79) and the identity MOVED
+#                                         1051 of 400,000
+#                                         (`smoke-balancing-double`), so
+#                                         `flip` is the control here and the
+#                                         flip made is read as base - flip.
+#                                         The net's balancing double is in
+#                                         both arms; expect the advancer
+#                                         bidding lower (base) on the
+#                                         8-point reading, 355 of the 1051
+#                                         a game no longer reached, and the
+#                                         doubler acting again.
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the
