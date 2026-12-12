@@ -41,6 +41,38 @@
 # arm's double where the other passes.  Break down by cell, by their bid,
 # and by true combined HCP.
 #
+# MEASURED 2026-12-12 at 2c757fe2 (queued as 6b793418 before signing; pueue
+# `high-level-double-step`, SEED_BASE=1797035599229508769, 819200
+# bd/arm/vul), arm - ctl, plain DD IMPs/board +- 95% (fired), cells none /
+# ns / ew / both:
+#   g13   -0.0009+-0.0003 (616)   -0.0013+-0.0003 (494)
+#         -0.0000+-0.0005 (680)   -0.0006+-0.0004 (626)
+#   g15   +0.0002+-0.0004 (751)   +0.0011+-0.0003 (532)
+#         -0.0011+-0.0005 (867)   +0.0000+-0.0004 (742)
+#   h18   -0.0046+-0.0009 (4189)  -0.0054+-0.0008 (3175)
+#         -0.0028+-0.0011 (4363)  -0.0045+-0.0010 (3316)
+#   h20   -0.0003+-0.0007 (2709)  +0.0015+-0.0005 (1908)
+#         -0.0030+-0.0009 (2920)  -0.0003+-0.0007 (2054)
+# PD is flat: every cell within +-0.0002 of zero except h18 ew -0.0006
+# +-0.0003 and h20 ew +0.0004 +-0.0002.
+# No arm wins plain 4/4: 14 and 19 stand.  Every step has a plain loss in
+# some cell, so all four are the wrong side: g13 at none, ns, both; h18 in
+# all four beyond delta; g15 and h20 at ew, while both win at ns and wash
+# at none and both.  Every divergent board parts at one arm's double where
+# the other passes, by our side: g13 doubles where ctl passes (2416), g15
+# passes where ctl doubles (2892), h18 doubles (15043), h20 passes (9591).
+# By true combined HCP, plain per board: g13's extra doubles -3.46 at <=17
+# (1269), +0.48 at 18-19 (654), +2.05 at 20-21 (305); g15's withheld
+# doubles +2.76 at <=17 (959), -2.30 at 20-21 (654), -5.09 at 22-23 (211);
+# h18's extra doubles -2.04 at 18-19 (5990), -1.15 at 20-21 (4940), +3.89
+# at 24+ (1279); h20's withheld doubles +1.64 at 18-19 (2144), +0.53 at
+# 20-21 (3814), -0.93 at 22-23 (2035), -3.80 at 24+ (1515).  By their bid:
+# h18 loses at the four level (13842, -1.15) and gains at the five (1201,
+# +1.41); h20 is flat at the four (8577, +0.15) and loses at the five
+# (1014, -2.96).  Open, not queued: a vulnerability split (the stricter
+# counts win only at ns) and a four- against five-level split of
+# `high_level_double`.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-high-level-double-step.sh RESULTS_DIR}

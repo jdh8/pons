@@ -2917,6 +2917,46 @@ one count either side of each knob (`g13`, `g15`, `h18`, `h20`) against
 `g14h19`, since the true-HCP cut has the `h19` double losing below 22 and
 the `g14` double still winning at 18-19.
 
+**Step sweep (2026-12-12): no neighbour wins, 14 and 19 stand.**
+`scripts/ab-high-level-double-step.sh` (pueue `high-level-double-step`, commit
+`2c757fe2`, `SEED_BASE=1797035599229508769`, results in
+`ab-results/high-level-double-step`) tested four one-step neighbours of `ctl`
+(`Some(14)` for `decision.instinct.double_over_our_game`, `Some(19)` for
+`decision.instinct.high_level_double`) against BBA at 819,200 boards per arm
+per cell: `g13`, `g15` (13, 15) and `h18`, `h20` (18, 20). Under the
+pre-registered rule (delta 0.002 IMPs/board, plain DD verdict, PD guard), none
+wins plain 4/4 and every arm loses plain in at least one cell (`g13` at none,
+ns, both; `h18` beyond delta in all four; `g15`, `h20` at ew while winning at
+ns), recording all four as the wrong side; 14 and 19 stand. PD is flat (widest
+at ew: `h18` -0.0006 ±0.0003, `h20` +0.0004 ±0.0002; against BBA a PD loss is
+recorded, not a veto). Plain DD IMPs/board, arm minus `ctl` (95% half-widths):
+
+| Arm | none | ns | ew | both |
+| --- | ---: | ---: | ---: | ---: |
+| `g13` | -0.0009±0.0003 | -0.0013±0.0003 | -0.0000±0.0005 | -0.0006±0.0004 |
+| `g15` | +0.0002±0.0004 | +0.0011±0.0003 | -0.0011±0.0005 | +0.0000±0.0004 |
+| `h18` | -0.0046±0.0009 | -0.0054±0.0008 | -0.0028±0.0011 | -0.0045±0.0010 |
+| `h20` | -0.0003±0.0007 | +0.0015±0.0005 | -0.0030±0.0009 | -0.0003±0.0007 |
+
+Every divergent board parts at our side's double versus pass, none odd (`g13`
++2,416 doubles, `g15` -2,892, `h18` +15,043, `h20` -9,591). Because the rule
+sums our HCP with partner's shown floor rather than true combined HCP, each
+step trades losing light doubles for winning sound ones without sorting better
+than 14 and 19: on true HCP (plain IMPs/board), `g13` loses at 17 or fewer
+(-3.46) and wins through 22-23 (+6.23), while `g15` reverses it (+2.76 at 17
+or fewer; -5.65 at 24+); `h18` loses at 18-19 (-2.04) and 20-21 (-1.15) and
+gains at 24+ (+3.89), `h20` the mirror (+1.64 at 18-19; -3.80 at 24+). By bid,
+`g13` loses on `4♠` (-3.36) and `5♠` (-4.45) and gains on `5♦` (+1.42); `g15`
+gains on `4♠` (+1.87) and loses on `5♣` (-1.66) and `5♦` (-1.64). On
+`high_level_double`, `h18` loses at four (-1.15) and gains at five (+1.41);
+`h20` is flat at four (+0.15) and loses at five (-2.96).
+
+Open leads (proposals only, nothing queued): a vulnerability-split count
+(needs its own knob and a fresh-seed A/B, since stricter counts win at ns and
+lose at ew) and a four-versus-five-level split on `high_level_double`. Both
+knobs stay `None` on `american_instinct()`; flipping to 14 and 19 is jdh8's
+decision and owes `scripts/smoke-identity.sh` with `default`.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the

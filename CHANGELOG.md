@@ -76,6 +76,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ±0.0003 plain and −0.0003 / −0.0004 PD IMPs/board over 3,275 / 3,591
   boards. Nothing changes in the code or the defaults; verdict recorded in
   `docs/strawberry.md` §6 round 12 and `docs/book-lab.md` §5.
+- **High-level double step sweep confirms 14 and 19 (2026-12-12).** Ran
+  `scripts/ab-high-level-double-step.sh` (pueue task `high-level-double-step`,
+  commit `2c757fe2`, `SEED_BASE=1797035599229508769`, results in
+  `ab-results/high-level-double-step`) against BBA at 819,200 boards per arm
+  per vulnerability cell, testing one-step neighbours (`g13`, `g15`, `h18`,
+  `h20`) of `g14h19` (`Some(14)` for `decision.instinct.double_over_our_game`
+  and `Some(19)` for `decision.instinct.high_level_double`). No arm wins plain
+  DD 4/4, and all four lose plain in at least one cell (`h18` loses in all
+  four beyond the 0.002 IMPs/board delta; `g15` and `h20` win at ns and lose
+  at ew), with PD flat throughout. All four steps are recorded as the wrong
+  side in `docs/ml-opt-out.md`; 14 and 19 stand as the proposal to jdh8
+  (flipping still owes `scripts/smoke-identity.sh` with `default`). User
+  impact: none; no code or default changes.
 - **Read the ladder's high-level penalty double: every arm wins plain 4/4,
   the flip is proposed (2026-12-12).** `scripts/ab-high-level-double.sh`
   (pueue `high-level-double`, ladder vs BBA, 819,200 boards/arm/cell, four
