@@ -161,6 +161,25 @@
 # bid, plain / PD per fired: 3C 216 boards +1.61 / +6.46, 3D 174 +3.63 /
 # +7.32, 3H 54 +3.57 / +6.44, 3S 50 +4.46 / +7.68.
 #
+# MEASURED 2026-12-12 at c1ebb12b + 4ea002b0's flip (pueue
+# `high-level-double-american`, --ns-double-over-our-game 0
+# --ns-high-level-double 0, SEED_BASE=1797064054889678338, 1638400
+# bd/arm/vul).  `flip` is the OLD default, so this is base - flip, total
+# IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                    PD
+#   none   64      +95  (+0.000058 +-0.000069) -56 (-0.000034 +-0.000044)
+#   ns     38      -19  (-0.000012 +-0.000059) -23 (-0.000014 +-0.000039)
+#   ew     86      +330 (+0.000201 +-0.000104) +44 (+0.000027 +-0.000073)
+#   both   44      +53  (+0.000032 +-0.000070) -42 (-0.000026 +-0.000037)
+# Plain non-inferior 4/4 (a win only at ew), PD a wash, no cell void: by
+# the rule's letter the "anything else" branch.  jdh8 kept 14 and 19 on
+# 2026-12-12 as a recorded trade-off (thin flat pair, large ladder wins).
+# All 232 divergent boards part at base's double of their live four- or
+# five-level suit bid: 207 against a pass, 25 against our slam (6H 17, 6D
+# 5, 6C 3) after our 4NT and their five-level sacrifice (+44 / +105).  On
+# the 207 by our opening, plain / PD per board: strong 2C 131 +4.76 /
+# -0.59, 1NT 58 -4.19 / -1.50, 2NT 17 +2.71 / -0.41, 1S 1.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

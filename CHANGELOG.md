@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Keep high-level double flip after `american()` pair (2026-12-12).** Commit
+  `4ea002b0` flipped `decision.instinct.high_level_double` to `Some(19)` and
+  `decision.instinct.double_over_our_game` to `Some(14)` (penalty double of
+  their four- or five-level suit bid), moving `american()` on 84 of 400,000
+  smoke auctions. The follow-up `american()` vs BBA pair
+  (`high-level-double-american`, 1,638,400 boards/arm/cell,
+  `ab-results/high-level-double-american`) fired on 232 of 6.5 million boards
+  (64/38/86/44 for none/ns/ew/both): plain DD +95/-19/+330/+53 IMPs
+  (non-inferior 4/4 at delta 0.002, win only at ew) and PD -56/-23/+44/-42 (a
+  wash). Despite landing in the pre-registered rule's "anything else", jdh8
+  kept 14 and 19 as a trade-off for the ladder's +0.004 to +0.128 plain
+  IMPs/board wins by cell; strong `2♣` gains while contested `1NT` loses (58
+  boards, -243 plain IMPs, unqueued lead). User impact: none beyond the flip
+  already recorded; `american()` keeps doubling those bids.
 - **Smoke identity across the high-level double flip: `american()` moved on
   84 of 400,000 (2026-12-12).** Pueue `smoke-high-level-double`
   (`scripts/smoke-identity.sh 42545e30 ab-results/smoke-high-level-double

@@ -3008,6 +3008,31 @@ pair: 22 changed contracts in 400,000 is at most about 90 boards a cell (the
 smoke is self-play, so both pairs fire there). The flip
 stands in the tree meanwhile; whether it stays is jdh8's call on that read.
 
+**Pair read (2026-12-12): non-inferior on `american()`, the flip stays
+(jdh8).** Pueue `high-level-double-american`
+(`scripts/ab-default-flip-american.sh`, `american()` vs BBA, 1,638,400
+boards/arm/cell, `SEED_BASE=1797064054889678338`,
+`ab-results/high-level-double-american`) ran
+`--ns-double-over-our-game 0 --ns-high-level-double 0` (old default) as
+`flip`; base minus `flip` is what the flip made. By cell (none/ns/ew/both):
+64/38/86/44 fired (232 of 6.5 million); plain DD +95/-19/+330/+53 IMPs
+(+0.000058 ±0.000069, -0.000012 ±0.000059, +0.000201 ±0.000104, +0.000032
+±0.000070 IMPs/board); PD -56/-23/+44/-42 (-0.000034 ±0.000044, -0.000014
+±0.000039, +0.000027 ±0.000073, -0.000026 ±0.000037). Plain is non-inferior
+4/4 (lower bounds far above -0.002), winning only at ew, with PD a wash,
+landing in "anything else" under the pre-registered rule (delta 0.002: plain
+win 4/4, or plain non-inferior 4/4 plus PD win 4/4). jdh8 kept 14 and 19
+(recorded trade-off): thin, flat pair vs +0.004 to +0.128 plain IMPs/board
+ladder wins by cell; the rule targets new defaults, not reverting a ladder
+flip. All 232 divergences double their live four- or five-level suit bid: 207
+vs pass, 25 vs slam (`6♥` 17, `6♦` 5, `6♣` 3) after our `4NT` and their
+five-level sacrifice (+44 plain, +105 PD). On the 207 (plain/PD per board):
+strong `2♣` 131 (+4.76/-0.59), `1NT` 58 (-4.19/-1.50), `2NT` 17 (+2.71/-0.41),
+`1♠` 1; by their bid (plain/board): `4♣` 62 (-0.76), `4♠` 50 (+1.60), `4♥` 47
+(+3.81), `5♣` 19 (+3.89), `4♦` 18 (+0.39), `5♦` 7 (+8.29), `5♥` 4 (+16.00).
+Unqueued lead: contested `1NT` (58 boards, -243 plain IMPs) is where a
+narrower gate would pay.
+
 ### Candidates from the anchor buckets
 
 - **Continuations after our defensive round-1 action**: advances and the
