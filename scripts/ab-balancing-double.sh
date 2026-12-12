@@ -41,6 +41,41 @@
 # cell, by their opening, by the doubler's HCP, and by what followed (the
 # advance stood, they bid on, they redoubled, partner passed for penalty).
 #
+# MEASURED 2026-12-12 at 572992ef (pueue `balancing-double`, the tree of
+# 68cb5824, SEED_BASE=1797077086689288514, 819200 bd/arm/vul): all three
+# arms WIN plain 4/4 and PD 4/4; b8 is the widest and its step over b9 is no
+# plain loss, so `Some(8)` is proposed to jdh8 as the default.  The knob
+# stays `None` until he flips.  IMPs/board, 95% CI, plain / PD:
+#   b10-base  none  +0.0013 +-0.0002 / +0.0014 +-0.0003     708 fired
+#             ns    +0.0011 +-0.0003 / +0.0011 +-0.0004     712 fired
+#             ew    +0.0015 +-0.0003 / +0.0017 +-0.0004     708 fired
+#             both  +0.0013 +-0.0003 / +0.0013 +-0.0004     711 fired
+#   b9-base   none  +0.0016 +-0.0003 / +0.0018 +-0.0004    1039 fired
+#             ns    +0.0014 +-0.0003 / +0.0014 +-0.0004    1063 fired
+#             ew    +0.0019 +-0.0004 / +0.0021 +-0.0005    1039 fired
+#             both  +0.0016 +-0.0004 / +0.0015 +-0.0005    1062 fired
+#   b8-base   none  +0.0018 +-0.0003 / +0.0021 +-0.0004    1317 fired
+#             ns    +0.0015 +-0.0004 / +0.0015 +-0.0005    1344 fired
+#             ew    +0.0021 +-0.0004 / +0.0024 +-0.0005    1316 fired
+#             both  +0.0017 +-0.0005 / +0.0016 +-0.0006    1342 fired
+#   b9-b10    none  +0.0003 +-0.0002 / +0.0004 +-0.0002     338 fired
+#             ns    +0.0003 +-0.0002 / +0.0002 +-0.0003     360 fired
+#             ew    +0.0003 +-0.0002 / +0.0004 +-0.0003     338 fired
+#             both  +0.0002 +-0.0002 / +0.0002 +-0.0003     360 fired
+#   b8-b9     none  +0.0002 +-0.0002 / +0.0003 +-0.0002     290 fired
+#             ns    +0.0001 +-0.0002 / +0.0001 +-0.0002     293 fired
+#             ew    +0.0002 +-0.0002 / +0.0003 +-0.0003     289 fired
+#             both  +0.0001 +-0.0002 / +0.0002 +-0.0003     292 fired
+# All 5319 b8 - base boards follow a balancing double: 4915 part at the
+# double where base passes (+5952 plain / +6011 PD IMPs), 280 at the
+# advancer's call after a double both arms made (+37 / +219, the king given
+# back), 124 later on the lowered reading (-226 / -42).  On the 4915, by the
+# doubler's HCP (boards, plain / PD): 11: 1346, +2148 / +2246; 10: 1238,
+# +2121 / +1929; 9: 1266, +1026 / +1086; 8: 1065, +657 / +750.  The edge is
+# not bracketed (7 was no arm); at +0.62 plain a board on the 8s a further
+# step is worth about 0.0001 IMPs/board, so none was queued.  Breakdowns:
+# docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-double.sh RESULTS_DIR}

@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Record the balancing double A/B: all three arms win, `Some(8)` proposed
+  (2026-12-12).** Pueue 2 `balancing-double`
+  (`scripts/ab-balancing-double.sh`, snapshot `572992ef`, tree of `68cb5824`,
+  `SEED_BASE=1797077086689288514`) tested `base`, `b10`, `b9`, and `b8`
+  (`balancing_double = Some(10)`, `Some(9)`, `Some(8)`) on the ladder arm
+  (`--our-floor american-instinct`) against BBA at 819,200 boards per arm per
+  cell across four vulnerability cells (none / ns / ew / both; delta = 0.002
+  IMPs/board). All three arms win plain and PD 4/4 against `base`. For `b8`
+  minus `base` (none / ns / ew / both): plain +0.0018 (0.0003) / +0.0015
+  (0.0004) / +0.0021 (0.0004) / +0.0017 (0.0005) and PD +0.0021 (0.0004) /
+  +0.0015 (0.0005) / +0.0024 (0.0005) / +0.0016 (0.0006) IMPs/board on 1,317 /
+  1,344 / 1,316 / 1,342 fired boards. Steps: `b9` minus `b10` wins plain 4/4
+  (+0.0003 / +0.0003 / +0.0003 / +0.0002, half-width 0.0002); `b8` minus `b9`
+  wins plain at none and ew and is non-inferior at ns and both (+0.0002 /
+  +0.0001 / +0.0002 / +0.0001, half-width 0.0002). Pooled read-first on `b8`
+  minus `base` (5,319 divergent boards): 4,915 part at the balancing double
+  (+5,952 plain / +6,011 PD IMPs; every count from 8 to 11 gains on both
+  scorers), 280 at the advancer's call (+37 / +219), and 124 later (-226 /
+  -42). Recorded in `docs/ml-opt-out/balancing-double.md`; `Some(8)` is
+  proposed, and the flip is jdh8's, owing `scripts/smoke-identity.sh` with
+  `default`. User impact: none; the knob stays `None` until jdh8 flips.
 - **Add a default-off light balancing double to the ladder (2026-12-12).**
   Added `decision.instinct.balancing_double: Option<u8>` (default `None`,
   byte-identical) on `InstinctProfile`, exposed via

@@ -106,3 +106,79 @@ action over their one-level bid where the ladder passed on 849 boards, +1,497
 plain / +1,007 PD (not cut further), and a balancing `1NT` was not traced.
 Doubles of higher openings and three-card holdings in their suit below 12 HCP
 stay passes.
+
+**Measured (2026-12-12): all three arms win 4/4, `Some(8)` proposed.** Pueue 2
+`balancing-double` (`scripts/ab-balancing-double.sh`, snapshot `572992ef`, the
+tree of `68cb5824`, `SEED_BASE=1797077086689288514`) tested `base`, `b10`,
+`b9`, and `b8` (`balancing_double = Some(10)`, `Some(9)`, `Some(8)`) on the
+ladder arm (`--our-floor american-instinct`) against BBA at 819,200 boards per
+arm per cell across four vulnerability cells (none / ns / ew / both; we sit
+N/S, delta = 0.002 IMPs/board, plain DD the verdict, PD the guard). Under the
+pre-registered rule, every arm wins plain in all four cells (and PD too), and
+`b8` is the widest with no plain loss on its step over `b9`, so
+`balancing_double = Some(8)` is proposed to jdh8 as the ladder default (arm
+minus `base`, in IMPs/board with 95% half-width):
+
+| arm | cell | plain | PD | fired | plain verdict / PD verdict |
+| --- | --- | ---: | ---: | ---: | --- |
+| `b10` | none | +0.0013 (0.0002) | +0.0014 (0.0003) | 708 | win / win |
+| `b10` | ns | +0.0011 (0.0003) | +0.0011 (0.0004) | 712 | win / win |
+| `b10` | ew | +0.0015 (0.0003) | +0.0017 (0.0004) | 708 | win / win |
+| `b10` | both | +0.0013 (0.0003) | +0.0013 (0.0004) | 711 | win / win |
+| `b9` | none | +0.0016 (0.0003) | +0.0018 (0.0004) | 1,039 | win / win |
+| `b9` | ns | +0.0014 (0.0003) | +0.0014 (0.0004) | 1,063 | win / win |
+| `b9` | ew | +0.0019 (0.0004) | +0.0021 (0.0005) | 1,039 | win / win |
+| `b9` | both | +0.0016 (0.0004) | +0.0015 (0.0005) | 1,062 | win / win |
+| `b8` | none | +0.0018 (0.0003) | +0.0021 (0.0004) | 1,317 | win / win |
+| `b8` | ns | +0.0015 (0.0004) | +0.0015 (0.0005) | 1,344 | win / win |
+| `b8` | ew | +0.0021 (0.0004) | +0.0024 (0.0005) | 1,316 | win / win |
+| `b8` | both | +0.0017 (0.0005) | +0.0016 (0.0006) | 1,342 | win / win |
+
+Steps (wider minus narrower, IMPs/board across none / ns / ew / both): `b9`
+minus `b10` is plain +0.0003 / +0.0003 / +0.0003 / +0.0002 (half-width 0.0002
+each; win 4/4) and PD +0.0004 / +0.0002 / +0.0004 / +0.0002 (win at none and
+ew, non-inferior at ns and both) on 338 / 360 / 338 / 360 fired boards; `b8`
+minus `b9` is plain +0.0002 / +0.0001 / +0.0002 / +0.0001 (half-width 0.0002
+each; win at none and ew, non-inferior at ns and both) and PD +0.0003 /
++0.0001 / +0.0003 / +0.0002 (win at none and ew, non-inferior at ns and both)
+on 290 / 293 / 289 / 292 fired boards.
+
+Read-first check on `b8` minus `base` (four cells pooled, 5,319 divergent
+boards, all after a balancing double):
+
+- 4,915 part at the balancing double where `base` passes: +5,952 plain /
+  +6,011 PD IMPs (+1.21 / +1.22 a board).
+- 280 part at the advancer's call after a double both arms made (a doubler
+  with 12 or more HCP), where the knob's advancer gives the king back: +37 /
+  +219. Largest pairs: the arm passes where `base` jumps to `4♠` (38 boards,
+  +139 / +215) or `4♥` (38, +38 / +81), and bids `1♠` where `base` jumps to
+  `4♠` (52, +24 / +110).
+- 124 part later in such an auction, on the lowered reading of the double:
+  -226 / -42.
+
+Breakdown of the 4,915 (boards, plain / PD IMPs):
+
+- By cell: none 1,228, +1,467 / +1,625; ns 1,231, +1,328 / +1,209; ew 1,226,
+  +1,670 / +1,846; both 1,230, +1,487 / +1,331.
+- By their opening: `1♠` 1,811, +2,375 / +2,527; `1♥` 1,214, +1,588 / +1,793;
+  `1♦` 1,160, +1,107 / +860; `1♣` 730, +882 / +831.
+- By the doubler's HCP: 11: 1,346, +2,148 / +2,246 (+1.60 plain a board); 10:
+  1,238, +2,121 / +1,929 (+1.71); 9: 1,266, +1,026 / +1,086 (+0.81); 8: 1,065,
+  +657 / +750 (+0.62).
+- By what followed: opener bid again 3,231, +3,463 / +5,298; they redoubled
+  824, +97 / +278; partner passed the double for penalty 466, +1,270 / +80;
+  the advance stood 204, +605 / -30; they bid over the advance 98, +211 /
+  +228; we bid on 92, +306 / +157.
+
+The trace's doubt about 9 HCP (PD-negative there) did not show up in the
+measurement; every count from 8 to 11 gains on both scorers. The gain per
+board falls with the count (+1.71 at 10, +0.62 at 8), and the run does not
+bracket the edge: 7 was not an arm. A step below 8 would be worth at most
+about 0.0001 IMPs/board at this rate, under what this run size resolves, so no
+step run was queued. The penalty pass is a plain-only gain (+1,270 plain / +80
+PD on 466 boards).
+
+Status: nothing flips on this read; `balancing_double` stays `None`, `Some(8)`
+is proposed, and the flip is jdh8's, owing `scripts/smoke-identity.sh` with
+`default` (a ladder rule the net arm never runs, so `american()` is expected
+identical).
