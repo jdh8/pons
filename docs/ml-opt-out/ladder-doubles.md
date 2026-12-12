@@ -1,0 +1,207 @@
+# Worklist item 1: the ladder's doubles
+
+This file holds the trace and A/B reads for worklist item 1, covering
+`redoubled_takeout_runout` (Class A runouts after `X (XX)`) and
+`second_double_floor` (Class B three-level second doubles). It is part of [the
+deterministic campaign](../ml-opt-out.md), and any "§N" reference inside it
+points to that plan's sections.
+
+## Worklist item 1 traced: the ladder's doubles (2026-12-02)
+
+**Scope and method.** The 11,010 boards of the `bc64fc7a` net-versus-ladder
+diff (409,600 boards, vulnerabilities none and both) where the net passes and
+the ladder doubles: +28,768 plain / +51,414 PD for the net. Read off
+`diff.floor.{none,both}.jsonl` in the anchor snapshot with an ad hoc script,
+classifying each board by doubler's earlier calls, partner's earlier calls,
+doubler's HCP, level doubled, and how the ladder's auction ended. A trace, not
+a measurement: boards where both floors double are not in the diff.
+
+**The rule.** By their shape these are one ladder rule (inferred from the
+hands, not probed rule by rule), the generic takeout double in
+`src/bidding/instinct.rs` (weight 90): their live bid is
+at most the three level, short in their suits, 12+ HCP, takeout shape, no
+penalty latch. It does not check whether the doubler has already shown those
+values, whether partner has shown anything, or how high partner must answer.
+Doubler's HCP across the 11,010 boards: 12 to 14 on 6,884 (+19,096 plain),
+15 to 17 on 3,367 (+8,232), and 18+ on 757 (+1,436).
+
+**The double is not left in.** The ladder's double ends as the final contract
+on only 1,009 boards, which are a wash (+244 plain, −65 PD). The other 10,001
+boards are worth +28,524 plain. The loss is in what the double sets off, not
+in the penalty.
+
+**Class A: redoubled and left in.** On 737 boards (6.7%) BBA redoubles and all
+three other seats pass, leaving them in a redoubled partscore: +8,147 plain
+(+11.05/board, net wins 651), 28% of the lane's plain worth and +0.0199
+IMPs/board across the whole cell set. PD is −1,073 only because PD drops a
+real double from a making contract. Example: `1NT 2♣ X - 2♥ X XX - - -` (both
+vulnerable, +18 plain), where we overcalled `2♣`, doubled `2♥`, and nobody ran
+from `2♥` redoubled. Of the 8,147 IMPs, 5,857 are on doubles by a hand that
+had already acted with partner silent. The ladder has a redouble runout in one
+auction only, `(1NT) X (XX) - -` (`instinct.doubler_xx_runout`). This is a
+missing rule, not a judgement call: after our takeout double is redoubled,
+someone must bid.
+
+**Classes B to D (redoubled boards excluded).**
+
+| Class | Boards | Plain | PD | Plain per board fired |
+| :--- | ---: | ---: | ---: | ---: |
+| B. doubler already acted, partner silent, 12 to 14 HCP | 3,413 | +7,645 | +15,884 | +2.24 |
+| B. same, 15 to 16 HCP | 1,641 | +3,091 | +8,254 | +1.88 |
+| B. same, 17+ HCP | 1,395 | +2,641 | +8,809 | +1.89 |
+| C. doubler already acted, partner acted too | 2,089 | +4,372 | +11,706 | +2.09 |
+| D. doubler's first action | 1,735 | +2,872 | +7,834 | +1.66 |
+
+Class B is the opener's reopening double and the overcaller's second double: a
+minimum that has already bid its hand doubles again, and a partner who could
+not act the first time must answer one level higher. Within B at 12 to 14 HCP,
+the three-level doubles are 1,683 boards for +5,372 plain / +10,984 PD; the
+two-level ones are 1,305 boards for +1,544 / +3,490, and the balancing
+two-level double after we opened is the one cell where the ladder is right
+(327 boards, −75 plain).
+
+**After the double (all 11,010 boards).** Their side passes and partner bids
+on 7,693 boards (+16,473 plain, +45,009 PD); their side acts and partner
+passes on 2,159 (+11,884, +6,025; this holds the redoubles); everyone passes
+on 1,118 (+449). In the net's auction they declare on 8,581 boards; in the
+ladder's we declare instead on 5,863 (+12,397 plain, +45,976 PD) and are
+doubled there on a further 856 (+8,339, +9.74 a board).
+
+**Proposed order of work.**
+
+1. **Authored and measured 2026-12-02, plain win 4/4, default on 2026-12-03**
+   (`decision.instinct.redoubled_takeout_runout`,
+   `scripts/ab-redoubled-takeout-runout.sh`).
+   Class A: author the run from a redoubled takeout double (advancer bids as
+   if the redouble were a pass; failing that, the doubler runs). A ladder rule
+   the net arm never runs, so it follows the first row of the §4 ship table.
+   Largest per-board swing, smallest rule.
+
+   **Measured 2026-12-02: won 4/4 on plain, lost 4/4 on PD.** At `d7f3ec01`
+   (819,200 boards/cell vs BBA, `--our-floor american-instinct`), plain gains
+   +0.0227 to +0.0309 IMPs/board (+87,138 on 16,848/3,276,800 boards; 10,917
+   wins, 5,141 losses); PD loses 4/4 (−0.0147 to −0.0240, −62,365), recorded,
+   not a veto, because `ns_score_bid` scores making contracts undoubled while
+   pricing failing escapes doubled. All 16,848 part directly over `X (XX)` (no
+   opener gate): 16,837 runouts over base pass and 11 (three deals across
+   cells) changing a base bid, notably `1♣ (X) 1♥ (1♠) X (XX)` passing instead
+   of `2♣` (−18 to −19/cell). Both phases gain (competitive 4,885, +36,134;
+   defensive 11,963, +51,004), and all redoubled levels (one 9,129, +39,947;
+   two 5,059, +34,862; three 2,649, +12,369). Suit escapes gain +79,648 on
+   13,699 (`1♦` wash: 310, −24); NT gains +7,530 plain / −24,182 PD on 3,138
+   (`1NT` +2,472, `2NT` +700, `3NT` +4,358 / −14,552 PD, plain-positive at
+   every strength band despite near-yarborough −19 to −21 outliers). By length
+   in their redoubled suit: NT 0-4 +9,060 (2,532), 5 −1,075 (501), 6 −455
+   (105); suit 0-2 +39,536 (4,673), 3 +30,401 (5,303), 4 +9,818 (3,089), 5 −162
+   (605), 6 +55 (29). Running with 5+ of their trumps loses about 1,640 plain
+   IMPs over 1,240 boards, an unauthored "sit with five" lead worth about
+   +0.0005 IMPs/board. Inert under the shipped net floor; flipping the default
+   is jdh8's call.
+
+   **Default on since 2026-12-03 (jdh8's call), gated.** Holding five or more
+   of their trumps, advancer passes at weight 135 (settle floor), whatever the
+   honors; four still run; a trump stack still sits. Trace: running on five or
+   more lost 1,637 plain IMPs over 1,240 boards (notrump 606, −1,530; suit 634,
+   −107), projecting about +0.0005 IMPs/board (unmeasured). Ladder-only, inert
+   under the shipped net floor (`american()` unaffected).
+
+   **Confirmed 2026-12-03: the shipped default won 4/4 on plain.** Ran
+   `scripts/ab-redoubled-takeout-runout.sh` (pueue 84, snapshot `7841b0af`,
+   tree of commit `708b54d4`, output `ab-results/redoubled-takeout-runout-sit5`,
+   fresh seed 1796282372375227025, 819,200 boards/cell vs BBA, both arms
+   `--our-floor american-instinct`; arm `runout` is the shipped default,
+   runout plus the five-trump sit, minus arm `base`
+   `--no-ns-redoubled-takeout-runout`). Plain / PD IMPs per board (95% CI;
+   fired count, plain IMPs/fired): none +0.0250 ±0.0015 / −0.0149 ±0.0012
+   (4,005, +5.11), ns +0.0233 ±0.0016 / −0.0183 ±0.0013 (4,127, +4.62), ew
+   +0.0324 ±0.0018 / −0.0183 ±0.0014 (3,928, +6.76), both +0.0305 ±0.0019 /
+   −0.0230 ±0.0015 (4,039, +6.19); delta 0.002. PD lost 4/4, recorded and not a
+   veto (same scorer artifact as the first run; against BBA the real doubles
+   are already in plain). Pooled over 3,276,800 boards: 16,099 divergent,
+   +91,077 plain / −61,099 PD IMPs, 10,838 wins and 4,542 losses on plain,
+   +0.0278 plain/board; all 16,099 part at our call directly over `X (XX)`. By
+   phase: competitive 4,697 boards (+37,059 plain), defensive 11,402 (+54,018).
+   By redoubled level: one 8,650 boards (+40,962), two 4,901 (+37,413), three
+   2,548 (+12,702). By escape kind: suit escapes 13,494 boards (+81,241 plain /
+   −39,530 PD), notrump escapes 2,597 (+9,860 plain / −21,555 PD; 3NT 1,479
+   boards, +5,252 / −13,900). By advancer's length in their redoubled suit:
+   notrump escapes 0-4 only (2,597 boards); suit escapes 0-2 4,765 boards
+   (+38,039), three 5,489 (+32,199), four 3,240 (+11,003). No divergent board
+   has advancer act with five or more of their trumps: the sit holds. Side
+   effect of the sit: on 8 boards (two deals repeated across the four cells)
+   the default passes with five of their trumps where base already bid `1♠` on
+   a five-card spade suit (`(1♦) X (XX)` and `(1♥) X (XX)`), net −24 plain /
+   −14 PD; negligible, noted as an interaction, not acted on. Against the first
+   run's pooled +0.0266/board (seed 1796214426642422299, before the sit
+   existed), this run is +0.0278, but the seeds differ and the gate's projected
+   +0.0005/board is below what the two runs can resolve between them; the
+   gate's own gain stays unmeasured, and what is confirmed is the shipped
+   default as a whole.
+   The seeded `smoke-default` byte-identity across the flip passed on
+   2026-12-03 (`scripts/smoke-identity.sh`, pueue 85, output
+   `ab-results/smoke-identity-a6677991`): `IDENTICAL` over 400,000 boards (seed
+   1), candidate snapshot `974f61bf` (tree of commit `708b54d4`) against
+   control `a6677991`, so `american()` (the shipped default system) is
+   byte-identical across the default flip (non-inferiority proof for the
+   shipped system).
+2. **Authored 2026-12-03, won 4/4, default `Some(18)` since 2026-12-04**: Class B at the three level.
+   Added `decision.instinct.second_double_floor: Option<u8>` (default `None`,
+   byte-identical; `bba-gen --ns-second-double-floor HCP`, no web toggle).
+   `Some(n)` requires `n` HCP of both generic takeout-double rules when the
+   doubler has made a non-pass call, partner has only passed, and their live
+   bid is at the three level (`Some(38)` never doubles there); first-action,
+   two-level, and active-partner doubles are unchanged. Queued
+   `scripts/ab-second-double-floor.sh` (`--our-floor american-instinct` vs BBA,
+   819,200 boards/cell, four vul cells, one seed): `base`, `f15`, `f16`, and
+   `never` (38). Plain DD is the verdict, PD the guard; default stays off until
+   read. `f16` minus `f15` isolates the 15 HCP band; `never` minus `f16`
+   isolates 16+, bounding the lane (all-level +1.88, +1.89 vs +2.24/board).
+   **Read 2026-12-04: all three arms won 4/4 on plain and PD; default flip owed
+   to jdh8.** `scripts/ab-second-double-floor.sh` (pueue 87, snapshot
+   `73b79994`, tree of commit `980097c8`, `SEED_BASE=1796303001198478868`,
+   `ab-results/second-double-floor`) ran ladder
+   (`--our-floor american-instinct`) against BBA over 819,200 boards/arm/cell
+   (none, ns, ew, both; ns = we vulnerable), testing `f15`, `f16`, and `never`
+   (38) against `base` at delta 0.002 IMPs/board. Plain/PD IMPs/board (95% CI,
+   fired): `f15` none +0.0162±0.0012/+0.0429±0.0018 (7,035), ns
+   +0.0279±0.0014/+0.0487±0.0020 (5,757), ew +0.0181±0.0014/+0.0417±0.0019
+   (7,166), both +0.0318±0.0016/+0.0537±0.0021 (6,001); `f16` none
+   +0.0181±0.0014/+0.0520±0.0020 (8,783), ns +0.0328±0.0016/+0.0598±0.0022
+   (7,232), ew +0.0201±0.0016/+0.0500±0.0021 (8,909), both
+   +0.0376±0.0017/+0.0657±0.0023 (7,491); `never` none
+   +0.0169±0.0017/+0.0728±0.0024 (13,677), ns +0.0404±0.0020/+0.0863±0.0027
+   (11,204), ew +0.0208±0.0019/+0.0708±0.0026 (14,091), both
+   +0.0475±0.0021/+0.0962±0.0028 (11,684). Every divergent board parted at our
+   pass where `base` doubled a three-level bid (0 exceptions of 109,030
+   divergent rows), and the arms nested exactly (`f15` matched `never` on 12 to
+   14 HCP doublers), so any floor could be read off `never` by doubler HCP.
+   Pooled on `never` (50,656 boards, +102,823 plain, +267,156 PD), per-board
+   plain/PD by HCP was 12-14 +2.97/+5.90 (25,959), 15 +1.85/+5.14 (6,456), 16
+   +1.49/+4.69 (5,923), 17 +1.40/+4.90 (5,254), 18 -0.03/+4.06 (3,570), and 19+
+   -0.63/+3.66 (3,494); by opener, neither side stood out (they opened 28,452
+   at +2.18 plain/board; we opened 22,204 at +1.84). Per cell on plain, the 15,
+   16, and 17 bands each gained in all four cells clear of zero; 18 lost not
+   vulnerable (none -0.0012±0.0004, ew -0.0006±0.0005) and gained vulnerable
+   (ns +0.0007±0.0005, both +0.0010±0.0005); 19+ lost not vulnerable (none
+   -0.0019, ew -0.0012) and was flat vulnerable (ns -0.0001, both +0.0005, each
+   ±0.0005). Strength was thus the fix through 17 HCP. Best single floor was 18
+   (pass on 17 or fewer), not run directly, read off `never` as plain/PD: none
+   +0.0200±0.0016/+0.0664±0.0023 (11,785), ns +0.0397±0.0018/+0.0779±0.0025
+   (9,737), ew +0.0226±0.0018/+0.0630±0.0024 (11,996), both
+   +0.0460±0.0020/+0.0855±0.0026 (10,074); a vulnerability-split floor (`never`
+   when vulnerable) would add about +0.001/board in vulnerable cells and was
+   not built.
+   **Flipped 2026-12-04 (jdh8): default `Some(18)`.** The 17 band is what
+   separates a floor of 18 from 17, and it gained in all four cells (none
+   +0.0008±0.0005, ns +0.0034±0.0006, ew +0.0009±0.0006, both
+   +0.0039±0.0007), on one seed and below δ when not vulnerable. `bba-gen
+   --ns-second-double-floor 0` restores no floor.
+   The seeded `smoke-default` byte-identity across the flip passed on
+   2026-12-05 (`scripts/smoke-identity.sh`, pueue 89, output
+   `ab-results/smoke-identity-039ca570`): `IDENTICAL` over 400,000 boards (seed
+   1), candidate snapshot `e87af985` (tree of commit `9285a501`) against
+   control `039ca570`, so `american()` (the shipped default system) is
+   byte-identical across the default flip (non-inferiority proof for the
+   shipped system). The re-anchor at `9285a501` is read below ("The second
+   worklist") and in §10.
+3. Classes C and D only if 1 and 2 hold: no single shape stands out there.
