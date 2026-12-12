@@ -912,8 +912,9 @@ pub struct InstinctProfile {
     pub double_over_our_game: Option<u8>,
     /// HCP for a light takeout double in the pass-out seat
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-balancing-double.sh`): the
-    /// ladder's shape double asks 12 HCP in every seat.  `Some(n)` doubles
+    /// **Default `Some(8)`** (flipped 2026-12-12; `None`, the ladder's shape
+    /// double asking 12 HCP in every seat, lost plain DD and PD 4/4 to 10, 9
+    /// and 8 in `scripts/ab-balancing-double.sh`).  `Some(n)` doubles
     /// their one-level suit opening after two passes (`P* (1x) - -`) on `n`
     /// HCP with at most two cards in their suit and three or more in each
     /// other suit: the balancer bids partner's trapped values, a king light.
@@ -1307,7 +1308,7 @@ impl Default for InstinctProfile {
             trusted_one_notrump_count: None,
             high_level_double: Some(19),
             double_over_our_game: Some(14),
-            balancing_double: None,
+            balancing_double: Some(8),
             free_advance: None,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
@@ -8103,8 +8104,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     // on; the takeout doubles stop at the three level, so nothing overlaps.
     rules = rules.rule(Call::Double, 85, high_level_double());
 
-    // Light takeout double in the pass-out seat (`balancing_double`, default
-    // off), at the shape double's weight.
+    // Light takeout double in the pass-out seat (`balancing_double`), at the
+    // shape double's weight.
     rules = rules.rule(Call::Double, 90, balancing_double());
 
     // Takeout double of their low suit bid: shape with opening values, or

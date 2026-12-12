@@ -182,3 +182,30 @@ Status: nothing flips on this read; `balancing_double` stays `None`, `Some(8)`
 is proposed, and the flip is jdh8's, owing `scripts/smoke-identity.sh` with
 `default` (a ladder rule the net arm never runs, so `american()` is expected
 identical).
+
+**Flipped (2026-12-12, jdh8).** `decision.instinct.balancing_double` now
+defaults to `Some(8)` on `InstinctProfile` (it was `None`), adopting the
+proposal above. In pueue `balancing-double` (`scripts/ab-balancing-double.sh`,
+ladder vs BBA, 819,200 boards/arm/cell, read 2026-12-12, commit `d92d5b9b`),
+`b8` won plain DD and PD 4/4 against the old default (plain +0.0018 / +0.0015
+/ +0.0021 / +0.0017 IMPs/board at none / ns / ew / both, PD +0.0021 / +0.0015
+/ +0.0024 / +0.0016, over 5,319 divergent boards); `b10` and `b9` also won
+4/4, and each wider step was no plain loss in any cell. In `bba-gen`,
+`--ns-balancing-double HCP` now overrides only when given (`0` turns the light
+double off), and `scripts/ab-balancing-double.sh` spells
+`--ns-balancing-double 0` on its `base` arm so a rerun measures the same
+pairs; `balancing_double_doubles_light_in_the_pass_out_seat` asserts the
+default `Some(8)` and builds its off arm with `None`. `american_instinct()`
+moves by design. Correction to the measured block's status line (which called
+`american()` "expected identical"): the doubler's rule and the advancer's
+jumps are ladder rules the net arm never runs
+(`balancing_double_is_inert_under_the_net_floor`), but the reading is not
+confined to the ladder; `Inferences` reads our own balancing double as 8
+points under either floor, and a reading knob is a bidding knob under a neural
+floor (`docs/reading-drift-handoff.md`), so `american()` can move wherever the
+net itself doubles in that seat. Guard pueue `smoke-balancing-double`
+(`scripts/smoke-identity.sh 5d45d52d ab-results/smoke-balancing-double 400000
+default`) is queued, read owed; `MOVED` owes an `american()` pair
+(`scripts/ab-default-flip-american.sh`). A re-anchor is queued behind it
+(`scripts/anchor.sh`, its pueue label carrying this flip's sha): the fifth
+worklist, the first since the high-level double and double-shape flips.

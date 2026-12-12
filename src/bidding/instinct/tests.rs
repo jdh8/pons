@@ -5438,13 +5438,17 @@ fn high_level_double_doubles_their_game_on_the_combined_count() {
 #[test]
 fn balancing_double_doubles_light_in_the_pass_out_seat() {
     let none = RelativeVulnerability::NONE;
-    let off = Agreements::default();
-    assert_eq!(off.decision.instinct.balancing_double, None);
-    let on = |count| {
+    assert_eq!(
+        Agreements::default().decision.instinct.balancing_double,
+        Some(8)
+    );
+    let with = |count| {
         let mut agreements = Agreements::default();
-        agreements.decision.instinct.balancing_double = Some(count);
+        agreements.decision.instinct.balancing_double = count;
         agreements
     };
+    let off = with(None);
+    let on = |count| with(Some(count));
     // `(1♥) - - ?`: 11 HCP, a doubleton heart and three or more elsewhere.
     let balancer = "KJ84.93.AJ84.Q53";
     assert_eq!(ladder_call(&off, none, "1♥ P P", balancer), Call::Pass);
@@ -5564,7 +5568,8 @@ fn free_advance_is_inert_under_the_net_floor() {
 fn balancing_double_is_inert_under_the_net_floor() {
     // They opened, so the node is defensive: the shipped system's net answers
     // and never consults the rule.
-    let off = Agreements::default();
+    let mut off = Agreements::default();
+    off.decision.instinct.balancing_double = None;
     let mut on = Agreements::default();
     on.decision.instinct.balancing_double = Some(0);
     let balancing = [call(1, Strain::Hearts), Call::Pass, Call::Pass];

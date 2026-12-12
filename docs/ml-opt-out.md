@@ -195,7 +195,7 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [Partner's notrump stops their suit: traced and authored (2026-12-08)](ml-opt-out/partner-notrump-stops.md) | `partner_notrump_stops` | default on |
 | [Five queued leads: authored (2026-12-11)](ml-opt-out/five-queued-leads.md) | `three_level_double_minor_support`, `three_level_double_shortness`, `game_level_fit_over_five`, `three_level_fit_not_vulnerable`, `trusted_one_notrump_count` | default `Some(3)`, `Some(2)`, on; flip ledger (`Some(9)`); stays `None` (refuted) |
 | [The ladder's high-level pass: traced and authored (2026-12-11)](ml-opt-out/high-level-pass.md) | `double_over_our_game`, `high_level_double` | default `Some(14)`, `Some(19)` |
-| [The balancing double: traced and authored (2026-12-12)](ml-opt-out/balancing-double.md) | `balancing_double` | default `None`; all three arms won plain and PD 4/4, `Some(8)` proposed (the flip is jdh8's) |
+| [The balancing double: traced and authored (2026-12-12)](ml-opt-out/balancing-double.md) | `balancing_double` | default `Some(8)` (flipped 2026-12-12); smoke identity owed |
 | [The free advance: traced and authored (2026-12-12)](ml-opt-out/free-advance.md) | `free_advance` | default `None`; queued, read owed |
 
 ## 6. The flip

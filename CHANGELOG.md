@@ -1460,6 +1460,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Enable the ladder's light balancing double by default (2026-12-12).**
+  `decision.instinct.balancing_double` now defaults to `Some(8)` on
+  `InstinctProfile` (was `None`). Over their one-level suit opening and two
+  passes (`P* (1x) - -`), the ladder doubles for takeout on 8 HCP with at most
+  two cards in their suit and three or more in each other suit (the 12-HCP
+  shape double is unchanged); the advancer of that double gives the king back
+  (the jump to four of a major on 14 points where it asked 11, `3NT` on 16 HCP
+  where it asked 13), and `Inferences` reads our own balancing double as 8
+  points where the natural walk claimed 11. Backed by `balancing-double`
+  (`d92d5b9b`, `b8` won plain DD and PD 4/4 over 5,319 divergent boards).
+  In `bba-gen`, `--ns-balancing-double HCP` overrides only when given
+  (`0` = off). User impact: the ladder arm (`american_instinct()`,
+  `--our-floor american-instinct`) now doubles light in the pass-out seat,
+  worth +0.0015 to +0.0021 plain IMPs/board against BBA by cell; the shipped
+  default system may move through the reading of our balancing double, pending
+  the smoke identity.
 - **Enable ladder high-level penalty doubles by default (2026-12-12).**
   `decision.instinct.high_level_double` now defaults to `Some(19)` and
   `decision.instinct.double_over_our_game` to `Some(14)` on `InstinctProfile`

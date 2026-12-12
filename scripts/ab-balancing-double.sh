@@ -7,7 +7,8 @@
 #   BOARDS=819200 scripts/queue-ab.sh balancing-double \
 #       scripts/ab-balancing-double.sh ab-results/balancing-double
 #
-#   base  … --our-floor american-instinct        (the shape double asks 12 HCP)
+#   base  … --ns-balancing-double 0   (the default when this ran: the shape
+#           double asks 12 HCP)
 #   b10   … --ns-balancing-double 10
 #   b9    … --ns-balancing-double 9
 #   b8    … --ns-balancing-double 8
@@ -76,6 +77,9 @@
 # step is worth about 0.0001 IMPs/board, so none was queued.  Breakdowns:
 # docs/ml-opt-out/balancing-double.md.
 #
+# FLIPPED 2026-12-12 (jdh8): the default is 8, so `base` now spells the
+# count out (`0` = off) and a rerun measures the same pairs.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-double.sh RESULTS_DIR}
@@ -87,7 +91,8 @@ SEED_BASE=$(seed_for)
 log "=== balancing-double A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    # `base` is the old default: the count defaults to 8 since 2026-12-12.
+    arm base "$vul" --our-floor american-instinct --ns-balancing-double 0
     arm b10 "$vul" --our-floor american-instinct --ns-balancing-double 10
     arm b9 "$vul" --our-floor american-instinct --ns-balancing-double 9
     arm b8 "$vul" --our-floor american-instinct --ns-balancing-double 8
