@@ -3030,8 +3030,16 @@ five-level sacrifice (+44 plain, +105 PD). On the 207 (plain/PD per board):
 strong `2♣` 131 (+4.76/-0.59), `1NT` 58 (-4.19/-1.50), `2NT` 17 (+2.71/-0.41),
 `1♠` 1; by their bid (plain/board): `4♣` 62 (-0.76), `4♠` 50 (+1.60), `4♥` 47
 (+3.81), `5♣` 19 (+3.89), `4♦` 18 (+0.39), `5♦` 7 (+8.29), `5♥` 4 (+16.00).
-Unqueued lead: contested `1NT` (58 boards, -243 plain IMPs) is where a
-narrower gate would pay.
+The contested `1NT` lane is no lead (traced 2026-12-12, refuted, not
+queued). On `american()` its 58 boards are only 25 distinct deals (the four
+cells reuse the deals), -243 plain IMPs or -0.00004 a board, below what the
+pair resolves. The same call, the `1NT` opener's double of their four-level
+bid after responder has acted, wins on the ladder arm: in
+`high-level-double` (`g14h19` minus base) it fired on 649 boards (359
+distinct deals) for +2,434 plain / -133 PD IMPs, +3.75 a board, and it wins
+in every true combined HCP band (+0.31 a board at 18-19, +1.58 at 20-21,
++1.98 at 22-23, +5.36 at 24-25). Any narrower count or a notrump-opener
+exemption would cut those winners with the losers, so no gate was authored.
 
 ### The balancing double: traced and authored (2026-12-12)
 
