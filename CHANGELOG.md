@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.game_level_fit_shortness: Option<u8>` on
+  `InstinctProfile` (2026-12-13).** Defaults to `None` (byte-identical to
+  prior behavior); `bba-gen --ns-game-level-fit-shortness CARDS` sets it,
+  with no web toggle. Under `Some(s)`, when their live undoubled bid is `4♥`
+  or `4♠` and we hold at most `s` cards in that suit, `game_level_fit` needs
+  one known trump fewer: nine for `4♠` over `4♥`, ten for a five-level bid
+  over `4♥` or `4♠` (`Some(1)` = singleton or void, `Some(0)` = void); bids
+  over their five-level calls are unchanged. Motivated by the `a8225c79`
+  trace and a pueue 23 re-cut (+20,268 plain / +14,704 PD pooled across
+  6,929 boards on <= 1 card in their suit, positive 4/4). Queued A/B:
+  `scripts/ab-game-level-fit-shortness.sh` (pueue `game-level-fit-shortness`,
+  arms `base`/`s1`/`s0`). User impact: none until the knob is enabled.
 - **Add `decision.instinct.own_suit_preemptive_jump: bool` on
   `InstinctProfile` (2026-12-13).** Defaults to `true` (byte-identical to
   prior behavior); `bba-gen --ns-no-own-suit-preemptive-jump` turns it off,

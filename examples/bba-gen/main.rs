@@ -806,6 +806,13 @@ struct Args {
     #[arg(long)]
     ns_no_game_level_fit_over_five: bool,
 
+    /// Most cards in their suit for the fit bid over their game to bid on
+    /// one known trump fewer (`InstinctProfile::game_level_fit_shortness`,
+    /// crate default off).  An arm of
+    /// `scripts/ab-game-level-fit-shortness.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_game_level_fit_shortness: Option<u8>,
+
     /// `--ns-three-level-fit` while we are not vulnerable
     /// (`InstinctProfile::three_level_fit_not_vulnerable`, crate default
     /// off).  An arm of `scripts/ab-three-level-fit-split.sh`.
@@ -3754,6 +3761,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_no_game_level_fit_over_five {
         agreements.decision.instinct.game_level_fit_over_five = false;
+    }
+    if args.ns_game_level_fit_shortness.is_some() {
+        agreements.decision.instinct.game_level_fit_shortness = args.ns_game_level_fit_shortness;
     }
     agreements.decision.instinct.three_level_fit_not_vulnerable =
         args.ns_three_level_fit_not_vulnerable;

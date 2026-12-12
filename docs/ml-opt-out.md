@@ -207,6 +207,7 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [The balancing double: traced and authored (2026-12-12)](ml-opt-out/balancing-double.md) | `balancing_double` | default `Some(8)` (flipped 2026-12-12); `american()` moved 1,051 of 400,000, pair `balancing-double-american` owed |
 | [The free advance: traced and authored (2026-12-12)](ml-opt-out/free-advance.md) | `free_advance` | stays `None` (every arm loses plain, read 2026-12-13) |
 | [Follow-up authored (2026-12-13): the jump in our own suit](ml-opt-out/free-advance.md) | `own_suit_preemptive_jump` | default on; `own-suit-jump` queued, read owed |
+| [Shortness is worth a trump: traced and authored (2026-12-13)](ml-opt-out/bids-over-their-game.md#shortness-is-worth-a-trump-traced-and-authored-2026-12-13) | `game_level_fit_shortness` | stays `None`; `game-level-fit-shortness` queued, read owed |
 
 ## 6. The flip
 

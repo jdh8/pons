@@ -5303,6 +5303,58 @@ fn game_level_fit_over_five_is_the_five_level_cut() {
 }
 
 #[test]
+fn game_level_fit_shortness_is_worth_a_trump() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.game_level_fit_shortness, None);
+    let short = |most| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.game_level_fit_shortness = Some(most);
+        agreements
+    };
+    let four_spades = call(4, Strain::Spades);
+    // `(1♥) 1♠ (4♥)`: four spades facing the overcall are nine trumps.
+    let singleton = "Q974.5.K872.9853";
+    let doubleton = "Q974.52.K87.9853";
+    assert_eq!(ladder_call(&off, none, "1♥ 1♠ 4♥", singleton), Call::Pass);
+    assert_eq!(
+        ladder_call(&short(1), none, "1♥ 1♠ 4♥", singleton),
+        four_spades
+    );
+    assert_eq!(
+        ladder_call(&short(1), none, "1♥ 1♠ 4♥", doubleton),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&short(0), none, "1♥ 1♠ 4♥", singleton),
+        Call::Pass
+    );
+    // Eight trumps stay short of the count even with a void.
+    assert_eq!(
+        ladder_call(&short(1), none, "1♥ 1♠ 4♥", "Q97..K8762.98532"),
+        Call::Pass
+    );
+    // `(1♠) 2♥ (4♠)`: the five level asks ten, a singleton spade included.
+    assert_eq!(
+        ladder_call(&short(1), none, "1♠ 2♥ 4♠", "5.Q974.K872.9853"),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&short(1), none, "1♠ 2♥ 4♠", "5.Q9742.K87.9853"),
+        call(5, Strain::Hearts)
+    );
+    assert_eq!(
+        ladder_call(&off, none, "1♠ 2♥ 4♠", "5.Q9742.K87.9853"),
+        Call::Pass
+    );
+    // Their five-level bid keeps the plain count: ten trumps pass.
+    assert_eq!(
+        ladder_call(&short(1), none, "1♥ 1♠ 5♥", "Q9742.5.K87.9853"),
+        Call::Pass
+    );
+}
+
+#[test]
 fn three_level_fit_splits_by_our_vulnerability() {
     let (white, red) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
     assert_eq!(

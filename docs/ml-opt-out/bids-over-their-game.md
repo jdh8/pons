@@ -260,3 +260,96 @@ transfer fit: `- 1NT (2♥) 3♣ (4♥) 5♦`, `1NT - 4♣ (4♠) 5♥`); no byt
 or `american()` pair (~4 boards/cell), recorded trade-off, not a proof (cf.
 2026-12-07 three-level overbid). CLI: `--ns-game-level-fit TRUMPS` overrides
 only when given; `14` never bids and spells the two runners' `base` arms.
+
+## Shortness is worth a trump: traced and authored (2026-12-13)
+
+**Scope and method.** Traced 2026-12-13 on anchor `a8225c79` (fifth worklist,
+net minus ladder, 409,600 boards, vulnerabilities none and both) in
+`ab-results/anchor/2026-12-12-a8225c79/diff.floor.{none,both}.jsonl` (trace
+only: sees only boards the net chose to bid). Also re-cut pueue 23's on-disk
+`ab-results/game-level-fit/diff.f9.vs.f10.*.jsonl` (`700da77f`, ladder vs
+BBA, `scripts/ab-game-level-fit.sh`, 819,200/arm/cell, four cells) by length
+in their live suit. Chosen after reading pueue 23 (lead, not verdict); base
+moved (game restriction, five-level cut, high-level doubles): sizes only.
+
+**The slice.** In `a8225c79`, "net `4♠`, ladder passes" is 1,906 boards,
++6,012 plain / +4,257 PD IMPs (largest pair positive on both scorers):
+
+| Who had named spades | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| Partner had, bidder silent | 412 | +1,566 | +1,059 |
+| Nobody on our side had bid | 271 | +974 | +677 |
+| Both had | 234 | +921 | +600 |
+| Partner another suit, bidder silent | 228 | +697 | +470 |
+| Partner had, bidder another suit | 219 | +595 | +394 |
+| Partner another suit, bidder another suit | 144 | +629 | +677 |
+| Bidder had, partner silent | 126 | +356 | +260 |
+| Bidder had, partner another suit | 241 | +145 | +8 |
+
+The partner-showed-spades slice is 865 boards (+3,082/+2,053): 316 over their
+`4♥` (+1,445/+1,034), 445 over a lower bid (+1,307/+877), 96 over another
+game-level bid (+275/+90). True combined spades (unseen by bidder): 9 trumps
+343 (+1,462/+1,056), 10: 201 (+579/+381), 8: 183 (+397/+124), 11: 96
+(+477/+375), 7: 33 (+98/+70). Shortest side suit: void 119 (+789/+627),
+singleton 353 (+1,390/+1,039), doubleton 340 (+930/+512), three 53 (-27/-125).
+Over `4♥` by support: four 158 (+746/+573), three 77 (+388/+309), two 36
+(+66/-14). Typical: `(1♥) 1♠ (4♥)` holding `Q974.85.8.A87543`, net `4♠` (+11).
+
+Pueue 23 (`f9` minus `f10`) had already lost plain in three cells. Re-cutting
+`f9` bids / `f10` passes over their `4♥` or `4♠` by length in their suit:
+
+| Their suit | Boards | Scorer | none | ns | ew | both | Pooled |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| <= 1 card | 6,929 | Plain | +5,275 | +2,263 | +8,023 | +4,707 | +20,268 |
+| <= 1 card | 6,929 | PD | +3,839 | +1,118 | +6,210 | +3,537 | +14,704 |
+| >= 2 cards | 17,882 | Plain | +976 | -9,482 | +10,116 | -2,394 | -784 |
+| >= 2 cards | 17,882 | PD | -3,458 | -13,115 | +5,247 | -5,656 | -16,982 |
+
+Shortness (<= 1) is positive in every cell on both scorers; >= 2 loses pooled
+on both. Over their major game: `4♠` over `4♥` void 292 (+1,453/+1,463),
+singleton 1,905 (+5,657/+4,748), >= 2 7,861 (+2,496/-4,200); our five-level
+bid void 858 (+5,110/+4,212), singleton 3,874 (+8,048/+4,281), >= 2 10,021
+(-3,280/-12,782). `4♠` over `4♥` by heart length (plain/PD IMPs/board): void
++4.98/+5.01, singleton +2.97/+2.49, doubleton +0.44/-0.23, three +0.36/-0.55,
+four +0.15/-0.98. Over their five-level bid: void 907 (+3,662/+1,551),
+singleton 3,484 (-5,228/-12,262), >= 2 6,389 (-17,401/-30,812).
+
+**Why the ladder passes.** `game_level_fit` (default `Some(10)`) needs 10
+known trumps (our length plus partner's shown minimum) at the four level and
+11 at the five level over their live undoubled suit game or higher. It passes
+nine-card (five-level ten) fits with shortness; global nine bleeds on >= 2.
+
+**Authored (default off).** `decision.instinct.game_level_fit_shortness`
+(`Option<u8>`) on `InstinctProfile`, default `None` (byte-identical), CLI
+`bba-gen --ns-game-level-fit-shortness CARDS`, no web toggle. Under `Some(s)`,
+when their live bid is `4♥` or `4♠` and we hold at most `s` cards in it, one
+known trump fewer suffices: nine for `4♠` over `4♥`, ten for a five-level bid
+over `4♥`/`4♠` (`Some(1)` = singleton or void, `Some(0)` = void); over their
+five-level bid it stays plain. `game_level_fit_shortness_is_worth_a_trump`:
+over `(1♥) 1♠ (4♥)`, `Q974.5.K872.9853` (four spades, nine known, singleton
+heart) bids `4♠` at `Some(1)`, passes at `None`/`Some(0)`; `Q974.52.K87.9853`
+(doubleton heart) passes at `Some(1)`. Over `(1♠) 2♥ (4♠)`, `5.Q9742.K87.9853`
+bids `5♥` at `Some(1)` (ten known), `5.Q974.K872.9853` passes (nine); over
+`(1♥) 1♠ (5♥)`, `Q9742.5.K87.9853` passes.
+
+**The A/B.** Ladder-only rule (net arm never runs it), so `docs/ml-opt-out.md`
+section 4 row 1 applies (A/B on ladder arm, `smoke-default` identity of
+`american()` as guard). Queued 2026-12-13 as pueue `game-level-fit-shortness`
+(`scripts/ab-game-level-fit-shortness.sh`): `--our-floor american-instinct`
+vs BBA, 819,200/arm/cell, four cells, one fresh seed; arms `base`, `s1`
+(`--ns-game-level-fit-shortness 1`), `s0` (`... 0`). Prediction (plain/PD
+IMPs/board): `s1` minus `base` none +0.0064/+0.0047, ns +0.0028/+0.0014, ew
++0.0098/+0.0076, both +0.0057/+0.0043; `s0` minus `base` about +0.0020 plain
+per cell (1,150 boards, +6,563/+5,675 pooled). Pre-registered in runner header
+(delta 0.002 IMPs/board, plain DD verdict, PD guard, PD loss vs BBA recorded,
+no veto): `s1` wins plain 4/4 -> propose `Some(1)` to jdh8 as default; else
+`s0` 4/4 -> propose `Some(0)`; neither -> stays `None`, trace worst boards
+first. Flip is jdh8's, owing `scripts/smoke-identity.sh` with `default`
+(`game_level_fit` moved 2 of 400,000 `american()` auctions). No verdict yet.
+
+**Not authored.** Left as leads, nothing queued: direct `4♠` overcalls when
+nobody on our side had bid (271 boards, +974/+677; 200 over `4♥`, +699/+526,
+on five to seven spades); raises to `4♠` over a bid below game (445 boards,
++1,307/+877; five-card support 163 +603/+431, four-card 171 +329/+180);
+pulling `3NT` to `4♠` after our takeout double (inside the 144-board "another
+suit / another suit" slice, +629/+677); the void over their five-level bid.

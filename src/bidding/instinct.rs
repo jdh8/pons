@@ -825,6 +825,21 @@ pub struct InstinctProfile {
     /// bids over their five-level suit bid were 755 boards at ns for −827
     /// plain / −2,058 PD IMPs.
     pub game_level_fit_over_five: bool,
+    /// Cards in their major game's suit at which
+    /// [`game_level_fit`][Self::game_level_fit] bids on one trump fewer
+    ///
+    /// **Default `None`** (the count alone decides; A/B owed,
+    /// `scripts/ab-game-level-fit-shortness.sh`).  `Some(s)` lets a hand
+    /// with at most `s` cards in the suit of their live `4♥` or `4♠` bid on
+    /// one known trump fewer: nine for `4♠` over `4♥` and ten for the five
+    /// level at `game_level_fit = Some(10)`.  Their five-level bids keep
+    /// the plain count.  The ninth trump alone lost in
+    /// `scripts/ab-game-level-fit.sh` (`f9` minus `f10`), but over their
+    /// major game its boards with a singleton or void in their suit were
+    /// positive on plain DD and PD in every cell (6,929 boards, +20,268
+    /// plain / +14,704 PD IMPs), against 17,882 boards, −784 / −16,982
+    /// with two or more (`docs/ml-opt-out/bids-over-their-game.md`).
+    pub game_level_fit_shortness: Option<u8>,
     /// Known combined trumps for bidding our suit at the three level over
     /// their bid
     ///
@@ -1314,6 +1329,7 @@ impl Default for InstinctProfile {
             reraise_fit: Some(9),
             game_level_fit: Some(10),
             game_level_fit_over_five: true,
+            game_level_fit_shortness: None,
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: true,
@@ -1396,6 +1412,7 @@ impl InstinctProfile {
             reraise_fit: None,
             game_level_fit: None,
             game_level_fit_over_five: true,
+            game_level_fit_shortness: None,
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: false,
@@ -2570,21 +2587,32 @@ fn game_level_fit_now(suit: Suit, level: u8, hand: Hand, context: &Context<'_>) 
         return false;
     };
     let shown = context.inferences().partner().length(suit).min;
+    // A game or higher: four of a minor is neither, notrump is out.
+    let Some((their_level, their_suit)) = their_live_game_bid(context)
+        .and_then(|theirs| Some((theirs.level.get(), theirs.strain.suit()?)))
+        .filter(|&(their_level, their_suit)| {
+            if their_level >= 5 {
+                profile.game_level_fit_over_five
+            } else {
+                matches!(their_suit, Suit::Hearts | Suit::Spades)
+            }
+        })
+    else {
+        return false;
+    };
+    // Shortness in their major game's suit is worth a trump
+    // (`game_level_fit_shortness`); over the five level a singleton lost.
+    let short = their_level == 4
+        && profile
+            .game_level_fit_shortness
+            .is_some_and(|most| hand[their_suit].len() <= usize::from(most));
     (4..=5).contains(&level)
         && !context.they_bid(Strain::from(suit))
-        && their_live_game_bid(context).is_some_and(|theirs| {
-            // A game or higher: four of a minor is neither, notrump is out.
-            theirs.strain.suit().is_some()
-                && if theirs.level.get() >= 5 {
-                    profile.game_level_fit_over_five
-                } else {
-                    matches!(theirs.strain, Strain::Hearts | Strain::Spades)
-                }
-        })
         && context
             .min_level(Strain::from(suit))
             .is_some_and(|min| min.get() == level)
-        && hand[suit].len() + usize::from(shown) >= usize::from(fit) + usize::from(level - 4)
+        && hand[suit].len() + usize::from(shown) + usize::from(short)
+            >= usize::from(fit) + usize::from(level - 4)
 }
 
 /// The suit to run to from RHO's double of partner's artificial bid
