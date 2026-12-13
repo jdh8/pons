@@ -232,6 +232,26 @@
 # their opening: 1S 1439 +862 / +2163, 1D 1170 -470 / +490, 1H 1155 -187 /
 # +504, 1C 813 -80 / +242.
 #
+# MEASURED 2026-12-13 at 16f22882 (unsigned twin of a924a39e; pueue 2
+# `own-suit-jump-american`, --ns-own-suit-preemptive-jump,
+# SEED_BASE=1797149008281743407, 1638400 bd/arm/vul).  `flip` is the OLD
+# default, so this is base - flip, total IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                     PD
+#   none   149     +330 (+0.000201 +-0.000060)  +675  (+0.000412 +-0.000089)
+#   ns     243     +669 (+0.000408 +-0.000100)  +1451 (+0.000886 +-0.000152)
+#   ew     168     +431 (+0.000263 +-0.000065)  +825  (+0.000504 +-0.000096)
+#   both   248     +682 (+0.000416 +-0.000101)  +1485 (+0.000906 +-0.000153)
+# Plain win 4/4 and PD win 4/4, no cell void: the rule's first branch, the
+# flip made on 2026-12-13 stands on `american()`.  798 of the 808 divergent
+# boards part at flip's four-level leap in its own raised suit against a
+# pass (base); the other 10 (5 deals, the cells share the seed) are the
+# advancer of our double bidding four of its raised minor where base bids
+# 3NT, -56 / -81 for base.  On the 798 by our opening, plain / PD: weak two
+# 573 +1459 / +3157 (BBA passed it out on 565, acted on 8 for -23 / -6),
+# one-level 225 +709 / +1360 (passed out 182 +564 / +1076, BBA reopened on
+# 43 for +145 / +284).  By leap suit: 4S 341 +896 / +1839, 4H 312 +868 /
+# +1815, 4D 148 +403 / +852, 4C 7 -55 / -70.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

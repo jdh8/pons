@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`american()` pair read on `own_suit_preemptive_jump = false`: off wins
+  plain and PD 4/4 (2026-12-13).** Pueue 2 `own-suit-jump-american`
+  (1,638,400/arm/cell x 4 cells vs BBA, `16f22882`/`a924a39e`) confirms
+  `5b186b68`: base minus flip fired on 808/6,553,600 (0.012%), winning plain
+  4/4 (+0.000201 to +0.000416 IMPs/board, all lower bounds > 0) and PD 4/4
+  (pooled +2,112 / +4,436 IMPs). First branch: `false` stands, nothing owed;
+  free-advance re-run not queued (under resolution). 798/808 are four-level
+  leaps vs pass (747 passed out); 10 (5 recurring deals) are four of a raised
+  minor vs 3NT (-56/-81). User impact: `american()` no longer re-raises its
+  own weak two to game on a minimum or leaps to game on a bust response after
+  a single raise; measured worth +0.0002 to +0.0004 plain IMPs/board vs BBA.
 - **Add `decision.instinct.high_level_double_fit: Option<u8>` on
   `InstinctProfile` (2026-12-13).** Default `None` (byte-identical on the
   ladder and `american()`); CLI `bba-gen --ns-high-level-double-fit CARDS`,

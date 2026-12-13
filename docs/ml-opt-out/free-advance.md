@@ -127,3 +127,41 @@ ab-results/own-suit-jump-american --ns-own-suit-preemptive-jump`), four cells,
 1,638,400 boards per arm per cell (about 550 fired a cell at this rate), fresh
 seed; `flip` holds the old default, so `5b186b68` reads as `base` minus
 `flip`. The default stays `false` meanwhile.
+
+**Pair read (2026-12-13): off wins plain and PD 4/4 on `american()`; `false`
+stands by the rule.** Pueue 2 `own-suit-jump-american`
+(`scripts/ab-default-flip-american.sh ab-results/own-suit-jump-american
+--ns-own-suit-preemptive-jump`), `american()` (shipped net-floor system) vs
+BBA, four vulnerability cells, 1,638,400 boards/arm/cell,
+`SEED_BASE=1797149008281743407`, worktree snapshot `16f22882` (unsigned twin
+of `a924a39e`). The `flip` arm is the old default (jump on): knob
+`decision.instinct.own_suit_preemptive_jump` was flipped to `false` on
+2026-12-13 (`5b186b68`), moving 136 of 400,000 `american()` smoke identity
+auctions, so numbers are base minus flip (what the flip made). By cell
+none/ns/ew/both: fired 149/243/168/248 (808 of 6,553,600; 0.012%). Plain DD
+total IMPs (IMPs/board +- 95% half-width): +330 (+0.000201 +-0.000060), +669
+(+0.000408 +-0.000100), +431 (+0.000263 +-0.000065), +682 (+0.000416
++-0.000101); PD: +675 (+0.000412 +-0.000089), +1,451 (+0.000886 +-0.000152),
++825 (+0.000504 +-0.000096), +1,485 (+0.000906 +-0.000153); pooled +2,112
+plain / +4,436 PD IMPs. Pre-registered rule (delta 0.002 IMPs/board): flip
+wins plain 4/4, or plain non-inferior 4/4 with PD win 4/4 -> the flip goes
+ahead. Here plain wins 4/4 (every lower bound above 0), PD wins 4/4, and no
+cell is void: first branch, `false` stands on `american()`, nothing owed on
+this flip. The effect is real but tiny: at most +0.0004 plain IMPs/board,
+about 1 board in 8,100. Read-first check: 798 of 808 divergent boards part at
+flip's four-level leap in its own raised suit against base's pass (e.g.
+`2♠ - 3♠ - 4♠` flip vs `2♠ - 3♠ - -` base; `1♣ - 1♥ - 2♥ - 4♥` vs
+`1♣ - 1♥ - 2♥ - -`); the other 10 are the advancer of our takeout double
+bidding four of its raised minor (flip) where base bids 3NT (e.g.
+`(1♥) X - 2♣ - 3♣ (3♥) - - X -` flip `4♣`, base `3NT`): -56 plain / -81 PD
+for base on those 10, the only slice where off loses, and they are 5 distinct
+deals repeated across cells (cells share the seed, so deals recur). On the
+798 by our opening (boards, plain / PD IMPs, per board): weak two 573, +1,459
+/ +3,157 (+2.55 / +5.51), with BBA passing out 565 (+1,482 / +3,163) and
+acting on 8 (-23 / -6); one-level 225, +709 / +1,360 (+3.15 / +6.04), with
+BBA passing out 182 (+564 / +1,076) and acting (a reopening double) on 43
+(+145 / +284). BBA lets the partscore play 747 of 798 times, so the gain is
+simply the game that goes down not being bid. By leap suit (all 808): 4♠ 341
+(+896 / +1,839), 4♥ 312 (+868 / +1,815), 4♦ 148 (+403 / +852), 4♣ 7 (-55 /
+-70). The conditional free-advance re-run is not queued: its suit lane
+without the leap is at most +0.0002 plain IMPs/board, under resolution.
