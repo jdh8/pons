@@ -73,6 +73,22 @@
 #                                         8-point reading, 355 of the 1051
 #                                         a game no longer reached, and the
 #                                         doubler acting again.
+# Queued 2026-12-13 (pueue `own-suit-jump-american`, 1638400
+# bd/arm/vul):
+#   --ns-own-suit-preemptive-jump         flipped off on 2026-12-13 (jdh8,
+#                                         5b186b68) and the identity MOVED
+#                                         136 of 400,000
+#                                         (`smoke-own-suit-jump`), so
+#                                         `flip` is the control here and the
+#                                         flip made is read as base - flip.
+#                                         Expect flip's four-level leap by a
+#                                         hand under 6 HCP in its own raised
+#                                         suit against a pass (base): 98 of
+#                                         the 136 a weak-two opener over
+#                                         partner's raise, 38 after our
+#                                         one-level opening.  BBA may bid
+#                                         over the pass; break down by our
+#                                         opening and by what BBA did.
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the
