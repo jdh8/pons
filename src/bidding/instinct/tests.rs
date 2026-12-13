@@ -5601,10 +5601,10 @@ fn free_advance_bids_a_five_card_suit_over_rhos_bid() {
 #[test]
 fn own_suit_preemptive_jump_off_keeps_the_jump_for_partners_suit() {
     let none = RelativeVulnerability::NONE;
-    let on = Agreements::default();
-    assert!(on.decision.instinct.own_suit_preemptive_jump);
-    let mut off = Agreements::default();
-    off.decision.instinct.own_suit_preemptive_jump = false;
+    let off = Agreements::default();
+    assert!(!off.decision.instinct.own_suit_preemptive_jump);
+    let mut on = Agreements::default();
+    on.decision.instinct.own_suit_preemptive_jump = true;
     let four_spades = call(4, Strain::Spades);
     // `(1♥) X - 1♠ (2♥) 2♠ -`: a bust that named spades itself.
     let bust = "JT962.K53.T75.T4";

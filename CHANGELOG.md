@@ -1579,6 +1579,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Flip `decision.instinct.own_suit_preemptive_jump` to `false`
+  (2026-12-13).** `InstinctProfile` default (was `true`, jdh8): weight-130
+  jumps (<6 HCP, 5-card support) skip suits the bidder named first
+  (`JT962.K53.T75.T4` passes `(1♥) X - 1♠ (2♥) 2♠ -`, bids `4♠` over `(1♥) 1♠
+  (2♥)`); partner's suit and 6+ HCP weight-150 stay. Pueue `own-suit-jump`
+  (`ce97e53d`, ladder vs BBA, 819,200/arm/cell, 5,441 boards) won 4/4: plain
+  +0.0026 / +0.0050 / +0.0025 / +0.0047, PD +0.0058 / +0.0091 / +0.0055 /
+  +0.0084 IMPs/board (none/ns/ew/both). `bba-gen` replaces
+  `--ns-no-own-suit-preemptive-jump` with `--ns-own-suit-preemptive-jump`
+  (`base` in `scripts/ab-own-suit-jump.sh`). `american_instinct()` moves;
+  `american()` may move in constructive lanes (`1♣ (1♥) 1♠ - 2♠ - 4♠`),
+  guarded by `smoke-own-suit-jump` (`eba037fb`; `MOVED` owes `american()`
+  pair). User impact: ladder stops 4-level bust leaps on its own raised suit;
+  `american()` may change in constructive auctions, pending smoke identity.
 - **Retired the runtime meaning encoder (M5.3) as a goal (2026-12-13).**
   jdh8's view: players think in intentions, but a book is written in rules,
   so turning intentions into rules is authoring work for a human or frontier

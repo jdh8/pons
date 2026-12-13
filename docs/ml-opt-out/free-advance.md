@@ -72,3 +72,30 @@ decides. Flipping it is his call and owes `scripts/smoke-identity.sh` with
 leap also occurs, so `american()` may move). The conditional re-run of the
 free advance without the `(1NT)` lane stays a proposal until jdh8 flips this
 knob.
+
+**Flipped (2026-12-13, jdh8).** `decision.instinct.own_suit_preemptive_jump`
+on `InstinctProfile` now defaults to `false` (was `true`), adopting the
+proposal of the measured block above (pueue `own-suit-jump`,
+`scripts/ab-own-suit-jump.sh`, ladder vs BBA, 819,200 boards/arm/cell, read
+2026-12-13, commit `ce97e53d`: off won plain DD and PD 4/4, plain +0.0026 /
++0.0050 / +0.0025 / +0.0047 and PD +0.0058 / +0.0091 / +0.0055 / +0.0084
+IMPs/board at none / ns / ew / both over 5,441 divergent boards). The ladder's
+preemptive jump to game (weight 130: four of partner's last suit, three or
+more shown, five-card support, under 6 HCP) no longer fires in a suit the
+bidder named first and partner merely raised; the weak raise of a suit partner
+named first and the 6+ HCP weight-150 rule are unchanged (e.g.
+`JT962.K53.T75.T4` after `(1♥) X - 1♠ (2♥) 2♠ -` now passes where it bid `4♠`;
+over `(1♥) 1♠ (2♥)` it still bids `4♠`). In `bba-gen`,
+`--ns-no-own-suit-preemptive-jump` is replaced by
+`--ns-own-suit-preemptive-jump`, which turns the jump back on;
+`scripts/ab-own-suit-jump.sh` spells it on its `base` arm so a rerun measures
+the same pair, and test
+`own_suit_preemptive_jump_off_keeps_the_jump_for_partners_suit` asserts the
+new default and builds its on arm explicitly. `american_instinct()` moves by
+design; `american()` may move because the ladder floors its constructive
+lanes, where the leap also occurs (739 of the 1,799 scanned boards were
+without our double, e.g. `1♣ (1♥) 1♠ - 2♠ - 4♠`). Guard queued as pueue
+`smoke-own-suit-jump` (`scripts/smoke-identity.sh eba037fb
+ab-results/smoke-own-suit-jump 400000 default`), read owed; `MOVED` owes an
+`american()` pair (`scripts/ab-default-flip-american.sh ...
+--ns-own-suit-preemptive-jump`).

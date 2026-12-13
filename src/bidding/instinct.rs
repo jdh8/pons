@@ -959,15 +959,16 @@ pub struct InstinctProfile {
     pub free_advance: Option<u8>,
     /// Let the weak jump to game fire in a suit the bidder named first
     ///
-    /// **Default on** (the behavior before the knob; A/B owed,
-    /// `scripts/ab-own-suit-jump.sh`).  The preemptive jump to game (five-card
+    /// **Default off** (flipped 2026-12-13; on, the behavior before the
+    /// knob, lost plain DD and PD 4/4 in `scripts/ab-own-suit-jump.sh`).  The
+    /// preemptive jump to game (five-card
     /// support, under 6 HCP) is the weak raise of partner's suit, but its
     /// test is "partner's last suit": once partner raises a suit we named,
     /// our own five cards count as support and a bust leaps to the four
     /// level.  Off, the jump needs partner to have named the suit first.
     /// `docs/ml-opt-out/free-advance.md`: the leap cost the free advance
-    /// 2 to 3 plain IMPs a board, and the base arm makes it on about 1,800
-    /// boards of 819,200.
+    /// 2 to 3 plain IMPs a board, and against BBA it lost 2.2 plain IMPs a
+    /// board on 5,441 boards of 3,276,800.
     pub own_suit_preemptive_jump: bool,
     /// Raise partner's minor to the four level on three-card support and 13
     /// points
@@ -1338,7 +1339,7 @@ impl Default for InstinctProfile {
             double_over_our_game: Some(14),
             balancing_double: Some(8),
             free_advance: None,
-            own_suit_preemptive_jump: true,
+            own_suit_preemptive_jump: false,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
             doubled_artificial_runout: true,

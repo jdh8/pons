@@ -7,8 +7,10 @@
 #   BOARDS=819200 scripts/queue-ab.sh own-suit-jump \
 #       scripts/ab-own-suit-jump.sh ab-results/own-suit-jump
 #
-#   base  … --our-floor american-instinct   (the jump fires in any suit)
-#   off   … --ns-no-own-suit-preemptive-jump
+#   base  … --ns-own-suit-preemptive-jump   (the default when this ran: the
+#           jump fires in any suit)
+#   off   … --our-floor american-instinct   (ran as
+#           --ns-no-own-suit-preemptive-jump)
 #
 # Why.  docs/ml-opt-out/free-advance.md (read 2026-12-13): the preemptive
 # jump to game (partner's last suit, three shown, five-card support, under
@@ -62,6 +64,10 @@
 # 1109 +8255 / +8446, bid on 619 -552 / -1041 (the only slice where the
 # preempt paid); we moved again 11.
 #
+# FLIPPED 2026-12-13 (jdh8): the default is off, so `base` now spells the
+# jump on (`--ns-own-suit-preemptive-jump`) and a rerun measures the same
+# pair.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-own-suit-jump.sh RESULTS_DIR}
@@ -73,8 +79,9 @@ SEED_BASE=$(seed_for)
 log "=== own-suit-jump A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
-    arm off "$vul" --our-floor american-instinct --ns-no-own-suit-preemptive-jump
+    # `base` is the old default: the jump is off since 2026-12-13.
+    arm base "$vul" --our-floor american-instinct --ns-own-suit-preemptive-jump
+    arm off "$vul" --our-floor american-instinct
     diffpair off base "$vul"
 done
 log "=== own-suit-jump A/B done"
