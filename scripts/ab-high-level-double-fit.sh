@@ -8,7 +8,8 @@
 #   BOARDS=819200 scripts/queue-ab.sh high-level-double-fit \
 #       scripts/ab-high-level-double-fit.sh ab-results/high-level-double-fit
 #
-#   base  … --our-floor american-instinct     (the plain count, then the double)
+#   base  … --ns-no-high-level-double-fit     (the default when this ran:
+#           the plain count, then the double)
 #   h8    … --ns-high-level-double-fit 8      (eight at the four level, nine at five)
 #   h7    … --ns-high-level-double-fit 7
 #   h6    … --ns-high-level-double-fit 6
@@ -104,6 +105,10 @@
 # whole gain); we played undoubled on 2588 (+2042 / -2958) and doubled on
 # 2858 (-3213 / -9309); other 14.
 #
+# FLIPPED 2026-12-14 (jdh8): the default is 8, so `base` now spells the
+# knob off (`--ns-no-high-level-double-fit`) and a rerun measures the same
+# pairs (`h8` is then the default spelled out).
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-high-level-double-fit.sh RESULTS_DIR}
@@ -115,7 +120,8 @@ SEED_BASE=$(seed_for)
 log "=== high-level-double-fit A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    # `base` is the old default: the knob is 8 since 2026-12-14.
+    arm base "$vul" --our-floor american-instinct --ns-no-high-level-double-fit
     arm h8 "$vul" --our-floor american-instinct --ns-high-level-double-fit 8
     arm h7 "$vul" --our-floor american-instinct --ns-high-level-double-fit 7
     arm h6 "$vul" --our-floor american-instinct --ns-high-level-double-fit 6

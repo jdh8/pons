@@ -1667,6 +1667,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by `smoke-game-level-fit-shortness` (`5b186b68`; `MOVED` owes pair). User
   impact: ladder competes to `4♠` over `4♥` on 9 trumps or 5-level on 10 with
   shortness; `american()` moves rarely, pending smoke identity.
+- **Flip `decision.instinct.high_level_double_fit` to `Some(8)`
+  (2026-12-14).** Was `None` on `InstinctProfile`: over live undoubled
+  `4♥`/`4♠` with the double's count, ladder bids our suit on 8 combined trumps
+  at 4-level (`4♠` over `4♥`) or 9 at 5-level, else doubles (natural, no
+  alert/weight change). `high-level-double-fit` (819,200/arm/cell, `eaad613e`,
+  6,955 divergent): plain DD 4/4 (+0.0041/+0.0035/+0.0015/+0.0037; `h7`/`h6`
+  lost), PD ew -0.0023 (no veto); new `--ns-no-high-level-double-fit`;
+  `smoke-high-level-double-fit` read owed. User impact: on the ladder arm,
+  with the values to double their major game and an eight-card fit, pons bids
+  on instead of doubling (+0.0015 to +0.0041 plain IMPs/board vs BBA); shipped
+  `american()` is unchanged unless the smoke identity says otherwise.
 - **Flip `decision.instinct.own_suit_preemptive_jump` to `false`
   (2026-12-13).** `InstinctProfile` default (was `true`, jdh8): weight-130
   jumps (<6 HCP, 5-card support) skip suits the bidder named first

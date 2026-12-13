@@ -822,10 +822,17 @@ struct Args {
 
     /// Known trumps for bidding our suit over their major game on the
     /// high-level double's count
-    /// (`InstinctProfile::high_level_double_fit`, crate default off).  An
-    /// arm of `scripts/ab-high-level-double-fit.sh`.
+    /// (`InstinctProfile::high_level_double_fit`, crate default 8 since
+    /// 2026-12-14).  Overrides only when given.  An arm of
+    /// `scripts/ab-high-level-double-fit.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_high_level_double_fit: Option<u8>,
+
+    /// Turn OFF the fit bid on the high-level double's count
+    /// (`InstinctProfile::high_level_double_fit = None`).  The `base` arm
+    /// of `scripts/ab-high-level-double-fit.sh`.
+    #[arg(long, conflicts_with = "ns_high_level_double_fit")]
+    ns_no_high_level_double_fit: bool,
 
     /// `--ns-three-level-fit` while we are not vulnerable
     /// (`InstinctProfile::three_level_fit_not_vulnerable`, crate default
@@ -3784,6 +3791,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_high_level_double_fit.is_some() {
         agreements.decision.instinct.high_level_double_fit = args.ns_high_level_double_fit;
+    }
+    if args.ns_no_high_level_double_fit {
+        agreements.decision.instinct.high_level_double_fit = None;
     }
     agreements.decision.instinct.three_level_fit_not_vulnerable =
         args.ns_three_level_fit_not_vulnerable;

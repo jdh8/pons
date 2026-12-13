@@ -551,6 +551,30 @@ bids are 8,042 boards -10,869 / -24,455, and we buy five-level doubled on
 (1,099 boards +2,575 / +1,018). Post hoc lead, unmeasured and not queued: a
 proposed gate on length in their suit (at most a doubleton).
 
+**Flipped (2026-12-14, jdh8).** Adopted the proposal of the read above:
+`decision.instinct.high_level_double_fit` on `InstinctProfile` now defaults to
+`Some(8)` (was `None`). A ladder hand holding the high-level double's count
+now bids our suit over their live undoubled `4♥` or `4♠` on eight known
+combined trumps at the four level (`4♠` over `4♥`) and nine at the five level,
+where it doubled; with fewer it still doubles. Their five-level bids and four
+of a minor are unchanged; natural, no alert, no weight change. On pueue
+`high-level-double-fit` (`scripts/ab-high-level-double-fit.sh`, ladder vs BBA,
+819,200 boards/arm/cell, read 2026-12-14, commit `eaad613e`), `h8` won plain
+DD 4/4 (+0.0041 / +0.0035 / +0.0015 / +0.0037 IMPs/board at none / ns / ew /
+both over 6,955 divergent boards; `h7` and `h6` lost), with PD +0.0003 /
++0.0001 / -0.0023 / -0.0003 (the ew loss is a recorded trade-off of this flip
+and no veto against BBA). `bba-gen --ns-high-level-double-fit CARDS` now
+overrides only when given; new `--ns-no-high-level-double-fit` sets `None` and
+is spelled on the `base` arm of `scripts/ab-high-level-double-fit.sh` so a
+rerun measures the same pairs; test
+`high_level_double_fit_bids_the_fit_on_the_doubles_count` asserts the new
+default and builds its off arm explicitly. `american_instinct()` moves by
+design; `american()` may move where the ladder floors it. Guard queued as
+pueue `smoke-high-level-double-fit` (`scripts/smoke-identity.sh eaad613e
+ab-results/smoke-high-level-double-fit 400000 default`), read owed; `MOVED`
+owes an `american()` pair (`scripts/ab-default-flip-american.sh ...
+--ns-no-high-level-double-fit`).
+
 **Not authored.** The bid over their four of a minor (218 boards, +774 /
 +370; `game_level_fit` does not treat four of a minor as a game), over their
 five-level bid (100, +206 / +97), and the net's pass where the ladder doubles

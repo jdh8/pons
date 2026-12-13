@@ -5366,13 +5366,20 @@ fn game_level_fit_shortness_is_worth_a_trump() {
 #[test]
 fn high_level_double_fit_bids_the_fit_on_the_doubles_count() {
     let none = RelativeVulnerability::NONE;
-    let off = Agreements::default();
-    assert_eq!(off.decision.instinct.high_level_double_fit, None);
-    let fit = |trumps| {
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .high_level_double_fit,
+        Some(8)
+    );
+    let with = |fit| {
         let mut agreements = Agreements::default();
-        agreements.decision.instinct.high_level_double_fit = Some(trumps);
+        agreements.decision.instinct.high_level_double_fit = fit;
         agreements
     };
+    let off = with(None);
+    let fit = |trumps| with(Some(trumps));
     let four_spades = call(4, Strain::Spades);
     // `1♠ (4♥)`: 13 HCP facing an opening is the double's count; two
     // spades facing five are seven trumps, short of every raise.

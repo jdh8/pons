@@ -844,17 +844,21 @@ pub struct InstinctProfile {
     /// Known combined trumps for bidding our suit over their major game on
     /// the count of the high-level penalty double
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-high-level-double-fit.sh`):
-    /// a hand with the count for [`high_level_double`][Self::high_level_double]
-    /// bids our suit only on [`game_level_fit`][Self::game_level_fit]'s
-    /// trumps and otherwise doubles.  `Some(n)` lets that hand bid our suit
+    /// **Default `Some(8)`** (jdh8's flip, 2026-12-14; `None` before).
+    /// At `None` a hand with the count for
+    /// [`high_level_double`][Self::high_level_double] bids our suit only on
+    /// [`game_level_fit`][Self::game_level_fit]'s trumps and otherwise
+    /// doubles.  `Some(n)` lets that hand bid our suit
     /// over their live `4♥` or `4♠` on `n` known trumps at the four level
     /// and `n + 1` at the five: with the values for game, a fit plays
     /// better than their doubled contract defends.  Their five-level bids
     /// keep the plain count.  `docs/ml-opt-out/high-level-pass.md`: at the
     /// anchor `a8225c79` the net bid a suit over their `4♥` or `4♠` where
     /// the ladder doubled on 641 boards of 819,200, +2,799 plain / +1,815
-    /// PD IMPs.
+    /// PD IMPs.  `scripts/ab-high-level-double-fit.sh` (ladder vs BBA): 8
+    /// won plain DD in all four cells (+0.0041 / +0.0035 / +0.0015 /
+    /// +0.0037 IMPs/board at none / ns / ew / both) with a PD loss at ew
+    /// (−0.0023); 7 and 6 lost.
     pub high_level_double_fit: Option<u8>,
     /// Known combined trumps for bidding our suit at the three level over
     /// their bid
@@ -1347,7 +1351,7 @@ impl Default for InstinctProfile {
             game_level_fit: Some(10),
             game_level_fit_over_five: true,
             game_level_fit_shortness: Some(1),
-            high_level_double_fit: None,
+            high_level_double_fit: Some(8),
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: true,
