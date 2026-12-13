@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`american()` moved on `high_level_double_fit = Some(8)` (2026-12-14).**
+  Guard `smoke-high-level-double-fit` (`39548874`, unsigned twin of
+  `01ac423b`, vs `eaad613e`, seed 1): `MOVED` on 11/400,000 (0.003%), all
+  contested-1NT (unisolated by ladder A/B); `5♥` 6, `5♣` 3, `4♠` 2 over
+  `4♥`/`4♠` vs `X` (10 change contract). Queued plain-DD non-inferiority pair
+  `high-level-double-fit-american` vs BBA (4 cells, 1,638,400/arm/cell, `flip`
+  `None`); default stays `Some(8)`. User impact: `american()` now bids on over
+  their four-of-a-major jump after our 1NT and responder's shown suit, instead
+  of doubling, on about 1 auction in 36,000; the price is not yet known.
 - **Measured `high_level_double_fit`: `h8` wins plain 4/4, `Some(8)` proposed
   (2026-12-14).** Pueue 4 `high-level-double-fit` (ladder vs BBA, 4 vul cells,
   819,200 boards/arm/cell, `72ac17c2`, `SEED_BASE=1797164774302626475`) tested

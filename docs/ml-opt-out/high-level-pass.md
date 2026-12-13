@@ -575,6 +575,35 @@ ab-results/smoke-high-level-double-fit 400000 default`), read owed; `MOVED`
 owes an `american()` pair (`scripts/ab-default-flip-american.sh ...
 --ns-no-high-level-double-fit`).
 
+**Identity read (2026-12-14): `american()` moved.** Guard pueue 0
+`smoke-high-level-double-fit` (`scripts/smoke-identity.sh eaad613e
+ab-results/smoke-high-level-double-fit 400000 default`) compared candidate
+`39548874` (unsigned twin of `01ac423b`,
+`decision.instinct.high_level_double_fit` default `Some(8)`) against control
+`eaad613e` on seed 1 (`american()` in self-play) and returned `MOVED` on 11 of
+400,000 auctions (0.003%; exit 1, so pueue shows `Failed` for the verdict, not
+a crash). All 11 follow our `1NT` opening, their two-level overcall, and a
+jump to their major game: the notrump opener, after responder's three-level
+(or once two-level) call, bids a suit over their `4♥` or `4♠` where control
+doubled. The suit bid reads as the one responder's transfer or cue showed (not
+traced), the eight known trumps being opener's support for it; this is
+the contested-1NT lane where the ladder floors `american()`, which the ladder
+A/B (contested against BBA, ladder arm) did not isolate. By the new call: `5♥`
+over `4♠` 6 (e.g. `1NT (2♠) 3♦ (4♠) 5♥`, control `X`; one raised to `6♥` by
+responder; one where control's double was pulled to `5♥` by responder anyway,
+`1NT (2♦) 3♦ (4♠) X - 5♥`, so the contract is the same from the other hand);
+`5♣` over `4♥` 3 (`1NT (2♥) 3♠ (4♥) 5♣`); `4♠` over `4♥` 2
+(`1NT (2♥) 3♥ (4♥) 4♠`). The final contract changes on 10 of the 11. Owed
+under the project rule and queued: the plain-DD non-inferiority pair on
+`american()` against BBA, pueue `high-level-double-fit-american`
+(`scripts/ab-default-flip-american.sh
+ab-results/high-level-double-fit-american --ns-no-high-level-double-fit`),
+four cells, 1,638,400 boards per arm per cell, fresh seed; `flip` holds the
+old default (`None`), so the flip reads as `base` minus `flip`. At 11 in
+400,000 expect a few dozen fired boards a cell: the pair can show
+non-inferiority (so few boards cannot move a cell by delta = 0.002 IMPs/board)
+but is unlikely to show a win. The default stays `Some(8)` meanwhile.
+
 **Not authored.** The bid over their four of a minor (218 boards, +774 /
 +370; `game_level_fit` does not treat four of a minor as a game), over their
 five-level bid (100, +206 / +97), and the net's pass where the ladder doubles
