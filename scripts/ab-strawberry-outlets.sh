@@ -71,6 +71,19 @@
 # (-537 PD IMPs at none, -524 at both).  PAGE_ASK stays true; the book is
 # told "no change".
 #
+# Round 13 (the Multi against a natural weak two, docs/strawberry.md §6)
+# reuses it again.  `base` is the checkout: the Multi `2♦` and the page's
+# tables.  One arm, `weak2`, is snapshot 7b4c3d6b: the same hands (4-10
+# HCP, exactly six cards in a major, seats one to three) opened as a natural
+# `2♥`/`2♠` over the house weak-two structure with Ogust, `2♦` unused.  The
+# runner prints `weak2 vs base`, so a positive figure is the weak two gaining
+# and the book's verdict is its negative.  Every divergent board parts at the
+# opening: read `bucket.node.weak2.VUL.txt` by seat and major.
+#
+#   ARMS="weak2:7b4c3d6b0392396e42ca7e487860eaf58ed92ceb" BOARDS=1638400 \
+#       scripts/queue-ab.sh strawberry-multi-ogust \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-multi-ogust
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}

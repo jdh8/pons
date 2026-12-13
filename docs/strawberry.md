@@ -841,6 +841,38 @@ over 400,000 boards, seed 1, so neither house arm moved across the round.
    ask against the weak-two ask, not the page's table; it is the lead for
    the next round.
 
+**Round 13, queued 2026-12-14** (the Multi `2♦` against a natural weak two
+with Ogust; the third question of [book-lab.md §5](book-lab.md#5-ledger)).
+Round 12's lead compared two whole systems, so it could not say whether the
+Multi or the rest of Strawberry lost those boards.  This run changes the
+opening alone.
+
+- **Arms**, both `--our-floor strawberry` vs BBA, each with its own card,
+  cells none and both, 1,638,400 boards a cell.  `base` is this checkout.
+  `weak2` is snapshot `7b4c3d6b`, built on `042ca95c`: the Multi's own hands
+  (4–10 HCP, exactly six cards in a major, seats one to three) open a
+  natural `2♥`/`2♠`, the house weak-two subtree is grafted under it, and
+  `2♦` is unused.  The house leaves a contested weak two to the floor (its
+  authored tables measured a loss), and so does the arm.
+- **One node differs from the house.**  The house Ogust answers stop at ten
+  points, and a 9-count with 6-4 counts eleven; they would have answered
+  `3♣`, "minimum, bad suit".  The arm's two bands are open-ended (to 7, from
+  8).
+- **Smoke, 2026-12-14**: 4,000 deals, seed 7.  218 of 8,000 tables differ,
+  all of them `2♦` against `2♥` (116) or `2♠` (102) on the same hand.
+- **Reading it.**  Queued as `strawberry-multi-ogust`, through
+  `scripts/ab-strawberry-outlets.sh`, which prints `weak2 vs base`: a
+  positive figure is the weak two gaining.  Plain is the verdict, PD the
+  guard, δ = 0.002.  A change to the book is proposed only if `weak2` wins
+  plain in both cells (book-lab B4); otherwise "no change".
+- **Not priced.**  What the freed calls are worth: the Multi frees `2♥`/`2♠`
+  for Muiderberg, the weak two frees `2♦`, and neither is authored.  The
+  net floor was trained on a system with natural weak twos, which favors
+  `weak2` in the contested auctions.  The guess a Multi forces on the
+  opening lead is invisible to double dummy, which also favors `weak2`.  The
+  asks differ in their bars too (`2NT` from 14 points with two trumps over
+  the weak two, from 13 HCP over the Multi).
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The
