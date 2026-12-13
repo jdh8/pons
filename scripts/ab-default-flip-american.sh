@@ -268,6 +268,29 @@
 # 43 for +145 / +284).  By leap suit: 4S 341 +896 / +1839, 4H 312 +868 /
 # +1815, 4D 148 +403 / +852, 4C 7 -55 / -70.
 #
+# MEASURED 2026-12-14 at 267d3b2b (unsigned twin of 9e12a664; pueue 0
+# `high-level-double-fit-american`, --ns-no-high-level-double-fit,
+# SEED_BASE=1797182950875456448, 1638400 bd/arm/vul).  `flip` is the OLD
+# default, so this is base - flip, total IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                    PD
+#   none   5       +0  (+0.000000 +-0.000026)  -9 (-0.000005 +-0.000024)
+#   ns     2       +16 (+0.000010 +-0.000014)  +4 (+0.000002 +-0.000008)
+#   ew     4       +7  (+0.000004 +-0.000028)  +0 (+0.000000 +-0.000025)
+#   both   2       +14 (+0.000009 +-0.000013)  +4 (+0.000002 +-0.000005)
+# Plain non-inferior 4/4 and PD non-inferior 4/4, no cell void, but no
+# plain win and no PD win in any cell: by the rule's letter the "anything
+# else" branch, on 13 boards (5 deals, the cells share the seed) where a
+# few dozen a cell were expected.  Keep or revert is jdh8's.  All 13 part
+# at the opener's suit bid over their `4H` / `4S` (base) against a double
+# (flip), after responder's two- or three-level call: 11 after our 1NT and
+# their overcall (4 deals), 2 after 2NT - 3H (4H) with no overcall (1
+# deal), which the smoke identity did not show.  Plain / PD, pooled: over
+# 4S 4 boards +39 / +25, over 4H 9 boards -2 / -26; our five-level bid 11
+# boards (5D 9, 5C 2) +66 / +30, 4S over 4H after 2NT 2 boards -29 / -31;
+# we played it doubled (5DX) 6 boards +60 / +33, undoubled 6 boards -27 /
+# -34, they bid on to 5S doubled 1 board +4 / +0.  Too thin to read a
+# class.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

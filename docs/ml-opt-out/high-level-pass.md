@@ -604,6 +604,50 @@ old default (`None`), so the flip reads as `base` minus `flip`. At 11 in
 non-inferiority (so few boards cannot move a cell by delta = 0.002 IMPs/board)
 but is unlikely to show a win. The default stays `Some(8)` meanwhile.
 
+**`american()` pair read (2026-12-14): non-inferior 4/4 on 13 boards, no
+win.** Pueue 0 `high-level-double-fit-american`
+(`scripts/ab-default-flip-american.sh
+ab-results/high-level-double-fit-american --ns-no-high-level-double-fit`),
+`american()` (the shipped system, net floor) against BBA, four vulnerability
+cells, 1,638,400 boards per arm per cell, `SEED_BASE=1797182950875456448`,
+snapshot `267d3b2b` (unsigned twin of `9e12a664`). The `flip` arm holds the
+old default (`None`), so the flip
+(`decision.instinct.high_level_double_fit = Some(8)`, `01ac423b`) reads as
+base minus flip. Across none / ns / ew / both, fired boards are 5 / 2 / 4 / 2
+(13 boards of 6,553,600; 5 deals, because the cells share the seed); base
+minus flip total IMPs (IMPs/board ± 95%) are plain DD +0 (+0.000000 ±
+0.000026) / +16 (+0.000010 ± 0.000014) / +7 (+0.000004 ± 0.000028) / +14
+(+0.000009 ± 0.000013), pooled +37; PD (perfect defense) -9 (-0.000005 ±
+0.000024) / +4 (+0.000002 ± 0.000008) / +0 (± 0.000025) / +4 (+0.000002 ±
+0.000005), pooled -1. Against delta = 0.002 IMPs/board: plain non-inferior
+4/4, PD non-inferior 4/4, no cell void; no plain win and no PD win in any
+cell. By the letter of the runner's pre-registered rule this is the "anything
+else" branch (the flip branches need a plain win 4/4, or plain
+non-inferiority 4/4 with a PD win 4/4). The identity note predicted
+non-inferiority at best and expected a few dozen fired boards a cell; there
+were 2 to 5. Whether `Some(8)` stays or reverts to `None` is jdh8's decision;
+the default is unchanged meanwhile. Precedent: the `high_level_double` pair
+on 2026-12-12 landed in the same branch (thin flat `american()` pair, 4/4
+plain win on the ladder arm) and jdh8 kept that flip as a recorded trade-off;
+here the ladder arm's A/B was a plain win 4/4 with a PD loss at ew. Every one
+of the 13 boards parts at the call the knob governs: the notrump opener bids
+a suit over their `4♥` / `4♠` (base) where flip doubles, after responder's
+two- or three-level call. By our opening: 11 after our `1NT` (4 deals; three
+with their `2♣` overcall, one `1NT - 3♥ (4♥) 5♣` with none) and 2 (1 deal)
+after `2NT - 3♥ (4♥) 4♠`, a position the smoke identity (all eleven after
+`1NT` and an overcall) did not show. By their bid, plain / PD pooled: over
+`4♠` 4 boards (one deal, `1NT (2♣) 2♦ (4♠) 5♦`, fired in all four cells)
++39 / +25; over `4♥` 9 boards -2 / -26. By our level: a five-level bid 11
+boards (`5♦` 9, `5♣` 2) +66 / +30; `4♠` over `4♥` after `2NT` 2 boards
+-29 / -31 (opener `AKQ.AJ983.KQ.Q98` bids responder's transfer suit holding
+five of their hearts; the double takes `4♥` down more than `4♠` scores). By
+who bought it: we played `5♦` doubled on 6 boards +60 / +33 (their game
+makes, the save is cheap); we played undoubled on 6 boards -27 / -34; BBA bid
+on to `5♠` doubled on 1 board +4 / +0. The 13 boards are too thin to read any
+class; the `2NT` deal's loss is in line with the length-in-their-suit lead
+already being measured by pueue `high-level-double-fit-length` (gate
+`high_level_double_fit_their_length`) on the ladder arm.
+
 **Follow-up authored (2026-12-14, default off): the length gate.**
 `InstinctProfile`'s `decision.instinct.high_level_double_fit_their_length:
 Option<u8>` defaults to `None` (no gate), leaving the ladder and `american()`
