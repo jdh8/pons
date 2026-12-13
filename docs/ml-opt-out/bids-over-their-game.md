@@ -353,3 +353,104 @@ on five to seven spades); raises to `4♠` over a bid below game (445 boards,
 +1,307/+877; five-card support 163 +603/+431, four-card 171 +329/+180);
 pulling `3NT` to `4♠` after our takeout double (inside the 144-board "another
 suit / another suit" slice, +629/+677); the void over their five-level bid.
+
+**Measured (2026-12-13): `s1` wins plain 4/4, `Some(1)` proposed.** Pueue 2
+`game-level-fit-shortness` (`scripts/ab-game-level-fit-shortness.sh
+ab-results/game-level-fit-shortness`, snapshot `1c3fb169`,
+`SEED_BASE=1797124736369638618`) compared `base` (`None`), `s1` (`Some(1)`,
+singleton or void), and `s0` (`Some(0)`, void only) on
+`decision.instinct.game_level_fit_shortness` on the ladder arm (`--our-floor
+american-instinct`, CLI `bba-gen --ns-game-level-fit-shortness CARDS`)
+against BBA at 819,200 boards per arm per cell across four vulnerability
+cells (none, ns, ew, both; we sit N/S, so ns is us vulnerable against not).
+Plain DD is the verdict scorer and PD is the guard (delta = 0.002 IMPs/board;
+against BBA a PD loss is recorded and is no veto); pooled over 3,276,800
+boards, `s1 - base` fired on 6,664 (+14,315 plain / +10,049 PD IMPs) and
+`s0 - base` on 1,072 (+5,366 / +4,692):
+
+| Pair | Cell | Fired | Plain | PD | Plain verdict / PD verdict |
+| --- | --- | ---: | ---: | ---: | --- |
+| `s1 - base` | none | 1,779 | +0.004786 (0.000741), +3,921 | +0.003510 (0.000701), +2,875 | win / win |
+| `s1 - base` | ns | 1,521 | +0.000973 (0.000780), +797 | -0.000254 (0.000758), -208 | win / non-inferior |
+| `s1 - base` | ew | 1,784 | +0.007955 (0.000902), +6,517 | +0.006494 (0.000874), +5,320 | win / win |
+| `s1 - base` | both | 1,580 | +0.003760 (0.000854), +3,080 | +0.002517 (0.000811), +2,062 | win / win |
+| `s0 - base` | none | 293 | +0.001678 (0.000347), +1,375 | +0.001454 (0.000315), +1,191 | win / win |
+| `s0 - base` | ns | 233 | +0.001245 (0.000348), +1,020 | +0.001113 (0.000318), +912 | win / win |
+| `s0 - base` | ew | 302 | +0.002081 (0.000414), +1,705 | +0.001777 (0.000387), +1,456 | win / win |
+| `s0 - base` | both | 244 | +0.001545 (0.000376), +1,266 | +0.001383 (0.000343), +1,133 | win / win |
+| `s1 - s0` | none | 1,486 | +0.003108 (0.000655), +2,546 | +0.002056 (0.000627), +1,684 | win / win |
+| `s1 - s0` | ns | 1,288 | -0.000272 (0.000698), -223 | -0.001367 (0.000688), -1,120 | non-inferior / loss |
+| `s1 - s0` | ew | 1,482 | +0.005874 (0.000802), +4,812 | +0.004717 (0.000784), +3,864 | win / win |
+| `s1 - s0` | both | 1,336 | +0.002214 (0.000766), +1,814 | +0.001134 (0.000734), +929 | win / win |
+
+**Against the prediction.** From the runner header's `PREDICTED` block (the
+pueue 23 re-cut), `s1 - base` plain / PD IMPs/board were predicted as none
++0.0064 / +0.0047, ns +0.0028 / +0.0014, ew +0.0098 / +0.0076, and both
++0.0057 / +0.0043; measured values are +0.0048 / +0.0035, +0.0010 / -0.0003,
++0.0080 / +0.0065, and +0.0038 / +0.0025. Sign matches everywhere except PD
+at ns and cell ordering is preserved, at roughly 0.002 IMPs/board below the
+prediction in every cell because `base` now includes the high-level doubles
+that were not in pueue 23. For `s0 - base`, about +0.0020 plain was
+predicted in every cell; measured values are +0.0017 / +0.0012 / +0.0021 /
++0.0015 (none / ns / ew / both).
+
+- **Read-first check.** On `s1 - base`, all 6,664 divergent boards part at
+  our four- or five-level suit bid over their live undoubled `4♥` or `4♠`,
+  the bidder holding at most one card in their suit (void 1,068, singleton
+  5,596); none parts elsewhere. `base` passes on 5,785 (+11,108 plain /
+  +8,274 PD), doubles on 878 (+3,222 / +1,789: the high-level penalty double
+  of 2026-12-12, not anticipated by the header's read-first line; replacing
+  that double with the fit bid still gains), and bids otherwise on 1. On
+  `s0 - base`, all 1,072 are voids (`base` passes 900, +4,426 / +3,939;
+  doubles 172, +940 / +753).
+- **By shortness (5,785 boards where `base` passes; plain / PD IMPs, per
+  board in parentheses).** Void 896, +4,378 / +3,891 (+4.89 / +4.34);
+  singleton 4,889, +6,730 / +4,383 (+1.38 / +0.90). Singleton by cell: none
+  1,293, +2,001 / +1,406 (+1.55 / +1.09); ns 1,162, -699 / -1,285 (-0.60 /
+  -1.11); ew 1,266, +4,250 / +3,603 (+3.36 / +2.85); both 1,168, +1,178 /
+  +659 (+1.01 / +0.56). Void by cell: none 245, +1,114 / +975; ns 200, +811 /
+  +741; ew 247, +1,420 / +1,229; both 204, +1,033 / +946 (all between +4.0
+  and +5.8 plain a board).
+- **By our bid and their suit (`base` passes).** `4♠` over `4♥` 2,112,
+  +5,877 / +4,333 (+2.78 / +2.05); `5♥` over `4♠` 1,043, +1,266 / +993
+  (+1.21 / +0.95); `5♦` over `4♥` 851, +1,651 / +1,023; `5♦` over `4♠` 752,
+  +793 / +668; `5♣` over `4♠` 550, +805 / +658; `5♣` over `4♥` 477, +716 /
+  +599. Combined: four-level 2,112, +5,877 / +4,333 (+2.78 / +2.05);
+  five-level 3,673, +5,231 / +3,941 (+1.42 / +1.07). By their suit: `4♥`
+  3,440, +8,244 / +5,955 (+2.40 / +1.73); `4♠` 2,345, +2,864 / +2,319
+  (+1.22 / +0.99).
+- **By who had named our suit and by seat (`base` passes).** Both 3,216,
+  +4,129 / +2,074 (+1.28 / +0.64); partner only 2,387, +6,090 / +5,184
+  (+2.55 / +2.17); bidder only 78, +529 / +543; neither 104, +360 / +473.
+  By seat: directly over their game 3,298, +8,110 / +6,379 (+2.46 / +1.93);
+  in the pass-out seat 2,487, +2,998 / +1,895 (+1.21 / +0.76).
+- **By who bought the contract in `s1` (`base` passes).** We 3,823, +5,135
+  / -291 (+1.34 / -0.08), of which doubled at the five level 2,293 (+1,445 /
+  -625), doubled at the four level 1,028 (+994 / -308), and undoubled 492
+  (+2,783 / +740); they 1,962, +5,973 / +8,565 (+3.04 / +4.37): BBA bid on
+  over our bid on a third of the boards and those carry more than half the
+  plain gain and all of the PD gain.
+- **Singleton step (`s1 - s0`, `base` passes).** Five-level bids 3,105,
+  +2,338 / +1,332 (+0.75 / +0.43), the thinnest being `5♦` over `4♠` 624
+  (+123 / +120); `4♠` over `4♥` 1,780, +4,344 / +3,003 (+2.44 / +1.69).
+
+**Reading.** The void is worth 4 to 6 IMPs a board in every cell and on every
+bid. The singleton pays when they are vulnerable (ew) and when nobody is
+(none), is thin when both are, and loses when only we are vulnerable (ns:
+-0.60 plain / -1.11 PD a board on 1,162 boards), which is why `s1 - s0` is
+flat plain and a PD loss at ns. The cell still wins plain for `s1` on the
+strength of the void. Much of the gain is BBA taking the push to the five
+level, which double-dummy scores as real because BBA actually bids on.
+Proposal only, not queued: a vulnerability split that keeps the singleton off
+(void only) when we are vulnerable against not would recover about 0.0009
+plain and 0.0016 PD IMPs/board at ns. Because it is a cut made after reading
+this run, it would need its own fresh-seed A/B and a second knob; the
+pre-registered rule does not ask for it.
+
+**Status.** Under the pre-registered rule's first branch, `s1` wins plain
+4/4 (thinnest at ns, lower bound +0.00019), with PD winning in three cells
+and non-inferior at ns; `s0` also wins 4/4 on both scorers, but the rule
+prefers `s1`. Nothing flips on this read; the knob stays `None`. `Some(1)` is
+proposed to jdh8 as the default; the flip is his and owes
+`scripts/smoke-identity.sh` with `default` (`game_level_fit` itself moved 2
+of 400,000 `american()` auctions).

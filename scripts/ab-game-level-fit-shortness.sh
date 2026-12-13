@@ -54,6 +54,35 @@
 # singleton (`s1 - s0`), by who named our suit (bidder, partner, both), by
 # our vulnerability, and by who bought the contract.
 #
+# MEASURED 2026-12-13 at 1c3fb169 (pueue 2 `game-level-fit-shortness`,
+# SEED_BASE=1797124736369638618, 819200 bd/arm/vul), total IMPs (IMPs/board
+# +- 95%):
+#   pair       vul   fired  plain DD                      PD
+#   s1 - base  none  1779   +3921 (+0.004786 +-0.000741)  +2875 (+0.003510 +-0.000701)
+#   s1 - base  ns    1521   +797  (+0.000973 +-0.000780)  -208  (-0.000254 +-0.000758)
+#   s1 - base  ew    1784   +6517 (+0.007955 +-0.000902)  +5320 (+0.006494 +-0.000874)
+#   s1 - base  both  1580   +3080 (+0.003760 +-0.000854)  +2062 (+0.002517 +-0.000811)
+#   s0 - base  none  293    +1375 (+0.001678 +-0.000347)  +1191 (+0.001454 +-0.000315)
+#   s0 - base  ns    233    +1020 (+0.001245 +-0.000348)  +912  (+0.001113 +-0.000318)
+#   s0 - base  ew    302    +1705 (+0.002081 +-0.000414)  +1456 (+0.001777 +-0.000387)
+#   s0 - base  both  244    +1266 (+0.001545 +-0.000376)  +1133 (+0.001383 +-0.000343)
+#   s1 - s0    none  1486   +2546 (+0.003108 +-0.000655)  +1684 (+0.002056 +-0.000627)
+#   s1 - s0    ns    1288   -223  (-0.000272 +-0.000698)  -1120 (-0.001367 +-0.000688)
+#   s1 - s0    ew    1482   +4812 (+0.005874 +-0.000802)  +3864 (+0.004717 +-0.000784)
+#   s1 - s0    both  1336   +1814 (+0.002214 +-0.000766)  +929  (+0.001134 +-0.000734)
+# s1 wins plain 4/4 (PD 3/4, non-inferior at ns): `Some(1)` is proposed to
+# jdh8 (the flip is his and owes the smoke identity).  s0 wins both 4/4.
+# Against PREDICTED: same order of cells, about 0.002 IMPs/board smaller
+# in each.  All 6664 s1 boards part at our four- or five-level suit bid
+# over their live undoubled 4H / 4S on at most one card in it; base passes
+# on 5785 (+11108 plain / +8274 PD), doubles on 878 (+3222 / +1789, the
+# high-level double, which the read-first line above did not foresee) and
+# bids on 1.  Where base passes: void 896 +4378 / +3891, singleton 4889
+# +6730 / +4383; the singleton by cell none 1293 +2001 / +1406, ns 1162
+# -699 / -1285, ew 1266 +4250 / +3603, both 1168 +1178 / +659.  4S over 4H
+# 2112 +5877 / +4333, a five-level bid 3673 +5231 / +3941.  We bought it
+# on 3823 (+5135 / -291), BBA bid on on 1962 (+5973 / +8565).
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-game-level-fit-shortness.sh RESULTS_DIR}

@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measured `game_level_fit_shortness`: `s1` wins plain 4/4, `Some(1)`
+  proposed (2026-12-13).** Pueue 2 `game-level-fit-shortness` (`1c3fb169`,
+  `SEED_BASE=1797124736369638618`, `scripts/ab-game-level-fit-shortness.sh
+  ab-results/game-level-fit-shortness`, `--our-floor american-instinct` vs
+  BBA, 4 x 819,200/arm) tested `base` (`None`), `s1` (`Some(1)`), `s0`
+  (`Some(0)`) on `decision.instinct.game_level_fit_shortness`. `s1 - base`
+  fired on 6,664/3,276,800 boards (1,779/1,521/1,784/1,580 none/ns/ew/both),
+  all over their undoubled `4♥`/`4♠` on <= 1 card (`base` passes 5,785,
+  doubles 878, other 1): plain DD won 4/4 (+3,921/+797/+6,517/+3,080, pooled
+  +14,315, +0.000973 to +0.007955 IMPs/board, delta 0.002; ns lower bound
+  +0.00019) and PD won 3/4, ns non-inferior (+2,875/-208/+5,320/+2,062,
+  pooled +10,049). `s0 - base` (1,072 voids) won 4/4 on both (+5,366/+4,692);
+  `s1 - s0` was flat plain and lost PD at ns (-223/-1,120). Default stays
+  `None` until jdh8 decides (`scripts/smoke-identity.sh` with `default`
+  owed). User impact: none yet (default unchanged); if jdh8 flips it, the
+  ladder bids `4♠` over their `4♥` on a nine-card fit, or five of our suit
+  over their major game on a ten-card fit, when short in their suit: about
+  +0.001 to +0.008 plain IMPs/board by cell against BBA on the ladder arm.
 - **Measured `own_suit_preemptive_jump = false`: 4/4 win, off proposed
   (2026-12-13).** Pueue 1 `own-suit-jump` (`scripts/ab-own-suit-jump.sh
   ab-results/own-suit-jump`, `--our-floor american-instinct` vs BBA, 4 cells x
