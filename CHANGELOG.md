@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for `01ac423b` base minus flip) fired on 13 of 6,553,600 boards (5 / 2 / 4 /
   2; 5 deals): plain DD +0 / +16 / +7 / +14 (pooled +37), PD -9 / +4 / +0 / +4
   (pooled -1). Both are non-inferior 4/4 at delta = 0.002 IMPs/board, no win
-  ("anything else" branch; default unchanged pending jdh8's decision). All 13
+  ("anything else" branch; jdh8 kept `Some(8)` on 2026-12-14 as a recorded
+  trade-off). All 13
   part where opener bids over `4♥` / `4♠` (plain / PD: +66 / +30 on 11
   five-level bids after `1NT`; -29 / -31 on 2 after `2NT - 3♥ (4♥) 4♠`). User
   impact: on `american()` the flip changes about 1 auction in 500,000 against

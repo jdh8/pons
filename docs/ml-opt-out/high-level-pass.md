@@ -625,8 +625,8 @@ cell. By the letter of the runner's pre-registered rule this is the "anything
 else" branch (the flip branches need a plain win 4/4, or plain
 non-inferiority 4/4 with a PD win 4/4). The identity note predicted
 non-inferiority at best and expected a few dozen fired boards a cell; there
-were 2 to 5. Whether `Some(8)` stays or reverts to `None` is jdh8's decision;
-the default is unchanged meanwhile. Precedent: the `high_level_double` pair
+were 2 to 5. Whether `Some(8)` stays or reverts to `None` was jdh8's decision:
+he kept it on 2026-12-14 as a recorded trade-off. Precedent: the `high_level_double` pair
 on 2026-12-12 landed in the same branch (thin flat `american()` pair, 4/4
 plain win on the ladder arm) and jdh8 kept that flip as a recorded trade-off;
 here the ladder arm's A/B was a plain win 4/4 with a PD loss at ew. Every one
