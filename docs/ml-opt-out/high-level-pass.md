@@ -489,6 +489,68 @@ several the widest whose step is no plain loss in any cell; the flip is
 jdh8's and owes `scripts/smoke-identity.sh` with `default`. No prediction
 (the trace cannot count trumps).
 
+**Read (2026-12-14): `h8` wins plain 4/4, `Some(8)` proposed; `h7` and `h6`
+lose.** Pueue 4 `high-level-double-fit` (`scripts/ab-high-level-double-fit.sh
+ab-results/high-level-double-fit`), ladder (`--our-floor american-instinct`)
+vs BBA across four vulnerability cells (none / ns / ew / both), 819,200
+boards/arm/cell, `SEED_BASE=1797164774302626475`, worktree snapshot `72ac17c2`
+(unsigned twin of `35283efe`). Knob `decision.instinct.high_level_double_fit`
+tested `h8` / `h7` / `h6` = `Some(8)` / `Some(7)` / `Some(6)` against `base`
+(`None`). Per-cell figures are arm minus `base` in none / ns / ew / both order
+as total IMPs (IMPs/board +- 95% half-width), with pooled plain / PD pairs in
+IMPs. `h8` fired 1,873 / 1,164 / 2,260 / 1,658 (6,955): plain +3,386
+(+0.004133 +-0.000882), +2,829 (+0.003453 +-0.000805), +1,249 (+0.001525
++-0.001133), +3,015 (+0.003680 +-0.001013), a win 4/4; PD +213 (+0.000260
++-0.000817), +59 (+0.000072 +-0.000760), -1,886 (-0.002302 +-0.001086), -235
+(-0.000287 +-0.000945), non-inferior at none, ns, both and a loss at ew;
+pooled +10,479 / -1,849. `h7` fired 4,294 / 2,591 / 5,382 / 3,843 (16,110):
+plain +2,963 (+0.003617 +-0.001343), +2,118 (+0.002585 +-0.001208), -3,668
+(-0.004478 +-0.001768), +669 (+0.000817 +-0.001558) (win, win, loss,
+non-inferior); PD -3,996, -3,917, -10,883, -6,558 (-0.0049 / -0.0048 / -0.0133
+/ -0.0080 per board), a loss 4/4; pooled +2,082 / -25,354. `h6` fired 5,857 /
+3,559 / 7,403 / 5,100 (21,919): plain +1,519 (+0.001854 +-0.001585), +301
+(+0.000367 +-0.001442), -7,847 (-0.009579 +-0.002087), -1,714 (-0.002092
++-0.001812) (win, non-inferior, loss, loss); PD -7,977, -7,816, -17,825,
+-11,180, a loss 4/4; pooled -7,741 / -44,798. Step `h7 - h8` (9,220 boards):
+plain -427 (-0.000521 +-0.001015), -725 (-0.000885 +-0.000904), -4,918
+(-0.006003 +-0.001358), -2,369 (-0.002892 +-0.001186) (non-inferior,
+non-inferior, loss, loss); PD a loss 4/4; pooled -8,439 / -23,558. For step
+`h6 - h7` (6,347 boards): plain -1,492, -1,829, -4,308, -2,432 (loss 4/4); PD
+a loss 4/4; pooled -10,061 / -19,780. Under the pre-registered rule (propose
+an arm that wins plain in all four cells; among several, the widest whose step
+over the narrower is not a plain loss in any cell; against BBA a PD loss is
+recorded and is no veto), only `h8` wins plain 4/4 and `Some(8)` is proposed
+to jdh8. The ew PD loss is recorded (not a veto). The flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`. `h7` and `h6` stay unshipped: the
+eighth trump is the gate.
+
+**Where `h8` wins and loses.** Read-first check (`h8 - base`): 6,954 of 6,955
+divergent boards part at `h8`'s four- or five-level suit bid over their live
+undoubled `4♥` or `4♠` where `base` doubles; the 1 other parts a round later.
+Breakdowns (plain / PD in IMPs) by our level: four (`4♠` over `4♥`) 871 boards
++3,478 / +2,471 (+3.99 / +2.84 per board); five 6,083 +6,996 / -4,327 (+1.15 /
+-0.71). By their suit: `4♥` 1,543 +5,789 / +3,703; `4♠` 5,411 +4,685 / -5,559.
+By bidder's own length in our suit: 2 or fewer 114 -62 / -245; three 819
++1,082 / -183; four 3,425 +5,079 / -874; five 1,287 +1,946 / -575; six 1,076
++2,060 / +13; seven or more 233 +369 / +8 (positive on plain at every length
+from three up). By bidder's length in their suit: void 421 +1,721 / +1,040;
+singleton 1,822 +5,240 / +2,162; doubleton 2,749 +4,554 / -882; three 1,490
++423 / -2,108; four or more 472 -1,464 / -2,068; so with at most two of their
+suit, 4,992 boards +11,515 / +2,320, vs 1,962 boards -1,041 / -4,176 with
+three or more. By who named our suit: partner only 1,725 +5,329 / +2,632;
+bidder only 1,091 +2,180 / +232; nobody 419 +1,585 / +1,107; both 3,719 +1,380
+/ -5,827. By who bought the contract (`h8` arm): BBA bid on to five of their
+major and was doubled on 1,494 boards (`5♠x` 890, `5♥x` 604) for +11,534 /
++10,307 (about +7.7 plain per board), which is the whole gain; we played
+undoubled on 2,588 (+2,042 / -2,958) and doubled on 2,858 (-3,213 / -9,309;
+five-level doubled 2,654, -3,049 / -8,793); other 14. The ew cell is thin
+because they are vulnerable and we are not, so the double given up is worth
+the most there. On the `h7 - h8` step, `h7` and `h6` lose because five-level
+bids are 8,042 boards -10,869 / -24,455, and we buy five-level doubled on
+3,377 for -13,848 / -19,717; four-level bids (`4♠` over `4♥`) still gain
+(1,099 boards +2,575 / +1,018). Post hoc lead, unmeasured and not queued: a
+proposed gate on length in their suit (at most a doubleton).
+
 **Not authored.** The bid over their four of a minor (218 boards, +774 /
 +370; `game_level_fit` does not treat four of a minor as a game), over their
 five-level bid (100, +206 / +97), and the net's pass where the ladder doubles

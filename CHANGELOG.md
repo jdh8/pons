@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measured `high_level_double_fit`: `h8` wins plain 4/4, `Some(8)` proposed
+  (2026-12-14).** Pueue 4 `high-level-double-fit` (ladder vs BBA, 4 vul cells,
+  819,200 boards/arm/cell, `72ac17c2`, `SEED_BASE=1797164774302626475`) tested
+  `decision.instinct.high_level_double_fit` at `h8`/`h7`/`h6`
+  (`Some(8)`/`Some(7)`/`Some(6)`) vs `base` (`None`). `h8` (6,955 fires) won
+  plain 4/4 (+3,386, +2,829, +1,249, +3,015 IMPs; pooled plain / PD +10,479 /
+  -1,849), PD non-inferior except ew (-1,886; recorded, no veto). `h7` (+2,082
+  / -25,354) and `h6` (-7,741 / -44,798) lost PD 4/4 and steps `h7 - h8`
+  (-8,439 / -23,558) and `h6 - h7` (-10,061 / -19,780): the eighth trump is
+  the gate. The whole `h8` gain is BBA bidding on to doubled five-level majors
+  (1,494, +11,534 / +10,307); <=2 of their suit is +11,515 / +2,320 vs -1,041
+  / -4,176 with 3+ (post hoc, not queued). Flipping owes
+  `scripts/smoke-identity.sh` with `default`. User impact: none yet; the
+  default stays `None` until jdh8 decides.
 - **Recorded the sixth anchor worklist at `7b8296d9` in
   `docs/ml-opt-out/worklists.md` (2026-12-14).** Snapshot
   `ab-results/anchor/2026-12-13-7b8296d9/` (409,600 boards/arm, seed
