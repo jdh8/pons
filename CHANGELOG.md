@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `decision.instinct.high_level_double_fit: Option<u8>` on
+  `InstinctProfile` (2026-12-13).** Default `None` (byte-identical on the
+  ladder and `american()`); CLI `bba-gen --ns-high-level-double-fit CARDS`,
+  no web toggle. At `Some(n)`, a hand holding the high-level double's count
+  (factored into `high_level_double_count`, no behavior change) bids our suit
+  over their live undoubled `4♥` or `4♠` on `n` known combined trumps at the
+  four level and `n + 1` at the five, never more than `game_level_fit` asks;
+  scope matches `game_level_fit` (cheapest four- or five-level bid of a
+  suit they have not bid; their five-level bids and four of a minor unchanged, natural, no
+  alert, no weight changes). Traced on anchor `a8225c79` (960 boards where
+  the ladder doubled and the net bid a suit, +3,792 plain / +2,295 PD IMPs,
+  positive in every length and suit-namer cut), recorded in
+  `docs/ml-opt-out/high-level-pass.md`; `scripts/ab-high-level-double-fit.sh`
+  queued as pueue `high-level-double-fit` (`base`/`h8`/`h7`/`h6`, ladder vs
+  BBA, 819,200 boards/arm/cell). User impact: none until the knob is enabled.
 - **`american()` identical on `game_level_fit_shortness` flip (2026-12-13).**
   Guard pueue 1 `smoke-game-level-fit-shortness` (`scripts/smoke-identity.sh`,
   `9cff1cb2` vs `5b186b68`, `decision.instinct.game_level_fit_shortness`

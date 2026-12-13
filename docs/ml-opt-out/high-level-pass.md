@@ -405,3 +405,91 @@ distinct deals) for +2,434 plain / -133 PD IMPs, +3.75 a board, and it wins
 in every true combined HCP band (+0.31 a board at 18-19, +1.58 at 20-21,
 +1.98 at 22-23, +5.36 at 24-25). Any narrower count or a notrump-opener
 exemption would cut those winners with the losers, so no gate was authored.
+
+## The double against the fit: traced and authored (2026-12-13)
+
+**The pair.** Anchor snapshot `a8225c79`
+(`ab-results/anchor/2026-12-12-a8225c79/`, `diff.floor.{none,both}.jsonl`,
+net minus ladder at one table, 819,200 boards over the two cells), read with
+an ad hoc script. This is a trace, not a measurement: it sees only boards
+where the net chose differently, the continuations are the net's, and it
+cannot count the ladder's known trumps. The fifth worklist named these as new
+net-bid against ladder-double pairs.
+
+Where the ladder makes the high-level penalty double
+(`high_level_double = Some(19)`, `double_over_our_game = Some(14)`) of their
+live four- or five-level suit bid and the net does something else, the net
+bids a suit on 960 boards (+3,792 plain / +2,295 PD IMPs, +3.95 / +2.39 a
+board) and passes on 1,201 (+523 / +203, flat, left alone). Of the 960, by
+their bid: `4♥` or `4♠` 641 (+2,799 / +1,815), four of a minor 218 (+774 /
++370), five level 100 (+206 / +97). By our level: four over four 353 (+1,610
+/ +1,104), five over four 489 (+1,931 / +1,072), five over five 97 (+179 /
++78), six 17.
+
+By the bidder's cards in their suit:
+
+| Cards in their suit | Boards | Plain | PD | Plain / PD per board |
+| --- | ---: | ---: | ---: | ---: |
+| Void | 188 | +971 | +774 | +5.16 / +4.12 |
+| Singleton | 399 | +1,149 | +485 | +2.88 / +1.22 |
+| Doubleton | 249 | +1,104 | +721 | +4.43 / +2.90 |
+| Three | 105 | +458 | +273 | +4.36 / +2.60 |
+| Four or more | 19 | +110 | +42 | - |
+
+By who had named our suit:
+
+| Who named our suit | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| Partner only | 180 | +1,022 | +721 |
+| Bidder only | 286 | +986 | +611 |
+| Both | 290 | +752 | +217 |
+| Nobody | 204 | +1,032 | +746 |
+
+Every row is positive on both scorers, so this is not the shortness the
+`game_level_fit_shortness` flip already took (that A/B's 878 boards where
+`base` doubled and `s1` bid: +3,222 / +1,789, on a singleton or void with nine
+or ten known trumps).
+
+**Why the ladder doubles.** The fit bid over their game
+(`game_level_fit = Some(10)`, nine with shortness) outranks the double, but a
+strong hand with an eight-card fit or a long suit of its own has neither the
+ten trumps nor a raise rule, so the double (weight 85, HCP plus partner's
+shown floor reaching 19, or 14 over our game) is all that is left. With the
+values for game, the fit usually plays better than their doubled contract
+defends.
+
+**Authored (default off).** On `InstinctProfile`,
+`decision.instinct.high_level_double_fit: Option<u8>` defaults to `None`, so
+the ladder and `american()` are byte-identical until it is set. At `Some(n)`,
+a hand that holds the high-level double's count bids our suit over their live
+undoubled `4♥` or `4♠` on `n` known combined trumps (our length plus the
+minimum partner has shown) at the four level and `n + 1` at the five; it
+never asks more than the plain count. Scope matches `game_level_fit`: the
+cheapest four- or five-level bid of a suit they have not bid; their
+five-level bids and four of a minor keep the plain count. No weight changes:
+the fit bid already outranks the double. The bid is natural, with no alert.
+CLI: `bba-gen --ns-high-level-double-fit CARDS`; no web toggle. The double's
+test was factored into a shared function (`high_level_double_count`), with no
+behavior change. Test:
+`high_level_double_fit_bids_the_fit_on_the_doubles_count`.
+
+Examples: after `1♠ (4♥)`, `Q3.K94.AJ84.KT53` (13 HCP facing an opening, two
+spades facing five: seven trumps) doubles at `None` or `Some(8)` and bids
+`4♠` at `Some(7)`; `Q3.942.J842.T753` passes either way (no count). After
+`1♥ (4♠)`, `K94.Q3.AJ84.KT53` bids `5♥` at `Some(6)` and doubles at `Some(7)`.
+
+**The A/B.** `scripts/ab-high-level-double-fit.sh`, queued as pueue
+`high-level-double-fit`: ladder (`--our-floor american-instinct`) vs BBA,
+four cells, 819,200 boards per arm per cell, one fresh seed, arms `base`,
+`h8`, `h7`, `h6` (`--ns-high-level-double-fit 8`, `7`, `6`). Each arm is read
+against `base` and each step against the narrower arm. Plain DD is the
+verdict, PD the guard, delta 0.002 IMPs/board; rule pre-registered in the
+runner header: an arm that wins plain 4/4 is proposed as the default, of
+several the widest whose step is no plain loss in any cell; the flip is
+jdh8's and owes `scripts/smoke-identity.sh` with `default`. No prediction
+(the trace cannot count trumps).
+
+**Not authored.** The bid over their four of a minor (218 boards, +774 /
++370; `game_level_fit` does not treat four of a minor as a game), over their
+five-level bid (100, +206 / +97), and the net's pass where the ladder doubles
+(1,201, +523 / +203).

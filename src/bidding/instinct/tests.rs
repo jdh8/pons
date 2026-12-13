@@ -5364,6 +5364,39 @@ fn game_level_fit_shortness_is_worth_a_trump() {
 }
 
 #[test]
+fn high_level_double_fit_bids_the_fit_on_the_doubles_count() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.high_level_double_fit, None);
+    let fit = |trumps| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.high_level_double_fit = Some(trumps);
+        agreements
+    };
+    let four_spades = call(4, Strain::Spades);
+    // `1♠ (4♥)`: 13 HCP facing an opening is the double's count; two
+    // spades facing five are seven trumps, short of every raise.
+    let two = "Q3.K94.AJ84.KT53";
+    assert_eq!(ladder_call(&off, none, "1♠ 4♥", two), Call::Double);
+    assert_eq!(ladder_call(&fit(7), none, "1♠ 4♥", two), four_spades);
+    assert_eq!(ladder_call(&fit(8), none, "1♠ 4♥", two), Call::Double);
+    // Short of the double's count the plain trump count still decides.
+    assert_eq!(
+        ladder_call(&fit(7), none, "1♠ 4♥", "Q3.942.J842.T753"),
+        Call::Pass
+    );
+    // `1♥ (4♠)`: the five level asks one more trump.
+    let hearts = "K94.Q3.AJ84.KT53";
+    assert_eq!(ladder_call(&fit(7), none, "1♥ 4♠", hearts), Call::Double);
+    assert_eq!(
+        ladder_call(&fit(6), none, "1♥ 4♠", hearts),
+        call(5, Strain::Hearts)
+    );
+    // Their five-level bid keeps the plain count.
+    assert_eq!(ladder_call(&fit(6), none, "1♠ 5♥", two), Call::Double);
+}
+
+#[test]
 fn three_level_fit_splits_by_our_vulnerability() {
     let (white, red) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
     assert_eq!(

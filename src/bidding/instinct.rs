@@ -841,6 +841,21 @@ pub struct InstinctProfile {
     /// plain / +14,704 PD IMPs), against 17,882 boards, −784 / −16,982
     /// with two or more (`docs/ml-opt-out/bids-over-their-game.md`).
     pub game_level_fit_shortness: Option<u8>,
+    /// Known combined trumps for bidding our suit over their major game on
+    /// the count of the high-level penalty double
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-high-level-double-fit.sh`):
+    /// a hand with the count for [`high_level_double`][Self::high_level_double]
+    /// bids our suit only on [`game_level_fit`][Self::game_level_fit]'s
+    /// trumps and otherwise doubles.  `Some(n)` lets that hand bid our suit
+    /// over their live `4♥` or `4♠` on `n` known trumps at the four level
+    /// and `n + 1` at the five: with the values for game, a fit plays
+    /// better than their doubled contract defends.  Their five-level bids
+    /// keep the plain count.  `docs/ml-opt-out/high-level-pass.md`: at the
+    /// anchor `a8225c79` the net bid a suit over their `4♥` or `4♠` where
+    /// the ladder doubled on 641 boards of 819,200, +2,799 plain / +1,815
+    /// PD IMPs.
+    pub high_level_double_fit: Option<u8>,
     /// Known combined trumps for bidding our suit at the three level over
     /// their bid
     ///
@@ -1332,6 +1347,7 @@ impl Default for InstinctProfile {
             game_level_fit: Some(10),
             game_level_fit_over_five: true,
             game_level_fit_shortness: Some(1),
+            high_level_double_fit: None,
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: true,
@@ -1415,6 +1431,7 @@ impl InstinctProfile {
             game_level_fit: None,
             game_level_fit_over_five: true,
             game_level_fit_shortness: None,
+            high_level_double_fit: None,
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: false,
@@ -2608,13 +2625,19 @@ fn game_level_fit_now(suit: Suit, level: u8, hand: Hand, context: &Context<'_>) 
         && profile
             .game_level_fit_shortness
             .is_some_and(|most| hand[their_suit].len() <= usize::from(most));
+    // With the penalty double's count the fit bid asks fewer trumps
+    // (`high_level_double_fit`), never more than the plain count does.
+    let plain = usize::from(fit).saturating_sub(usize::from(short));
+    let need = profile
+        .high_level_double_fit
+        .filter(|_| their_level == 4 && high_level_double_count(hand, context))
+        .map_or(plain, |strong| plain.min(usize::from(strong)));
     (4..=5).contains(&level)
         && !context.they_bid(Strain::from(suit))
         && context
             .min_level(Strain::from(suit))
             .is_some_and(|min| min.get() == level)
-        && hand[suit].len() + usize::from(shown) + usize::from(short)
-            >= usize::from(fit) + usize::from(level - 4)
+        && hand[suit].len() + usize::from(shown) >= need + usize::from(level - 4)
 }
 
 /// The suit to run to from RHO's double of partner's artificial bid
@@ -2675,28 +2698,32 @@ fn doubled_artificial_runout_suit(hand: Hand, context: &Context<'_>) -> Option<S
 /// has shown, the defensive figure: support points count ruffs we will not
 /// take.
 fn high_level_double() -> Cons<impl Constraint + Clone> {
-    pred(|hand: Hand, context: &Context<'_>| {
-        let profile = pinned(context);
-        let over_our_game = profile
-            .double_over_our_game
-            .filter(|_| our_last_bid_is_game(context.auction()));
-        let Some(count) = [profile.high_level_double, over_our_game]
-            .into_iter()
-            .flatten()
-            .min()
-        else {
-            return false;
-        };
-        let inferences = context.inferences();
-        let partner = inferences.partner();
-        let shown = partner
-            .strength
-            .hcp_floor()
-            .unwrap_or_else(|| partner.strength.shown_floor());
-        their_live_game_bid(context)
-            .is_some_and(|theirs| theirs.strain.suit().is_some() && theirs.level.get() <= 5)
-            && raw_hcp(hand) + shown >= count
-    })
+    pred(high_level_double_count)
+}
+
+/// The test of [`high_level_double`], shared with the fit bid it yields to
+/// ([`high_level_double_fit`][InstinctProfile::high_level_double_fit])
+fn high_level_double_count(hand: Hand, context: &Context<'_>) -> bool {
+    let profile = pinned(context);
+    let over_our_game = profile
+        .double_over_our_game
+        .filter(|_| our_last_bid_is_game(context.auction()));
+    let Some(count) = [profile.high_level_double, over_our_game]
+        .into_iter()
+        .flatten()
+        .min()
+    else {
+        return false;
+    };
+    let inferences = context.inferences();
+    let partner = inferences.partner();
+    let shown = partner
+        .strength
+        .hcp_floor()
+        .unwrap_or_else(|| partner.strength.shown_floor());
+    their_live_game_bid(context)
+        .is_some_and(|theirs| theirs.strain.suit().is_some() && theirs.level.get() <= 5)
+        && raw_hcp(hand) + shown >= count
 }
 
 /// Their suit when `auction` leaves us in the pass-out seat over their

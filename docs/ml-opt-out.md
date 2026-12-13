@@ -208,6 +208,7 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [The free advance: traced and authored (2026-12-12)](ml-opt-out/free-advance.md) | `free_advance` | stays `None` (every arm loses plain, read 2026-12-13) |
 | [Follow-up authored (2026-12-13): the jump in our own suit](ml-opt-out/free-advance.md) | `own_suit_preemptive_jump` | default off (flipped 2026-12-13; off won plain and PD 4/4); `american()` moved 136 of 400,000, pair `own-suit-jump-american` owed |
 | [Shortness is worth a trump: traced and authored (2026-12-13)](ml-opt-out/bids-over-their-game.md#shortness-is-worth-a-trump-traced-and-authored-2026-12-13) | `game_level_fit_shortness` | default `Some(1)` (flipped 2026-12-13; `s1` won plain 4/4, PD 3/4); `american()` identical on 400,000 (`smoke-game-level-fit-shortness`) |
+| [The double against the fit: traced and authored (2026-12-13)](ml-opt-out/high-level-pass.md#the-double-against-the-fit-traced-and-authored-2026-12-13) | `high_level_double_fit` | stays `None`; `high-level-double-fit` queued, read owed |
 
 ## 6. The flip
 
