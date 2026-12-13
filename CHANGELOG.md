@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Measured `own_suit_preemptive_jump = false`: 4/4 win, off proposed
+  (2026-12-13).** Pueue 1 `own-suit-jump` (`scripts/ab-own-suit-jump.sh
+  ab-results/own-suit-jump`, `--our-floor american-instinct` vs BBA, 4 cells x
+  819,200 boards/arm, `SEED_BASE=1797119060457991465`, snapshot `e9d26836`)
+  compared `off` (`--ns-no-own-suit-preemptive-jump`) minus `base` (default
+  `true`) on `decision.instinct.own_suit_preemptive_jump`. `off` fired on
+  5,441/3,276,800 boards (0.17%; none/ns/ew/both: 1,368/1,354/1,368/1,351),
+  all at `base`'s four-level leap in the bidder's own suit (`off` passes
+  5,415, bids three 23, doubles 3). Plain DD won 4/4 (+2,170/+4,064/+2,057/
+  +3,842, pooled +12,133, +0.002511 to +0.004961 IMPs/board, delta 0.002) and
+  PD won 4/4 (+4,752/+7,472/+4,511/+6,856, pooled +23,591, +0.005507 to
+  +0.009121); BBA doubled 1,109 leaps (+8,255 plain). Default stays `true`
+  until jdh8 decides (`scripts/smoke-identity.sh` with `default` owed). User
+  impact: none yet (default unchanged); if jdh8 flips it, the ladder stops
+  four-level bust leaps on its own raised suit, worth about +0.0025 to +0.0050
+  plain IMPs/board against BBA on the ladder arm.
 - **`balancing_double = Some(8)` stands on `american()` (2026-12-13).**
   Pueue 0 `balancing-double-american` (`scripts/ab-default-flip-american.sh
   ab-results/balancing-double-american --ns-balancing-double 0`, `american()`

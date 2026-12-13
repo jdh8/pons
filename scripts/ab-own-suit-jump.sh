@@ -42,6 +42,26 @@
 # doubled, by the level of partner's raise, by major / minor, and by what
 # followed (BBA passed it out, doubled, bid on).
 #
+# MEASURED 2026-12-13 at e9d26836 (pueue 1 `own-suit-jump`,
+# SEED_BASE=1797119060457991465, 819200 bd/arm/vul), off - base, total
+# IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                      PD
+#   none   1368    +2170 (+0.002649 +-0.000520)  +4752 (+0.005801 +-0.000622)
+#   ns     1354    +4064 (+0.004961 +-0.000647)  +7472 (+0.009121 +-0.000802)
+#   ew     1368    +2057 (+0.002511 +-0.000583)  +4511 (+0.005507 +-0.000673)
+#   both   1351    +3842 (+0.004690 +-0.000677)  +6856 (+0.008369 +-0.000803)
+# Plain win 4/4 and PD win 4/4: off is proposed to jdh8 as the default (the
+# flip is his and owes the smoke identity).  All 5441 divergent boards part
+# at base's four-level bid in a suit the bidder named first and partner
+# raised on the round before; off passes on 5415, bids three on 23, doubles
+# on 3.  Plain / PD: major 4072 +8990 / +17554, minor 1369 +3143 / +6037;
+# we opened 3339 +7005 / +14564, they opened 2102 +5128 / +9027; our side
+# had doubled 3360 +7426 / +13671, had not 2081 +4707 / +9920; partner's
+# raise at the two level 2460 +7031 / +13411, three level 2981 +5102 /
+# +10180.  After base's leap BBA passed it out 3702 +4445 / +16193, doubled
+# 1109 +8255 / +8446, bid on 619 -552 / -1041 (the only slice where the
+# preempt paid); we moved again 11.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-own-suit-jump.sh RESULTS_DIR}
