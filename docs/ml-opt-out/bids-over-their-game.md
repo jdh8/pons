@@ -487,3 +487,11 @@ queued: pueue `smoke-game-level-fit-shortness` (`scripts/smoke-identity.sh
 `5b186b68` being the own-suit jump flip made just before so each guard
 isolates one flip; read owed, and `MOVED` owes an `american()` pair
 (`scripts/ab-default-flip-american.sh ... --ns-no-game-level-fit-shortness`).
+
+**Identity read (2026-12-13): `american()` identical.** Guard pueue 1
+`smoke-game-level-fit-shortness` (`scripts/smoke-identity.sh 5b186b68
+ab-results/smoke-game-level-fit-shortness 400000 default`), `9cff1cb2` vs
+`5b186b68` (`decision.instinct.game_level_fit_shortness = Some(1)`, seed 1
+`american()` self-play): IDENTICAL on all 400,000. Only `american_instinct()`
+moves, by design; no `american()` pair or other work owed (`game_level_fit`
+moved 2/400,000; net-floored opponents likely miss `4♥`/`4♠` ladder spots).

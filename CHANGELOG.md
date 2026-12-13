@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`american()` identical on `game_level_fit_shortness` flip (2026-12-13).**
+  Guard pueue 1 `smoke-game-level-fit-shortness` (`scripts/smoke-identity.sh`,
+  `9cff1cb2` vs `5b186b68`, `decision.instinct.game_level_fit_shortness`
+  default `Some(1)`, seed-1 `american()` self-play): IDENTICAL on all 400,000
+  auctions. Only `american_instinct()` moves, by design; no `american()` pair
+  or other work owed (`game_level_fit` moved 2/400,000; net-floored opponents
+  likely do not reach `4♥`/`4♠` ladder discount spots). User impact: none on
+  the shipped `american()`; the ladder arm changes as recorded with the flip.
 - **`american()` moved on `own_suit_preemptive_jump = false` (2026-12-13).**
   Guard pueue 0 `smoke-own-suit-jump` (`scripts/smoke-identity.sh`, `5b186b68`
   vs `eba037fb`, 400,000 seed-1 self-play) returned `MOVED` on 136 (0.034%;
