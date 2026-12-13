@@ -20,6 +20,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   five-level bids after `1NT`; -29 / -31 on 2 after `2NT - 3♥ (4♥) 4♠`). User
   impact: on `american()` the flip changes about 1 auction in 500,000 against
   BBA, and its measured price is nil within ±0.00003 IMPs/board in every cell.
+- **Add `decision.instinct.advance_new_suit: Option<u8>` on
+  `InstinctProfile` (2026-12-14).** Default is `None` (byte-identical on the
+  ladder and `american()`). CLI flag is `bba-gen --ns-advance-new-suit CARDS`
+  with no web toggle. At `Some(n)`, the advancer of partner's simple overcall
+  bids a suit neither side has named at the cheapest level (two or three) on
+  6 HCP and six cards, or five with at most `n` cards in partner's suit,
+  where the ladder used to pass (`(1♦) 2♣ - 2♥`). Lead from the anchor
+  `7b8296d9`: the net bids there on 1,202 such boards of 409,600, +1,833
+  plain / +350 PD IMPs (`docs/ml-opt-out/advance-new-suit.md`). A/B
+  `scripts/ab-advance-new-suit.sh` is queued as pueue `advance-new-suit`
+  (`base`/`a0`/`a1`/`a2`, ladder vs BBA, 819,200 boards/arm/cell); read
+  owed. User impact: none until the knob is enabled.
 - **Add `decision.instinct.high_level_double_fit_their_length: Option<u8>`
   on `InstinctProfile` (2026-12-14).** Default is `None` (byte-identical on
   the ladder and `american()`). CLI flag is

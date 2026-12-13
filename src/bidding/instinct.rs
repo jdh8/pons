@@ -990,6 +990,24 @@ pub struct InstinctProfile {
     /// bids a five-card or longer suit there where the ladder passes on 482
     /// boards of 409,600, +719 plain / +737 PD IMPs.
     pub free_advance: Option<u8>,
+    /// Advance partner's simple overcall in a new suit of our own
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-advance-new-suit.sh`): once
+    /// partner has overcalled, the overcall rule is closed to us
+    /// (`we_have_not_bid`), and the ladder advances only by raising, a
+    /// Rubens transfer or the cue, so a hand with its own long suit passes.
+    /// `Some(n)` bids a suit neither side has named at the cheapest level,
+    /// two or three, on 6 HCP and six cards, or five with at most `n` cards
+    /// in partner's suit, when partner made a simple overcall of their
+    /// one-level suit opening and RHO passed or bid (`P* (1x) y -`,
+    /// `P* (1x) y (z)`).  Natural and not forcing; never a call that
+    /// [`rubens_advances`][crate::bidding::inference::ReadingProfile::rubens_advances]
+    /// reads as a transfer.  `docs/ml-opt-out/advance-new-suit.md`: at the
+    /// anchor `7b8296d9` the net bids such a suit where the ladder passes
+    /// on 1,994 boards of 409,600, +2,782 plain / +271 PD IMPs; six cards,
+    /// or five with at most a singleton in partner's suit, are 1,202 of
+    /// them, +1,833 / +350.
+    pub advance_new_suit: Option<u8>,
     /// Let the weak jump to game fire in a suit the bidder named first
     ///
     /// **Default off** (flipped 2026-12-13; on, the behavior before the
@@ -1374,6 +1392,7 @@ impl Default for InstinctProfile {
             double_over_our_game: Some(14),
             balancing_double: Some(8),
             free_advance: None,
+            advance_new_suit: None,
             own_suit_preemptive_jump: false,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
@@ -1459,6 +1478,7 @@ impl InstinctProfile {
             double_over_our_game: None,
             balancing_double: None,
             free_advance: None,
+            advance_new_suit: None,
             own_suit_preemptive_jump: true,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
@@ -2843,6 +2863,42 @@ fn free_advance() -> Cons<impl Constraint + Clone> {
         pinned(context)
             .free_advance
             .is_some_and(|floor| raw_hcp(hand) >= floor && free_advance_seat(context.auction()))
+    })
+}
+
+/// The new-suit advance of partner's simple overcall in `suit`
+/// ([`advance_new_suit`][InstinctProfile::advance_new_suit])
+///
+/// False while the knob is `None`.  The rule adds the cheapest level and
+/// that they have not bid the suit.
+fn advance_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let auction = context.auction();
+        let Some(most) = pinned(context).advance_new_suit else {
+            return false;
+        };
+        let Some((x, y, overcall_index, level)) = overcall_shape(auction) else {
+            return false;
+        };
+        // Partner's overcall, our first turn since, and RHO did not double.
+        if overcall_index + 2 != auction.len() || suit == y {
+            return false;
+        }
+        let rho_passed = match auction[overcall_index + 1] {
+            Call::Pass => true,
+            Call::Bid(_) => false,
+            _ => return false,
+        };
+        // In the Rubens band the two-level call is a transfer, not a suit.
+        let transfer = context.reading_profile().rubens_advances
+            && rho_passed
+            && level == 1
+            && (x as u8) <= (suit as u8)
+            && (suit as u8) < (y as u8);
+        let length = hand[suit].len();
+        !transfer
+            && raw_hcp(hand) >= 6
+            && (length >= 6 || length == 5 && hand[y].len() <= usize::from(most))
     })
 }
 
@@ -6783,6 +6839,19 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 Bid::new(level, strain),
                 110 + major_bonus,
                 free_advance() & min_level_is(level, strain) & len(suit, 5..) & !they_bid(strain),
+            );
+        }
+
+        // New-suit advance of partner's simple overcall (`advance_new_suit`,
+        // default off), at the same weight: below every raise and the cue.
+        for level in 2u8..=3 {
+            rules = rules.rule(
+                Bid::new(level, strain),
+                110 + major_bonus,
+                advance_new_suit(suit)
+                    & len(suit, 5..)
+                    & min_level_is(level, strain)
+                    & !they_bid(strain),
             );
         }
     }

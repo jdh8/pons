@@ -5685,6 +5685,57 @@ fn own_suit_preemptive_jump_off_keeps_the_jump_for_partners_suit() {
 }
 
 #[test]
+fn advance_new_suit_bids_a_long_suit_over_partners_overcall() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.advance_new_suit, None);
+    let on = |most| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.advance_new_suit = Some(most);
+        agreements
+    };
+    let two_hearts = call(2, Strain::Hearts);
+    // `(1♦) 2♣ - ?`: six hearts and 9 HCP bid at any setting.
+    let six = "Q96.KQ8742.J3.J4";
+    assert_eq!(ladder_call(&off, none, "1♦ 2♣ P", six), Call::Pass);
+    assert_eq!(ladder_call(&on(0), none, "1♦ 2♣ P", six), two_hearts);
+    assert_eq!(ladder_call(&on(0), none, "P 1♦ 2♣ P", six), two_hearts);
+    // Five hearts count their clubs: a singleton bids at one, not at zero.
+    let five = "K984.KJ543.Q73.9";
+    assert_eq!(ladder_call(&on(1), none, "1♦ 2♣ P", five), two_hearts);
+    assert_eq!(ladder_call(&on(0), none, "1♦ 2♣ P", five), Call::Pass);
+    // Over RHO's bid, at the three level when that is the cheapest.
+    assert_eq!(
+        ladder_call(&on(1), none, "1♦ 2♣ 2♦", "K98.KJ543.Q732.9"),
+        two_hearts
+    );
+    assert_eq!(
+        ladder_call(&on(1), none, "1♦ 2♣ 2♠", "Q73.KJ5432.K84.9"),
+        call(3, Strain::Hearts)
+    );
+    // Not under 6 HCP, not in their suit, not over RHO's double.
+    assert_eq!(
+        ladder_call(&on(2), none, "1♦ 2♣ P", "J96.QT8742.J3.74"),
+        Call::Pass
+    );
+    assert_ne!(
+        ladder_call(&on(2), none, "1♦ 2♣ P", "Q96.J3.KQ8742.J4"),
+        call(2, Strain::Diamonds)
+    );
+    assert_eq!(ladder_call(&on(2), none, "1♦ 2♣ X", six), Call::Pass);
+    // Over a one-level overcall the Rubens band stays a transfer: `2♦` here
+    // would show hearts, so six diamonds do not bid it; clubs lie below it.
+    assert_eq!(
+        ladder_call(&on(2), none, "1♦ 1♠ P", "96.Q3.KQ8742.J43"),
+        ladder_call(&off, none, "1♦ 1♠ P", "96.Q3.KQ8742.J43")
+    );
+    assert_eq!(
+        ladder_call(&on(2), none, "1♦ 1♠ P", "96.Q3.J43.KQ8742"),
+        call(2, Strain::Clubs)
+    );
+}
+
+#[test]
 fn free_advance_is_inert_under_the_net_floor() {
     // They opened, so the node is defensive: the shipped system's net answers
     // and never consults the rule.

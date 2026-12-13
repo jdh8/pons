@@ -860,6 +860,12 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_free_advance: Option<u8>,
 
+    /// Most cards in partner's suit for a five-card new-suit advance of
+    /// their simple overcall (`InstinctProfile::advance_new_suit`, crate
+    /// default off).  An arm of `scripts/ab-advance-new-suit.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_advance_new_suit: Option<u8>,
+
     /// Combined HCP for raising partner's live `1NT` to `3NT` on his
     /// stoppers (`InstinctProfile::trusted_one_notrump_count`, crate default
     /// off).  An arm of `scripts/ab-trusted-notrump-count.sh`.
@@ -3816,6 +3822,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
         agreements.decision.instinct.balancing_double = Some(count).filter(|&n| n > 0);
     }
     agreements.decision.instinct.free_advance = args.ns_free_advance;
+    if args.ns_advance_new_suit.is_some() {
+        agreements.decision.instinct.advance_new_suit = args.ns_advance_new_suit;
+    }
     // `0` is off: a count of zero would double everything, never an arm.
     if let Some(count) = args.ns_high_level_double {
         agreements.decision.instinct.high_level_double = Some(count).filter(|&n| n > 0);
