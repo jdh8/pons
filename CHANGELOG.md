@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`balancing_double = Some(8)` stands on `american()` (2026-12-13).**
+  Pueue 0 `balancing-double-american` (`scripts/ab-default-flip-american.sh
+  ab-results/balancing-double-american --ns-balancing-double 0`, `american()`
+  vs BBA, 4 cells x 819,200 boards/arm, `SEED_BASE=1797111972337374373`,
+  snapshot `729b2339`) tested `decision.instinct.balancing_double = Some(8)`
+  (`a8225c79`) with the old default (off) as `flip`. Base minus `flip` fired
+  on 4,577 of 3,276,800 boards (0.14%), all after our balancing double
+  `P* (1x) - - X` (none/ns/ew/both: 1,232/1,117/1,155/1,073). Plain DD
+  +117/+64/-61/+5 IMPs (+125 pooled; wash, non-inferior 4/4, worst lower
+  bound -0.00057 at ew vs delta 0.002); PD +792/+897/+715/+995 (+3,399
+  pooled; win 4/4, +0.000873 to +0.001215 IMPs/board); `Some(8)` stands by
+  the pre-registered rule. Advancer (3,225, -528 / +5,229) and doubler
+  (1,352, +653 / -1,830) pull opposite ways on each scorer; base sheds 1,597
+  games vs 305 added. User impact: none beyond the flip already recorded;
+  `american()` keeps the 8-point reading of its own balancing double, priced
+  at a plain wash and about +0.001 IMPs/board on perfect defence.
 - **Add `decision.instinct.game_level_fit_shortness: Option<u8>` on
   `InstinctProfile` (2026-12-13).** Defaults to `None` (byte-identical to
   prior behavior); `bba-gen --ns-game-level-fit-shortness CARDS` sets it,

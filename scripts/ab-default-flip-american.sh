@@ -194,6 +194,28 @@
 # the 207 by our opening, plain / PD per board: strong 2C 131 +4.76 /
 # -0.59, 1NT 58 -4.19 / -1.50, 2NT 17 +2.71 / -0.41, 1S 1.
 #
+# MEASURED 2026-12-13 at 729b2339 (8aa2dd6f plus the then-uncommitted,
+# default-on own_suit_preemptive_jump knob; pueue 0
+# `balancing-double-american`, --ns-balancing-double 0,
+# SEED_BASE=1797111972337374373, 819200 bd/arm/vul).  `flip` is the OLD
+# default, so this is base - flip, total IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                     PD
+#   none   1232    +117 (+0.000143 +-0.000434)  +792 (+0.000967 +-0.000523)
+#   ns     1117    +64  (+0.000078 +-0.000509)  +897 (+0.001095 +-0.000629)
+#   ew     1155    -61  (-0.000074 +-0.000495)  +715 (+0.000873 +-0.000618)
+#   both   1073    +5   (+0.000006 +-0.000551)  +995 (+0.001215 +-0.000674)
+# Plain non-inferior 4/4 (a wash) with a PD win 4/4, no cell void: the
+# rule's second branch, the flip made on 2026-12-12 stands on `american()`.
+# All 4577 divergent boards follow our balancing double, which both arms
+# make; they part on the 8-point reading.  By who parts first, plain / PD:
+# advancer 3225 -528 / +5229 (first call lower 1580 +694 / +3938, a pass
+# where flip doubles or redoubles 379 -483 / +776, higher 147 +32 / -312,
+# later 1119 -771 / +827), doubler 1352 +653 / -1830 (second call higher
+# 565 +361 / -1083).  flip reached our game where base did not on 1597
+# boards (+751 / +5017 for base), the reverse on 305 (-20 / -878).  By
+# their opening: 1S 1439 +862 / +2163, 1D 1170 -470 / +490, 1H 1155 -187 /
+# +504, 1C 813 -80 / +242.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

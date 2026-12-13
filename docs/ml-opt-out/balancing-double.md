@@ -231,3 +231,58 @@ ab-results/balancing-double-american --ns-balancing-double 0`), `american()`
 against BBA, four cells, 819,200 boards per arm per cell, fresh seed (about
 2,000 fired a cell); `flip` holds the old default, so `a8225c79` reads as
 `base` minus `flip`. Default stays `Some(8)` meanwhile.
+
+**Pair read (2026-12-13): non-inferior plain, a PD win 4/4 on `american()`;
+`Some(8)` stands by the rule.** Pueue 0 `balancing-double-american`
+(`scripts/ab-default-flip-american.sh ab-results/balancing-double-american
+--ns-balancing-double 0`, `american()` shipped net-floor system vs BBA, four
+vulnerability cells, 819,200 boards/arm/cell, `SEED_BASE=1797111972337374373`,
+worktree snapshot `729b2339`: `8aa2dd6f` plus the then-uncommitted,
+default-on, byte-identical `own_suit_preemptive_jump` knob) ran the old
+default (off) as `flip` against `decision.instinct.balancing_double` flipped
+to `Some(8)` on 2026-12-12 (`a8225c79`; smoke identity moved 1,051 of 400,000
+`american()` auctions), so base minus `flip` is what the flip made. By cell
+(none/ns/ew/both): 1,232/1,117/1,155/1,073 fired (4,577 of 3,276,800; 0.14%);
+plain DD total IMPs (IMPs/board ± 95% half-width): +117 (+0.000143 ±0.000434),
++64 (+0.000078 ±0.000509), -61 (-0.000074 ±0.000495),
++5 (+0.000006 ±0.000551); PD: +792 (+0.000967 ±0.000523),
++897 (+0.001095 ±0.000629), +715 (+0.000873 ±0.000618),
++995 (+0.001215 ±0.000674); pooled +125 plain / +3,399 PD IMPs. Under the
+pre-registered rule (delta 0.002 IMPs/board: plain win 4/4, or plain
+non-inferior 4/4 with a PD win 4/4 -> the flip goes ahead), plain is a wash
+and non-inferior 4/4 (worst lower bound -0.00057 at ew, well above -0.002),
+PD wins 4/4 (every lower bound above 0), and no cell is void; the second
+branch holds, so `Some(8)` stands on `american()`. Nothing is owed on this
+flip; a revert would be jdh8's call and the data does not ask for one.
+Read-first check: all 4,577 divergent boards follow our own balancing double
+`P* (1x) - - X`, which both arms make (the net's double); the arms part later
+on the 8-point reading, and none parts at an opponent's call. By who parts
+first (boards, plain / PD IMPs, base minus `flip`): advancer 3,225
+(-528 / +5,229), split into first call base lower 1,580 (+694 / +3,938; the
+jump to game given back, e.g. `(1♠) - - X -` base `2♥` vs `flip` `4♥` 170
+boards +237 / +678, `(1♥) - - X -` base `1♠` vs `4♠` 106 +140 / +421, base
+pass, a penalty pass of the double, vs `4♥` over `(1♠)` 90 +422 / +600),
+first call base passes where `flip` doubles or redoubles after opener rebids
+379 (-483 / +776; e.g. `(1♣) - - X (1♥)` pass vs `X` 52 boards -195 / +124),
+first call base higher 147 (+32 / -312), and advancer later 1,119
+(-771 / +827); doubler 1,352 (+653 / -1,830), split into second call base
+higher (acts again where `flip` passes or bids lower) 565 (+361 / -1,083),
+second call different pass/double/redouble 316 (+297 / -664), second call
+base lower 222 (-115 / +106), and doubler later 249 (+110 / -189). The two
+halves pull opposite ways on each scorer: advancer's discount is
+plain-flat-to-negative and strongly PD-positive (staying out of games that
+perfect defence doubles), while doubler's extra second action gains plain
+and loses PD. By final contract (base -> `flip`): `flip` reached our game
+where base did not on 1,597 boards (+751 plain / +5,017 PD for base: the
+games the old reading bid lose on balance); base reached our game where
+`flip` did not on 305 (-20 / -878), matching the direction predicted by smoke
+identity (355 of 1,051 games no longer reached, 65 newly reached). By their
+opening: `1♠` 1,439 (+862 / +2,163), `1♦` 1,170 (-470 / +490), `1♥` 1,155
+(-187 / +504), `1♣` 813 (-80 / +242); plain is positive only over `1♠`. By
+doubler's seat from the dealer: fourth (dealer opened) 3,401 (-338 / +930),
+first 592 (+204 / +1,243), second 491 (+107 / +909), third 93 (+152 / +317);
+by diverging hand: South 2,435 (+169 / +1,660), North 2,142 (-44 / +1,739).
+Unqueued lead (proposal only, not run): advancer's later calls (1,119 boards,
+-771 plain) and pass-versus-double after opener's rebid (379, -483 plain) are
+where the 8-point reading costs plain under the net floor; these are the
+net's calls on a reading, so no ladder rule reaches them.
