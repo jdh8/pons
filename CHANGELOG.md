@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Recorded the sixth anchor worklist at `7b8296d9` in
+  `docs/ml-opt-out/worklists.md` (2026-12-14).** Snapshot
+  `ab-results/anchor/2026-12-13-7b8296d9/` (409,600 boards/arm, seed
+  1783375064, 100.00% replay, 0 mismatches; unsigned twin of `8ce9580f`)
+  measures `own_suit_preemptive_jump = false` (`5b186b68`) and
+  `game_level_fit_shortness = Some(1)` (`9cff1cb2`) since `a8225c79`. Paired
+  net-floor worth (plain / PD) fell from +0.188 / +0.176 to +0.180 / +0.167
+  (86,094 divergent boards), closing 0.008 / 0.009 (0.209 / 0.299, 54% / 64%,
+  since `bc64fc7a`). `window.sh` gave `instinct` +0.008 / +0.011 (both cells
+  won) and `shipping` `non-inferior` on plain and `win` on PD; pooled BBA is
+  -0.421 / -0.302 and -0.086 / +0.016. Next read: `high-level-double-fit`; top
+  untouched plain lead: three-level bids vs pass (`three_level_fit`). User
+  impact: none (a measurement record).
 - **`american()` pair read on `own_suit_preemptive_jump = false`: off wins
   plain and PD 4/4 (2026-12-13).** Pueue 2 `own-suit-jump-american`
   (1,638,400/arm/cell x 4 cells vs BBA, `16f22882`/`a924a39e`) confirms
