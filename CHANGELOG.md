@@ -2249,6 +2249,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Restored worklists one to four and the anchor-bucket backlog in
+  `docs/ml-opt-out/worklists.md` (2026-12-14).** The fifth re-anchor's commit
+  `51a69477` overwrote the file instead of appending; the title, intro and five
+  sections are back verbatim from `91b383ca`, and the intro no longer counts
+  the worklists. User impact: the five dead links in `docs/ml-opt-out.md` §5
+  resolve again, and "worklist item N" has its definition back.
 - **The `.bbsa` "after double" rows follow the advance style (2026-11-28).**
   `Rubensohl after double` read `competition.lebensohl_style` (our `1NT`
   overcalled) and `Lebensohl after double` was never set; EPBot's rows are
