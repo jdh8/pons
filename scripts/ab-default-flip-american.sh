@@ -89,6 +89,22 @@
 #                                         one-level opening.  BBA may bid
 #                                         over the pass; break down by our
 #                                         opening and by what BBA did.
+# Queued 2026-12-14 (pueue `high-level-double-fit-american`, 1638400
+# bd/arm/vul):
+#   --ns-no-high-level-double-fit         flipped to 8 on 2026-12-14 (jdh8,
+#                                         01ac423b) and the identity MOVED
+#                                         11 of 400,000
+#                                         (`smoke-high-level-double-fit`), so
+#                                         `flip` is the control here and the
+#                                         flip made is read as base - flip.
+#                                         Expect the notrump opener's suit
+#                                         bid over their `4H` / `4S` (base)
+#                                         against a double (flip) after our
+#                                         1NT and their overcall; a few
+#                                         dozen fired a cell, so
+#                                         non-inferiority at best.  Break
+#                                         down by their overcall, by our
+#                                         level and by who bought it.
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the
