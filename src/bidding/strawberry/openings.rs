@@ -24,7 +24,6 @@ use crate::bidding::agreements::Agreements;
 use crate::bidding::american::openings::with_one_notrump;
 use crate::bidding::constraint::{and, balanced, hcp, len, nth_seat, points};
 use crate::bidding::rows::{Package, Pattern, rows_of};
-use crate::bidding::strawberry::two_diamonds::MULTI;
 use crate::bidding::{Alert, Rules};
 use contract_bridge::auction::Call;
 use contract_bridge::{Bid, Strain, Suit};
@@ -99,16 +98,16 @@ pub fn openings(agreements: &Agreements) -> Rules {
         )
         .alert(POLISH_CLUB);
 
-    // 2♦!: the Multi, a weak two in either major.  Below the one-level
-    // rules, so a hand worth `1M` opens it; the continuations are in
-    // `two_diamonds`.
-    rules = rules
-        .rule(
-            Bid::new(2, Strain::Diamonds),
-            95,
-            hcp(4..=10) & (len(Suit::Hearts, 6..=6) | len(Suit::Spades, 6..=6)) & !nth_seat(4),
-        )
-        .alert(MULTI);
+    // Book-lab control arm (round 13): the Multi's hands, opened as a natural
+    // weak two.  Same band, same weight class (above `3x`, below `1x`), so
+    // the two arms open the same deals; 6-6 opens the higher.
+    for (suit, weight) in [(Suit::Spades, 96), (Suit::Hearts, 95)] {
+        rules = rules.rule(
+            Bid::new(2, Strain::from(suit)),
+            weight,
+            hcp(4..=10) & len(suit, 6..=6) & !nth_seat(4),
+        );
+    }
 
     // Three-level preempts (seven-card suit, not in fourth seat), as the
     // house plays them.

@@ -55,7 +55,7 @@ use contract_bridge::{Bid, Strain};
 mod competition;
 mod one_club;
 pub mod openings;
-mod two_diamonds;
+mod weak_twos;
 
 /// The openings whose chapters are still the house book's
 ///
@@ -152,27 +152,22 @@ fn book(agreements: &Agreements) -> System {
             competitive.graft(&prefix, &house.competitive, &prefix);
         }
     }
-    // The Multi `2♦`: the house champion structure, authored from the same
-    // page, under our own opening whatever the house knob says.  The page's
-    // `2NT` table then re-owns its nodes.
-    let multi = {
-        let mut lane = *agreements;
-        lane.opening.multi_two_diamonds = true;
-        lane.opening.multi_two_diamonds_champion = true;
-        american::book(&lane)
-    };
-    for passes in 0..=3 {
-        let prefix: Vec<Call> = core::iter::repeat_n(Call::Pass, passes)
-            .chain([Call::Bid(Bid::new(2, Strain::Diamonds))])
-            .collect();
-        let collisions = constructive.graft(&prefix, &multi.constructive, &prefix);
-        debug_assert!(
-            collisions.is_empty(),
-            "the borrowed Multi collides at {prefix:?}: {collisions:?}"
-        );
-        competitive.graft(&prefix, &multi.competitive, &prefix);
+    // Book-lab control arm (round 13): the house weak twos in the majors, with
+    // the Ogust answers re-owned over our wider opening band.
+    for major in [Strain::Hearts, Strain::Spades] {
+        for passes in 0..=3 {
+            let prefix: Vec<Call> = core::iter::repeat_n(Call::Pass, passes)
+                .chain([Call::Bid(Bid::new(2, major))])
+                .collect();
+            let collisions = constructive.graft(&prefix, &house.constructive, &prefix);
+            debug_assert!(
+                collisions.is_empty(),
+                "the borrowed weak two collides at {prefix:?}: {collisions:?}"
+            );
+            competitive.graft(&prefix, &house.competitive, &prefix);
+        }
     }
-    compile_into(&mut constructive, agreements, &[two_diamonds::package()]);
+    compile_into(&mut constructive, agreements, &[weak_twos::package()]);
     // `1♣ - 1M - 1NT`: the house rebid is this one, so its continuations fit.
     for major in [Strain::Hearts, Strain::Spades] {
         for passes in 0..=3 {

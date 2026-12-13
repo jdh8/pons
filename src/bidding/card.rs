@@ -481,8 +481,9 @@ pub fn american_card(a: &Agreements) -> Card {
 /// says, so the `Multi` row is on and the natural weak twos are off.
 #[must_use]
 pub fn strawberry_card(a: &Agreements) -> Card {
+    // Book-lab control arm (round 13): natural weak twos in the majors.
     let mut ours = *a;
-    ours.opening.multi_two_diamonds = true;
+    ours.opening.multi_two_diamonds = false;
     Card {
         system: 2,
         ..american_card(&ours)
