@@ -972,9 +972,9 @@ Not resolved here; each needs your reading.
    `strawberry::two_diamonds`, with the defaults of
    [§7.4b](#74b-the-multi-2). Strawberry opened no Multi before, so the
    round authors the opening too and the question splits in two
-   ([§6](#6-measurement), round 12). The house knob and the module doc of
-   `american/multi.rs`, which still says the champion page answers
-   maximum-first, are untouched.
+   ([§6](#6-measurement), round 12). The house knob is untouched; the
+   module doc of `american/multi.rs` has recorded the divergence since
+   2026-12-14.
 4. **A dead row, left in.** The house 2NT table that shares the
    `1♣ - 1♦ - 2♦!` node brings its `Pass` on 0–3 HCP.  The sign-offs above
    it take every such hand, so it never bids, and a pass is never read

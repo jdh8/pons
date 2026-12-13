@@ -28,10 +28,16 @@
 //!   verbatim base stays and stays pinned for anchor runs.
 //!
 //! The two share everything below responder's first call: the `2NT` ask ladder
-//! (**max-first** — `3♣`/`3♦` are the 8–10 answers, `3♥`/`3♠` the 4–7 ones; both
-//! BBA and the champion page answer this way, so there is no direction conflict
-//! with the teacher), the `4♣` transfer machinery, the pass-or-correct rebids,
-//! and every interfered tail.
+//! (**max-first** — `3♣`/`3♦` are the 8–10 answers, `3♥`/`3♠` the 4–7 ones, as
+//! BBA answers, so there is no direction conflict with the teacher), the `4♣`
+//! transfer machinery, the pass-or-correct rebids, and every interfered tail.
+//!
+//! The champion page answered maximum-first too when this was authored.  Since
+//! 2026-09-13 it answers **minimum-first** (`3♣`/`3♦` minimum, `3♥`/`3♠` game
+//! forcing in the *other* major), so the champion's ask ladder no longer
+//! matches it.  `strawberry::two_diamonds` has the page's table; the two
+//! measured equal on plain double dummy (`docs/strawberry.md` §6, round 12),
+//! and this one stays as measured.
 //!
 //! # What BBA's book does *not* say
 //!
@@ -312,9 +318,9 @@ fn opener_over_two_spades() -> Rules {
 /// Opener's four answers to the `2NT` ask — **maximum first**
 ///
 /// `3♣` = hearts with 8–10, `3♦` = spades with 8–10, `3♥` = hearts with 4–7,
-/// `3♠` = spades with 4–7.  Many European Multi cards answer minimum-first;
-/// BBA and the champion page both answer maximum-first, so this ladder is
-/// shared and matches the teacher.
+/// `3♠` = spades with 4–7.  Many European Multi cards answer minimum-first, and
+/// so does the champion page since 2026-09-13 (see the module doc); BBA answers
+/// maximum-first, so this ladder, shared by both variants, matches the teacher.
 fn ask_answers() -> Rules {
     Rules::new()
         .rule(
