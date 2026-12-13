@@ -5401,6 +5401,24 @@ fn high_level_double_fit_bids_the_fit_on_the_doubles_count() {
     );
     // Their five-level bid keeps the plain count.
     assert_eq!(ladder_call(&fit(6), none, "1♠ 5♥", two), Call::Double);
+    // The length gate: three hearts are too many at two, not at three.
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .high_level_double_fit_their_length,
+        None
+    );
+    let gated = |most| {
+        let mut agreements = fit(7);
+        agreements
+            .decision
+            .instinct
+            .high_level_double_fit_their_length = Some(most);
+        agreements
+    };
+    assert_eq!(ladder_call(&gated(2), none, "1♠ 4♥", two), Call::Double);
+    assert_eq!(ladder_call(&gated(3), none, "1♠ 4♥", two), four_spades);
 }
 
 #[test]

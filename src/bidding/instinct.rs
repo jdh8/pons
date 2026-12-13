@@ -860,6 +860,19 @@ pub struct InstinctProfile {
     /// +0.0037 IMPs/board at none / ns / ew / both) with a PD loss at ew
     /// (−0.0023); 7 and 6 lost.
     pub high_level_double_fit: Option<u8>,
+    /// Most cards in their suit for
+    /// [`high_level_double_fit`][Self::high_level_double_fit]'s bid
+    ///
+    /// **Default `None`**: no gate.  `Some(n)` keeps the lowered trump
+    /// count to a hand with at most `n` cards in their major and leaves a
+    /// longer holding the plain count, so it doubles: length in their suit
+    /// is defence, and wasted in ours.  A post hoc lead from
+    /// `scripts/ab-high-level-double-fit.sh` (`h8` minus `base`, 6,954
+    /// boards): at most a doubleton 4,992 boards, +11,515 plain / +2,320
+    /// PD IMPs; three 1,490, +423 / −2,108; four or more 472, −1,464 /
+    /// −2,068 (`docs/ml-opt-out/high-level-pass.md`).  Measured by
+    /// `scripts/ab-high-level-double-fit-length.sh`.
+    pub high_level_double_fit_their_length: Option<u8>,
     /// Known combined trumps for bidding our suit at the three level over
     /// their bid
     ///
@@ -1352,6 +1365,7 @@ impl Default for InstinctProfile {
             game_level_fit_over_five: true,
             game_level_fit_shortness: Some(1),
             high_level_double_fit: Some(8),
+            high_level_double_fit_their_length: None,
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: true,
@@ -1436,6 +1450,7 @@ impl InstinctProfile {
             game_level_fit_over_five: true,
             game_level_fit_shortness: None,
             high_level_double_fit: None,
+            high_level_double_fit_their_length: None,
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: false,
@@ -2635,6 +2650,11 @@ fn game_level_fit_now(suit: Suit, level: u8, hand: Hand, context: &Context<'_>) 
     let need = profile
         .high_level_double_fit
         .filter(|_| their_level == 4 && high_level_double_count(hand, context))
+        .filter(|_| {
+            profile
+                .high_level_double_fit_their_length
+                .is_none_or(|most| hand[their_suit].len() <= usize::from(most))
+        })
         .map_or(plain, |strong| plain.min(usize::from(strong)));
     (4..=5).contains(&level)
         && !context.they_bid(Strain::from(suit))

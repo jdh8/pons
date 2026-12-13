@@ -604,6 +604,32 @@ old default (`None`), so the flip reads as `base` minus `flip`. At 11 in
 non-inferiority (so few boards cannot move a cell by delta = 0.002 IMPs/board)
 but is unlikely to show a win. The default stays `Some(8)` meanwhile.
 
+**Follow-up authored (2026-12-14, default off): the length gate.**
+`InstinctProfile`'s `decision.instinct.high_level_double_fit_their_length:
+Option<u8>` defaults to `None` (no gate), leaving the ladder and `american()`
+byte-identical until set. At `Some(n)`, `high_level_double_fit`'s lowered
+trump count (fit bid over live undoubled `4♥`/`4♠` on the high-level double's
+count) requires at most `n` cards in their major; longer holdings keep plain
+`game_level_fit`, doubling as before the 2026-12-14 flip, because length in
+their suit is defence wasted in our contract. This post hoc lead (`h8` minus
+`base` above: <=2 cards 4,992 boards, +11,515 plain/+2,320 PD IMPs; 3: 1,490,
++423/-2,108; >=4: 472, -1,464/-2,068) needs a fresh seed since those boards
+suggested it. CLI: `bba-gen --ns-high-level-double-fit-their-length CARDS` (no
+web toggle); `high_level_double_fit_bids_the_fit_on_the_doubles_count` adds
+gate cases (after `1♠ (4♥)`, `Q3.K94.AJ84.KT53` with `high_level_double_fit =
+Some(7)` bids `4♠` at `Some(3)` and doubles at `Some(2)`).
+`scripts/ab-high-level-double-fit-length.sh` (queued as pueue
+`high-level-double-fit-length`) runs ladder (`--our-floor american-instinct`)
+vs BBA: four cells, 819,200 boards/arm/cell, one fresh seed, arms
+`base`/`t3`/`t2` (no gate/3/2), each vs `base` plus `t2 - t3`. Pre-registered
+runner-header rules (delta 0.002 IMPs/board, plain DD verdict, PD guard)
+propose a 4/4 plain winner as default (`t2` if both win unless `t2 - t3` loses
+plain in a cell); otherwise any plain loss or 4/4 plain non-inferiority leaves
+`None`, and a non-inferior arm winning ew PD and losing PD nowhere is reported
+to jdh8 as an option (retiring the flip's recorded ew PD trade-off).
+Optimistic same-board predictions: `t3` ~+0.0004 plain/+0.0006 PD IMPs/board,
+`t2` ~+0.0003/+0.0013; a 4/4 plain win is unlikely at this size. Read owed.
+
 **Not authored.** The bid over their four of a minor (218 boards, +774 /
 +370; `game_level_fit` does not treat four of a minor as a game), over their
 five-level bid (100, +206 / +97), and the net's pass where the ladder doubles
