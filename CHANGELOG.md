@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`american()` moved on `own_suit_preemptive_jump = false` (2026-12-13).**
+  Guard pueue 0 `smoke-own-suit-jump` (`scripts/smoke-identity.sh`, `5b186b68`
+  vs `eba037fb`, 400,000 seed-1 self-play) returned `MOVED` on 136 (0.034%;
+  exit 1, pueue `Failed` for verdict; last bid changed on 132). All 136 part
+  at control's <6-HCP 4-level leap in its own raised suit (pass 132, `3♠` 3,
+  `3NT` 1): 98 weak-two re-raises (`2♠`/`2♥`/`2♦`: 52/33/13) and 38 after
+  1-level openings (33 single raise, 1 jump, 4 after reopening double), missed
+  by the contested ladder A/B. Queued plain-DD non-inferiority A/B vs BBA:
+  pueue `own-suit-jump-american` (`scripts/ab-default-flip-american.sh`, 4 x
+  1,638,400/arm, `base` minus `flip`); default stays `false`. User impact:
+  `american()` no longer re-raises its own weak two to game on a minimum after
+  partner's raise, nor leaps to game on a bust response after opener's single
+  raise; about 1 auction in 2,900; the price is not yet known.
 - **Measured `game_level_fit_shortness`: `s1` wins plain 4/4, `Some(1)`
   proposed (2026-12-13).** Pueue 2 `game-level-fit-shortness` (`1c3fb169`,
   `SEED_BASE=1797124736369638618`, `scripts/ab-game-level-fit-shortness.sh

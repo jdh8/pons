@@ -99,3 +99,31 @@ without our double, e.g. `1♣ (1♥) 1♠ - 2♠ - 4♠`). Guard queued as pueu
 ab-results/smoke-own-suit-jump 400000 default`), read owed; `MOVED` owes an
 `american()` pair (`scripts/ab-default-flip-american.sh ...
 --ns-own-suit-preemptive-jump`).
+
+**Identity read (2026-12-13): `american()` moved.** Guard pueue 0
+`smoke-own-suit-jump` (`scripts/smoke-identity.sh eba037fb
+ab-results/smoke-own-suit-jump 400000 default`) compared candidate `5b186b68`
+(`decision.instinct.own_suit_preemptive_jump` default `false`) against control
+`eba037fb` on seed 1 (`american()` in self-play) and returned `MOVED` on 136
+of 400,000 auctions (0.034%; exit 1, so pueue shows `Failed` for the verdict,
+not a crash). All 136 are uncontested or lightly contested constructive
+auctions where the ladder floors `american()`, parting at control's four-level
+leap by a hand under 6 HCP in a suit it named first and partner raised; the
+candidate passes on 132, bids `3♠` on 3, and bids `3NT` on 1, changing the
+final contract's last bid on 132 of the 136. Of the 136, 98 are the weak-two
+opener bidding again over partner's raise (`2♠ - 3♠ - 4♠` 52, `2♥ - 3♥ - 4♥`
+33, `2♦ - 3♦ - 4♦` 13, with any leading passes): under 6 HCP with a six-card
+suit, opener's own cards passed for "five-card support" of partner's last
+suit, the preempter bidding twice. The other 38 follow our one-level opening:
+responder's bust leaping over opener's single raise (`1♣ - 1♠ - 2♠ - 4♠` 16,
+`1♦ - 1♥ - 2♥ - 4♥` 8, `1♣ - 1♥ - 2♥ - 4♥` 5, `1♦ - 1♠ - 2♠ - 4♠` 4), 1 over a
+jump raise (`1♣ - 1♠ - 3♠ - 4♠`), and 4 contested after their reopening double
+(`4♠` became `3♠` on 3, `4♦` became `3NT` on 1). The ladder A/B never saw most
+of these: its 5,441 boards were contested against BBA, and the weak-two
+re-raise was not named in the scan. Owed under the project rule and queued:
+the plain-DD non-inferiority pair on `american()` against BBA, pueue
+`own-suit-jump-american` (`scripts/ab-default-flip-american.sh
+ab-results/own-suit-jump-american --ns-own-suit-preemptive-jump`), four cells,
+1,638,400 boards per arm per cell (about 550 fired a cell at this rate), fresh
+seed; `flip` holds the old default, so `5b186b68` reads as `base` minus
+`flip`. The default stays `false` meanwhile.
