@@ -454,3 +454,36 @@ prefers `s1`. Nothing flips on this read; the knob stays `None`. `Some(1)` is
 proposed to jdh8 as the default; the flip is his and owes
 `scripts/smoke-identity.sh` with `default` (`game_level_fit` itself moved 2
 of 400,000 `american()` auctions).
+
+**Flipped (2026-12-13, jdh8).** `decision.instinct.game_level_fit_shortness`
+on `InstinctProfile` now defaults to `Some(1)` (was `None`), adopting the
+proposal of the measured block above. Over their live undoubled `4♥` or `4♠`,
+a singleton or void in their suit makes the ladder's fit bid
+(`game_level_fit`, `Some(10)`) on one known trump fewer: nine for `4♠` over
+`4♥`, ten for a five-level bid; bids over their five-level calls keep the
+plain count (over `(1♥) 1♠ (4♥)`, `Q974.5.K872.9853` now bids `4♠` where it
+passed, on nine known spades and a singleton heart, while a doubleton still
+passes). Pueue `game-level-fit-shortness`
+(`scripts/ab-game-level-fit-shortness.sh`, commit `eba037fb`, read 2026-12-13,
+ladder vs BBA, 819,200 boards/arm/cell, 6,664 divergent boards): `s1` won
+plain DD 4/4 at +0.0048 / +0.0010 / +0.0080 / +0.0038 IMPs/board (none / ns /
+ew / both) and PD +0.0035 / -0.0003 / +0.0065 / +0.0025 (win in three cells,
+non-inferior at ns). Recorded with the flip: the singleton alone loses when
+only we are vulnerable (1,162 boards, -0.60 plain / -1.11 PD a board); a
+void-only split at ns is an unqueued lead. CLI: `bba-gen
+--ns-game-level-fit-shortness CARDS` now overrides only when given, and new
+`--ns-no-game-level-fit-shortness` sets `None` (`0` means the void, so it
+cannot spell off); `scripts/ab-game-level-fit-shortness.sh` spells the new
+flag on `base` so a rerun measures the same pairs. Tests:
+`game_level_fit_shortness_is_worth_a_trump` asserts default `Some(1)` and
+builds its off arm with `None`;
+`game_level_fit_bids_the_known_fit_over_their_game` pins `None` to keep
+testing the plain count (its singleton hand `4.AQJT842.984.K9` over `1♥ (1♠)
+2♥ (4♠)` now bids `5♥` by default). `american_instinct()` moves by design;
+`american()` may move where the ladder floors it after our opening
+(`game_level_fit` itself moved 2 of 400,000 `american()` auctions). Guard
+queued: pueue `smoke-game-level-fit-shortness` (`scripts/smoke-identity.sh
+5b186b68 ab-results/smoke-game-level-fit-shortness 400000 default`), control
+`5b186b68` being the own-suit jump flip made just before so each guard
+isolates one flip; read owed, and `MOVED` owes an `american()` pair
+(`scripts/ab-default-flip-american.sh ... --ns-no-game-level-fit-shortness`).

@@ -7,7 +7,8 @@
 #   BOARDS=819200 scripts/queue-ab.sh game-level-fit-shortness \
 #       scripts/ab-game-level-fit-shortness.sh ab-results/game-level-fit-shortness
 #
-#   base  … --our-floor american-instinct     (ten known trumps, the default)
+#   base  … --ns-no-game-level-fit-shortness  (the default when this ran:
+#           ten known trumps)
 #   s1    … --ns-game-level-fit-shortness 1   (nine with a singleton or void)
 #   s0    … --ns-game-level-fit-shortness 0   (nine with a void)
 #
@@ -83,6 +84,10 @@
 # 2112 +5877 / +4333, a five-level bid 3673 +5231 / +3941.  We bought it
 # on 3823 (+5135 / -291), BBA bid on on 1962 (+5973 / +8565).
 #
+# FLIPPED 2026-12-13 (jdh8): the default is 1, so `base` now spells the
+# discount off (`--ns-no-game-level-fit-shortness`) and a rerun measures
+# the same pairs.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-game-level-fit-shortness.sh RESULTS_DIR}
@@ -94,7 +99,8 @@ SEED_BASE=$(seed_for)
 log "=== game-level-fit-shortness A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    # `base` is the old default: the discount is 1 since 2026-12-13.
+    arm base "$vul" --our-floor american-instinct --ns-no-game-level-fit-shortness
     arm s1 "$vul" --our-floor american-instinct --ns-game-level-fit-shortness 1
     arm s0 "$vul" --our-floor american-instinct --ns-game-level-fit-shortness 0
     diffpair s1 base "$vul"

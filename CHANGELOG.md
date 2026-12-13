@@ -1579,6 +1579,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Flip `decision.instinct.game_level_fit_shortness` to `Some(1)`
+  (2026-12-13).** `InstinctProfile` default (was `None`, jdh8): over live
+  undoubled `4♥`/`4♠`, a singleton or void in their suit cuts `game_level_fit`
+  (`Some(10)`) by one trump (`4♠` over `4♥` on 9, 5-level on 10; over 5-level
+  stays plain; `Q974.5.K872.9853` bids `4♠` over `(1♥) 1♠ (4♥)`). Pueue
+  `game-level-fit-shortness` (`eba037fb`, ladder vs BBA, 819,200/arm/cell,
+  6,664 boards): `s1` won plain 4/4, +0.0048 / +0.0010 / +0.0080 / +0.0038
+  IMPs/board (none/ns/ew/both), PD +0.0035 / -0.0003 / +0.0065 / +0.0025 (3/4,
+  ns non-inferior); singleton loses at ns (-0.60/-1.11). `bba-gen` adds
+  `--ns-no-game-level-fit-shortness` (`0` = void; runner `base`); value flag
+  overrides only when given. `american_instinct()` moves; `american()` guarded
+  by `smoke-game-level-fit-shortness` (`5b186b68`; `MOVED` owes pair). User
+  impact: ladder competes to `4♠` over `4♥` on 9 trumps or 5-level on 10 with
+  shortness; `american()` moves rarely, pending smoke identity.
 - **Flip `decision.instinct.own_suit_preemptive_jump` to `false`
   (2026-12-13).** `InstinctProfile` default (was `true`, jdh8): weight-130
   jumps (<6 HCP, 5-card support) skip suits the bidder named first

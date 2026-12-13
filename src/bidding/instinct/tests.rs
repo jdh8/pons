@@ -4836,6 +4836,8 @@ fn game_level_fit_bids_the_known_fit_over_their_game() {
     let fit = |fit| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.game_level_fit = fit;
+        // The plain count: these hands are short in their suit.
+        agreements.decision.instinct.game_level_fit_shortness = None;
         agreements
     };
     let (off, law) = (fit(None), fit(Some(10)));
@@ -5305,13 +5307,20 @@ fn game_level_fit_over_five_is_the_five_level_cut() {
 #[test]
 fn game_level_fit_shortness_is_worth_a_trump() {
     let none = RelativeVulnerability::NONE;
-    let off = Agreements::default();
-    assert_eq!(off.decision.instinct.game_level_fit_shortness, None);
-    let short = |most| {
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .game_level_fit_shortness,
+        Some(1)
+    );
+    let with = |most| {
         let mut agreements = Agreements::default();
-        agreements.decision.instinct.game_level_fit_shortness = Some(most);
+        agreements.decision.instinct.game_level_fit_shortness = most;
         agreements
     };
+    let off = with(None);
+    let short = |most| with(Some(most));
     let four_spades = call(4, Strain::Spades);
     // `(1♥) 1♠ (4♥)`: four spades facing the overcall are nine trumps.
     let singleton = "Q974.5.K872.9853";

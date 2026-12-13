@@ -828,7 +828,8 @@ pub struct InstinctProfile {
     /// Cards in their major game's suit at which
     /// [`game_level_fit`][Self::game_level_fit] bids on one trump fewer
     ///
-    /// **Default `None`** (the count alone decides; A/B owed,
+    /// **Default `Some(1)`** (flipped 2026-12-13; `None`, the count alone
+    /// deciding, lost plain DD 4/4 to it in
     /// `scripts/ab-game-level-fit-shortness.sh`).  `Some(s)` lets a hand
     /// with at most `s` cards in the suit of their live `4♥` or `4♠` bid on
     /// one known trump fewer: nine for `4♠` over `4♥` and ten for the five
@@ -1330,7 +1331,7 @@ impl Default for InstinctProfile {
             reraise_fit: Some(9),
             game_level_fit: Some(10),
             game_level_fit_over_five: true,
-            game_level_fit_shortness: None,
+            game_level_fit_shortness: Some(1),
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             partner_notrump_stops: true,

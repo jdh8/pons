@@ -808,10 +808,17 @@ struct Args {
 
     /// Most cards in their suit for the fit bid over their game to bid on
     /// one known trump fewer (`InstinctProfile::game_level_fit_shortness`,
-    /// crate default off).  An arm of
-    /// `scripts/ab-game-level-fit-shortness.sh`.
+    /// crate default 1 since 2026-12-13).  Overrides only when given.  An
+    /// arm of `scripts/ab-game-level-fit-shortness.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_game_level_fit_shortness: Option<u8>,
+
+    /// Turn OFF the shortness discount of the fit bid over their game
+    /// (`InstinctProfile::game_level_fit_shortness = None`; `0` is the
+    /// void, so it cannot spell off).  The `base` arm of
+    /// `scripts/ab-game-level-fit-shortness.sh`.
+    #[arg(long, conflicts_with = "ns_game_level_fit_shortness")]
+    ns_no_game_level_fit_shortness: bool,
 
     /// `--ns-three-level-fit` while we are not vulnerable
     /// (`InstinctProfile::three_level_fit_not_vulnerable`, crate default
@@ -3764,6 +3771,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_game_level_fit_shortness.is_some() {
         agreements.decision.instinct.game_level_fit_shortness = args.ns_game_level_fit_shortness;
+    }
+    if args.ns_no_game_level_fit_shortness {
+        agreements.decision.instinct.game_level_fit_shortness = None;
     }
     agreements.decision.instinct.three_level_fit_not_vulnerable =
         args.ns_three_level_fit_not_vulnerable;
