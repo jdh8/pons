@@ -907,8 +907,7 @@ Six pre-stated limits favour `weak2` or go unpriced: (1) freed calls
 (`2♥`/`2♠` for Muiderberg, `2♦` under `weak2`) are unauthored and
 unpriced; (2) competitive judgement in contested auctions uses a neural
 floor trained on natural weak twos, favouring `weak2` once opponents enter,
-and contested/uncontested auctions are not yet split (a split of these
-boards is queued for this doc); (3) double dummy misses opening-lead and
+and contested/uncontested auctions are not yet split (split read below); (3) double dummy misses opening-lead and
 play guesses forced by the Multi, so a double-dummy loss is no veto on
 an obstructive or concealing call; (4) `2NT` asks differ (14 points with
 two trumps over `weak2`, 13 HCP over the Multi); (5) BBA is one opponent
@@ -921,6 +920,32 @@ leaving third seat unchanged, conditional on Muiderberg `2♥`/`2♠`
 repaying the Multi's 0.004 to 0.006 IMPs/board cost (about a fifth
 to a quarter of an IMP per differing board). Nothing in pons changes;
 `strawberry()` still opens the Multi.
+
+**Round 13, the contested split (read 2026-12-14): the proposal stands.**
+Fixed with jdh8 before opening the records (delta 0.002 IMPs/board,
+1,638,400 boards), uncontested seats one and two decide: plain wins in
+both cells keep the proposal, non-inferiority alone gives "evidence about
+pons, no change proposed", a loss means no change. That slice won both
+cells on plain and PD: none 9,817 (+0.0016 ±0.0004, +0.0028 ±0.0005)
+and both 11,659 (+0.0025 ±0.0005, +0.0042 ±0.0007).
+
+| Slice | none | both |
+| --- | --- | --- |
+| Uncontested in both arms | 10,009: +0.0017 ±0.0004 / +0.0029 | 11,901: +0.0026 ±0.0005 / +0.0044 |
+| Contested in both arms | 18,754: +0.0039 ±0.0011 / +0.0090 | 16,048: +0.0033 ±0.0013 / +0.0078 |
+| BBA bids only over the Multi | 2,270: +0.0009 ±0.0003 / -0.0016 | 2,926: +0.0010 ±0.0004 / -0.0026 |
+| BBA bids only over the weak two | 3,883: -0.0025 ±0.0004 / +0.0036 | 4,403: -0.0009 ±0.0006 / +0.0081 |
+| All | 34,916: +0.0040 ±0.0012 / +0.0139 | 35,278: +0.0060 ±0.0015 / +0.0176 |
+
+Across all seats (above), uncontested auctions, untouched by the net
+floor, carry about two fifths of the plain gain: Ogust and the known suit
+over Multi `2♦`'s `2NT` ask and pass-or-correct. Auctions contested
+in both arms carry the rest and more, leaving the net-floor confound
+unseparated. The one class that loses on plain is where BBA enters over
+`2♥`/`2♠` alone (-1.04, -0.34 IMPs per differing board), showing Multi
+obstruction double dummy. Third seat stays a wash when contested in both
+arms (-425 on 1,756 at none, -303 on 1,675 at both). The proposal stands,
+conditional on Muiderberg on the freed `2♥`/`2♠`, next on jdh8's word.
 
 ## 7. Decisions owed to jdh8
 

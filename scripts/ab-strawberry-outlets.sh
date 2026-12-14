@@ -104,8 +104,18 @@
 # third seat is a wash on plain.  The bar for a book proposal (book-lab
 # B4, a plain win in every cell) is met: proposed to jdh8, with the freed
 # calls unpriced and the net floor's weak-two training a confound in the
-# contested auctions (docs/strawberry.md §6, round 13).  Rerun with
-# DIFF_JSONL=1 for the per-board records that split contested from not.
+# contested auctions (docs/strawberry.md §6, round 13).
+#
+# The split, reread the same day with DIFF_JSONL=1 (rule fixed with jdh8
+# before the records were opened: a plain win in both cells where E/W pass
+# throughout in both arms, seats one and two, and the proposal stands).
+# IMPs/board none / both, fired:
+#   uncontested, seats 1-2   plain +0.0016 +-0.0004 / +0.0025 +-0.0005
+#                            PD    +0.0028 +-0.0005 / +0.0042 +-0.0007
+#                            9817 / 11659: a win in both, it stands
+#   contested in both arms   plain +0.0039 / +0.0033   18754 / 16048
+#   BBA bids over 2D only    plain +0.0009 / +0.0010   2270 / 2926
+#   BBA bids over 2M only    plain -0.0025 / -0.0009   3883 / 4403
 #
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.

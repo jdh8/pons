@@ -425,10 +425,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   delta 0.002 IMPs/board), `weak2` wins plain and PD in both cells: none
   +0.0040 ±0.0012 plain / +0.0139 ±0.0014 PD (34,916 divergent boards,
   2.13%), both +0.0060 ±0.0015 / +0.0176 ±0.0018 (35,278, 2.15%). Gains
-  come from first and second seat; the Multi holds its own in third seat on
-  plain. Rule B4 is met; a book change for seats one and two is proposed
-  to jdh8, and nothing in pons changes. User impact: none; `strawberry()`
-  still opens the Multi.
+  come from first and second seat; the Multi holds its own in third seat
+  on plain. Rule B4 is met; a book change for seats one and two is proposed
+  to jdh8, and nothing in pons changes. The contested split, read the same
+  day by a rule fixed beforehand, leaves the proposal standing: with the
+  opponents silent in both arms, seats one and two, `weak2` still wins
+  plain (+0.0016 ±0.0004 none, +0.0025 ±0.0005 both). User impact: none;
+  `strawberry()` still opens the Multi.
 - **Read Strawberry's Multi `2♦` opening against passing those hands: a
   plain win (2026-12-12).** `scripts/ab-strawberry-lanes.sh` (pueue
   `strawberry-multi`, `--our-floor strawberry` vs BBA, 409,600 boards a
