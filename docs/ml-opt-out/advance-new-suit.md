@@ -151,3 +151,21 @@ sometimes doubles (`(1♠) 2♦ (2♠) X`), and the new suit, at weight 110, is
 chosen over that double: 94 of `a0`'s 11,056 divergent boards, -55 plain / -1
 PD. The class is flat and too small to tune, so the weights stand; "where the
 ladder passes" above and in the runner header means "passes or doubles".
+
+**Flipped (jdh8, 2026-12-14): the default is `Some(0)`.**
+`decision.instinct.advance_new_suit` on `InstinctProfile` moved from `None`
+after the same-day A/B `advance-new-suit` read (`american_instinct()`
+against BBA, 819,200 boards/arm/cell, about 0.34% of boards): plain
+DD won all four cells (+0.0040/+0.0034/+0.0034/+0.0026 IMPs/board at
+none/ns/ew/both), while PD was non-inferior at none and ew and lost at
+ns (-0.0017) and both (-0.0027), a recorded trade-off, no veto against
+BBA. `bba-gen --ns-advance-new-suit CARDS` overrides only when given;
+`bba-gen --ns-no-advance-new-suit` sets `None` (spelled in the `base`
+arm of `scripts/ab-advance-new-suit.sh` so reruns measure the same pairs);
+`advance_new_suit_bids_a_long_suit_over_partners_overcall` asserts the default
+and builds its off arm explicitly. `american_instinct()` moves by design;
+`american()` is expected unchanged (defensive position, net floor answers
+without consulting the rule), queued as pueue `smoke-advance-new-suit`
+(`scripts/smoke-identity.sh`, 400,000 auctions, `default`), read owed;
+`MOVED` owes an `american()` pair (`scripts/ab-default-flip-american.sh
+... --ns-no-advance-new-suit`).

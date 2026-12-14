@@ -7,7 +7,7 @@
 #   BOARDS=819200 scripts/queue-ab.sh advance-new-suit \
 #       scripts/ab-advance-new-suit.sh ab-results/advance-new-suit
 #
-#   base  …                           (off, the default: the ladder passes)
+#   base  … --ns-no-advance-new-suit  (off, the default when this ran)
 #   a0    … --ns-advance-new-suit 0   (six cards, or five and a void in partner's)
 #   a1    … --ns-advance-new-suit 1   (… or five and at most a singleton)
 #   a2    … --ns-advance-new-suit 2   (… or five and at most a doubleton)
@@ -102,6 +102,10 @@
 # (majors 7752 +137).  The loss is the contract the rule reaches, not a
 # continuation.
 #
+# FLIPPED 2026-12-14 (jdh8): the default is `Some(0)`.  `base` now spells
+# the knob off (`--ns-no-advance-new-suit`) so a rerun measures the same
+# pairs; the run above had no such flag (the default was off).
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-advance-new-suit.sh RESULTS_DIR}
@@ -113,7 +117,7 @@ SEED_BASE=$(seed_for)
 log "=== advance-new-suit A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    arm base "$vul" --our-floor american-instinct --ns-no-advance-new-suit
     arm a0 "$vul" --our-floor american-instinct --ns-advance-new-suit 0
     arm a1 "$vul" --our-floor american-instinct --ns-advance-new-suit 1
     arm a2 "$vul" --our-floor american-instinct --ns-advance-new-suit 2

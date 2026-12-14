@@ -21,6 +21,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   five-level bids after `1NT`; -29 / -31 on 2 after `2NT - 3♥ (4♥) 4♠`). User
   impact: on `american()` the flip changes about 1 auction in 500,000 against
   BBA, and its measured price is nil within ±0.00003 IMPs/board in every cell.
+- **`decision.instinct.advance_new_suit` on `InstinctProfile` now
+  defaults to `Some(0)` instead of `None` (2026-12-14).** On the ladder
+  arm (`american_instinct()`), after partner's simple overcall of their
+  one-level suit opening with RHO passing or bidding, the advancer now bids
+  a new suit at the cheapest level (two or three) on 6 HCP with six cards,
+  or five cards and a void in partner's suit, instead of passing or sometimes
+  doubling (example: `(1♦) 2♣ - 2♥` on `Q96.KQ8742.J3.J4`). Against
+  BBA (819,200 boards/arm/cell, about 0.34% of boards), this is worth about
+  +0.003 IMPs/board on plain double dummy, winning all four cells (perfect
+  defense loses at ns and both). `bba-gen --ns-no-advance-new-suit` sets
+  `None`; shipped `american()` is expected unchanged (defensive position,
+  net floor answers there; `smoke-advance-new-suit` queued).
 - **Measured `decision.instinct.advance_new_suit` across `Some(0)`,
   `Some(1)`, and `Some(2)` against BBA; `Some(0)` won plain DD in all four
   vulnerability cells and is proposed to jdh8, while the default remains

@@ -5687,13 +5687,17 @@ fn own_suit_preemptive_jump_off_keeps_the_jump_for_partners_suit() {
 #[test]
 fn advance_new_suit_bids_a_long_suit_over_partners_overcall() {
     let none = RelativeVulnerability::NONE;
-    let off = Agreements::default();
-    assert_eq!(off.decision.instinct.advance_new_suit, None);
-    let on = |most| {
+    assert_eq!(
+        Agreements::default().decision.instinct.advance_new_suit,
+        Some(0)
+    );
+    let set = |most| {
         let mut agreements = Agreements::default();
-        agreements.decision.instinct.advance_new_suit = Some(most);
+        agreements.decision.instinct.advance_new_suit = most;
         agreements
     };
+    let off = set(None);
+    let on = |most| set(Some(most));
     let two_hearts = call(2, Strain::Hearts);
     // `(1♦) 2♣ - ?`: six hearts and 9 HCP bid at any setting.
     let six = "Q96.KQ8742.J3.J4";

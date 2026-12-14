@@ -992,10 +992,13 @@ pub struct InstinctProfile {
     pub free_advance: Option<u8>,
     /// Advance partner's simple overcall in a new suit of our own
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-advance-new-suit.sh`): once
-    /// partner has overcalled, the overcall rule is closed to us
-    /// (`we_have_not_bid`), and the ladder advances only by raising, a
-    /// Rubens transfer or the cue, so a hand with its own long suit passes.
+    /// **Default `Some(0)`** (flipped 2026-12-14: `a0` won plain DD in all
+    /// four cells against BBA, PD a loss at ns and both, a recorded
+    /// trade-off; `scripts/ab-advance-new-suit.sh`).  `None` is the ladder
+    /// before the flip: once partner has overcalled, the overcall rule is
+    /// closed to us (`we_have_not_bid`), and the ladder advances only by
+    /// raising, a Rubens transfer or the cue, so a hand with its own long
+    /// suit passes.
     /// `Some(n)` bids a suit neither side has named at the cheapest level,
     /// two or three, on 6 HCP and six cards, or five with at most `n` cards
     /// in partner's suit, when partner made a simple overcall of their
@@ -1392,7 +1395,7 @@ impl Default for InstinctProfile {
             double_over_our_game: Some(14),
             balancing_double: Some(8),
             free_advance: None,
-            advance_new_suit: None,
+            advance_new_suit: Some(0),
             own_suit_preemptive_jump: false,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
