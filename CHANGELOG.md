@@ -61,7 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   four-level bid (+1,337 / +878 plain / PD; arm-matched slices 93 boards
   +561 / +314, 150 boards +781 / +464, 223 boards +1,152 / +726). A/B
   `four-level-overcall` (`scripts/ab-four-level-overcall.sh`, arms `base`,
-  `p13`, `p10`, `f1`) is queued and not yet read. User impact: none by
+  `p13`, `p10`, `f1`) is queued and not yet read. Smoke identity against
+  `cc2154cf` (`smoke-four-level-overcall`, 400,000 boards, read 2026-12-15):
+  `IDENTICAL` on `american()` and on the ladder arm. User impact: none by
   default.
 - **`american()` pair read on `high_level_double_fit = Some(8)`: non-inferior
   4/4, no win (2026-12-14).** Pueue 0 `high-level-double-fit-american`

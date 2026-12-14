@@ -125,6 +125,14 @@ on under 0.1% of boards. The node is defensive (they opened), so the shipped
 `american()` answers with the net and should never consult the rule; a unit
 test asserts it and the flip's smoke identity will check it. Read below.
 
+**Smoke identity of the default-off add (read 2026-12-15).** Pueue 2
+`smoke-four-level-overcall` (`scripts/smoke-identity.sh cc2154cf`, snapshot
+`1a914f99`, the tree landed on `main` unchanged; `smoke-default`, seed 1,
+400,000 boards per arm): `IDENTICAL` on `default` (`american()`) and
+`IDENTICAL` on `instinct` (the ladder arm). With both knobs `None` the add
+moves no call on either arm, so it owes KR1 nothing further; a flip owes its
+own identity run.
+
 **Leads left by the same trace.** Not authored and not measured; each figure
 is plain / PD on the same 409,600 boards. The net pulls partner's `3NT` to
 `4♥` or `4♠` in a major nobody named on 311 boards, +794 / +931 (six cards
