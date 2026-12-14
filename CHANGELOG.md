@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Book-lab round 14 read: Muiderberg `2♥`/`2♠` beside the Multi wins plain
+  in both cells; round 13's weak-two proposal is withdrawn (2026-12-15).**
+  1,638,400 boards/cell (`none`, `both`) against BBA 2/1: `base` `8827ac13`
+  (Multi + Muiderberg) vs `multi` `cc2154cf` (Multi alone) and `weak2`
+  `5a1d74e9` (weak twos with Ogust, `2♦` unused). `multi vs base`: none plain
+  -0.0271 ±0.0015, PD -0.0104 ±0.0018; both plain -0.0257 ±0.0020, PD +0.0059
+  ±0.0023. `weak2 vs base`: none plain -0.0201 ±0.0020, PD +0.0050 ±0.0023;
+  both plain -0.0196 ±0.0025, PD +0.0225 ±0.0029. Muiderberg gains +0.0271 /
+  +0.0257 plain (vulnerable PD loss -0.0059 recorded, not a veto), and `base`
+  beats `weak2` on plain in both cells, withdrawing round 13's proposal under
+  the pre-run rule. User impact: none; `strawberry()` is unchanged (it already
+  opens Muiderberg).
 - **Recorded the seventh anchor worklist at `cc2154cf` in
   `docs/ml-opt-out/worklists.md` (2026-12-15).** Snapshot
   `ab-results/anchor/2026-12-14-cc2154cf/` (409,600 boards/arm, 100.00%

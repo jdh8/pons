@@ -1017,6 +1017,76 @@ prices them.
   lead problem. (5) One opponent, BBA. (6) `weak2` leaves `2♦` unused, still
   unpriced.
 
+**Round 14, read 2026-12-15: Muiderberg wins plain in both cells; round 13's
+weak-two proposal is withdrawn.**
+
+Run: pueue 1 `strawberry-muiderberg`, `scripts/ab-strawberry-outlets.sh`,
+`SEED_BASE=1797256757500884859`, 1,638,400 boards per cell (`none` and `both`)
+against BBA 2/1, `delta = 0.002` IMPs/board. `base` is snapshot `8827ac13`
+(the unsigned twin of `75bfcf1b`): Multi `2♦` plus Muiderberg `2♥`/`2♠`
+(five-card major and a 4+ minor, 4-10 HCP, seats one to three). Arm `multi`
+(`cc2154cf`) plays the Multi alone, passing Muiderberg hands; arm `weak2`
+(`5a1d74e9`) plays natural weak twos with Ogust, leaving `2♦` unused with no
+Muiderberg. Headlines below are `ARM vs base` as the runner prints them.
+
+| Comparison | Cell | Plain | PD | Contract-divergent |
+| --- | --- | --- | --- | --- |
+| multi vs base | none | -0.0271 ±0.0015 | -0.0104 ±0.0018 | 51,739 (3.16%) |
+| multi vs base | both | -0.0257 ±0.0020 | +0.0059 ±0.0023 | 52,415 (3.20%) |
+| weak2 vs base | none | -0.0201 ±0.0020 | +0.0050 ±0.0023 | 86,488 (5.28%) |
+| weak2 vs base | both | -0.0196 ±0.0025 | +0.0225 ±0.0029 | 87,600 (5.35%) |
+
+Muiderberg's worth by seat and major (`bucket.node.multi.VUL.txt`, sign
+flipped to Muiderberg's side; boards fired: plain / PD IMPs):
+
+| Seat, major | none | both |
+| --- | --- | --- |
+| 1st 2♥ | 16,924: +16,252 / +5,907 | 17,030: +15,331 / -2,510 |
+| 1st 2♠ | 17,342: +16,055 / +5,232 | 17,621: +15,097 / -6,173 |
+| 2nd 2♥ | 7,041: +4,442 / +1,452 | 7,164: +3,913 / -1,486 |
+| 2nd 2♠ | 7,179: +4,440 / +1,439 | 7,319: +4,468 / -1,582 |
+| 3rd 2♥ | 1,875: +1,969 / +1,882 | 1,903: +1,917 / +1,292 |
+| 3rd 2♠ | 1,190: +1,222 / +1,119 | 1,188: +1,227 / +768 |
+
+Totals for `multi vs base` are -44,467 plain / -17,117 PD IMPs at none (loss /
+loss) and -42,055 / +9,667 at both (loss / win); for `weak2 vs base`, -32,997
+/ +8,136 at none (loss / win) and -32,070 / +36,804 at both (loss / win).
+Negating `multi vs base`, Muiderberg beside the Multi is worth +0.0271 /
++0.0257 plain (wins in both cells, about +0.86 / +0.80 IMPs per differing
+board), and on PD +0.0104 at none (win) and -0.0059 at both (loss, recorded,
+not a veto against BBA). Every seat and major wins plain in both cells; the
+vulnerable PD loss is in first and second seat only, while third seat wins
+both scores in both cells. The rest is small: about 230 boards a cell where a
+hand that used to open `3♣`/`3♦` or a light third-seat `1♥` now opens `2M`
+(under 100 IMPs either way in total). By the rule fixed with jdh8 before the
+run (`weak2` stands if it beats `base` on plain in both cells; withdrawn if
+`base` beats `weak2` on plain in both; else inconclusive), `base` beats
+`weak2` on plain in both cells and round 13's weak-two proposal is withdrawn.
+
+Inside `weak2 vs base`, the six-card major hands (weak two against Multi `2♦`)
+still favour the weak two: +11,459 plain / +25,139 PD over 34,779 boards at
+none (+0.0070 / +0.0153 per board dealt) and +9,987 / +26,983 over 35,214 at
+both (+0.0061 / +0.0165). Round 13's finding replicates on a fresh seed: the
+weak two remains the better opening for the six-card hand, but taking it gives
+up Muiderberg, worth about four times as much on plain. One flag: the
+none-vulnerable six-card plain figure (+0.0070) exceeds round 13's +0.0040
+±0.0012 by more than seed noise should allow and is unexplained (both cell:
++0.0061 against +0.0060).
+
+Limits, stated before the run and still standing: (1) Disclosure: our
+convention card to BBA was unchanged and carries the WJ header, under which
+BBA expects WJ's own two-suited `2M` rather than Muiderberg, and BBA's defense
+was not checked, so part of the gain may be BBA misdefending a call it
+misreads. (2) Bars and continuations are a first cut, untuned. (3) The neural
+floor handles contested auctions after an overcall and was never trained on
+Muiderberg. (4) Double dummy is blind to the obstruction and the lead problem,
+understating Muiderberg. (5) One opponent, BBA. (6) Under `weak2`, `2♦` is
+unused and still unpriced, so a `weak2` system putting something worth more
+than about 0.020 IMPs/board on `2♦`, or keeping a Muiderberg-like two-suiter
+on another call, is not ruled out. Consequence: nothing changes in pons
+(`strawberry()` keeps the Multi and Muiderberg as the book has them); to the
+book, "no change", and round 13's proposal is withdrawn.
+
 **Round 15, queued 2026-12-15** (where a hand worth an invitation with six
 clubs goes over the Polish `1♣`; the fifth question of
 [book-lab.md §5](book-lab.md#5-ledger)). The book (`1C.md`, read at book

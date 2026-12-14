@@ -131,6 +131,33 @@
 #       scripts/queue-ab.sh strawberry-muiderberg \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-muiderberg
 #
+# MEASURED 2026-12-15 (pueue `strawberry-muiderberg`, base snapshot
+# 8827ac13, the unsigned twin of 75bfcf1b; seed 1797256757500884859;
+# 1,638,400 bd/cell).  IMPs/board none / both:
+#
+#   multi vs base  plain -0.0271 +-0.0015 / -0.0257 +-0.0020  (loss both)
+#                  PD    -0.0104 +-0.0018 / +0.0059 +-0.0023  (loss / win)
+#                  contract-divergent 51739 / 52415
+#   weak2 vs base  plain -0.0201 +-0.0020 / -0.0196 +-0.0025  (loss both)
+#                  PD    +0.0050 +-0.0023 / +0.0225 +-0.0029  (win both)
+#                  contract-divergent 86488 / 87600
+#
+# Muiderberg's worth (multi vs base negated) by seat and major, fired:
+# plain / PD IMPs, none | both:
+#   first  2H  16924: +16252 / +5907  | 17030: +15331 / -2510
+#   first  2S  17342: +16055 / +5232  | 17621: +15097 / -6173
+#   second 2H   7041:  +4442 / +1452  |  7164:  +3913 / -1486
+#   second 2S   7179:  +4440 / +1439  |  7319:  +4468 / -1582
+#   third  2H   1875:  +1969 / +1882  |  1903:  +1917 / +1292
+#   third  2S   1190:  +1222 / +1119  |  1188:  +1227 / +768
+#
+# Muiderberg wins plain in every seat, major and cell; its vulnerable PD
+# loss sits in seats one and two.  base beats weak2 on plain in both cells:
+# round 13's weak-two proposal is withdrawn.  The six-card hands inside
+# weak2 still favour the weak two (+11459 / +9987 plain), a quarter of what
+# Muiderberg is worth.  Limit: the card was unchanged (WJ header), BBA's
+# reading of our 2M unchecked.
+#
 # Round 15 (the club invitation over the Polish `1♣`, docs/strawberry.md §6)
 # reuses it once more.  `base` is the checkout: the page's `1♣ - 3♣`
 # invitation (`ClubInvite::Direct` in src/bidding/strawberry/one_club.rs),
