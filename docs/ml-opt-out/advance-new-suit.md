@@ -164,8 +164,8 @@ BBA. `bba-gen --ns-advance-new-suit CARDS` overrides only when given;
 arm of `scripts/ab-advance-new-suit.sh` so reruns measure the same pairs);
 `advance_new_suit_bids_a_long_suit_over_partners_overcall` asserts the default
 and builds its off arm explicitly. `american_instinct()` moves by design;
-`american()` is expected unchanged (defensive position, net floor answers
-without consulting the rule), queued as pueue `smoke-advance-new-suit`
-(`scripts/smoke-identity.sh`, 400,000 auctions, `default`), read owed;
-`MOVED` owes an `american()` pair (`scripts/ab-default-flip-american.sh
-... --ns-no-advance-new-suit`).
+`american()` is unchanged (defensive position, net floor answers
+without consulting the rule): pueue `smoke-advance-new-suit`
+(`scripts/smoke-identity.sh`, `default`) read `IDENTICAL` over 400,000
+boards (seed 1) vs `9a266ca3` on 2026-12-14, so the flip owes no
+`american()` pair.

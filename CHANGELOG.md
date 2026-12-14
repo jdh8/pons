@@ -31,8 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   BBA (819,200 boards/arm/cell, about 0.34% of boards), this is worth about
   +0.003 IMPs/board on plain double dummy, winning all four cells (perfect
   defense loses at ns and both). `bba-gen --ns-no-advance-new-suit` sets
-  `None`; shipped `american()` is expected unchanged (defensive position,
-  net floor answers there; `smoke-advance-new-suit` queued).
+  `None`; shipped `american()` is unchanged (defensive position, net
+  floor answers there; `smoke-advance-new-suit` identical on 400,000
+  boards).
 - **Measured `decision.instinct.advance_new_suit` across `Some(0)`,
   `Some(1)`, and `Some(2)` against BBA; `Some(0)` won plain DD in all four
   vulnerability cells and is proposed to jdh8, while the default remains
