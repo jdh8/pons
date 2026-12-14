@@ -405,6 +405,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/smoke-identity.sh 059db8d2` (pueue `smoke-multi-double`): both
   `american()` and `american_instinct()` are byte-identical over 400,000
   boards, seed 1. User impact: none.
+- **Read Round 13 (`strawberry-multi-ogust`), comparing natural weak
+  `2♥`/`2♠` with Ogust (`weak2`, `7b4c3d6b`) against the Multi
+  `2♦` (`base`, `5bbeff45`) in `strawberry()` (2026-12-14).**
+  Over 1,638,400 double-dummy boards per cell against BBA 2/1
+  (`scripts/ab-strawberry-outlets.sh`, `SEED_BASE=1797219316210460507`,
+  delta 0.002 IMPs/board), `weak2` wins plain and PD in both cells: none
+  +0.0040 ±0.0012 plain / +0.0139 ±0.0014 PD (34,916 divergent boards,
+  2.13%), both +0.0060 ±0.0015 / +0.0176 ±0.0018 (35,278, 2.15%). Gains
+  come from first and second seat; the Multi holds its own in third seat on
+  plain. Rule B4 is met; a book change for seats one and two is proposed
+  to jdh8, and nothing in pons changes. User impact: none; `strawberry()`
+  still opens the Multi.
 - **Read Strawberry's Multi `2♦` opening against passing those hands: a
   plain win (2026-12-12).** `scripts/ab-strawberry-lanes.sh` (pueue
   `strawberry-multi`, `--our-floor strawberry` vs BBA, 409,600 boards a

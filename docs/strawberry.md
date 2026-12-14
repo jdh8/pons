@@ -873,6 +873,55 @@ opening alone.
   asks differ in their bars too (`2NT` from 14 points with two trumps over
   the weak two, from 13 HCP over the Multi).
 
+**Round 13, read 2026-12-14: the natural weak two wins plain and PD in both
+cells; a change is proposed to the book.** Pueue `strawberry-multi-ogust`
+(`scripts/ab-strawberry-outlets.sh`, `SEED_BASE=1797219316210460507`)
+scored `weak2` (`7b4c3d6b`) against `base` (`5bbeff45`, tree of `83dd820e`),
+1,638,400 double-dummy boards per cell against BBA 2/1 on one seed (delta
+0.002 IMPs/board; plain verdict, PD guard), `weak2 vs base`:
+
+| Cell | Plain | PD | Contract-divergent |
+| --- | --- | --- | --- |
+| none | +0.0040 ±0.0012 (win; +6,620) | +0.0139 ±0.0014 (win; +22,738) | 34,916 (2.13%) |
+| both | +0.0060 ±0.0015 (win; +9,827) | +0.0176 ±0.0018 (win; +28,872) | 35,278 (2.15%) |
+
+| Seat, major | none | both |
+| --- | --- | --- |
+| 1st, ♥ | 11,210: +1,123 / +5,656 | 11,236: +1,865 / +7,653 |
+| 1st, ♠ | 11,835: +2,695 / +10,188 | 11,956: +4,430 / +12,519 |
+| 2nd, ♥ | 4,789: +1,831 / +3,139 | 4,851: +1,789 / +3,472 |
+| 2nd, ♠ | 4,977: +1,471 / +3,226 | 5,088: +1,832 / +4,067 |
+| 3rd, ♥ | 1,242: -424 / +158 | 1,245: +21 / +738 |
+| 3rd, ♠ | 863: -76 / +371 | 902: -110 / +423 |
+
+Every divergent board parts at the opening (`2♥` or `2♠` against
+`2♦`). Per differing board, `weak2` gains +0.19/+0.28 plain and
++0.65/+0.82 PD (none/both), leading first and second seat in both majors,
+cells, and scores (+0.17/+0.27 plain first, +0.34/+0.36 second). Third seat
+is where the Multi holds its own on plain (-500 over 2,105 boards at none,
+-0.24; -89 over 2,147 at both, -0.04), matching Round 12 where opening
+the Multi against passing paid most, though `weak2` leads on PD. PD moves
+further the same way because Multi auctions end in more failing contracts.
+
+Six pre-stated limits favour `weak2` or go unpriced: (1) freed calls
+(`2♥`/`2♠` for Muiderberg, `2♦` under `weak2`) are unauthored and
+unpriced; (2) competitive judgement in contested auctions uses a neural
+floor trained on natural weak twos, favouring `weak2` once opponents enter,
+and contested/uncontested auctions are not yet split (a split of these
+boards is queued for this doc); (3) double dummy misses opening-lead and
+play guesses forced by the Multi, so a double-dummy loss is no veto on
+an obstructive or concealing call; (4) `2NT` asks differ (14 points with
+two trumps over `weak2`, 13 HCP over the Multi); (5) BBA is one opponent
+with one defence each; (6) the fourth-seat 9-12 Multi is unauthored
+and unmeasured.
+
+Rule B4 (`docs/book-lab.md`) is met by plain wins in every cell. Proposed to
+jdh8: consider natural weak `2♥`/`2♠` with Ogust in seats one and two,
+leaving third seat unchanged, conditional on Muiderberg `2♥`/`2♠`
+repaying the Multi's 0.004 to 0.006 IMPs/board cost (about a fifth
+to a quarter of an IMP per differing board). Nothing in pons changes;
+`strawberry()` still opens the Multi.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The

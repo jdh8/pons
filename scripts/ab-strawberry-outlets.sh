@@ -84,6 +84,29 @@
 #       scripts/queue-ab.sh strawberry-multi-ogust \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-multi-ogust
 #
+# MEASURED 2026-12-14 (pueue `strawberry-multi-ogust`, base snapshot
+# 5bbeff45, the tree of 83dd820e; arm 7b4c3d6b; seed 1797219316210460507;
+# 1,638,400 bd/cell).  weak2 vs base, IMPs/board none / both:
+#
+#   plain +0.0040 +-0.0012 / +0.0060 +-0.0015  (win both)
+#   PD    +0.0139 +-0.0014 / +0.0176 +-0.0018  (win both)
+#   contract-divergent 34916 / 35278, all at the opening
+#
+# By seat and major, fired: plain / PD IMPs, none | both:
+#   first  2H  11210: +1123 / +5656   | 11236: +1865 / +7653
+#   first  2S  11835: +2695 / +10188  | 11956: +4430 / +12519
+#   second 2H   4789: +1831 / +3139   |  4851: +1789 / +3472
+#   second 2S   4977: +1471 / +3226   |  5088: +1832 / +4067
+#   third  2H   1242:  -424 / +158    |  1245:   +21 / +738
+#   third  2S    863:   -76 / +371    |   902:  -110 / +423
+#
+# The weak two beats the Multi in first and second seat on both scores;
+# third seat is a wash on plain.  The bar for a book proposal (book-lab
+# B4, a plain win in every cell) is met: proposed to jdh8, with the freed
+# calls unpriced and the net floor's weak-two training a confound in the
+# contested auctions (docs/strawberry.md §6, round 13).  Rerun with
+# DIFF_JSONL=1 for the per-board records that split contested from not.
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
