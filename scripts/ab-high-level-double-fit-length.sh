@@ -49,6 +49,45 @@
 # Break down by cell, by our level (four / five), by their suit, by the
 # bidder's length in theirs and in ours, and by who bought the contract.
 #
+# MEASURED 2026-12-14 at 1d92163f (snapshot of the then-uncommitted knob,
+# committed 2b24bb2f; pueue 1 `high-level-double-fit-length`,
+# SEED_BASE=1797196894454772878, 819200 bd/arm/vul).  Total IMPs
+# (IMPs/board +- 95%):
+#   t3 - base   fired   plain DD                      PD
+#   none        115     -3    (-0.000004 +-0.000235)  +177  (+0.000216 +-0.000224)
+#   ns          81      -54   (-0.000066 +-0.000218)  +84   (+0.000103 +-0.000215)
+#   ew          145     +319  (+0.000389 +-0.000288)  +492  (+0.000601 +-0.000289)
+#   both        102     +67   (+0.000082 +-0.000257)  +250  (+0.000305 +-0.000249)
+#   t2 - base
+#   none        524     -637  (-0.000778 +-0.000487)  +213  (+0.000260 +-0.000453)
+#   ns          352     -532  (-0.000649 +-0.000446)  +171  (+0.000209 +-0.000435)
+#   ew          660     +450  (+0.000549 +-0.000614)  +1273 (+0.001554 +-0.000600)
+#   both        497     -599  (-0.000731 +-0.000559)  +275  (+0.000336 +-0.000528)
+#   t2 - t3
+#   none        409     -634  (-0.000774 +-0.000427)  +36   (+0.000044 +-0.000394)
+#   ns          271     -478  (-0.000583 +-0.000389)  +87   (+0.000106 +-0.000378)
+#   ew          515     +131  (+0.000160 +-0.000542)  +781  (+0.000953 +-0.000526)
+#   both        395     -666  (-0.000813 +-0.000496)  +25   (+0.000031 +-0.000466)
+# t3: plain non-inferior 4/4 (a win at ew only), PD a win at ew and both,
+# a loss nowhere: stays `None`, reported to jdh8 as an option.  It returns
+# about a quarter of the flip's recorded ew PD loss (-0.0023), not all of
+# it.  t2: plain loss at none, ns and both, and so is the step: stays
+# `None`.  Read-first check clean: all 443 / 2,033 divergent boards part at
+# base's suit bid over their live undoubled 4H / 4S where the arm doubles,
+# with more than the arm's cards in their suit.  Plain / PD, t3 then t2.
+# Level: four 60 +14 / +50, five 383 +315 / +953; t2 four 229 -850 / -641,
+# five 1804 -468 / +2573.  Their suit: 4H 76 +98 / +153, 4S 367 +231 /
+# +850; t2 4H 383 -1148 / -730, 4S 1650 -170 / +2662.  Bidder's length in
+# theirs: three (t2 only) 1590 -1647 / +929, four 395 -23 / +613, five 44
+# +316 / +354, six 4 +36 / +36.  In ours, t3: <=3 106 +465 / +614, four
+# 233 -89 / +319, five 82 +38 / +120, six 22 -85 / -50; t2: <=3 364 +392
+# / +900, four 1086 -904 / +891, five 382 -467 / +79, 6+ 201 -339 / +62.
+# By what base's bid bought: we play doubled 228 +224 / +775, undoubled
+# 172 +444 / +594, BBA bids on 43 -339 / -366; t2 981 +1039 / +3126, 684
+# +552 / +1494, 368 -2909 / -2688.  The t2 loss is the traced one: with
+# three of their major base's bid pushes BBA on, mostly to five of it
+# doubled, a level higher on the same tricks than the arm's doubled four.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-high-level-double-fit-length.sh RESULTS_DIR}

@@ -33,6 +33,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/ab-advance-new-suit.sh` is queued as pueue `advance-new-suit`
   (`base`/`a0`/`a1`/`a2`, ladder vs BBA, 819,200 boards/arm/cell); read
   owed. User impact: none until the knob is enabled.
+- **Measured `decision.instinct.high_level_double_fit_their_length`
+  against BBA; default stays `None` (2026-12-14).** Over 819,200 boards per
+  arm per vulnerability cell (`scripts/ab-high-level-double-fit-length.sh`,
+  `american_instinct()`, snapshot `1d92163f`, `SEED_BASE=1797196894454772878`),
+  calling `X` over live undoubled `4♥`/`4♠` with four or more of theirs
+  (`t3`, `Some(3)`) fired on 443 boards for +329 pooled plain DD IMPs
+  (non-inferior 4/4, ew win +0.000389 ± 0.000288 IMPs/board) and +1,003 PD
+  IMPs (wins at ew +0.000601 ± 0.000289 and both +0.000305 ± 0.000249, no
+  loss), remaining an option for jdh8 rather than a default flip. Calling `X`
+  with three or more (`t2`, `Some(2)`) fired on 2,033 boards and lost plain
+  DD (-1,318 pooled; losses at none, ns, and both; +1,932 PD). User impact:
+  none; the default is unchanged.
 - **Add `decision.instinct.high_level_double_fit_their_length: Option<u8>`
   on `InstinctProfile` (2026-12-14).** Default is `None` (byte-identical on
   the ladder and `american()`). CLI flag is
@@ -44,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -1,041 plain / -4,176 PD IMPs). A/B
   `scripts/ab-high-level-double-fit-length.sh` is queued as pueue
   `high-level-double-fit-length` (`base`/`t3`/`t2`, ladder vs BBA, 819,200
-  boards/arm/cell); read owed. User impact: none until the knob is enabled.
+  boards/arm/cell); read in the entry above. User impact: none until the knob is enabled.
 - **`american()` moved on `high_level_double_fit = Some(8)` (2026-12-14).**
   Guard `smoke-high-level-double-fit` (`39548874`, unsigned twin of
   `01ac423b`, vs `eaad613e`, seed 1): `MOVED` on 11/400,000 (0.003%), all

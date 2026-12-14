@@ -672,7 +672,48 @@ plain in a cell); otherwise any plain loss or 4/4 plain non-inferiority leaves
 `None`, and a non-inferior arm winning ew PD and losing PD nowhere is reported
 to jdh8 as an option (retiring the flip's recorded ew PD trade-off).
 Optimistic same-board predictions: `t3` ~+0.0004 plain/+0.0006 PD IMPs/board,
-`t2` ~+0.0003/+0.0013; a 4/4 plain win is unlikely at this size. Read owed.
+`t2` ~+0.0003/+0.0013; a 4/4 plain win is unlikely at this size. Read below.
+
+**Length gate read (2026-12-14): stays `None`; `t3` is
+an option for jdh8.** Pueue 1 `high-level-double-fit-length`
+(`scripts/ab-high-level-double-fit-length.sh`, snapshot `1d92163f`, knob
+`2b24bb2f`, `SEED_BASE=1797196894454772878`) ran `american_instinct()`
+against BBA across none/ns/ew/both at 819,200 boards/arm/cell
+(delta 0.002 IMPs/board; plain DD verdict, PD guard), testing
+`decision.instinct.high_level_double_fit_their_length` at `t3` (`Some(3)`)
+and `t2` (`Some(2)`) vs `base` (`None`). Neither arm wins plain 4/4, so no
+default is proposed. Against `base`, `t3` fires 443 times (115/81/145/102):
+plain -3/-54/+319/+67 (pooled +329; ew +0.000389 ± 0.000288; non-inferior
+4/4, ew win) and PD +177/+84/+492/+250 (pooled +1,003; ew +0.000601 ±
+0.000289 and both +0.000305 ± 0.000249 wins, non-inferior elsewhere,
+no loss); by rule an option for jdh8, though +0.0006 ew PD returns about a
+quarter of `h8`'s -0.0023 trade-off, shrinking rather than retiring it. `t2`
+fires 2,033 times (524/352/660/497): plain -637/-532/+450/-599 (pooled
+-1,318; none/ns/both losses: -0.000778 ± 0.000487, -0.000649 ± 0.000446,
+-0.000731 ± 0.000559) and PD +213/+171/+1,273/+275 (pooled +1,932; ew win
++0.001554 ± 0.000600, non-inferior elsewhere), staying `None`; `t2` minus
+`t3` (1,590 three-card boards) scores -1,647 plain (-634/-478/+131/-666,
+losing none/ns/both) and +929 PD (ew win). Read-first check is clean: all 443
+`t3` and 2,033 `t2` divergences part at `base`'s four- or five-level suit
+bid over live undoubled `4♥`/`4♠` where the arm calls `X` exceeding
+its limit in their major. Pooled breakdowns (boards, plain/PD IMPs):
+`t3` gains at the five-level (383, +315/+953 vs `4♠` over `4♥` 60,
++14/+50), over `4♠` (367, +231/+850 vs `4♥` 76, +98/+153), with 5+
+of theirs (4: 395, -23/+613; 5: 44, +316/+354; 6: 4, +36/+36), and ≤3 of
+ours (106, +465/+614; 4: 233, -89/+319; 5: 82, +38/+120; 6: 22, -85/-50);
+`t2` loses at both levels (five-level 1,804, -468/+2,573; four-level 229,
+-850/-641) and suits (`4♠` 1,650, -170/+2,662; `4♥` 383, -1,148/-730). By
+`base` outcome, `t3` is +224/+775 doubled (228), +444/+594 undoubled (172),
+-339/-366 when BBA bids on (43); `t2` is +1,039/+3,126 (981), +552/+1,494
+(684), -2,909/-2,688 (368). As the runner header predicted, on three of
+theirs `base`'s bid pushes BBA on, mostly to five of its major doubled,
+a level higher on the same tricks than `t2`'s doubled four; that -2,909
+plain loss outweighs +1,591 on the 1,665 boards we buy. On a fresh seed
+the three-card post hoc lead (+423/-2,108) flipped sign on both scorers
+(-1,647/+929), while 4+ matched direction at smaller size (-1,464/-2,068
+predicted bidding vs +329/+1,003 `X`). Setting `Some(3)` is left to jdh8
+(a default flip owing `scripts/smoke-identity.sh ... default`); until then
+it stays `None`.
 
 **Not authored.** The bid over their four of a minor (218 boards, +774 /
 +370; `game_level_fit` does not treat four of a minor as a game), over their
