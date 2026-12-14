@@ -1763,6 +1763,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`strawberry()` now answers an unpassed hand's `1♣ - 3♣` and `1♣ - 2♠!`
+  with one authored rule and carries two unplayed alternatives for the club
+  invitation behind `one_club::CLUB_INVITE` (2026-12-15).** In
+  `src/bidding/strawberry/one_club.rs`, `main` still plays
+  `ClubInvite::Direct` with four prerequisites added: opener over unpassed
+  `1♣ - 3♣` and unpassed `1♣ - 2♠!` now uses the shared answer rule (replacing the
+  floor over `3♣` and the 15+ HCP closing table over `2♠!`, while passed-hand
+  `2♠!` keeps the closing table), their double of `1♣ - 2♠!` is now systems
+  on, and opener over `1♣ - 1♦ - 2♣ - 3♣` now bids `3NT` on 14+ HCP else pass;
+  `ClubInvite::Negative` and `ClubInvite::TwoSpades` are built through
+  `package_for(route)` for tests and A/B snapshots. Not yet measured: book-lab
+  round 15 is queued as pueue `strawberry-club-invite` (docs/strawberry.md
+  §6). User impact: only `--our-floor strawberry` / `pons::strawberry()`
+  changes (on unpassed `1♣ - 3♣`, unpassed `1♣ - 2♠!` including doubled, and
+  `1♣ - 1♦ - 2♣ - 3♣`); `american()` and the ladder arm are untouched, as the
+  change is confined to Strawberry's modules.
 - **Flip `decision.instinct.game_level_fit_shortness` to `Some(1)`
   (2026-12-13).** `InstinctProfile` default (was `None`, jdh8): over live
   undoubled `4♥`/`4♠`, a singleton or void in their suit cuts `game_level_fit`

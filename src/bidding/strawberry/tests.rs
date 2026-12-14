@@ -743,3 +743,292 @@ fn strong_opener_drives_to_game_over_their_weak_jump() {
     let minor = [club, bid(2, Suit::Diamonds), X, P];
     assert_eq!(calls(&minor, "AQ2.KQ32.AK2.432"), bid(3, Strain::Notrump));
 }
+
+// ── The club invitation (book-lab round 15) ─────────────────────────────
+
+use one_club::ClubInvite;
+
+const ROUTES: [ClubInvite; 3] = [
+    ClubInvite::Direct,
+    ClubInvite::Negative,
+    ClubInvite::TwoSpades,
+];
+
+/// The books alone with the club invitation placed by `route`
+fn routed(route: ClubInvite) -> System {
+    book_with(&Agreements::default(), one_club::package_for(route))
+}
+
+/// Six clubs to two top honors and nine: the invitation
+const INVITATION: &str = "32.K2.432.KQJ432";
+/// Six diamonds and the same values
+const DIAMONDS: &str = "32.K2.KQJ432.432";
+/// A weak notrump of 12, of 14, and two 13s with three cards in one minor
+const TWELVE: &str = "KQ32.KJ32.K32.32";
+const FOURTEEN: &str = "KQ32.KJ2.Q32.K32";
+const THIRTEEN_CLUBS: &str = "KQ32.KJ32.J2.K32";
+const THIRTEEN_DIAMONDS: &str = "KQ32.KJ32.K32.J2";
+/// 23 with a doubleton club
+const SLAM: &str = "AKQ2.AK2.AK32.32";
+
+#[test]
+fn every_club_invitation_keeps_the_package_invariants() {
+    for route in ROUTES {
+        crate::bidding::rows::assert_package_invariants(
+            &Agreements::default(),
+            &[one_club::package_for(route)],
+        );
+    }
+}
+
+/// The build plays the page's treatment; an arm is a snapshot.
+#[test]
+fn the_build_plays_the_page() {
+    assert_eq!(one_club::CLUB_INVITE, ClubInvite::Direct);
+}
+
+/// Where each club hand goes under each treatment.
+#[test]
+fn the_club_invitation_by_treatment() {
+    let opened = [bid(1, Suit::Clubs), P];
+    let responds = |route, hand| best(&routed(route), &opened, hand);
+    let three_clubs = bid(3, Suit::Clubs);
+    let negative = bid(1, Suit::Diamonds);
+    let two_spades = bid(2, Suit::Spades);
+    // The invitation: nine with two top honors, or eleven.
+    for hand in [INVITATION, "32.A32.K2.QJ5432"] {
+        assert_eq!(responds(ClubInvite::Direct, hand), three_clubs);
+        assert_eq!(responds(ClubInvite::Negative, hand), negative);
+        assert_eq!(responds(ClubInvite::TwoSpades, hand), two_spades);
+    }
+    // Nine or ten on a poor suit: `3♣` under all three.
+    for hand in ["32.A32.K2.J65432", "32.A32.K2.Q65432"] {
+        for route in ROUTES {
+            assert_eq!(responds(route, hand), three_clubs, "{route:?} {hand}");
+        }
+    }
+    // Seven: the negative on the page, `3♣` once it is constructive.
+    let seven = "32.Q32.K2.J65432";
+    assert_eq!(responds(ClubInvite::Direct, seven), negative);
+    assert_eq!(responds(ClubInvite::Negative, seven), three_clubs);
+    assert_eq!(responds(ClubInvite::TwoSpades, seven), three_clubs);
+    for route in ROUTES {
+        // Diamonds invite through `2♠!` everywhere, six is still a negative,
+        // and a passed hand's table does not move.
+        assert_eq!(responds(route, DIAMONDS), two_spades);
+        assert_eq!(responds(route, "32.Q32.32.K65432"), negative);
+        let passed = [P, P, bid(1, Suit::Clubs), P];
+        assert_eq!(best(&routed(route), &passed, seven), negative);
+        assert_eq!(
+            best(&routed(route), &passed, INVITATION),
+            bid(2, Suit::Diamonds)
+        );
+    }
+}
+
+/// Opener over the natural `3♣` and the diamond `2♠!`: one rule, moved by
+/// the floor of the range shown.
+#[test]
+fn opener_over_a_minor_invitation() {
+    let game = bid(3, Strain::Notrump);
+    let clubs = [bid(1, Suit::Clubs), P, bid(3, Suit::Clubs), P];
+    let over = |route, hand| best(&routed(route), &clubs, hand);
+    // The invitation, from 9: game on 14, or on 13 with three clubs.
+    assert_eq!(over(ClubInvite::Direct, TWELVE), P);
+    assert_eq!(over(ClubInvite::Direct, FOURTEEN), game);
+    assert_eq!(over(ClubInvite::Direct, THIRTEEN_CLUBS), game);
+    assert_eq!(over(ClubInvite::Direct, THIRTEEN_DIAMONDS), P);
+    assert_eq!(over(ClubInvite::Direct, SLAM), bid(6, Suit::Clubs));
+    // Constructive, from 7: the weak notrump passes, 16 bids game, and so
+    // does 15 with three clubs.
+    for route in [ClubInvite::Negative, ClubInvite::TwoSpades] {
+        assert_eq!(over(route, FOURTEEN), P);
+        assert_eq!(over(route, "A2.KJ2.32.AQ5432"), P);
+        assert_eq!(over(route, "A2.KJ2.Q2.AQ5432"), game);
+        assert_eq!(over(route, "A2.KQ32.2.AQ5432"), game);
+        assert_eq!(over(route, SLAM), bid(6, Suit::Clubs));
+    }
+    // Six diamonds, where `2♠!` shows only them.
+    let diamonds = [bid(1, Suit::Clubs), P, bid(2, Suit::Spades), P];
+    for route in [ClubInvite::Direct, ClubInvite::Negative] {
+        let system = routed(route);
+        assert_eq!(best(&system, &diamonds, TWELVE), bid(3, Suit::Diamonds));
+        assert_eq!(best(&system, &diamonds, FOURTEEN), game);
+        assert_eq!(best(&system, &diamonds, THIRTEEN_DIAMONDS), game);
+        assert_eq!(
+            best(&system, &diamonds, THIRTEEN_CLUBS),
+            bid(3, Suit::Diamonds)
+        );
+        // Doubled, the system is on; the sign-off is passed.
+        let doubled = [bid(1, Suit::Clubs), P, bid(2, Suit::Spades), X];
+        assert_eq!(best(&system, &doubled, TWELVE), bid(3, Suit::Diamonds));
+        let signed = [diamonds.as_slice(), &[bid(3, Suit::Diamonds), P]].concat();
+        assert_eq!(best(&system, &signed, DIAMONDS), P);
+    }
+}
+
+/// Opener's five-card major with the values for game: a forcing `3M`,
+/// raised on three, under every treatment and over both calls.
+#[test]
+fn opener_probes_for_a_major_over_a_minor_invitation() {
+    let strong = "AKJ32.AQ2.K32.32";
+    let (probe, game) = (bid(3, Suit::Spades), bid(4, Suit::Spades));
+    for route in ROUTES {
+        let system = routed(route);
+        for call in [bid(3, Suit::Clubs), bid(2, Suit::Spades)] {
+            let invited = [bid(1, Suit::Clubs), P, call, P];
+            assert_eq!(best(&system, &invited, strong), probe, "{route:?}");
+            let probed = [invited.as_slice(), &[probe, P]].concat();
+            assert_eq!(best(&system, &probed, "Q32.K2.32.KJ5432"), game);
+            assert_eq!(best(&system, &probed, INVITATION), bid(3, Strain::Notrump));
+            let raised = [probed.as_slice(), &[game, P]].concat();
+            assert_eq!(best(&system, &raised, strong), P);
+        }
+    }
+    // The weak notrump has no five-card major; 13 with five hearts and six
+    // clubs is short of the values opposite the constructive call.
+    let clubs = [bid(1, Suit::Clubs), P, bid(3, Suit::Clubs), P];
+    assert_eq!(
+        best(&routed(ClubInvite::Negative), &clubs, "2.AKJ32.2.KQ5432"),
+        P
+    );
+}
+
+/// The invitation through the negative: the jump to `3♣` over `1M`, and
+/// opener's answer to it.
+#[test]
+fn the_invitation_through_the_negative() {
+    let system = routed(ClubInvite::Negative);
+    let game = bid(3, Strain::Notrump);
+    let rebid = [
+        bid(1, Suit::Clubs),
+        P,
+        bid(1, Suit::Diamonds),
+        P,
+        bid(1, Suit::Hearts),
+        P,
+    ];
+    assert_eq!(best(&system, &rebid, INVITATION), bid(3, Suit::Clubs));
+    // No other treatment has the jump.
+    assert_ne!(
+        best(&routed(ClubInvite::Direct), &rebid, INVITATION),
+        bid(3, Suit::Clubs)
+    );
+    let invited = [rebid.as_slice(), &[bid(3, Suit::Clubs), P]].concat();
+    assert_eq!(best(&system, &invited, TWELVE), P);
+    assert_eq!(best(&system, &invited, FOURTEEN), game);
+    assert_eq!(best(&system, &invited, THIRTEEN_CLUBS), game);
+    let placed = [invited.as_slice(), &[game, P]].concat();
+    assert_eq!(best(&system, &placed, INVITATION), P);
+    // Over opener's `2♣` the raise invites, and opener answers it.
+    let clubs = [
+        bid(1, Suit::Clubs),
+        P,
+        bid(1, Suit::Diamonds),
+        P,
+        bid(2, Suit::Clubs),
+        P,
+        bid(3, Suit::Clubs),
+        P,
+    ];
+    assert_eq!(best(&system, &clubs, "A2.KJ2.32.AQ5432"), game);
+    assert_eq!(best(&system, &clubs, "A2.K32.32.KJ5432"), P);
+}
+
+/// `2♠!` with either minor: opener's four answers and responder's
+/// corrections.
+#[test]
+fn the_invitation_in_either_minor() {
+    let system = routed(ClubInvite::TwoSpades);
+    let game = bid(3, Strain::Notrump);
+    let invited = [bid(1, Suit::Clubs), P, bid(2, Suit::Spades), P];
+    let after = |tail: &[Call], hand| best(&system, &[invited.as_slice(), tail].concat(), hand);
+    let (clubs, diamonds) = (bid(3, Suit::Clubs), bid(3, Suit::Diamonds));
+    // Opener: neither, clubs only, diamonds only, both, the ask.
+    assert_eq!(after(&[], TWELVE), clubs);
+    assert_eq!(after(&[], THIRTEEN_CLUBS), diamonds);
+    assert_eq!(after(&[], THIRTEEN_DIAMONDS), clubs);
+    assert_eq!(after(&[], FOURTEEN), game);
+    assert_eq!(after(&[], SLAM), bid(2, Strain::Notrump));
+    // `3♣!`: clubs pass, diamonds correct, and opener may accept them.
+    assert_eq!(after(&[clubs, P], INVITATION), P);
+    assert_eq!(after(&[clubs, P], DIAMONDS), diamonds);
+    assert_eq!(after(&[clubs, P, diamonds, P], THIRTEEN_DIAMONDS), game);
+    assert_eq!(after(&[clubs, P, diamonds, P], TWELVE), P);
+    assert_eq!(after(&[clubs, P, diamonds, P, game, P], DIAMONDS), P);
+    // `3♦!`: diamonds pass, clubs bid the game.
+    assert_eq!(after(&[diamonds, P], DIAMONDS), P);
+    assert_eq!(after(&[diamonds, P], INVITATION), game);
+    assert_eq!(after(&[diamonds, P, game, P], THIRTEEN_CLUBS), P);
+    assert_eq!(after(&[game, P], INVITATION), P);
+    // The ask.
+    let ask = bid(2, Strain::Notrump);
+    assert_eq!(after(&[ask, P], INVITATION), clubs);
+    assert_eq!(after(&[ask, P], DIAMONDS), diamonds);
+    assert_eq!(after(&[ask, P, clubs, P], SLAM), bid(6, Suit::Clubs));
+    assert_eq!(after(&[ask, P, diamonds, P], SLAM), bid(6, Suit::Diamonds));
+    assert_eq!(after(&[ask, P, clubs, P], "AKQ2.AKQ2.AK32.2"), game);
+    assert_eq!(
+        after(&[ask, P, clubs, P, bid(6, Suit::Clubs), P], INVITATION),
+        P
+    );
+}
+
+/// `2♠!` with either minor, contested: systems on over their double, and a
+/// pass-or-correct `4♣!` over their major.
+#[test]
+fn the_invitation_in_either_minor_contested() {
+    let system = routed(ClubInvite::TwoSpades);
+    let game = bid(3, Strain::Notrump);
+    let opened = [bid(1, Suit::Clubs), P, bid(2, Suit::Spades)];
+    let after = |tail: &[Call], hand| best(&system, &[opened.as_slice(), tail].concat(), hand);
+    let (clubs, diamonds) = (bid(3, Suit::Clubs), bid(3, Suit::Diamonds));
+    assert_eq!(after(&[X], TWELVE), clubs);
+    assert_eq!(after(&[X], FOURTEEN), game);
+    assert_eq!(after(&[P, clubs, X], DIAMONDS), diamonds);
+    assert_eq!(after(&[P, clubs, X], INVITATION), P);
+    assert_eq!(after(&[P, diamonds, X], INVITATION), game);
+    assert_eq!(after(&[P, bid(2, Strain::Notrump), X], DIAMONDS), diamonds);
+    for major in [Suit::Hearts, Suit::Spades] {
+        let theirs = bid(3, major);
+        let four = bid(4, Suit::Clubs);
+        // A stopper and both minors accepted; three-three; neither.
+        assert_eq!(after(&[theirs], FOURTEEN), game);
+        assert_eq!(after(&[theirs], "KQ32.K32.K32.432"), four);
+        assert_eq!(after(&[theirs], TWELVE), P);
+        assert_eq!(after(&[theirs, P, P], INVITATION), P);
+        assert_eq!(after(&[theirs, four, P], INVITATION), P);
+        assert_eq!(after(&[theirs, four, P], DIAMONDS), bid(4, Suit::Diamonds));
+        assert_eq!(
+            after(&[theirs, four, P, bid(4, Suit::Diamonds), P], TWELVE),
+            P
+        );
+    }
+}
+
+/// `2♠!` never reads as spades, and under the either-minor treatment it
+/// promises neither minor by itself; `3♣` is always six clubs.
+#[test]
+fn the_minor_invitations_read_as_what_they_show() {
+    for route in ROUTES {
+        let system = routed(route).bind();
+        let partner = |call, suit| {
+            system
+                .infer(
+                    RelativeVulnerability::NONE,
+                    &[bid(1, Suit::Clubs), P, call, P],
+                )
+                .get(Relative::Partner)
+                .length(suit)
+        };
+        let two_spades = bid(2, Suit::Spades);
+        assert!(partner(two_spades, Suit::Spades).max <= 3, "{route:?}");
+        assert_eq!(partner(bid(3, Suit::Clubs), Suit::Clubs).min, 6);
+        if route == ClubInvite::TwoSpades {
+            assert_eq!(partner(two_spades, Suit::Diamonds).min, 0);
+            assert_eq!(partner(two_spades, Suit::Clubs).min, 0);
+        } else {
+            assert_eq!(partner(two_spades, Suit::Diamonds).min, 6);
+        }
+    }
+}

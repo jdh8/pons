@@ -1017,6 +1017,125 @@ prices them.
   lead problem. (5) One opponent, BBA. (6) `weak2` leaves `2♦` unused, still
   unpriced.
 
+**Round 15, queued 2026-12-15** (where a hand worth an invitation with six
+clubs goes over the Polish `1♣`; the fifth question of
+[book-lab.md §5](book-lab.md#5-ledger)). The book (`1C.md`, read at book
+commit `230c272`) plays `1♣ - 3♣` as "INV, 9-11, 6+♣" by an unpassed hand.
+jdh8's proposal (polish.club `research/1c-3c-swedish-club.md`, modelled on
+Ahlesved-Axelsson's Zebra 2000, a Swedish club) weakens `1♣ - 3♣` to
+constructive, about 7-10 with six clubs, not forcing, and moves the invitation
+either into the negative `1♦!` or into `1♣ - 2♠!` (today the invitation with
+six diamonds). On 2026-12-15 jdh8 asked for both alternatives to be authored
+and queued; the page gives no continuation over `1♣ - 3♣` or `1♣ - 2♠!`, and
+the second alternative's table was proposed the same day and taken ("yes,
+author both arms").
+
+- **Authored on `main`** in `src/bidding/strawberry/one_club.rs`, uncommitted
+  at queue time (the queue snapshot is the record). The enum `ClubInvite`
+  names three treatments and the constant `CLUB_INVITE` picks the one the
+  build plays; `main` plays `ClubInvite::Direct`, the page's.
+  `package_for(route)` builds any of the three, and the tests build all three.
+  Strawberry takes no knob, so each alternative arm is a snapshot of the
+  checkout with only that constant changed. Passed-hand tables are untouched
+  in every treatment. Nine new tests in `src/bidding/strawberry/tests.rs`
+  build each treatment through `book_with` and check responder's routing,
+  opener's answers, the `TwoSpades` table with its doubled and overcalled
+  tails, the `Negative` jump, and that `2♠!` never reads as spades (under
+  `TwoSpades` it promises neither minor by itself).
+  `cargo test --all-features` passes.
+- **The three treatments.** Unpassed responder with no four-card major (all
+  ranges in pons `points`, as rule R4 already has it). `Direct` (the page):
+  `3♣` = 9-11 with six clubs; `2♠!` = 9-11 with six diamonds. `Negative`: `3♣`
+  = 7-10 with six clubs, excluding the invitation. The invitation bids `1♦!`
+  and jumps to `3♣` over opener's `1M` rebid (new row, 9-11 with six clubs; no
+  other 9-11 six-club hand is in the negative); over opener's `2♣` rebid the
+  existing rows apply (`3♣` invitational raise on 10-11, `2NT!` mixed raise on
+  7-9), over the 18-20 `1NT` rebid the existing `3NT`, and other rebids are
+  unchanged; `2♠!` as on the page. `TwoSpades`: `3♣` constructive as in
+  `Negative`; `2♠!` = 9-11 with six diamonds, or the club invitation (new
+  alert `strawberry:minor-invite`). "The invitation" is defined in one place
+  (`club_invitation`): within 9-11 points and six clubs, either 11 points, or
+  two of the top three club honors (A, K, Q). Every other 7-10 with six clubs
+  is constructive, a first cut of the proposal's "the 9-10 band splits by
+  judgement".
+- **Opener's answer.** One rule shared by all three treatments
+  (`game_opposite`, `over_minor_invite`) answers a six-card minor: `3NT` when
+  opener's HCP plus the floor of the range shown reach 23, or 22 with three
+  cards in the minor; `6m` on 22+ HCP with at least a doubleton in the minor;
+  otherwise the sign-off (pass of a natural `3♣`, `3♦` over the diamond
+  `2♠!`). Opposite the 9-11 invitation opener therefore bids `3NT` on 14, or
+  on 13 with three-card support; opposite the constructive 7-10 on 16, or 15
+  with three clubs, so the 12-14 weak notrump always passes it. With five
+  cards in a major and those 23 HCP opener bids a forcing `3M` instead, which
+  responder raises on three and otherwise converts to `3NT`. No stopper
+  check in any treatment. The contract-placing calls below are pinned to a
+  pass.
+- **The `TwoSpades` table.** Over `1♣ - 2♠!`: `2NT!` = 22+ HCP with a
+  doubleton in a minor, asks the minor (responder bids `3♣` or `3♦`, opener
+  then bids `6m` on a doubleton there, else `3NT`); `3♣!` = pass or correct,
+  no game opposite clubs; `3♦!` = pass or correct, game opposite clubs but not
+  opposite diamonds; `3♥`/`3♠` = forcing, five cards, 14+ HCP; `3NT` = game
+  opposite either. Over `3♣!` responder passes
+  with clubs or corrects to `3♦`, and opener then bids `3NT` if the hand
+  accepts diamonds. Over `3♦!` responder passes with diamonds or bids `3NT`
+  with clubs. With 6-6 responder is treated as holding diamonds.
+- **Interference.** Their double of `2♠!` leaves the system on in every
+  treatment (a rebase); under `TwoSpades` so does their double of `2NT!`,
+  `3♣!` or `3♦!`. Under `TwoSpades` only, over their `(3♥)` or `(3♠)` overcall
+  of `2♠!`: opener bids `3NT` with a stopper and a hand accepting both minors,
+  `4♣!` (pass or correct) with three cards in each minor, else passes;
+  responder corrects `4♣!` to `4♦` with diamonds and otherwise passes, and
+  passes after `(3M) - -`. Every other contested auction is the floor's,
+  including the fourth-seat overcall after `1♣ - 1♦!`, where the `Negative`
+  treatment hides its invitation.
+- **Prerequisites on `main`.** Added to `main`'s own treatment (`Direct`) so
+  the comparison prices the treatments and not holes; these change how `main`
+  bids and are priced by the `prior` arm. (1) Opener over an unpassed hand's
+  `1♣ - 3♣` had no table (the floor bid it) and now has the shared rule.
+  (2) Opener over an unpassed hand's `1♣ - 2♠!` was a closing table (`3NT` on
+  15+ HCP else `3♦`, so the weak notrump never accepted) and now has the
+  shared rule; a passed hand's `2♠!` (both minors) keeps the old closing
+  table. (3) Their double of `1♣ - 2♠!` used to fall to the floor; now systems
+  on. (4) Opener over `1♣ - 1♦ - 2♣ - 3♣` (the invitational raise) had no
+  table; now `3NT` on 14+ HCP, else pass.
+- **Arms**, all `--our-floor strawberry` vs BBA, each with its own card, cells
+  none and both, 1,638,400 boards a cell, one seed, runner
+  `scripts/ab-strawberry-outlets.sh`, pueue label `strawberry-club-invite`,
+  results in `ab-results/strawberry-club-invite`. `base` is the queue snapshot
+  of this checkout (`Direct` with the four prerequisites); `prior` is
+  `8827ac13`, `main` before this round, pricing the prerequisites; `negative`
+  is snapshot `902aae1f` (the base code with
+  `CLUB_INVITE = ClubInvite::Negative`); `twospades` is snapshot
+  `bef78b54` (the base code with `CLUB_INVITE = ClubInvite::TwoSpades`).
+- **Reading it.** The runner prints `ARM vs base`, so a positive
+  `negative vs base` or `twospades vs base` is the alternative gaining on the
+  page, and `prior vs base` negated is the worth of the prerequisites. Plain
+  double dummy is the verdict, PD the guard, delta = 0.002 IMPs/board. By
+  book-lab B4 a book change is proposed only on a plain win in both cells. The
+  affected hands (six clubs, no four-card major, 7-11) are about 1% of `1♣`
+  openings by a rough first-seat census, so on the order of one board in 500
+  can move, the scale of round 12's ask question, whose intervals were ±0.0002
+  to ±0.0003 IMPs/board; non-inferiority at delta is therefore nearly
+  automatic and says little here. Read `bucket.node.ARM.VUL.txt` first, at
+  responder's first call (`1♣ - 3♣`, `1♣ - 1♦`, `1♣ - 2♠`), and IMPs per
+  divergent board. Split the read by hand class: the 7-8 hands (negative on
+  the page, `3♣` in both arms), the weaker 9-10 (same `3♣`, opener now passes
+  more), and the invitation (rerouted). Trace the worst divergent boards
+  before calling a loss.
+- **Limits stated beforehand.** (1) The constructive `3♣` is partly a preempt:
+  double dummy counts the cost of playing `3♣` instead of `2♣` or `1M` in full
+  and the obstruction only through what BBA actually bids, so a plain loss on
+  the 7-8 hands is no veto. (2) `Negative`'s main cost, the hidden invitation
+  when fourth hand overcalls `1♦!`, is bid by the net floor, which was never
+  trained on a Polish club; that arm measures the floor's judgement there.
+  (3) Disclosure: the card is unchanged and carries the WJ header; how BBA
+  reads `1♣ - 3♣` and `1♣ - 2♠` under it was not checked, and it is told
+  nothing of the change. (4) The accept rule, the 22-HCP slam row and the
+  definition of the invitation are first cuts, untuned, though identical
+  across arms. (5) Opener never checks stoppers, in every arm. (6) Under `TwoSpades`, over `(3M)` a
+  strong opener with no stopper and no three-three in the minors passes.
+  (7) One opponent, BBA.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The
@@ -1086,6 +1205,7 @@ upgraded count (`constraint::points`).
 | R21 | `1♣ - 1♦ - 2M` "20–23, 5+" with no table | `4M` on three trumps and 4–9 points, `3NT` on 4–9 HCP without them, pass to 3 HCP; opener passes `4M`, corrects `3NT` on six. Stronger hands are the floor's | forcing, with a second negative | `after_strong_major` |
 | R22 | `1♣ - 3♦!` with no table | `3NT`; `4NT` on 18–19 (accepted on 14+); `6NT` on 20+ | suits, a five-card major | `after_balanced_force` |
 | R23 | a passed hand's `3♦`: "STR INV, 10–11, 6+" | opener bids `3NT` on 14+ HCP, else passes | a fit or stopper test | `closing_entries` |
+| R24 | no table over `1♣ - 3♣` or `1♣ - 2♠!` | shared answer rule (`3NT` when opener HCP + range floor reach 23, or 22 with three cards in the minor: 14/13 opposite 9–11, 16/15 opposite 7–10; `6m` on 22+ HCP with at least a doubleton; a forcing `3M` on five cards and those 23 HCP, raised on three; else sign-off); round-15 club invitation: within 9–11 points and six clubs, 11 points or two of A, K, Q | other bars; a stopper check | `game_opposite`, `over_minor_invite`, `club_invitation` |
 
 ### 7.4a The contested `1♣`
 

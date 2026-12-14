@@ -48,7 +48,7 @@ use super::american;
 use super::common::{mirror_agreements, with_floor_v6, with_instinct_floor};
 use super::fallback::{Fallback, GuardPlan};
 use super::features::{CompactConfig, ConventionCard};
-use super::rows::compile_into;
+use super::rows::{Package, compile_into};
 use super::{Competitive, Constructive, System};
 use contract_bridge::auction::Call;
 use contract_bridge::{Bid, Strain};
@@ -133,13 +133,19 @@ pub fn strawberry_book(agreements: &Agreements) -> System {
 const WEAK_OUTLETS: Option<[(u8, u8); 2]> = Some([(0, 6), (0, 7)]);
 
 fn book(agreements: &Agreements) -> System {
+    book_with(agreements, one_club::package())
+}
+
+/// [`book`] over a given `1♣` package: the tests build each
+/// [`one_club::ClubInvite`] this way
+fn book_with(agreements: &Agreements, one_club: Package) -> System {
     let house = american::book(agreements);
     let mut constructive = Constructive::new();
     let mut competitive = Competitive::new();
     compile_into(
         &mut constructive,
         agreements,
-        &[openings::package(), one_club::package()],
+        &[openings::package(), one_club],
     );
     for strain in BORROWED {
         for passes in 0..=3 {

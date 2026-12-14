@@ -37,11 +37,47 @@
 //!
 //! "FG" for opener opposite a positive is 17+ points, as the competitive
 //! chapter states it; an invitation is 15–16.
+//!
+//! # The club invitation (book-lab round 15)
+//!
+//! The page invites with six clubs by `1♣ - 3♣` on 9–11.  jdh8's proposal
+//! (`research/1c-3c-swedish-club.md` in the book repo) makes that call
+//! constructive, 7–10, and sends the invitation elsewhere: [`ClubInvite`]
+//! names the three treatments and [`CLUB_INVITE`] picks the one this build
+//! plays.  The invitation is 11 points, or 9–10 with two of the top three
+//! club honors ([`club_invitation`]); under the two alternatives every other
+//! 7–10 bids the constructive `3♣`.
+//!
+//! No page gives opener's call over an invitation in a minor, so one rule
+//! serves every treatment ([`game_opposite`]): `3NT` on 23 HCP between the
+//! hands counting the invitation at its floor, or on 22 with three cards in
+//! the suit; `6m` on 22+ HCP with a doubleton; and a forcing `3M` on five
+//! cards and those 23 HCP, which responder raises on three and otherwise
+//! converts to `3NT`.
+//!
+//! Under [`ClubInvite::TwoSpades`], `1♣ - 2♠!` is six cards in either minor:
+//!
+//! | `1♣ - 2♠ -` | |
+//! | --- | --- |
+//! | `2NT!` | 22+, asks the minor (`3♣`, `3♦`) |
+//! | `3♣!` | pass or correct: no game opposite clubs |
+//! | `3♦!` | pass or correct: game opposite clubs (`3NT`), none opposite diamonds |
+//! | `3♥`, `3♠` | forcing, five cards, 14+ HCP |
+//! | `3NT` | game opposite either |
+//!
+//! Over `3♣ - 3♦` opener still bids `3NT` on a hand that accepts diamonds.
+//! Their double of `2♠!`, of the ask or of a pass-or-correct call leaves the
+//! system on.  Over their `(3♥)`/`(3♠)` opener bids `3NT` on a stopper and a
+//! hand that accepts both minors, `4♣!` (pass or correct) on three cards in
+//! each, and otherwise passes; anything else contested is the floor's.
 
 use crate::bidding::agreements::Agreements;
 use crate::bidding::american::notrump::two_notrump_rows;
-use crate::bidding::constraint::{and, balanced, hcp, len, points};
-use crate::bidding::rows::{Entry, Package, Pattern, rows_of};
+use crate::bidding::constraint::{
+    Cons, Constraint, and, balanced, hcp, len, points, stopper_in, top_honors,
+};
+use crate::bidding::fallback::ReplaceNext;
+use crate::bidding::rows::{Entry, Package, Pattern, rebase, rows_of};
 use crate::bidding::{Alert, Rules};
 use contract_bridge::auction::Call;
 use contract_bridge::{Bid, Strain, Suit};
@@ -64,6 +100,12 @@ const FLANNERY: Alert = Alert("strawberry:reverse-flannery");
 const DIAMOND_INVITE: Alert = Alert("strawberry:diamond-invite");
 /// A passed hand's `2♠` = invitational with both minors
 const MINORS_INVITE: Alert = Alert("strawberry:minors-invite");
+/// `2♠` under [`ClubInvite::TwoSpades`] = invitational, six cards in a minor
+const MINOR_INVITE: Alert = Alert("strawberry:minor-invite");
+/// Opener's `2NT` over it: which minor?
+const MINOR_ASK: Alert = Alert("strawberry:minor-ask");
+/// Opener's `3♣`/`3♦` over it, and `4♣` over their overcall: pass or correct
+const MINOR_PASS_OR_CORRECT: Alert = Alert("strawberry:minor-pass-or-correct");
 /// `3♦` = balanced game force, 12–15, no four-card major
 const BALANCED_FORCE: Alert = Alert("strawberry:balanced-force");
 /// Opener's `2♦` over the negative: 21+, artificial and forcing
@@ -95,6 +137,32 @@ const PUPPET: Alert = Alert("strawberry:checkback-puppet");
 /// Opener's `2♦` over the puppet: 11–16, nothing about diamonds
 const PUPPET_COMPLETION: Alert = Alert("strawberry:checkback-completion");
 
+/// Where a hand worth an invitation with six clubs goes (book-lab round 15)
+///
+/// Strawberry takes no knob, so each alternative is a snapshot with
+/// [`CLUB_INVITE`] set (`scripts/ab-strawberry-outlets.sh`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ClubInvite {
+    /// The page: `1♣ - 3♣` invites, 9–11
+    Direct,
+    /// `1♣ - 3♣` is constructive, 7–10; the invitation bids the negative
+    /// `1♦!` and jumps to `3♣` over opener's `1M`
+    Negative,
+    /// `1♣ - 3♣` is constructive, 7–10; `1♣ - 2♠!` invites with six cards in
+    /// either minor
+    TwoSpades,
+}
+
+/// The treatment this build plays: the page's
+pub(super) const CLUB_INVITE: ClubInvite = ClubInvite::Direct;
+
+/// The floor of every minor-suit invitation, in points
+const INVITE: u8 = 9;
+/// The floor of the constructive `1♣ - 3♣`
+const CONSTRUCTIVE: u8 = 7;
+/// Opener's slam opposite a six-card minor: HCP, on a doubleton or better
+const SLAM: u8 = 22;
+
 pub(super) const MAJORS: [Suit; 2] = [Suit::Hearts, Suit::Spades];
 pub(super) const MINORS: [Suit; 2] = [Suit::Diamonds, Suit::Clubs];
 
@@ -109,7 +177,6 @@ pub(super) fn bid(level: u8, strain: impl Into<Strain>) -> Bid {
 /// 4-4, spades on 5-5.  `1NT` is 8–10 and `2NT` 10–11, both without a major
 /// or a six-card minor; a 10-count takes `1NT`.
 fn shared(rules: Rules) -> Rules {
-    let no_major = || and(MAJORS, ..4);
     rules
         .rule(
             bid(2, Suit::Hearts),
@@ -143,11 +210,54 @@ fn shared(rules: Rules) -> Rules {
             155,
             points(7..) & len(Suit::Spades, 4..),
         )
-        .rule(
-            bid(3, Suit::Clubs),
-            180,
-            points(9..=11) & len(Suit::Clubs, 6..) & no_major(),
-        )
+}
+
+/// The club hand worth an invitation, within 9–11: 11, or two of the top
+/// three club honors
+fn club_invitation() -> Cons<impl Constraint + Clone> {
+    points(INVITE + 2..) | top_honors(Suit::Clubs, 2..)
+}
+
+/// Opener's game opposite six cards in `minor` and a range starting at
+/// `floor`: 23 HCP between the hands, or 22 with three-card support
+fn game_opposite(floor: u8, minor: Suit) -> Cons<impl Constraint + Clone> {
+    hcp(23 - floor..) | (hcp(22 - floor..) & len(minor, 3..))
+}
+
+/// Opener over a natural call showing six cards in `minor` from `floor` up:
+/// slam, a five-card major with the values for game, game, or `sign_off`
+// ponytail: `3NT` whatever the stoppers; the pages give no table.
+fn over_minor_invite(floor: u8, minor: Suit, sign_off: Call) -> Rules {
+    let mut rules = Rules::new().rule(bid(6, minor), 120, hcp(SLAM..) & len(minor, 2..));
+    for (major, weight) in [(Suit::Spades, 112), (Suit::Hearts, 110)] {
+        rules = rules.rule(bid(3, major), weight, hcp(23 - floor..) & len(major, 5..));
+    }
+    rules
+        .rule(bid(3, Strain::Notrump), 100, game_opposite(floor, minor))
+        .rule(sign_off, 0, hcp(0..))
+}
+
+/// Below opener's forcing `3M` (five cards) over a minor-suit invitation:
+/// responder raises on three, else `3NT`, and opener passes either
+///
+/// `node` keys a table by its tail under the invitation.
+fn major_probe_entries(node: impl Fn(&str, Rules) -> Vec<Entry>) -> Vec<Entry> {
+    let mut entries = Vec::new();
+    for major in MAJORS {
+        let probe = Call::Bid(bid(3, major));
+        let game = Call::Bid(bid(4, major));
+        entries.extend(node(
+            &format!("{probe} -"),
+            Rules::new().rule(bid(4, major), 100, len(major, 3..)).rule(
+                bid(3, Strain::Notrump),
+                0,
+                hcp(0..),
+            ),
+        ));
+        entries.extend(node(&format!("{probe} - {game} -"), play_it()));
+        entries.extend(node(&format!("{probe} - 3NT -"), play_it()));
+    }
+    entries
 }
 
 /// Responder's first call by an unpassed hand
@@ -155,16 +265,22 @@ fn shared(rules: Rules) -> Rules {
 /// The negative `1♦!` is the catch-all, stated by its three hand types so the
 /// reading is theirs: the table is total without a vacuous rule.  A game
 /// force is 12+ points; with a five-card minor it bids the *other* minor,
-/// without one it is the balanced `3♦!` or `3NT`.
-fn responses() -> Rules {
+/// without one it is the balanced `3♦!` or `3NT`.  `route` places the club
+/// invitation ([`ClubInvite`]).
+fn responses(route: ClubInvite) -> Rules {
     let no_major = || and(MAJORS, ..4);
+    let clubs = || len(Suit::Clubs, 6..) & no_major();
+    let diamonds = || points(INVITE..=11) & len(Suit::Diamonds, 6..) & no_major();
+    // Constructive: every 7–10 that is not the invitation.
+    let constructive =
+        || points(CONSTRUCTIVE..=10) & clubs() & !(points(INVITE..) & club_invitation());
     let mut rules = Rules::new();
     for major in MAJORS {
         rules = rules
             .rule(bid(4, major), 260, len(major, 8..) & hcp(..=10))
             .rule(bid(3, major), 250, len(major, 7..) & hcp(3..=6));
     }
-    shared(rules)
+    let rules = shared(rules)
         // ponytail: diamonds first on 5-5 or 5♦6♣; split by length if the
         // minor game forces ever measure.
         .rule(
@@ -189,13 +305,27 @@ fn responses() -> Rules {
             185,
             hcp(12..=15) & and(MAJORS, 2..=3) & and(MINORS, 3..=4),
         )
-        .alert(BALANCED_FORCE)
-        .rule(
-            bid(2, Suit::Spades),
-            180,
-            points(9..=11) & len(Suit::Diamonds, 6..) & no_major(),
-        )
-        .alert(DIAMOND_INVITE)
+        .alert(BALANCED_FORCE);
+    let rules = match route {
+        ClubInvite::Direct => rules
+            .rule(bid(2, Suit::Spades), 180, diamonds())
+            .alert(DIAMOND_INVITE)
+            .rule(bid(3, Suit::Clubs), 180, points(INVITE..=11) & clubs()),
+        // The invitation has no row: it is the negative's.
+        ClubInvite::Negative => rules
+            .rule(bid(2, Suit::Spades), 180, diamonds())
+            .alert(DIAMOND_INVITE)
+            .rule(bid(3, Suit::Clubs), 180, constructive()),
+        ClubInvite::TwoSpades => rules
+            .rule(
+                bid(2, Suit::Spades),
+                180,
+                diamonds() | (points(INVITE..=11) & clubs() & club_invitation()),
+            )
+            .alert(MINOR_INVITE)
+            .rule(bid(3, Suit::Clubs), 180, constructive()),
+    };
+    rules
         .rule(
             bid(1, Suit::Diamonds),
             50,
@@ -238,6 +368,11 @@ fn passed_responses() -> Rules {
             points(9..=11) & len(Suit::Clubs, 5..) & no_major(),
         )
         .alert(SWAPPED_MINOR)
+        .rule(
+            bid(3, Suit::Clubs),
+            180,
+            points(INVITE..=11) & len(Suit::Clubs, 6..) & no_major(),
+        )
         .rule(bid(1, Suit::Diamonds), 50, points(..=6) | no_major())
         .alert(NEGATIVE)
 }
@@ -312,9 +447,19 @@ fn after_negative() -> Rules {
 }
 
 /// Responder's second call after `1♣ - 1♦ - 1M`
-fn after_negative_major(major: Suit) -> Rules {
-    let mut rules = Rules::new()
-        .rule(bid(2, Strain::Notrump), 200, hcp(16..) & balanced())
+///
+/// Under [`ClubInvite::Negative`] the jump to `3♣` is the club invitation:
+/// no other 9–11 with six clubs bids the negative.
+fn after_negative_major(major: Suit, route: ClubInvite) -> Rules {
+    let mut rules = Rules::new().rule(bid(2, Strain::Notrump), 200, hcp(16..) & balanced());
+    if route == ClubInvite::Negative {
+        rules = rules.rule(
+            bid(3, Suit::Clubs),
+            160,
+            points(INVITE..=11) & len(Suit::Clubs, 6..),
+        );
+    }
+    rules = rules
         .rule(bid(3, major), 150, points(4..=6) & len(major, 5..))
         .rule(
             bid(2, major),
@@ -852,24 +997,203 @@ pub(super) fn close(
         .rule(sign_off, 50, hcp(0..))
 }
 
+/// The contract is placed: pin the floor off the node
+fn play_it() -> Rules {
+    Rules::new().rule(Call::Pass, 0, hcp(0..))
+}
+
+/// Opener over an unpassed hand's `3♣` and `2♠!`, and every call below
+///
+/// `3♣` is natural under every [`ClubInvite`], from 9 or from 7.  `2♠!` is
+/// six diamonds, answered as `3♣` is, or under [`ClubInvite::TwoSpades`]
+/// either minor ([`either_minor_entries`]).  Their double of `2♠!` leaves the
+/// system on.
+fn minor_invite_entries(route: ClubInvite) -> Vec<Entry> {
+    let node = |tail: &str, rules: Rules| {
+        rows_of(Pattern::node(&format!("P* 1♣ - {tail}")).with_fan(1), rules)
+    };
+    let floor = match route {
+        ClubInvite::Direct => INVITE,
+        ClubInvite::Negative | ClubInvite::TwoSpades => CONSTRUCTIVE,
+    };
+    let mut entries = node("3♣ -", over_minor_invite(floor, Suit::Clubs, Call::Pass));
+    entries.extend(node("3♣ - 3NT -", play_it()));
+    entries.extend(node("3♣ - 6♣ -", play_it()));
+    entries.extend(major_probe_entries(|tail, rules| {
+        node(&format!("3♣ - {tail}"), rules)
+    }));
+    entries.push(rebase(
+        Pattern::first("P* 1♣ - 2♠", "X").with_fan(1),
+        ReplaceNext(Call::Pass),
+    ));
+    if route == ClubInvite::TwoSpades {
+        entries.extend(either_minor_entries());
+    } else {
+        let sign_off = bid(3, Suit::Diamonds);
+        entries.extend(node(
+            "2♠ -",
+            over_minor_invite(INVITE, Suit::Diamonds, sign_off.into()),
+        ));
+        for placed in ["3♦", "3NT", "6♦"] {
+            entries.extend(node(&format!("2♠ - {placed} -"), play_it()));
+        }
+        entries.extend(major_probe_entries(|tail, rules| {
+            node(&format!("2♠ - {tail}"), rules)
+        }));
+    }
+    entries
+}
+
+/// Everything below `1♣ - 2♠!` when it shows six cards in either minor
+/// ([`ClubInvite::TwoSpades`]); the table is in the module doc
+// ponytail: over their `(3M)` a strong opener with no stopper and no
+// three-three in the minors passes; add a double if this lane measures.
+fn either_minor_entries() -> Vec<Entry> {
+    const INVITED: &str = "P* 1♣ - 2♠";
+    let node = |tail: &str, rules: Rules| {
+        rows_of(
+            Pattern::node(&format!("{INVITED} {tail}")).with_fan(1),
+            rules,
+        )
+    };
+    let doubled = |tail: &str| {
+        rebase(
+            Pattern::first(&format!("{INVITED} - {tail}"), "X").with_fan(1),
+            ReplaceNext(Call::Pass),
+        )
+    };
+    let accepts = |minor| game_opposite(INVITE, minor);
+    let game = bid(3, Strain::Notrump);
+    let diamonds = || len(Suit::Diamonds, 6..);
+
+    let mut entries = node(
+        "-",
+        Rules::new()
+            .rule(
+                bid(2, Strain::Notrump),
+                120,
+                hcp(SLAM..) & (len(Suit::Clubs, 2..) | len(Suit::Diamonds, 2..)),
+            )
+            .alert(MINOR_ASK)
+            .rule(
+                bid(3, Suit::Spades),
+                116,
+                hcp(23 - INVITE..) & len(Suit::Spades, 5..),
+            )
+            .rule(
+                bid(3, Suit::Hearts),
+                114,
+                hcp(23 - INVITE..) & len(Suit::Hearts, 5..),
+            )
+            .rule(game, 110, accepts(Suit::Clubs) & accepts(Suit::Diamonds))
+            .rule(
+                bid(3, Suit::Diamonds),
+                100,
+                accepts(Suit::Clubs) & !accepts(Suit::Diamonds),
+            )
+            .alert(MINOR_PASS_OR_CORRECT)
+            .rule(bid(3, Suit::Clubs), 0, hcp(0..))
+            .alert(MINOR_PASS_OR_CORRECT),
+    );
+    // `3♣!`: clubs pass, diamonds correct, and opener may still accept them.
+    entries.extend(node(
+        "- 3♣ -",
+        Rules::new()
+            .rule(bid(3, Suit::Diamonds), 100, diamonds())
+            .rule(Call::Pass, 0, hcp(0..)),
+    ));
+    entries.extend(node(
+        "- 3♣ - 3♦ -",
+        Rules::new()
+            .rule(game, 100, accepts(Suit::Diamonds))
+            .rule(Call::Pass, 0, hcp(0..)),
+    ));
+    entries.extend(node("- 3♣ - 3♦ - 3NT -", play_it()));
+    // `3♦!`: diamonds pass, clubs bid the game opener accepted.
+    entries.extend(node(
+        "- 3♦ -",
+        Rules::new()
+            .rule(Call::Pass, 100, diamonds())
+            .rule(game, 0, hcp(0..)),
+    ));
+    entries.extend(node("- 3♦ - 3NT -", play_it()));
+    entries.extend(node("- 3NT -", play_it()));
+    entries.extend(major_probe_entries(|tail, rules| {
+        node(&format!("- {tail}"), rules)
+    }));
+    // The ask: the minor, then slam on a doubleton.
+    entries.extend(node(
+        "- 2NT -",
+        Rules::new()
+            .rule(bid(3, Suit::Diamonds), 100, diamonds())
+            .rule(bid(3, Suit::Clubs), 0, hcp(0..)),
+    ));
+    for minor in MINORS {
+        let shown = Call::Bid(bid(3, minor));
+        let slam = Call::Bid(bid(6, minor));
+        entries.extend(node(
+            &format!("- 2NT - {shown} -"),
+            Rules::new()
+                .rule(bid(6, minor), 100, len(minor, 2..))
+                .rule(game, 0, hcp(0..)),
+        ));
+        entries.extend(node(&format!("- 2NT - {shown} - {slam} -"), play_it()));
+        entries.extend(node(&format!("- 2NT - {shown} - 3NT -"), play_it()));
+    }
+    for artificial in ["2NT", "3♣", "3♦"] {
+        entries.push(doubled(artificial));
+    }
+    // Their overcall in a major: game on a stopper, the four level on three
+    // cards in each minor, else out.
+    for major in MAJORS {
+        let theirs = format!("({})", Call::Bid(bid(3, major)));
+        entries.extend(node(
+            &theirs,
+            Rules::new()
+                .rule(
+                    game,
+                    110,
+                    accepts(Suit::Clubs) & accepts(Suit::Diamonds) & stopper_in(major),
+                )
+                .rule(
+                    bid(4, Suit::Clubs),
+                    100,
+                    len(Suit::Clubs, 3..) & len(Suit::Diamonds, 3..),
+                )
+                .alert(MINOR_PASS_OR_CORRECT)
+                .rule(Call::Pass, 0, hcp(0..)),
+        ));
+        entries.extend(node(&format!("{theirs} - -"), play_it()));
+        entries.extend(node(&format!("{theirs} 3NT -"), play_it()));
+        entries.extend(node(
+            &format!("{theirs} 4♣ -"),
+            Rules::new()
+                .rule(bid(4, Suit::Diamonds), 100, diamonds())
+                .rule(Call::Pass, 0, hcp(0..)),
+        ));
+        entries.extend(node(&format!("{theirs} 4♣ - 4♦ -"), play_it()));
+    }
+    entries
+}
+
 /// Opener over the artificial invitations and the balanced game force
 ///
-/// `1♣ - 2♠!` (six diamonds) and a passed hand's `2♣!`, `2♦!` and `2♠!`:
-/// `3NT` on 15+, else the suit shown.  A passed hand's `3♦` is natural and
-/// invitational: `3NT` on 14+, else pass.
+/// An unpassed hand's `2♠!` and `3♣` are [`minor_invite_entries`]'s.  A
+/// passed hand's `2♣!`, `2♦!` and `2♠!`: `3NT` on 15+, else the suit shown.
+/// A passed hand's `3♦` is natural and invitational: `3NT` on 14+, else
+/// pass.
 // ponytail: no stopper check and no minor-suit game; the pages give none.
-fn closing_entries() -> Vec<Entry> {
+fn closing_entries(route: ClubInvite) -> Vec<Entry> {
     let node = |key: &str, rules: Rules| rows_of(Pattern::node(key), rules);
     let game = bid(3, Strain::Notrump);
-    let mut entries = node(
-        "P* 1♣ - 2♠ -",
-        close(game, hcp(15..), bid(3, Suit::Diamonds)),
-    )
-    .into_iter()
-    .collect::<Vec<Entry>>();
-    // The key above fans over every seat; the passed-hand `2♠!` is both
-    // minors, where diamonds are still the cheaper preference.
+    let mut entries = minor_invite_entries(route);
     for seat in ["- -", "- - -"] {
+        // The passed-hand `2♠!` is both minors, where diamonds are the
+        // cheaper preference.
+        entries.extend(node(
+            &format!("{seat} 1♣ - 2♠ -"),
+            close(game, hcp(15..), bid(3, Suit::Diamonds)),
+        ));
         entries.extend(node(
             &format!("{seat} 1♣ - 3♦ -"),
             Rules::new()
@@ -894,11 +1218,17 @@ fn closing_entries() -> Vec<Entry> {
         "P* 1♣ - 1♠ - 3♥ -",
         Rules::new().rule(game, 50, hcp(0..)),
     ));
-    // Opener over the mixed raise and the balanced slam try after
-    // `1♣ - 1♦ - 2♣`.
+    // Opener over the mixed raise, the invitational raise and the balanced
+    // slam try after `1♣ - 1♦ - 2♣`.
     entries.extend(node(
         "P* 1♣ - 1♦ - 2♣ - 2NT -",
         close(game, points(16..), bid(3, Suit::Clubs)),
+    ));
+    entries.extend(node(
+        "P* 1♣ - 1♦ - 2♣ - 3♣ -",
+        Rules::new()
+            .rule(game, 100, hcp(14..))
+            .rule(Call::Pass, 0, hcp(0..)),
     ));
     entries.extend(node(
         "P* 1♣ - 1♦ - 2♣ - 3♦ -",
@@ -1146,89 +1476,109 @@ pub(super) fn one_spade_entries(prefix: &str) -> Vec<Entry> {
     entries
 }
 
-/// The Polish `1♣` structure as one row package
+/// The Polish `1♣` structure as one row package, under [`CLUB_INVITE`]
 pub(super) fn package() -> Package {
+    package_for(CLUB_INVITE)
+}
+
+/// The Polish `1♣` structure with the club invitation placed by `route`
+pub(super) fn package_for(route: ClubInvite) -> Package {
     Package {
         name: "strawberry-one-club",
         gate: |_| true,
-        entries: |agreements: &Agreements| {
-            let node = |key: &str, rules: Rules| rows_of(Pattern::node(key), rules);
-            let pass = || Rules::new().rule(Call::Pass, 0, hcp(0..));
-            let mut entries: Vec<Entry> =
-                rows_of(Pattern::node("P* 1♣ -").with_fan(1), responses());
-            for seat in ["- -", "- - -"] {
-                entries.extend(node(&format!("{seat} 1♣ -"), passed_responses()));
-            }
-            entries.extend(node("P* 1♣ - 1♦ -", after_negative()));
-            entries.extend(node("P* 1♣ - 1♦ - 2♣ -", after_negative_clubs()));
-            entries.extend(strong_notrump_entries());
-            entries.extend(node("P* 1♣ - 1♦ - 2♦ -", after_strong_rebid()));
-            // 21–23 where the house opening is 20–21: every band one point
-            // lower, and the quantitative `4NT` accepted on the upper two.
-            entries.extend(two_notrump_rows(agreements, "P* 1♣ - 1♦ - 2♦ -", 1, 22));
-            // The balanced game force, by an unpassed hand only: a passed
-            // hand's `3♦` is the natural invitation `closing_entries` answers.
-            entries.extend(rows_of(
-                Pattern::node("P* 1♣ - 3♦ -").with_fan(1),
-                after_balanced_force(),
-            ));
-            entries.extend(rows_of(
-                Pattern::node("P* 1♣ - 3♦ - 4NT -").with_fan(1),
-                Rules::new()
-                    .rule(bid(6, Strain::Notrump), 100, hcp(14..))
-                    .rule(Call::Pass, 0, hcp(0..)),
-            ));
-            entries.extend(node("P* 1♣ - 1NT -", after_notrump()));
-            entries.extend(node("P* 1♣ - 2NT -", after_jump_notrump()));
-            entries.extend(node("P* 1♣ - 2♥ -", after_flannery()));
-            entries.extend(closing_entries());
-            entries.extend(one_spade_entries("P* 1♣ - 1♥ - 1♠ -"));
-            for major in MAJORS {
-                let m = Call::Bid(bid(1, major));
-                let strong = format!("P* 1♣ - 1♦ - {} -", Call::Bid(bid(2, major)));
-                let game = Call::Bid(bid(4, major));
-                entries.extend(node(&strong, after_strong_major(major)));
-                entries.extend(node(&format!("{strong} {game} -"), pass()));
-                entries.extend(node(
-                    &format!("{strong} 3NT -"),
-                    Rules::new().rule(bid(4, major), 100, len(major, 6..)).rule(
-                        Call::Pass,
-                        0,
-                        hcp(0..),
-                    ),
-                ));
-                entries.extend(node(
-                    &format!("P* 1♣ - 1♦ - {m} -"),
-                    after_negative_major(major),
-                ));
-                entries.extend(node(
-                    &format!("P* 1♣ - 1♦ - {m} - 1NT -"),
-                    after_negative_major_notrump(major),
-                ));
-                entries.extend(node(&format!("P* 1♣ - {m} -"), after_positive(major)));
-                entries.extend(odwrotka_entries(
-                    &format!("P* 1♣ - {m} - 2♦ -"),
-                    major,
-                    odwrotka_steps(major),
-                ));
-            }
-            for (force, shown) in [("2♣", Suit::Diamonds), ("2♦", Suit::Clubs)] {
-                let rebids = after_swapped_minor(shown);
-                // The seat fan stops at one leading pass: a passed hand's
-                // `2♣`/`2♦` is an invitation, and opener's rebid over it is
-                // the floor's.
-                for rule in rebids.rules() {
-                    if let Call::Bid(rebid) = rule.call() {
-                        let key = format!("P* 1♣ - {force} - {} -", rule.call());
-                        entries.extend(rows_of(Pattern::node(&key).with_fan(1), place_game(rebid)));
-                    }
-                }
-                entries.extend(rows_of(
-                    Pattern::node(&format!("P* 1♣ - {force} -")).with_fan(1),
-                    rebids,
-                ));
-            }
-            entries
+        entries: match route {
+            ClubInvite::Direct => |agreements| entries(agreements, ClubInvite::Direct),
+            ClubInvite::Negative => |agreements| entries(agreements, ClubInvite::Negative),
+            ClubInvite::TwoSpades => |agreements| entries(agreements, ClubInvite::TwoSpades),
         },
     }
+}
+
+fn entries(agreements: &Agreements, route: ClubInvite) -> Vec<Entry> {
+    let node = |key: &str, rules: Rules| rows_of(Pattern::node(key), rules);
+    let pass = play_it;
+    let mut entries: Vec<Entry> = rows_of(Pattern::node("P* 1♣ -").with_fan(1), responses(route));
+    for seat in ["- -", "- - -"] {
+        entries.extend(node(&format!("{seat} 1♣ -"), passed_responses()));
+    }
+    entries.extend(node("P* 1♣ - 1♦ -", after_negative()));
+    entries.extend(node("P* 1♣ - 1♦ - 2♣ -", after_negative_clubs()));
+    entries.extend(strong_notrump_entries());
+    entries.extend(node("P* 1♣ - 1♦ - 2♦ -", after_strong_rebid()));
+    // 21–23 where the house opening is 20–21: every band one point
+    // lower, and the quantitative `4NT` accepted on the upper two.
+    entries.extend(two_notrump_rows(agreements, "P* 1♣ - 1♦ - 2♦ -", 1, 22));
+    // The balanced game force, by an unpassed hand only: a passed
+    // hand's `3♦` is the natural invitation `closing_entries` answers.
+    entries.extend(rows_of(
+        Pattern::node("P* 1♣ - 3♦ -").with_fan(1),
+        after_balanced_force(),
+    ));
+    entries.extend(rows_of(
+        Pattern::node("P* 1♣ - 3♦ - 4NT -").with_fan(1),
+        Rules::new()
+            .rule(bid(6, Strain::Notrump), 100, hcp(14..))
+            .rule(Call::Pass, 0, hcp(0..)),
+    ));
+    entries.extend(node("P* 1♣ - 1NT -", after_notrump()));
+    entries.extend(node("P* 1♣ - 2NT -", after_jump_notrump()));
+    entries.extend(node("P* 1♣ - 2♥ -", after_flannery()));
+    entries.extend(closing_entries(route));
+    entries.extend(one_spade_entries("P* 1♣ - 1♥ - 1♠ -"));
+    for major in MAJORS {
+        let m = Call::Bid(bid(1, major));
+        let strong = format!("P* 1♣ - 1♦ - {} -", Call::Bid(bid(2, major)));
+        let game = Call::Bid(bid(4, major));
+        entries.extend(node(&strong, after_strong_major(major)));
+        entries.extend(node(&format!("{strong} {game} -"), pass()));
+        entries.extend(node(
+            &format!("{strong} 3NT -"),
+            Rules::new()
+                .rule(bid(4, major), 100, len(major, 6..))
+                .rule(Call::Pass, 0, hcp(0..)),
+        ));
+        entries.extend(node(
+            &format!("P* 1♣ - 1♦ - {m} -"),
+            after_negative_major(major, route),
+        ));
+        if route == ClubInvite::Negative {
+            let invited = format!("P* 1♣ - 1♦ - {m} - 3♣ -");
+            entries.extend(node(
+                &invited,
+                over_minor_invite(INVITE, Suit::Clubs, Call::Pass),
+            ));
+            entries.extend(node(&format!("{invited} 3NT -"), pass()));
+            entries.extend(node(&format!("{invited} 6♣ -"), pass()));
+            entries.extend(major_probe_entries(|tail, rules| {
+                node(&format!("{invited} {tail}"), rules)
+            }));
+        }
+        entries.extend(node(
+            &format!("P* 1♣ - 1♦ - {m} - 1NT -"),
+            after_negative_major_notrump(major),
+        ));
+        entries.extend(node(&format!("P* 1♣ - {m} -"), after_positive(major)));
+        entries.extend(odwrotka_entries(
+            &format!("P* 1♣ - {m} - 2♦ -"),
+            major,
+            odwrotka_steps(major),
+        ));
+    }
+    for (force, shown) in [("2♣", Suit::Diamonds), ("2♦", Suit::Clubs)] {
+        let rebids = after_swapped_minor(shown);
+        // The seat fan stops at one leading pass: a passed hand's
+        // `2♣`/`2♦` is an invitation, and opener's rebid over it is
+        // the floor's.
+        for rule in rebids.rules() {
+            if let Call::Bid(rebid) = rule.call() {
+                let key = format!("P* 1♣ - {force} - {} -", rule.call());
+                entries.extend(rows_of(Pattern::node(&key).with_fan(1), place_game(rebid)));
+            }
+        }
+        entries.extend(rows_of(
+            Pattern::node(&format!("P* 1♣ - {force} -")).with_fan(1),
+            rebids,
+        ));
+    }
+    entries
 }
