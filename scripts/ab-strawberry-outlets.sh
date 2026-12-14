@@ -158,6 +158,23 @@
 # Muiderberg is worth.  Limit: the card was unchanged (WJ header), BBA's
 # reading of our 2M unchecked.
 #
+# Round 14b (Muiderberg disclosed, docs/strawberry.md §6) reruns round 14
+# with one change.  A probe found BBA reads our `2♥`/`2♠` as `Not defined`
+# (0-37 points, any shape) under Strawberry's card, and doubles it far less
+# than a natural weak two.  Arm `told` is 38fbc410
+# (`park/strawberry-muiderberg-told`): round 14's base with the card row
+# `Polish two suiters` on, which BBA reads as 5-10 with 5+ in the major.
+# `BASE_ARM=told` makes it the control in place of the checkout, which is not
+# generated; `multi` and `weak2` are round 14's arms.  `multi vs told` negated
+# is Muiderberg's worth once disclosed; `weak2 vs told` is read by round 14's
+# rule.  Fresh seed, so the six-card slice inside `weak2` is also a third
+# estimate beside rounds 13 and 14 (+0.0040 and +0.0070 plain at none).
+#
+#   ARMS="told:38fbc410 multi:cc2154cf weak2:5a1d74e9" BASE_ARM=told \
+#       DIFF_JSONL=1 BOARDS=1638400 \
+#       scripts/queue-ab.sh strawberry-muiderberg-told \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-muiderberg-told
+#
 # Round 15 (the club invitation over the Polish `1♣`, docs/strawberry.md §6)
 # reuses it once more.  `base` is the checkout: the page's `1♣ - 3♣`
 # invitation (`ClubInvite::Direct` in src/bidding/strawberry/one_club.rs),
@@ -201,14 +218,18 @@ for a in $ARMS; do
 done
 
 log "=== strawberry-outlets start, sha=$SHA, arms=$ARMS, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
+# BASE_ARM names the control among ARMS (list it first); unset, the control
+# is `base`, this checkout.
+BASE=${BASE_ARM:-base}
 for vul in $VULS; do
-    arm base "$vul" --our-floor strawberry
+    [ -n "${BASE_ARM:-}" ] || arm base "$vul" --our-floor strawberry
     for a in $ARMS; do
         name=${a%%:*}
         # Subshell: bash-as-sh keeps a prefix assignment past a function call.
         (BBA_GEN=$(realpath "$R/bin/$name") arm "$name" "$vul" --our-floor strawberry)
-        diffpair "$name" base "$vul"
-        target/release/examples/ab-dump-bucket "$R/$name-$vul" "$R/base-$vul" \
+        [ "$name" = "$BASE" ] && continue
+        diffpair "$name" "$BASE" "$vul"
+        target/release/examples/ab-dump-bucket "$R/$name-$vul" "$R/$BASE-$vul" \
             --by node --top 200 >"$R/bucket.node.$name.$vul.txt"
     done
 done

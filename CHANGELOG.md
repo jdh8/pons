@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Book-lab round 14 is provisional: BBA read our Muiderberg `2♥`/`2♠` as
+  `Not defined`; a disclosed rerun is queued (2026-12-15).** Under
+  Strawberry's card EPBot reads the opening as 0-37 points with any shape,
+  and in direct seat BBA doubles it 8.8% / 8.5% of the time against 14.6% /
+  13.7% over a natural weak two, so part of round 14's +0.027 is BBA
+  defending blind. Round 14b (`strawberry-muiderberg-told`) reruns it with the
+  card row `Polish two suiters` on (snapshot `38fbc410`, not on `main`), as
+  the control through the new `BASE_ARM` option of
+  `scripts/ab-strawberry-outlets.sh`. The six-card gap between rounds 13 and
+  14 (+0.0040 against +0.0070 plain at none) has no code cause: the binaries
+  bid 12,000 shared deals identically. User impact: none.
 - **Book-lab round 14 read: Muiderberg `2♥`/`2♠` beside the Multi wins plain
   in both cells; round 13's weak-two proposal is withdrawn (2026-12-15).**
   1,638,400 boards/cell (`none`, `both`) against BBA 2/1: `base` `8827ac13`

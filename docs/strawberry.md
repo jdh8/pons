@@ -1087,6 +1087,76 @@ on another call, is not ruled out. Consequence: nothing changes in pons
 (`strawberry()` keeps the Multi and Muiderberg as the book has them); to the
 book, "no change", and round 13's proposal is withdrawn.
 
+**Round 14b, queued 2026-12-15: BBA read our `2M` as undefined, so round 14
+is provisional; rerun disclosed.**
+
+Round 14's limit (1) guessed that under Strawberry's convention card (WJ
+header) BBA "expects WJ's own two-suited 2M". That is wrong.
+`probe-bba-book` (EPBot's hand-free reading of a call) on Strawberry's card
+(WJ header, `Multi = 1`, `Weak natural 2M = 0`, `Polish two suiters = 0`)
+reads our opening `2♥` and `2♠` as `Not defined`: 0 to 37 points, 0 to 13
+cards in every suit. BBA is told nothing about the call. On the same card,
+`2♦` reads `Multi`, 4 to 10 points. Turning on `Polish two suiters = 1`
+changes the reading to 5 to 10 points with 5+ cards in the major, and for
+`2♠` at most three hearts: WJ's 5-5 two-suiter, the nearest row EPBot has to
+Muiderberg, wrong only in promising nothing about a four-card minor and in
+capping hearts under `2♠`. Under the American card a weak `2M` reads
+`Weak natural 2M`, 4 to 10 points, 6 to 7 cards. BBA's actual defence shows
+the blank reading. Direct-seat action over our first-seat opening, none
+vulnerable, first four shards of round 14 (409,600 boards):
+
+| Opening | Boards | Pass | Double (avg HCP) | 2NT | Suit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Muiderberg `2♥` | 5,269 | 60.7% | 8.8% (17.5) | 5.4% | 25.0% |
+| Muiderberg `2♠` | 5,294 | 61.4% | 8.5% (17.5) | 4.7% | 25.4% |
+| `weak2` natural `2♥` | 3,738 | 55.6% | 14.6% (16.0) | 3.9% | 25.9% |
+| `weak2` natural `2♠` | 3,774 | 55.7% | 13.7% (15.8) | 3.8% | 26.7% |
+
+BBA doubles the undefined call about three fifths as often and only on
+stronger hands: its takeout double is largely gone. Opener's hands differ
+between the two rows (five-four against a six-card suit), so the comparison
+is indicative, not a measurement. Still, an unknown part of Muiderberg's
++0.027 (+0.0271 / +0.0257 plain double-dummy IMPs/board at none / both
+vulnerable in round 14) is BBA defending a call it cannot read. Round 14's
+verdict, including the withdrawal of round 13's weak-two proposal, is
+therefore provisional until the disclosed rerun is read.
+
+A second check traced round 14's six-card slice (weak two against Multi),
+which read +0.0070 plain at none where round 13 read +0.0040 ±0.0012 (IMP
+sums +11,459 against +6,620). (a) Round 13's interval is honest: from its
+per-board records the standard error of the sum is 1,028 IMPs, and the
+dispersion of its 16 per-shard sums gives 935; the gap of 4,839 IMPs is
+about 3.3 standard errors of the difference. (b) No code cause: round 13's
+and round 14's `weak2` binaries (`7b4c3d6b` and `5a1d74e9`) bid 12,000
+shared deals identically at both tables, and `cc2154cf` (the Multi alone)
+reproduces round 13's base on its first 12,000 deals exactly; the only
+source change between the rounds is the ladder default `advance_new_suit`,
+which Strawberry's net floor never consults. (c) Muiderberg in round 14's
+base touches no six-card board: of 46,073 boards at none where we open the
+Multi, base and the Multi-alone arm differ on 313, all of them boards where
+partner opened Muiderberg first. The gap is deal sampling as far as can be
+found, an unlikely draw at 3.3 standard errors with no mechanism; a third
+seed arbitrates.
+
+Round 14b is queued (2026-12-15) as pueue `strawberry-muiderberg-told`. Arm
+`told` is snapshot `38fbc410` on local branch
+`park/strawberry-muiderberg-told`: round 14's base (`8827ac13`) with the
+card row `Polish two suiters` on, nothing else. It is the control
+(`BASE_ARM=told` in `scripts/ab-strawberry-outlets.sh`); `multi`
+(`cc2154cf`) and `weak2` (`5a1d74e9`) are round 14's arms unchanged. Each
+cell runs 1,638,400 boards, none and both vulnerable, on one fresh seed,
+with per-board records kept (`DIFF_JSONL=1`). Reading, fixed before the run:
+`multi vs told` negated is Muiderberg's disclosed worth; `weak2 vs told` is
+read by round 14's rule (the weak-two proposal is withdrawn if `told` beats
+`weak2` on plain in both cells, stands again if `weak2` wins plain in both,
+else inconclusive), and this disclosed read replaces round 14's as the
+verdict. The six-card slice inside `weak2 vs told` is the third estimate for
+the six-card gap, to be read with its interval from the per-board records.
+Limits: the row says 5-5 where we are 5-4, and BBA will read our
+continuations (`2NT` ask and replies) by WJ's two-suiter structure, not
+ours; whether the row should become Strawberry's standing card is jdh8's
+decision after the read (the snapshot is not on `main`).
+
 **Round 15, queued 2026-12-15** (where a hand worth an invitation with six
 clubs goes over the Polish `1♣`; the fifth question of
 [book-lab.md §5](book-lab.md#5-ledger)). The book (`1C.md`, read at book
