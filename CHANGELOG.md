@@ -21,6 +21,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   five-level bids after `1NT`; -29 / -31 on 2 after `2NT - 3♥ (4♥) 4♠`). User
   impact: on `american()` the flip changes about 1 auction in 500,000 against
   BBA, and its measured price is nil within ±0.00003 IMPs/board in every cell.
+- **Measured `decision.instinct.advance_new_suit` across `Some(0)`,
+  `Some(1)`, and `Some(2)` against BBA; `Some(0)` won plain DD in all four
+  vulnerability cells and is proposed to jdh8, while the default remains
+  `None` until he flips it (2026-12-14).** Run pueue 2 `advance-new-suit`
+  (`scripts/ab-advance-new-suit.sh`, 819,200 boards/arm/cell at `6443174b`,
+  `SEED_BASE=1797206431067380396`, delta 0.002 IMPs/board) found `a0`
+  (`Some(0)`, 11,056 fired boards) gained +0.003995, +0.003386, +0.003368,
+  and +0.002578 plain IMPs/board across none/ns/ew/both (pooled +10,918),
+  with PD non-inferior at none/ew and losing at ns/both (pooled -3,642,
+  recorded non-veto). Arm `a1` was disqualified by ns/both plain step losses
+  (pooled -487) and `a2` lost plain at ns/both (step -7,758); both lost
+  PD 4/4. Flagged alongside the flip: 94 of 11,056 divergent `a0` boards
+  (-55 plain/-1 PD) outrank `base`'s double rather than a pass. User impact:
+  none yet; the default is unchanged.
 - **Add `decision.instinct.advance_new_suit: Option<u8>` on
   `InstinctProfile` (2026-12-14).** Default is `None` (byte-identical on the
   ladder and `american()`). CLI flag is `bba-gen --ns-advance-new-suit CARDS`
@@ -32,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plain / +350 PD IMPs (`docs/ml-opt-out/advance-new-suit.md`). A/B
   `scripts/ab-advance-new-suit.sh` is queued as pueue `advance-new-suit`
   (`base`/`a0`/`a1`/`a2`, ladder vs BBA, 819,200 boards/arm/cell); read
-  owed. User impact: none until the knob is enabled.
+  in the entry above. User impact: none until the knob is enabled.
 - **Measured `decision.instinct.high_level_double_fit_their_length`
   against BBA; default stays `None` (2026-12-14).** Over 819,200 boards per
   arm per vulnerability cell (`scripts/ab-high-level-double-fit-length.sh`,

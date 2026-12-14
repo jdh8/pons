@@ -89,4 +89,58 @@ jdh8 as default (his flip, owing `scripts/smoke-identity.sh` with `default`);
 else `None`, and any plain loss in any cell owes a trace of worst boards by
 class. Upper-bound prediction for `a1`: +0.0045 plain / +0.0009 PD/bd. Node is
 defensive (they opened), so shipped `american()` answers with the net and
-should not consult the rule; flip smoke identity checks that. Read owed.
+should not consult the rule; flip smoke identity checks that. Read below.
+
+**Read (2026-12-14): `a0` wins plain 4/4; `Some(0)` is proposed to
+jdh8.** Pueue 2 `advance-new-suit` (`scripts/ab-advance-new-suit.sh`)
+ran `american_instinct()` against BBA over none/ns/ew/both (819,200
+boards/arm/cell, `SEED_BASE=1797206431067380396`, `6443174b`, unsigned twin
+of `11339769`), testing `base` (off), `a0` (`Some(0)`), `a1` (`Some(1)`),
+`a2` (`Some(2)`), delta 0.002 IMPs/board, plain DD verdict, PD non-veto
+guard. Against `base`, `a0` (fired 2,727/2,817/2,714/2,798; 11,056) won
+plain 4/4 at +0.003995±0.000612, +0.003386±0.000763, +0.003368±0.000711,
++0.002578±0.000831 IMPs/board (pooled +10,918), with PD +0.000406±0.000805,
+-0.001688±0.000987, -0.000491±0.000939, -0.002673±0.001069 (pooled
+-3,642; non-inferior none/ew, loss ns/both); `a1` (4,551/4,706/4,543/4,677)
+won plain 4/4 (+0.004915, +0.002739, +0.003672, +0.001434±0.001068), lost
+PD 4/4 (-0.002468 to -0.008622); `a2` (8,397/8,747/8,395/8,692) won plain
+none/ew (+0.005073/+0.002992), lost plain ns/both (-0.001454±0.001318,
+-0.003335±0.001437), lost PD 4/4 (-0.011179 to -0.025276). Step `a1` minus
+`a0` (five cards, singleton; 7,493 boards): plain +0.000914±0.000487,
+-0.000652±0.000629, +0.000297±0.000558, -0.001154±0.000675 (pooled
+-487; win none, non-inferior ew, loss ns/both), PD loss 4/4 (-14,750);
+`a2` minus `a1` (doubleton; 15,796): plain loss ns (-0.004194±0.000876)
+and both (-0.004764±0.000963; pooled -7,758), PD loss 4/4 (-42,017). By
+the pre-registered rule, `a1` fails on ns/both plain step losses and `a2`
+loses plain, leaving `a0` widest eligible; `Some(0)` is proposed (flipping
+owes `scripts/smoke-identity.sh ... default`), ns/both PD losses recorded;
+against `a1`'s +0.0045/+0.0009 plain/PD upper-bound prediction it measured
++0.0014 to +0.0049 plain and lost PD. Read-first checks (`a0` vs `base`) show
+10,962 of 11,056 divergent boards parting where `base` passes at advancer's
+first turn and `a0` bids an unnamed suit at level two or three (no jumps);
+the other 94 (0.9%; -55 plain/-1 PD: 76 three-level -72/+21, 18 two-level
++17/-22) outrank `base`'s double after RHO bids or raises (e.g., `(1♠)
+2♦ (2♠) 3♣` vs `X`), contradicting the lane note and runner header,
+which state the rule acts only where the ladder passes. On those 10,962
+boards (pooled plain/PD IMPs), every class gains on plain except our new
+suit doubled (378, -816/-1,622) and partner's suit (615, -468/-2,003):
+two- vs three-level (+9,754/+1,198 vs +1,219/-4,839), RHO pass vs bid
+(+7,449/+1,275 vs +3,524/-4,916), two- vs one-level overcalls (+7,453/+1,373
+vs +3,520/-5,014), majors vs minors (+6,885/+1,101 vs +4,088/-4,742),
+five+void/six/seven+ suits (+637/-857, +6,913/-4,725, +3,423/+1,941),
+6-7/8-9/10-11/12+ HCP (+1,580/-4,234, +4,402/-834, +3,824/+537, +1,167/+890),
+undoubled/theirs/notrump (+8,642/-3,781, +3,524/+5,115, +60/-1,375),
+all six-plus support counts, and `1♣`/`1♦`/`1♥`/`1♠` openings;
+PD losses cluster in 6-7 HCP, level three, minors, and after RHO bids,
+post hoc leads (e.g., 8 HCP at level three) needing a fresh seed. The
+required plain-loss trace on clean boards shows `a1` minus `a0` (7,417)
+losing in our new suit doubled (381, -2,346) and undoubled (5,152, -233;
+theirs +2,412), level three (-1,930 vs +1,356), and after RHO bids (-1,585
+vs +1,011), while `a2` minus `a1` (15,744) loses in our suit undoubled
+(9,537, -9,595) and doubled (684, -4,940; theirs +6,260), minors (-7,896 vs
++137 majors), and every HCP band except 12+ (+93); because auctions mostly
+end in that five-card suit with little opposite help, the loss lies in
+the contract itself, not unauthored overcaller answers or passed strong
+advancers. Left to jdh8: flipping `decision.instinct.advance_new_suit`
+to `Some(0)`, and the 94-board double discrepancy (reversible default:
+leave weights unchanged, as the class is flat).

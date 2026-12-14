@@ -211,7 +211,7 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [Shortness is worth a trump: traced and authored (2026-12-13)](ml-opt-out/bids-over-their-game.md#shortness-is-worth-a-trump-traced-and-authored-2026-12-13) | `game_level_fit_shortness` | default `Some(1)` (flipped 2026-12-13; `s1` won plain 4/4, PD 3/4); `american()` identical on 400,000 (`smoke-game-level-fit-shortness`) |
 | [The double against the fit: traced and authored (2026-12-13)](ml-opt-out/high-level-pass.md#the-double-against-the-fit-traced-and-authored-2026-12-13) | `high_level_double_fit` | default `Some(8)` (flipped 2026-12-14; `h8` won plain 4/4, PD a loss at ew); `american()` moved 11 of 400,000, pair `high-level-double-fit-american` read 2026-12-14: plain and PD non-inferior 4/4 on 13 boards, no win; kept by jdh8 2026-12-14 as a recorded trade-off |
 | [Follow-up authored (2026-12-14): the length gate](ml-opt-out/high-level-pass.md#the-double-against-the-fit-traced-and-authored-2026-12-13) | `high_level_double_fit_their_length` | stays `None` (read 2026-12-14): `t2` loses plain at none, ns and both; `t3` plain non-inferior 4/4, PD a win at ew and both and a loss nowhere, reported to jdh8 as an option |
-| [The advancer's new suit: traced and authored (2026-12-14)](ml-opt-out/advance-new-suit.md) | `advance_new_suit` | default `None`; A/B `advance-new-suit` queued, read owed |
+| [The advancer's new suit: traced and authored (2026-12-14)](ml-opt-out/advance-new-suit.md) | `advance_new_suit` | default `None`; read 2026-12-14: `a0` won plain 4/4 (PD a loss at ns and both), `a1`'s step and `a2` lose plain at ns and both; `Some(0)` proposed to jdh8, flip owed to him |
 
 ## 6. The flip
 
