@@ -1779,6 +1779,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   changes (on unpassed `1♣ - 3♣`, unpassed `1♣ - 2♠!` including doubled, and
   `1♣ - 1♦ - 2♣ - 3♣`); `american()` and the ladder arm are untouched, as the
   change is confined to Strawberry's modules.
+  A third unplayed alternative, `ClubInvite::BothMinors`, and a fifth
+  prerequisite (opener's answer to `1♣ - 1♦ - 2♣ - 2♦`) were added the same
+  day, before the run.
+
 - **Flip `decision.instinct.game_level_fit_shortness` to `Some(1)`
   (2026-12-13).** `InstinctProfile` default (was `None`, jdh8): over live
   undoubled `4♥`/`4♠`, a singleton or void in their suit cuts `game_level_fit`

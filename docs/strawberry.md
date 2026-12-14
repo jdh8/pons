@@ -1030,8 +1030,8 @@ and queued; the page gives no continuation over `1♣ - 3♣` or `1♣ - 2♠!`,
 the second alternative's table was proposed the same day and taken ("yes,
 author both arms").
 
-- **Authored on `main`** in `src/bidding/strawberry/one_club.rs`, uncommitted
-  at queue time (the queue snapshot is the record). The enum `ClubInvite`
+- **Authored on `main`** in `src/bidding/strawberry/one_club.rs`, commit
+  `959c69a8`. The enum `ClubInvite`
   names three treatments and the constant `CLUB_INVITE` picks the one the
   build plays; `main` plays `ClubInvite::Direct`, the page's.
   `package_for(route)` builds any of the three, and the tests build all three.
@@ -1098,15 +1098,62 @@ author both arms").
   table. (3) Their double of `1♣ - 2♠!` used to fall to the floor; now systems
   on. (4) Opener over `1♣ - 1♦ - 2♣ - 3♣` (the invitational raise) had no
   table; now `3NT` on 14+ HCP, else pass.
+- **A fourth treatment, `BothMinors` (arm `minors`), added 2026-12-15 before
+  the run.** Requested by jdh8 (`ClubInvite::BothMinors`) because one suit is
+  easy to show after `1♣ - 1♦!` and the bidding becomes more natural. Authored
+  in `src/bidding/strawberry/one_club.rs` (the commit after `959c69a8`, which
+  holds the first three treatments): `1♣ - 3♣` is constructive,
+  7-10 with six clubs, excluding the invitation, as in `Negative` and
+  `TwoSpades`. `1♣ - 2♠!` shows 9-11 points, no four-card major, and at least
+  four cards in each minor and five in one (5+ 4+; the passed hand's alert
+  `strawberry:minors-invite`); it outranks the constructive `3♣` (taking
+  six-four hands of 9-10) and the notrump ladder (so a 2=2=5=4 or 2=2=4=5 of
+  9-11 leaves `1NT`/`2NT` for it). Over `2♠!`, opener bids `6NT` on 22+ HCP, a
+  forcing `3M` on five cards and 14+ HCP (answered as in the other
+  treatments), `3NT` on 14+ HCP, else the longer minor (`3♣` on equal length;
+  responder corrects `3♣` to `3♦` on six diamonds); their double leaves the
+  system on and their overcall is the floor's. Both one-minor invitations bid
+  the negative `1♦!`: clubs as in `Negative`, diamonds on any 9-11 with six
+  diamonds and fewer than four clubs. Over `1♣ - 1♦ - 1M`, `2NT` stays the
+  balanced slam try, each jumps to three of its suit (`3♣` or `3♦`, six cards,
+  invitational), and opener answers with the shared rule. This is not
+  replicated over `1♣ - 1♦ - 2♣` because opener may hold long clubs: there is
+  no jump, the club invitation uses the existing raises, and `2♦` (five
+  diamonds, not forcing) widens from 7-9 to 7-11 (taken as the smaller change;
+  jdh8's 8-11 option, bidding game with 15+, is left for a follow-up
+  experiment). Prerequisite 5, added under every treatment (so `prior` prices
+  it with the other four), adds opener's answer to `1♣ - 1♦ - 2♣ - 2♦` (which
+  had no table): `3NT` on 16+ HCP (23 counting responder's floor of 7), a
+  natural invitational `2NT` on 14-15 (not in jdh8's spec; added so the
+  five-point `2♦` range has a way to game opposite 14-15), `3♣` on six clubs
+  with at most a singleton diamond, else pass; over `2NT`, responder bids
+  `3NT` on 9+ points, else `3♦` on six diamonds, else passes. Eleven tests
+  cover the round (two more than before), building all four treatments; the 57
+  Strawberry tests, clippy and the doc build pass on the final code. Reading
+  `minors vs base`: positive is the alternative gaining on the page; more
+  boards move than in the other two arms, in four classes to read apart in
+  `bucket.node.minors.VUL.txt`: the constructive `3♣` hands (as in the other
+  arms); the club invitation, now through `1♦!`; the diamond invitation, which
+  leaves `2♠!` for `1♦!`; and the five-four minor hands of 9-11, which leave
+  `1♦!` or the notrump ladder for `2♠!`. Extra limits for this arm: (a) the
+  `2♦` range over `2♣` is 7-11 here and 8-11 is unpriced; (b) the diamond
+  invitation now shares the `Negative` arm's exposure to a fourth-seat
+  overcall of `1♦!`, bid by the net floor; (c) opener's preference over the
+  both-minors `2♠!` and the 2=2=5=4 hands taken from the notrump ladder are
+  this arm's reading of a one-line spec.
 - **Arms**, all `--our-floor strawberry` vs BBA, each with its own card, cells
   none and both, 1,638,400 boards a cell, one seed, runner
   `scripts/ab-strawberry-outlets.sh`, pueue label `strawberry-club-invite`,
-  results in `ab-results/strawberry-club-invite`. `base` is the queue snapshot
-  of this checkout (`Direct` with the four prerequisites); `prior` is
-  `8827ac13`, `main` before this round, pricing the prerequisites; `negative`
-  is snapshot `902aae1f` (the base code with
-  `CLUB_INVITE = ClubInvite::Negative`); `twospades` is snapshot
-  `bef78b54` (the base code with `CLUB_INVITE = ClubInvite::TwoSpades`).
+  results in `ab-results/strawberry-club-invite`: `base` (the queue snapshot
+  `a1c99277`, `Direct` with the five prerequisites); `prior`
+  (`8827ac13`, the unsigned twin of `75bfcf1b`, `main` before the round;
+  prices the prerequisites); `negative`
+  (snapshot `2d4989a9`), `twospades` (snapshot `9735049e`), and `minors`
+  (snapshot `09c483cc`), each the base code with only `CLUB_INVITE` changed
+  (to `Negative`, `TwoSpades`, `BothMinors`). Requeue: because prerequisite 5
+  changes the base, the two queued tasks, which had not started, were removed
+  and every arm snapshot was cut again from the new checkout; the earlier
+  snapshots `902aae1f` and `bef78b54` were never run.
 - **Reading it.** The runner prints `ARM vs base`, so a positive
   `negative vs base` or `twospades vs base` is the alternative gaining on the
   page, and `prior vs base` negated is the worth of the prerequisites. Plain

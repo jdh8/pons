@@ -134,16 +134,19 @@
 # Round 15 (the club invitation over the Polish `1♣`, docs/strawberry.md §6)
 # reuses it once more.  `base` is the checkout: the page's `1♣ - 3♣`
 # invitation (`ClubInvite::Direct` in src/bidding/strawberry/one_club.rs),
-# with opener's answers to `3♣` and `2♠!` authored.  Three arms: `prior` is
-# 8827ac13, main before the round, so `prior vs base` negated is the worth of
-# those answers; `negative` and `twospades` are the checkout with
-# `CLUB_INVITE` set to `Negative` (`3♣` constructive, the invitation through
-# `1♦!`) and to `TwoSpades` (`3♣` constructive, `2♠!` either minor).  A
-# positive `negative vs base` or `twospades vs base` is the alternative
-# gaining on the page.  About one board in 500 can move: read
-# `bucket.node.ARM.VUL.txt` at responder's first call before the headline.
+# with opener's answers to `3♣`, `2♠!` and `1♦ - 2♣ - 2♦` authored.  Four
+# arms: `prior` is 8827ac13 (signed since as 75bfcf1b), main before the
+# round, so `prior vs base` negated is the worth of those answers; `negative`, `twospades` and `minors`
+# are the checkout with `CLUB_INVITE` set to `Negative` (`3♣` constructive,
+# the invitation through `1♦!`), to `TwoSpades` (`3♣` constructive, `2♠!`
+# either minor) and to `BothMinors` (`3♣` constructive, `2♠!` both minors,
+# each one-minor invitation through `1♦!`).  A positive `ARM vs base` is the
+# alternative gaining on the page.  About one board in 500 can move, more
+# under `minors`: read `bucket.node.ARM.VUL.txt` at responder's first call
+# before the headline.
 #
-#   ARMS="prior:8827ac13 negative:902aae1f twospades:bef78b54" BOARDS=1638400 \
+#   ARMS="prior:8827ac13 negative:2d4989a9 twospades:9735049e minors:09c483cc" \
+#       BOARDS=1638400 \
 #       scripts/queue-ab.sh strawberry-club-invite \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-club-invite
 #
