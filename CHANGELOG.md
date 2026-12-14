@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`strawberry()` now opens Muiderberg `2♥!`/`2♠!` in
+  `strawberry::muiderberg` (2026-12-14).** Seats one to three open `2♥!`/`2♠!`
+  on 4-10 HCP with exactly five cards in the major and a 4+ minor. Responses
+  implement the polish.club `2M` structure (`2NT!` minor ask and six replies,
+  `3♣!` pass-or-correct, artificial invitational raises `2♥ - 3♦!`/`2♠ - 3♥!`,
+  and the `2♠ - 3♦!` heart transfer), with systems on over their double plus
+  a values redouble. Not yet measured: book-lab round 14 is queued as pueue
+  `strawberry-muiderberg` (docs/strawberry.md §6). User impact: only
+  `--our-floor strawberry` / `pons::strawberry()` changes (those hands used
+  to pass); `american()` and the ladder arm are untouched, as the change is
+  confined to Strawberry's modules.
 - **`american()` pair read on `high_level_double_fit = Some(8)`: non-inferior
   4/4, no win (2026-12-14).** Pueue 0 `high-level-double-fit-american`
   (`american()` vs BBA, 1,638,400 boards/arm/cell, `267d3b2b`, `flip` = `None`

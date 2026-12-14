@@ -7,10 +7,10 @@
 //! | `1♥`, `1♠` | 11–16, five-plus; 9–16 in third and fourth seat |
 //! | `1NT` | 15–17, the house shape policy |
 //! | `2♦!` | the Multi: 4–10 HCP, exactly six cards in one major, not in fourth seat |
+//! | `2♥!`, `2♠!` | Muiderberg: 4–10 HCP, exactly five cards in the major and a minor of four or more, not in fourth seat |
 //! | `3x` | a seven-card preempt |
 //!
-//! The other two-level openings (Ekren `2♣`, Muiderberg `2M`, the minors
-//! `2NT`), the fourth-seat intermediate `2♦!`, the gambling `3NT` and
+//! The other two-level openings (Ekren `2♣`, the minors `2NT`), the fourth-seat intermediate `2♦!`, the gambling `3NT` and
 //! Namyats are **not authored yet**: a hand for one of them passes or opens
 //! at the three level (`docs/strawberry.md`).
 //!
@@ -24,6 +24,7 @@ use crate::bidding::agreements::Agreements;
 use crate::bidding::american::openings::with_one_notrump;
 use crate::bidding::constraint::{and, balanced, hcp, len, nth_seat, points};
 use crate::bidding::rows::{Package, Pattern, rows_of};
+use crate::bidding::strawberry::muiderberg::{self, MUIDERBERG};
 use crate::bidding::strawberry::two_diamonds::MULTI;
 use crate::bidding::{Alert, Rules};
 use contract_bridge::auction::Call;
@@ -109,6 +110,24 @@ pub fn openings(agreements: &Agreements) -> Rules {
             hcp(4..=10) & (len(Suit::Hearts, 6..=6) | len(Suit::Spades, 6..=6)) & !nth_seat(4),
         )
         .alert(MULTI);
+
+    // 2M!: Muiderberg, five in the major beside a minor.  Below the Multi
+    // (which it cannot overlap) and the one-level rules; the continuations
+    // are in `muiderberg`.
+    if muiderberg::OPENED {
+        for major in [Suit::Hearts, Suit::Spades] {
+            rules = rules
+                .rule(
+                    Bid::new(2, Strain::from(major)),
+                    94,
+                    hcp(4..=10)
+                        & len(major, 5..=5)
+                        & (len(Suit::Diamonds, 4..) | len(Suit::Clubs, 4..))
+                        & !nth_seat(4),
+                )
+                .alert(MUIDERBERG);
+        }
+    }
 
     // Three-level preempts (seven-card suit, not in fourth seat), as the
     // house plays them.

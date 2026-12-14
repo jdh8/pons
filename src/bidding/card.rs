@@ -475,7 +475,8 @@ pub fn american_card(a: &Agreements) -> Card {
 /// the conventions WJ plays and we do not are overridden back.  What the
 /// header gets wrong is recorded in `docs/strawberry.md`: WJ's `1♦` and `1M`
 /// run to 17 where ours run to 20 and 16, and its Precision `2♣` and
-/// two-suited `2M` are calls we do not make yet.
+/// two-suited `2M` are not ours: we make no `2♣` opening yet, and our `2M`
+/// is Muiderberg (five and a four-card minor), which no row can say.
 ///
 /// Strawberry opens the Multi `2♦` whatever `opening.multi_two_diamonds`
 /// says, so the `Multi` row is on and the natural weak twos are off.

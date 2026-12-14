@@ -117,6 +117,20 @@
 #   BBA bids over 2D only    plain +0.0009 / +0.0010   2270 / 2926
 #   BBA bids over 2M only    plain -0.0025 / -0.0009   3883 / 4403
 #
+# Round 14 (Muiderberg beside the Multi, docs/strawberry.md §6) reuses it
+# once more.  `base` is the checkout: the Multi `2♦` plus Muiderberg
+# `2♥`/`2♠` (`strawberry::muiderberg`).  Two arms: `multi` is cc2154cf, main
+# just before Muiderberg (those hands pass), and `weak2` is 5a1d74e9, round
+# 13's snapshot rebased onto it (natural weak twos with Ogust, no
+# Muiderberg).  `multi vs base` negated is Muiderberg's worth; `weak2 vs
+# base` decides round 13's proposal: it stands on a plain win in both cells,
+# is withdrawn on a plain loss in both, else inconclusive (fixed with jdh8,
+# 2026-12-14).  Read `bucket.node.ARM.VUL.txt` at the opening first.
+#
+#   ARMS="multi:cc2154cf weak2:5a1d74e9" BOARDS=1638400 \
+#       scripts/queue-ab.sh strawberry-muiderberg \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-muiderberg
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}

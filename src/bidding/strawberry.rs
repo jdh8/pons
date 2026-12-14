@@ -10,7 +10,8 @@
 //!
 //! | Chapter | Module | State |
 //! | --- | --- | --- |
-//! | Openings | [`openings`][crate::bidding::strawberry::openings] | the one level, `1NT`, the Multi `2♦` and the three-level preempts; the other two-level openings, the gambling `3NT` and Namyats are owed |
+//! | Openings | [`openings`][crate::bidding::strawberry::openings] | the one level, `1NT`, the Multi `2♦`, Muiderberg `2M` and the three-level preempts; the other two-level openings, the gambling `3NT` and Namyats are owed |
+//! | Muiderberg `2M` | `muiderberg` | the page's tables; the bars and continuations it leaves out are jdh8's round-14 defaults |
 //! | Multi `2♦` | `two_diamonds` | the page's `2NT` table; the rest of the structure is the house champion's, **borrowed** |
 //! | Polish `1♣` | `one_club` | responses, opener's rebids, part of round two; most of Checkback Gladiator is owed |
 //! | `1♣` contested | `competition` | their double, one-level overcall and `2♣`: the Cachalot transfers, opener's rebids, systems on over `(2♣)`; over their weak jump the house Transfer Lebensohl, borrowed; the redouble's structure, Landik and `(2NT)` and above are owed |
@@ -53,6 +54,7 @@ use contract_bridge::auction::Call;
 use contract_bridge::{Bid, Strain};
 
 mod competition;
+mod muiderberg;
 mod one_club;
 pub mod openings;
 mod two_diamonds;
@@ -172,7 +174,11 @@ fn book(agreements: &Agreements) -> System {
         );
         competitive.graft(&prefix, &multi.competitive, &prefix);
     }
-    compile_into(&mut constructive, agreements, &[two_diamonds::package()]);
+    compile_into(
+        &mut constructive,
+        agreements,
+        &[two_diamonds::package(), muiderberg::package()],
+    );
     // `1♣ - 1M - 1NT`: the house rebid is this one, so its continuations fit.
     for major in [Strain::Hearts, Strain::Spades] {
         for passes in 0..=3 {
