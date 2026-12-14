@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Recorded the seventh anchor worklist at `cc2154cf` in
+  `docs/ml-opt-out/worklists.md` (2026-12-15).** Snapshot
+  `ab-results/anchor/2026-12-14-cc2154cf/` (409,600 boards/arm, 100.00%
+  replay, 0 mismatches) measures `high_level_double_fit = Some(8)`
+  (`01ac423b`) and `advance_new_suit = Some(0)` (`69dc5e04`) since `7b8296d9`.
+  Net floor worth (`diff.floor.*`) moved to +0.175 / +0.169 from +0.180 /
+  +0.167 (86,317 divergent boards; 55% / 64% closed since `bc64fc7a`), closing
+  0.005 plain and widening PD by 0.003 (first rise). Paired vs `7b8296d9`
+  (`window.sh`): `instinct` won plain (+0.006 pooled) and lost PD in `both`
+  (-0.002 pooled, first PD loss cell, recorded not vetoed); `shipping` was
+  non-inferior (+0.0000 +-0.0001). Pooled vs BBA: `instinct` -0.413 / -0.310,
+  `shipping` -0.086 / +0.016. Next: `four-level-overcall` A/B, then
+  `three_level_fit`. User impact: none (a measurement record).
 - **`strawberry()` now opens Muiderberg `2♥!`/`2♠!` in
   `strawberry::muiderberg` (2026-12-14).** Seats one to three open `2♥!`/`2♠!`
   on 4-10 HCP with exactly five cards in the major and a 4+ minor. Responses

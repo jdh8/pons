@@ -349,3 +349,71 @@ book / round-1 -21,169 (was -22,455), and #3 Competitive / book / round-1
 pass remain the largest untouched plain worth for a third anchor
 (`three_level_fit` remains the lead knob there at `None`), whereas `X` vs pass
 is PD-negative and not a clean lead.
+
+## The seventh worklist (`cc2154cf`, read 2026-12-15)
+
+Snapshot `ab-results/anchor/2026-12-14-cc2154cf/` (pueue 0 `anchor-cc2154cf`,
+`scripts/anchor.sh`, seed 1783375064, 409,600 boards per arm across cells
+`none` and `both` at 204,800 each, 100.00% replay, 0 mismatches, 45 minutes,
+11 new DD tables; opponent BBA; arms `instinct` for the ladder
+`american_instinct()` and `shipping` for `american()`, whose contested floor
+is the policy net) measures two ladder default flips since the sixth anchor
+`7b8296d9`: `high_level_double_fit = Some(8)` in `01ac423b` (its A/B won plain
+4/4 and was non-inferior 4/4 on `american()`) and `advance_new_suit = Some(0)`
+in `69dc5e04` (its A/B won plain 4/4 and lost PD in the `ns` and `both` cells;
+smoke identity on `american()` IDENTICAL). The net floor's paired worth over
+the ladder (`diff.floor.*`, net minus ladder at one table) is +0.175 / +0.169,
+from +0.180 / +0.167 at `7b8296d9`, on 86,317 divergent boards (up from
+86,094); by `none` / `both` cell, plain is +0.1946 +-0.0116 at 22.25% fired
+and +0.1556 +-0.0142 at 19.90%, and PD is +0.1436 +-0.0130 / +0.1948 +-0.0161.
+This window closed 0.005 plain and widened PD by 0.003 (+0.1666 to +0.1692
+unrounded), the first window in
+which PD worth rose (previous windows closed 0.008 / 0.009 and 0.049 / 0.026);
+since the `bc64fc7a` baseline (+0.389 / +0.466), the ladder has closed 0.214 /
+0.297, or 55% / 64%. In the paired window against `2026-12-13-7b8296d9`
+(`window.sh`, 95% CI, `none` / `both`), `instinct` won plain in both cells at
++0.0074 +-0.0021 / +0.0039 +-0.0025 (1,147 / 1,064 boards fired, pooled
++0.006) and scored -0.0000 +-0.0023 (inconclusive) / -0.0048 +-0.0028 (loss)
+on PD (pooled -0.002), the first anchor window with a PD loss cell on the
+ladder arm. That matches the `advance_new_suit` A/B, which lost PD when
+vulnerable; against BBA the real doubles are already in plain, so a PD loss is
+recorded and is not a veto, and the worst PD boards are the new advance itself
+(`1♠ 2♦ - 3♣` passed out). On `shipping`, one board fired per cell
+(`2♣ - 3♦ 4♠`, now `5♦` instead of a double, +8 / +9 IMPs), giving +0.0000
++-0.0001 in all four, non-inferior. Pooled scores against BBA are `instinct`
+-0.413 / -0.310 (was -0.421 / -0.302) and `shipping` -0.086 / +0.016
+(unchanged).
+
+In `lanes.floor.txt` (net minus ladder across 409,600 boards, IMPs, plain /
+PD), move totals are "net acts, ladder passes" 39,548 boards, +52,771 /
++6,850, +0.1288 plain per board, 74% of the plain worth (was 40,128, +53,827 /
++7,295); "net passes, ladder acts" 25,467, +7,349 / +48,751 (was 24,723,
++7,450 / +47,206), where the ladder now acts on 744 more boards (flat on
+plain, 1,545 IMPs dearer on PD, the advance flip); and "net bids, ladder
+doubles" 4,033, +6,603 / +6,071 (was 4,329, +7,707 / +6,732, the fit flip). By
+phase, plain per board is defensive +0.1058 (was +0.1093) and competitive
++0.0693 (was +0.0711). Call pairs showing the fit flip are net `5♥` vs ladder
+double 188 boards (+686 / +312, was 349, +1,222 / +540) and net `4♠` vs ladder
+double 161 (+635 / +421, was 207, +864 / +598), while net `4♥` vs ladder
+double is unchanged at 183 (+651 / +517); a small new cost of the fit bid is
+net double vs ladder `5♦` at 51 boards (-211 / -158, was 9, -61 / -46). Still
+the largest on plain, essentially unchanged, are net `X` vs ladder pass 6,520
+(+7,735 / -1,009); net bids vs ladder pass `3♥` 4,937 (+5,914 / -755), `4♠`
+1,759 (+5,303 / +3,699), `3♠` 3,167 (+4,950 / +13), `3♦` 3,516 (+4,189 /
++712), `2♠` 2,845 (+4,097 / +1,319), and `3♣` 2,655 (+3,143 / +970); and "net
+passes, ladder doubles" 5,069 (+3,647 / +12,428). Where the ladder wins plain
+most: ladder `3NT` vs net pass 1,152 (-1,024 / +2,533), ladder `4♠` vs net
+pass 1,779 (-752 / +1,782), ladder `4♥` vs net `3♥` 926 (-573 / +209), ladder
+`6♠` vs net pass 74 (-496 / -481), ladder `4♥` vs net pass 1,547 (-485 /
++1,332), and ladder `4♠` vs net `2♠` 554 (-478 / +268).
+
+BBA-facing `instinct` buckets kept their order through the top ten on plain:
+#1 Constructive / book / opening -28,818 (was -29,942), #2 Defensive / book /
+round-1 -20,446 (was -21,169), and #3 Competitive / book / round-1 -18,408
+(was -19,634); `shipping` buckets are unchanged (#1 -9,938, #2 -8,055, #3
+-7,987). What comes next is the running `four-level-overcall` A/B (knobs
+`four_level_overcall` and `four_level_overcall_five`, default `None`, a
+`4♥`/`4♠` overcall of their four-level bid aimed at the net `4♠` vs ladder
+pass pair). Beyond it, the three-level bids against a pass remain the largest
+untouched plain worth for a fourth anchor (`three_level_fit` remains the lead
+knob there at `None`); `X` vs pass stays PD-negative and is not a clean lead.
