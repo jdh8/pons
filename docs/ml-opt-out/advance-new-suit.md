@@ -144,3 +144,10 @@ the contract itself, not unauthored overcaller answers or passed strong
 advancers. Left to jdh8: flipping `decision.instinct.advance_new_suit`
 to `Some(0)`, and the 94-board double discrepancy (reversible default:
 leave weights unchanged, as the class is flat).
+
+**The double it outranks (jdh8, 2026-12-14): precedence kept.** The rule does
+not act only where the ladder passes. After RHO bids or raises, the ladder
+sometimes doubles (`(1♠) 2♦ (2♠) X`), and the new suit, at weight 110, is
+chosen over that double: 94 of `a0`'s 11,056 divergent boards, -55 plain / -1
+PD. The class is flat and too small to tune, so the weights stand; "where the
+ladder passes" above and in the runner header means "passes or doubles".

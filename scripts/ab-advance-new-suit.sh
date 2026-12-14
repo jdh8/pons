@@ -82,8 +82,9 @@
 # Read-first check: 10,962 of a0's 11,056 divergent boards part at its
 # two- or three-level new suit where base passes.  The other 94 part at
 # the same turn where base DOUBLES (`(1S) 2D (2S) 3C` against `X`): the
-# rule outranks the ladder's double there, -55 plain / -1 PD.  Flagged;
-# the header's "where base passes" is not the whole of it.
+# rule outranks the ladder's double there, -55 plain / -1 PD.  Precedence
+# kept by jdh8 2026-12-14 (flat); read "where base passes" above as
+# "passes or doubles".
 # a0 on the 10,962, plain / PD.  RHO: pass 5692 +7449 / +1275, bid 5270
 # +3524 / -4916.  Overcall level: one 5386 +3520 / -5014, two 5576 +7453 /
 # +1373.  New suit: two level 6720 +9754 / +1198, three 4242 +1219 /

@@ -715,6 +715,10 @@ predicted bidding vs +329/+1,003 `X`). Setting `Some(3)` is left to jdh8
 (a default flip owing `scripts/smoke-identity.sh ... default`); until then
 it stays `None`.
 
+**Option declined (jdh8, 2026-12-14).** `Some(3)` is not set: it is no plain
+win, and the gain is about 0.0001 IMPs/board for a second knob on one rule.
+`high_level_double_fit_their_length` stays `None`, an opt-in knob.
+
 **Not authored.** The bid over their four of a minor (218 boards, +774 /
 +370; `game_level_fit` does not treat four of a minor as a game), over their
 five-level bid (100, +206 / +97), and the net's pass where the ladder doubles
