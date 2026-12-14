@@ -45,6 +45,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--our-floor strawberry` / `pons::strawberry()` changes (those hands used
   to pass); `american()` and the ladder arm are untouched, as the change is
   confined to Strawberry's modules.
+- **Add `decision.instinct.four_level_overcall: Option<u8>` and
+  `decision.instinct.four_level_overcall_five: Option<u8>` on
+  `InstinctProfile` (2026-12-14).** Both default to `None`, so every system is
+  byte-identical until one is set. Under `Some(p)`, when our side has not bid
+  (doubles do not count), `may_pull_penalty` holds, and their live undoubled
+  bid is a four-level suit bid (`4♣`, `4♦` or `4♥`), the ladder bids an
+  unnamed major (`4♥` or `4♠`) at weight 105 on `p` points (ladder point
+  count) and six cards. Under `Some(n)`, `four_level_overcall_five` adds five
+  cards with at most `n` cards in their live suit on the same points; it does
+  nothing while `four_level_overcall` is `None`. CLI flags are
+  `bba-gen --ns-four-level-overcall POINTS` and
+  `bba-gen --ns-four-level-overcall-five CARDS` (requires the first flag).
+  Traced on 409,600 boards of BBA anchor `7b8296d9`: 348 boards over their
+  four-level bid (+1,337 / +878 plain / PD; arm-matched slices 93 boards
+  +561 / +314, 150 boards +781 / +464, 223 boards +1,152 / +726). A/B
+  `four-level-overcall` (`scripts/ab-four-level-overcall.sh`, arms `base`,
+  `p13`, `p10`, `f1`) is queued and not yet read. User impact: none by
+  default.
 - **`american()` pair read on `high_level_double_fit = Some(8)`: non-inferior
   4/4, no win (2026-12-14).** Pueue 0 `high-level-double-fit-american`
   (`american()` vs BBA, 1,638,400 boards/arm/cell, `267d3b2b`, `flip` = `None`

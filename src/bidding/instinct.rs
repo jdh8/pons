@@ -1011,6 +1011,28 @@ pub struct InstinctProfile {
     /// or five with at most a singleton in partner's suit, are 1,202 of
     /// them, +1,833 / +350.
     pub advance_new_suit: Option<u8>,
+    /// Overcall a major at the four level over their four-level suit bid
+    ///
+    /// **Default `None`**, the ladder as it was: the overcall rule stops at
+    /// the three level, so a hand that has not bid passes
+    /// `AKJ6532.J.A7.Q42` over `(4♥)`.  `Some(p)` bids `4♥` or `4♠` at
+    /// the cheapest level on `p` points and six cards when our side has
+    /// not bid (partner's double is not a bid) and their four-level suit
+    /// bid is live and undoubled: `P* (4♥) 4♠`, `P* (1♥) - (4♥) 4♠`,
+    /// `P* (4♣) - - 4♥`.  Natural and to play, with no upper limit; it
+    /// outranks the high-level double.  Not over `(3♠)`, where `4♥` is
+    /// the cheapest bid too: the trace found little there.
+    /// `docs/ml-opt-out/four-level-overcall.md`: at the anchor `7b8296d9`
+    /// the net bids such a major where the ladder passes or doubles on
+    /// 348 boards of 409,600, +1,337 plain / +878 PD IMPs.
+    pub four_level_overcall: Option<u8>,
+    /// Let [`four_level_overcall`][Self::four_level_overcall] bid a
+    /// five-card major
+    ///
+    /// **Default `None`**: six cards.  `Some(n)` also bids five cards with
+    /// at most `n` cards in the suit of their live bid, on the same
+    /// points.  Nothing while `four_level_overcall` is `None`.
+    pub four_level_overcall_five: Option<u8>,
     /// Let the weak jump to game fire in a suit the bidder named first
     ///
     /// **Default off** (flipped 2026-12-13; on, the behavior before the
@@ -1396,6 +1418,8 @@ impl Default for InstinctProfile {
             balancing_double: Some(8),
             free_advance: None,
             advance_new_suit: Some(0),
+            four_level_overcall: None,
+            four_level_overcall_five: None,
             own_suit_preemptive_jump: false,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
@@ -1482,6 +1506,8 @@ impl InstinctProfile {
             balancing_double: None,
             free_advance: None,
             advance_new_suit: None,
+            four_level_overcall: None,
+            four_level_overcall_five: None,
             own_suit_preemptive_jump: true,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
@@ -2902,6 +2928,34 @@ fn advance_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
         !transfer
             && raw_hcp(hand) >= 6
             && (length >= 6 || length == 5 && hand[y].len() <= usize::from(most))
+    })
+}
+
+/// The four-level overcall in `major`
+/// ([`four_level_overcall`][InstinctProfile::four_level_overcall])
+///
+/// False while the knob is `None` and unless their live undoubled bid is a
+/// four-level suit bid.  The rule adds that we have not bid, the cheapest
+/// level, that they have not bid the major, and the five cards the call
+/// reads as.
+fn four_level_overcall(major: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let profile = pinned(context);
+        let Some(floor) = profile.four_level_overcall else {
+            return false;
+        };
+        let Some(theirs) = their_live_undoubled_bid(context)
+            .filter(|bid| bid.level.get() == 4)
+            .and_then(|bid| bid.strain.suit())
+        else {
+            return false;
+        };
+        let length = hand[major].len();
+        let five = profile
+            .four_level_overcall_five
+            .is_some_and(|most| length == 5 && hand[theirs].len() <= usize::from(most));
+        (length >= 6 || five)
+            && point_count_on(context.reading_profile().point_scale, hand) >= floor
     })
 }
 
@@ -6854,6 +6908,22 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 advance_new_suit(suit)
                     & len(suit, 5..)
                     & min_level_is(level, strain)
+                    & !they_bid(strain),
+            );
+        }
+
+        // The four-level overcall (`four_level_overcall`, default off): the
+        // overcall rule above stops at the three level.  At its weight, so
+        // above the high-level double (85).
+        if matches!(suit, Suit::Hearts | Suit::Spades) {
+            rules = rules.rule(
+                Bid::new(4, strain),
+                100 + major_bonus,
+                we_have_not_bid()
+                    & may_pull_penalty()
+                    & four_level_overcall(suit)
+                    & len(suit, 5..)
+                    & min_level_is(4, strain)
                     & !they_bid(strain),
             );
         }

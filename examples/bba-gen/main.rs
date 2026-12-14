@@ -873,6 +873,17 @@ struct Args {
     #[arg(long, conflicts_with = "ns_advance_new_suit")]
     ns_no_advance_new_suit: bool,
 
+    /// Points for a six-card `4♥`/`4♠` overcall of their four-level suit
+    /// bid (`InstinctProfile::four_level_overcall`, crate default off).
+    /// An arm of `scripts/ab-four-level-overcall.sh`.
+    #[arg(long, value_name = "POINTS")]
+    ns_four_level_overcall: Option<u8>,
+
+    /// Most cards in their suit for the same overcall on a five-card major
+    /// (`InstinctProfile::four_level_overcall_five`, crate default off).
+    #[arg(long, value_name = "CARDS", requires = "ns_four_level_overcall")]
+    ns_four_level_overcall_five: Option<u8>,
+
     /// Combined HCP for raising partner's live `1NT` to `3NT` on his
     /// stoppers (`InstinctProfile::trusted_one_notrump_count`, crate default
     /// off).  An arm of `scripts/ab-trusted-notrump-count.sh`.
@@ -3835,6 +3846,8 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_no_advance_new_suit {
         agreements.decision.instinct.advance_new_suit = None;
     }
+    agreements.decision.instinct.four_level_overcall = args.ns_four_level_overcall;
+    agreements.decision.instinct.four_level_overcall_five = args.ns_four_level_overcall_five;
     // `0` is off: a count of zero would double everything, never an arm.
     if let Some(count) = args.ns_high_level_double {
         agreements.decision.instinct.high_level_double = Some(count).filter(|&n| n > 0);

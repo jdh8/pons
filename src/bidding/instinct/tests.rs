@@ -5740,6 +5740,95 @@ fn advance_new_suit_bids_a_long_suit_over_partners_overcall() {
 }
 
 #[test]
+fn four_level_overcall_bids_a_long_major_over_their_four_level_bid() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.four_level_overcall, None);
+    assert_eq!(off.decision.instinct.four_level_overcall_five, None);
+    let on = |points, five| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.four_level_overcall = Some(points);
+        agreements.decision.instinct.four_level_overcall_five = five;
+        agreements
+    };
+    let four_spades = call(4, Strain::Spades);
+    // Seven spades and 15 HCP over `(4♥)`, in every seat that has not bid.
+    let seven = "AKJ6532.J.A7.Q42";
+    for auction in ["4♥", "1♥ P 4♥", "P 4♥", "4♥ P P", "3♥ P 4♥"] {
+        assert_eq!(ladder_call(&off, none, auction, seven), Call::Pass);
+        assert_eq!(
+            ladder_call(&on(13, None), none, auction, seven),
+            four_spades
+        );
+    }
+    // Hearts over a minor, at the cheapest level only.
+    let hearts = "A7.AKJ653.J2.Q42";
+    assert_eq!(
+        ladder_call(&on(13, None), none, "4♣", hearts),
+        call(4, Strain::Hearts)
+    );
+    assert_ne!(
+        ladder_call(&on(13, None), none, "4♠", hearts),
+        call(5, Strain::Hearts)
+    );
+    // The floor is in points.
+    let light = "KQJ653.4.A72.842";
+    assert_eq!(ladder_call(&on(13, None), none, "4♥", light), Call::Pass);
+    assert_eq!(ladder_call(&on(10, None), none, "4♥", light), four_spades);
+    // Five cards count their suit: a singleton bids at one, not at zero.
+    let five = "AK963.4.AJ2.Q943";
+    assert_eq!(
+        ladder_call(&on(10, None), none, "1♥ P 4♥", five),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on(10, Some(0)), none, "1♥ P 4♥", five),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on(10, Some(1)), none, "1♥ P 4♥", five),
+        four_spades
+    );
+    // Not over `(3♠)`, not in their suit, not once our side has bid, and not
+    // over partner's double of the bid.
+    assert_eq!(
+        ladder_call(&on(10, None), none, "3♠", hearts),
+        ladder_call(&off, none, "3♠", hearts)
+    );
+    assert_ne!(
+        ladder_call(&on(10, None), none, "1♠ P 4♥", seven),
+        four_spades
+    );
+    assert_eq!(
+        ladder_call(&on(10, None), none, "1♣ 1♦ 4♥", seven),
+        ladder_call(&off, none, "1♣ 1♦ 4♥", seven)
+    );
+    assert_eq!(
+        ladder_call(&on(10, None), none, "4♥ X P", "QJ6532.74.87.642"),
+        ladder_call(&off, none, "4♥ X P", "QJ6532.74.87.642")
+    );
+}
+
+#[test]
+fn four_level_overcall_is_inert_under_the_net_floor() {
+    // They opened, so the node is defensive: the shipped system's net answers
+    // and never consults the rule.
+    let off = Agreements::default();
+    let mut on = Agreements::default();
+    on.decision.instinct.four_level_overcall = Some(0);
+    on.decision.instinct.four_level_overcall_five = Some(13);
+    for auction in [
+        &[call(4, Strain::Hearts)][..],
+        &[call(1, Strain::Hearts), Call::Pass, call(4, Strain::Hearts)],
+    ] {
+        assert_eq!(
+            system_call(&on, auction, "AKJ6532.J.A7.Q42").1,
+            system_call(&off, auction, "AKJ6532.J.A7.Q42").1,
+        );
+    }
+}
+
+#[test]
 fn free_advance_is_inert_under_the_net_floor() {
     // They opened, so the node is defensive: the shipped system's net answers
     // and never consults the rule.
