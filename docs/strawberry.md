@@ -1889,7 +1889,7 @@ constructive `1♣ - 3♣` should need only the five cards, and the floor of tha
   cells none and both, 1,638,400 boards per cell, one fresh seed,
   `DIFF_JSONL=1`, `STEPS="any:minors m6any:any m8any:any"`. About 5 hours.
 - **Reading rule.** Version 2 (proposed by the agent 2026-12-16 after jdh8
-  asked for it to be worked on; still jdh8's to confirm or replace before the
+  asked for it to be worked on; confirmed by jdh8 the same day, before the
   read). Replaces the first proposal, which read all three questions as "plain
   win in both cells". The two cells are the same deals scored twice, and on
   round 17's boards their per-board swings correlate 0.99 on the `3M` class and

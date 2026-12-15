@@ -340,8 +340,8 @@
 # (the `3M` on any five-card major: every such opener is in the strong leg);
 # `m6any` and `m8any` are `any` with `CONSTRUCTIVE` = 6 and 8, the floor
 # steps with the `3M` held fixed.  The rule (version 2, docs/strawberry.md
-# §6, round 18) is the agent's proposal, for jdh8 to confirm before the
-# read; the cells share deals, so "both cells" is one test read twice.  The
+# §6, round 18) is PRE-REGISTERED (jdh8 confirmed it 2026-12-16, before the
+# read); the cells share deals, so "both cells" is one test read twice.  The
 # constant flips unless `any vs minors` loses plain (a wash flips it, as the
 # simpler rule); the floor moves a step only when the mean plain IMPs per
 # first-call board, averaged over the cells, excludes 0 for that step; then
