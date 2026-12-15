@@ -20,6 +20,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bba-gen --ns-preempt-advance-new-suit HCP`, `--ns-doubler-new-suit HCP`.
   A/B queued: pueue `three-level-new-suit` (base/p9/p6/d17/d15, ladder vs BBA,
   819,200 boards/arm/cell), read owed. User impact: none until a knob is set.
+- **Queue Strawberry round 18: opener's forcing `3M` over `1♣ - 3♣`
+  (2026-12-16).** New constant `ANY_MAJOR_FORCES` in
+  `src/bidding/strawberry/one_club.rs`, `false` on main: `true` lets opener
+  bid the game-forcing `3♥`/`3♠` over a minor-suit invitation on any
+  five-card major (every such `1♣` opener is in the strong leg, 17+ points),
+  where today it needs 24 HCP counting responder at the floor. Queued as
+  pueue `strawberry-major-force` (1,638,400 boards per cell, none and both,
+  vs BBA): `any` against round 17's `minors`, and the constructive floor at 6
+  and 8 with the `3M` held fixed. User impact: none; `strawberry()` bids as
+  before.
 - **Strawberry round 17 read: the club-invitation proposal is withdrawn
   (2026-12-16).** Pueue `strawberry-club-floor` (1,638,400 boards per cell,
   none and both, vs BBA; seed `1797347132278792545`). Over `ACCEPT = 24` no

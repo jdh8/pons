@@ -1856,6 +1856,60 @@ one opponent; both cells share one seed (same deals, not independent);
 opener-type classes are reader's (HCP and shape), not the book's; still
 unpriced from round 15: `1♣ - 1♦ - 2♣ - 2♦` as 7-11 vs 8-11.
 
+**Round 18, queued 2026-12-16** (whether opener's forcing `3M` over the
+constructive `1♣ - 3♣` should need only the five cards, and the floor of that
+`3♣` re-read with the `3M` held fixed).
+
+- **Why.** Round 17 found the floor steps confounded: opener's forcing
+  `3♥`/`3♠` over `1♣ - 3♣` (five-card major, game-forcing; responder raises on
+  three, else `3NT`) was gated on `ACCEPT` (24) HCP combined counting responder
+  at the floor, so floor 7 required 17 HCP from opener and floor 8 required 16.
+  Bidding it on 16 scored +118 / +165 plain IMPs on 28 boards per cell in
+  `m8 vs minors`. jdh8 (2026-12-16) pointed at the selection: in a `1♣`
+  opening, the club leg (12-16 points, 5+♣ or 4=4=1=4) excludes a five-card
+  major outright and the weak notrump leg is 2-4 in every suit, so every such
+  opener sits in the strong leg, 17+ upgraded points (`constraint::points`, HCP
+  plus 0 to 2 for shape). The HCP gate therefore only holds back hands upgraded
+  for shape: the 16-HCP openers that moved in round 17 all had fewer than five
+  clubs (shapes such as 4=5=4=0 and 2=6=5=0). Any HCP gate of 15 or lower is
+  vacuous because the upgrade tops out at 2, making "any five-card major" and
+  "15 HCP" identical. The page's own `3♣` (floor 9, gate 15) was never gated in
+  effect; only the constructive arms were handicapped.
+- **Arms.** New constant `ANY_MAJOR_FORCES` in
+  `src/bidding/strawberry/one_club.rs`, `false` on main (behaviour unchanged:
+  the same constraint is built); `true` drops the HCP gate in
+  `over_minor_invite` at every call site (moving no hand at the floor-9 sites).
+  Snapshots of this commit with only constants changed, pinned as
+  `refs/ab/strawberry-major-force-NAME`: `base` is the checkout, the page
+  (`CLUB_INVITE = Direct`); `minors` is `BothMinors`, `CONSTRUCTIVE = 7`, gate
+  on (round 17's arm); `any` is `minors` with `ANY_MAJOR_FORCES = true`;
+  `m6any` and `m8any` are `any` with `CONSTRUCTIVE` = 6 and 8. Runner
+  `scripts/ab-strawberry-outlets.sh`, pueue label `strawberry-major-force`,
+  results `ab-results/strawberry-major-force`: `--our-floor strawberry` vs BBA,
+  cells none and both, 1,638,400 boards per cell, one fresh seed,
+  `DIFF_JSONL=1`, `STEPS="any:minors m6any:any m8any:any"`. About 5 hours.
+- **Reading rule.** Proposed by the agent, for jdh8 to confirm or replace
+  before the read. (1) `any vs minors`: `ANY_MAJOR_FORCES` becomes `true` only
+  on a plain double-dummy win in both cells, PD the guard. (2) Floor:
+  `m6any vs any` and `m8any vs any` are the floor steps with the `3M` fixed;
+  the floor moves a step only on a plain win in both cells of that step, and
+  both winning is a contradiction to trace. (3) Book-lab B4 unchanged: `any`,
+  `m6any`, and `m8any` vs `base` propose a book change only on a plain win in
+  both cells.
+- **Read first.** `any vs minors` should move about 30 contract-divergent
+  boards per cell, all at opener's answer to `3♣` with 15 or 16 HCP: check that
+  via the jsonl node split before the headline; anything else moving is a bug.
+  For the floor steps, split responder's first call from opener's answer as in
+  round 17: the `3NT` accept still counts responder at the floor (round 17: 9
+  boards per cell at 7 to 6, 1 at 7 to 8), leaving a residual coupling to
+  report separately.
+- **Limits.** About 30 boards per cell puts the interval near ±0.0001
+  IMPs/board, and the two cells share one seed (the same deals), so they are
+  not independent replications (the fresh seed makes this run one independent
+  replication of round 17's +118 / +165). Double dummy; one opponent, BBA, card
+  unchanged. The continuation is the first cut: no slam try over `3M`, and
+  responder's `3NT` is not checked for stoppers.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The

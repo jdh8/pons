@@ -184,6 +184,14 @@ const ACCEPT: u8 = 24;
 const INVITE: u8 = 9;
 /// The floor of the constructive `1♣ - 3♣`
 const CONSTRUCTIVE: u8 = 7;
+/// Whether opener's forcing `3M` over a minor-suit invitation needs only the
+/// five cards
+///
+/// A `1♣` opener with a five-card major is in the strong leg, 17+ points
+/// (the club leg excludes one), so the [`ACCEPT`] gate in HCP only holds back
+/// the hands upgraded for shape.  Round 17 of `docs/strawberry.md` §6 found
+/// that gate, not responder's floor, moving the boards; round 18 prices it.
+const ANY_MAJOR_FORCES: bool = false;
 /// Opener's slam opposite a six-card minor: HCP, on a doubleton or better
 const SLAM: u8 = 22;
 /// The floor of responder's `2♦` over `1♣ - 1♦ - 2♣`
@@ -260,7 +268,7 @@ fn over_minor_invite(floor: u8, minor: Suit, sign_off: Call) -> Rules {
         rules = rules.rule(
             bid(3, major),
             weight,
-            hcp(ACCEPT - floor..) & len(major, 5..),
+            hcp(if ANY_MAJOR_FORCES { 0 } else { ACCEPT - floor }..) & len(major, 5..),
         );
     }
     rules

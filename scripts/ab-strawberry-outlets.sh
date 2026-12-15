@@ -332,6 +332,25 @@
 # (+118 / +165 plain on 28 boards) and of the `m5`, `m6` losses.  Split by
 # class: docs/strawberry.md section 6, round 17.
 #
+# Round 18 (opener's forcing `3M` over the constructive `1♣ - 3♣`,
+# docs/strawberry.md §6) reuses it.  `base` is the checkout, the page.  Four
+# arms, snapshots with only constants in src/bidding/strawberry/one_club.rs
+# changed (refs/ab/strawberry-major-force-*): `minors` is round 17's
+# (`BothMinors`, `CONSTRUCTIVE = 7`); `any` adds `ANY_MAJOR_FORCES = true`
+# (the `3M` on any five-card major: every such opener is in the strong leg);
+# `m6any` and `m8any` are `any` with `CONSTRUCTIVE` = 6 and 8, the floor
+# steps with the `3M` held fixed.  The rule is the agent's proposal, for
+# jdh8 to confirm before the read: the constant flips on a plain win in both
+# cells of `any vs minors`; the floor moves a step on a plain win in both
+# cells of that step; `ARM vs base` is read by book-lab B4.  `any vs minors`
+# should move about 30 boards a cell, all at opener's answer to `3♣`: check
+# the node split of the jsonl before the headline.
+#
+#   ARMS="minors:SHA any:SHA m6any:SHA m8any:SHA" \
+#       STEPS="any:minors m6any:any m8any:any" DIFF_JSONL=1 BOARDS=1638400 \
+#       scripts/queue-ab.sh strawberry-major-force \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-major-force
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
