@@ -21,9 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `KQJ63.4.A872.842` passes). Follows the A/B trace where the five-card step
   (`f1 - p10`) under 13 HCP lost vulnerable (ns: 410 boards, -491 / -892
   total IMPs, plain / PD; both: 464, +133 / -254) and gained non-vulnerable
-  (none: 435, +275 / -61; ew: 472, +993 / +586). Queued default-off smoke
-  identity as pueue `smoke-four-level-five-points` (both arms, control = the
-  flip commit) and A/B `four-level-overcall-five`
+  (none: 435, +275 / -61; ew: 472, +993 / +586). Default-off smoke
+  identity read IDENTICAL on both arms (pueue `smoke-four-level-five-points`,
+  400,000 boards, control = the flip commit `0e1858f2`); queued A/B `four-level-overcall-five`
   (`scripts/ab-four-level-overcall-five.sh`, `base` vs `q13` at 13 points,
   819,200 boards/arm/cell, four cells, ladder arm vs BBA). User impact: none;
   the default is unchanged.

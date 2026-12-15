@@ -283,8 +283,9 @@ CLI: `bba-gen --ns-four-level-overcall-five-points POINTS`. Over
 while a five-card 10-count (`KQJ63.4.A872.842`) bids at `None` and passes
 at `Some(13)` (new assertions in
 `four_level_overcall_bids_a_long_major_over_their_four_level_bid`).
-Default-off smoke identity is queued as pueue `smoke-four-level-five-points`
-(both arms, control = the flip commit).
+Default-off smoke identity, read 2026-12-15: **IDENTICAL** on both arms
+(pueue `smoke-four-level-five-points`, `scripts/smoke-identity.sh 0e1858f2`,
+400,000 boards, seed 1, control = the flip commit).
 
 - **Run.** `scripts/ab-four-level-overcall-five.sh`, pueue
   `four-level-overcall-five`, results `ab-results/four-level-overcall-five`:
