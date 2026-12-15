@@ -1322,6 +1322,14 @@ author both arms").
   across arms. (5) Opener never checks stoppers, in every arm. (6) Under `TwoSpades`, over `(3M)` a
   strong opener with no stopper and no three-three in the minors passes.
   (7) One opponent, BBA.
+- **KR1 guard, read 2026-12-15.** `IDENTICAL` on `default` (shipped
+  `american()`) and `IDENTICAL` on `instinct` (the ladder arm), 400,000
+  boards per arm (`smoke-default`, seed 1). Run as pueue 4
+  `smoke-club-invite` via `scripts/smoke-identity.sh 8827ac13` (control:
+  `main` before round 15) against candidate snapshot `375db54c`, whose `src/`
+  is identical to `main` at `59a261f7` (all four treatments and five
+  prerequisites; only docs and a runner comment differ). Round 15's code is
+  confined to `src/bidding/strawberry/`, so this is all it owes KR1.
 
 ## 7. Decisions owed to jdh8
 

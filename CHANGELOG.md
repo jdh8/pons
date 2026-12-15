@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Smoke identity verified for Strawberry round 15 (2026-12-15).**
+  `IDENTICAL` on `default` (`american()`) and `instinct` (the ladder arm),
+  400,000 boards per arm (`smoke-default`, seed 1; pueue 4
+  `smoke-club-invite`, `scripts/smoke-identity.sh 8827ac13` vs snapshot
+  `375db54c`). `375db54c` matches `main` at `59a261f7` in `src/` (all four
+  treatments and five prerequisites; only docs and a runner comment differ),
+  with code confined to `src/bidding/strawberry/`. User impact: none.
 - **Read `four-level-overcall` ladder A/B (2026-12-15); `f1` proposed.**
   `scripts/ab-four-level-overcall.sh` (pueue 3, `7a028b61`, 819,200/arm/cell,
   `SEED_BASE=1797277763851346966`, `--our-floor american-instinct` vs BBA,
