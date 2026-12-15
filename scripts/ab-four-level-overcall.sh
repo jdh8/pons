@@ -52,7 +52,7 @@
 # suit, by points, and by the final contract (our major, the same doubled,
 # theirs at the five level).
 #
-# MEASURED 2026-12-15 at 7a028b61 (the tree landed on main as 9cc3d8c8;
+# MEASURED 2026-12-15 at 7a028b61 (the tree landed on main as 122e8db8;
 # pueue 3 `four-level-overcall`, SEED_BASE=1797277763851346966, 819200
 # bd/arm/vul).  IMPs/board +- 95%, every divergent board in the rule's
 # shape (1,097 / 2,608 / 5,278 boards for p13 / p10 / f1 over four cells):

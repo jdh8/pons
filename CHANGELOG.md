@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   both-minors `2♠!`). No code change on main: the arms are snapshots with
   `CLUB_INVITE` and `CONSTRUCTIVE` set. User impact: none.
 - **Five-card four-level overcall A/B keeps the knob at `None` (2026-12-15).**
-  Pueue `four-level-overcall-five` (`4f9d750f`, 819,200 boards/arm/cell vs
+  Pueue `four-level-overcall-five` (`48b73cc9`, 819,200 boards/arm/cell vs
   BBA, delta 0.002) tested `decision.instinct.four_level_overcall_five_points`
   at 13 (`q13`) vs `None` (`base`). Plain / PD IMPs/board (±95%, same verdict
   on both): none -0.0001 ±0.0004 / +0.0003 ±0.0004 (non-inferior), ns
@@ -42,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   total IMPs, plain / PD; both: 464, +133 / -254) and gained non-vulnerable
   (none: 435, +275 / -61; ew: 472, +993 / +586). Default-off smoke
   identity read IDENTICAL on both arms (pueue `smoke-four-level-five-points`,
-  400,000 boards, control = the flip commit `0e1858f2`); queued A/B `four-level-overcall-five`
+  400,000 boards, control = the flip commit `61590cb4`); queued A/B `four-level-overcall-five`
   (`scripts/ab-four-level-overcall-five.sh`, `base` vs `q13` at 13 points,
   819,200 boards/arm/cell, four cells, ladder arm vs BBA). User impact: none;
   the default is unchanged.
@@ -1969,7 +1969,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Inert under `american()`'s net floor
   (`four_level_overcall_is_inert_under_the_net_floor`); smoke identity
   read IDENTICAL (pueue `smoke-four-level-overcall-flip`, control
-  `525fa110`, 400,000 boards, `default` arm, covering both the six-five fix
+  `f75b986c`, 400,000 boards, `default` arm, covering both the six-five fix
   and the flip). User impact: `american_instinct()` now bids these 4♥/4♠
   overcalls; `american()` unchanged.
 - **`strawberry()` now answers an unpassed hand's `1♣ - 3♣` and `1♣ - 2♠!`

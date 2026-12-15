@@ -34,7 +34,7 @@
 # 4H or 4S on a five-card suit where q13 passes or doubles.  Break down by
 # cell, points, seat (direct / balancing) and final contract.
 #
-# MEASURED 2026-12-15 (pueue `four-level-overcall-five`, snapshot 4f9d750f;
+# MEASURED 2026-12-15 (pueue `four-level-overcall-five`, snapshot 48b73cc9;
 # seed 1797339588264980403; 819,200 bd/arm/cell).  q13 vs base, IMPs/board
 # none / ns / ew / both:
 #

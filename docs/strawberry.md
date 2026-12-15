@@ -1662,7 +1662,7 @@ Next (per the pre-registered plan, no second ask needed): land `ACCEPT = 24`
 on `main` with its smoke identity, then rerun round 15's `minors` and
 `negative` arms over the tuned base (book-lab B4 unchanged). Landed the same
 day as `ACCEPT = 24`; its smoke identity read IDENTICAL on both house arms
-(pueue `smoke-strawberry-accept`, 400,000 boards, control `3996866d`).
+(pueue `smoke-strawberry-accept`, 400,000 boards, control `16dae157`).
 Limits: no stopper check in any arm, one opponent (BBA), double dummy.
 
 **Round 17, queued 2026-12-15** (whether the `minors` and `negative`
@@ -1674,12 +1674,12 @@ fixed at 10).
   arm shares one seed. (a) Round 15's rerun, owed since round 16: round 15
   found only the both-minors `2♠!` (`minors`) winning plain in both cells,
   with a quarter of its gain coming from opener's too-light accept rule; round
-  16 tuned that threshold to `ACCEPT = 24` (commit `0f2c4b0c`), so `minors`
+  16 tuned that threshold to `ACCEPT = 24` (commit `cb93446b`), so `minors`
   and `negative` must be re-tested against the page. (b) New, asked by jdh8 on
   2026-12-15: round 15's arms all played constructive `1♣ - 3♣` as 7-10 and
   never varied its floor; this tests floors of 5, 6, 7, and 8 with the top
   fixed at 10.
-- **Arms.** Each arm is a snapshot of checkout `0f2c4b0c` with only constants
+- **Arms.** Each arm is a snapshot of checkout `cb93446b` with only constants
   in `src/bidding/strawberry/one_club.rs` changed, pinned as
   `refs/ab/strawberry-club-floor-NAME`: `base` is the checkout, the page
   (`CLUB_INVITE = Direct`: `3♣` is 9-11 invitational); `negative` is

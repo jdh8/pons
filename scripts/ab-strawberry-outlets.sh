@@ -284,7 +284,7 @@
 # boards.  PD prefers 25 by +0.0003 / +0.0002, recorded.
 #
 # Round 17 (round 15's rerun and the floor of the constructive `1♣ - 3♣`,
-# docs/strawberry.md §6) reuses it.  `base` is the checkout at 0f2c4b0c:
+# docs/strawberry.md §6) reuses it.  `base` is the checkout at cb93446b:
 # the page (`CLUB_INVITE = Direct`) over round 16's `ACCEPT = 24`.  Five
 # arms, each that tree with only constants in
 # src/bidding/strawberry/one_club.rs changed (refs/ab/strawberry-club-floor-*):

@@ -255,10 +255,10 @@ our 4M (accepted on BBA evidence without a prior BEN check; BEN sees it at
 its next re-anchor). `american()` is expected unchanged: the rule is inert
 under the net floor (`four_level_overcall_is_inert_under_the_net_floor`).
 The flip's smoke identity, read 2026-12-15: **IDENTICAL** on `american()`
-(pueue `smoke-four-level-overcall-flip`, `scripts/smoke-identity.sh 525fa110
+(pueue `smoke-four-level-overcall-flip`, `scripts/smoke-identity.sh f75b986c
 ab-results/smoke-four-level-overcall-flip 400000 default`, seed 1; arm
 `default` only since the ladder arm moves by design, against control
-`525fa110` on main before the six-five fix so the run covers both the fix
+`f75b986c` on main before the six-five fix so the run covers both the fix
 and the flip).
 `bba-gen` flags `--ns-four-level-overcall POINTS` and
 `--ns-four-level-overcall-five CARDS` now override the default only when
@@ -284,7 +284,7 @@ while a five-card 10-count (`KQJ63.4.A872.842`) bids at `None` and passes
 at `Some(13)` (new assertions in
 `four_level_overcall_bids_a_long_major_over_their_four_level_bid`).
 Default-off smoke identity, read 2026-12-15: **IDENTICAL** on both arms
-(pueue `smoke-four-level-five-points`, `scripts/smoke-identity.sh 0e1858f2`,
+(pueue `smoke-four-level-five-points`, `scripts/smoke-identity.sh 61590cb4`,
 400,000 boards, seed 1, control = the flip commit).
 
 - **Run.** `scripts/ab-four-level-overcall-five.sh`, pueue
@@ -307,7 +307,7 @@ Default-off smoke identity, read 2026-12-15: **IDENTICAL** on both arms
 
 **The five-card floor, read 2026-12-15: `q13` wins plain only at ns and loses
 at ew; the knob stays `None`.** Pueue `four-level-overcall-five`
-(`scripts/ab-four-level-overcall-five.sh`, snapshot `4f9d750f`,
+(`scripts/ab-four-level-overcall-five.sh`, snapshot `48b73cc9`,
 `SEED_BASE=1797339588264980403`), 819,200 boards per arm per cell vs BBA,
 delta 0.002 IMPs/board (`q13` vs `base`, IMPs/board ±95%; cells named by who
 is vulnerable: none, ns (we), ew (they), both).
