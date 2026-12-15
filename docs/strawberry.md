@@ -1661,8 +1661,9 @@ move.
 Next (per the pre-registered plan, no second ask needed): land `ACCEPT = 24`
 on `main` with its smoke identity, then rerun round 15's `minors` and
 `negative` arms over the tuned base (book-lab B4 unchanged). Landed the same
-day as `ACCEPT = 24`; smoke identity queued as pueue
-`smoke-strawberry-accept` (control `3996866d`'s tree, both house arms). Limits: no stopper check in any arm, one opponent (BBA), double dummy.
+day as `ACCEPT = 24`; its smoke identity read IDENTICAL on both house arms
+(pueue `smoke-strawberry-accept`, 400,000 boards, control `3996866d`).
+Limits: no stopper check in any arm, one opponent (BBA), double dummy.
 
 **Round 17, queued 2026-12-15** (whether the `minors` and `negative`
 club-invitation treatments still beat the page over `ACCEPT = 24`, and where

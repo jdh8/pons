@@ -1946,7 +1946,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`strawberry-accept`, 1,638,400 boards/cell vs BBA): plain +0.0003 ±0.0001
   none, +0.0003 ±0.0002 both; PD +0.0007 ±0.0002, +0.0008 ±0.0002; 25 did
   not beat 24 on plain. The answers after `1♣ - 1♦ - 2♣` keep 23. Smoke
-  identity queued as pueue `smoke-strawberry-accept`. User impact:
+  identity IDENTICAL on both house arms (pueue `smoke-strawberry-accept`). User impact:
   `strawberry()` only; `american()` and the ladder arm are untouched.
 - **Enable 4♥/4♠ overcalls over four-level bids by default (2026-12-15).**
   `InstinctProfile::default()` now has `four_level_overcall: Some(10)` and
