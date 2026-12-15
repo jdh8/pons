@@ -2427,6 +2427,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Four-level major overcall prefers a longer unbid major (2026-12-15).**
+  In `four_level_overcall` (`src/bidding/instinct.rs`), the rule for a major
+  now stands aside when the other major is strictly longer and opponents have
+  not bid it. Previously, six of one major and five of the other bid the
+  five-card suit (both rules weigh 105, hearts tried first; 21 boards of 3.3
+  million in `f1` vs `p10`, +17 / -1 total IMPs, plain / PD). Over
+  `(3♦) - (4♦)`, 6♠5♥ and 7♠6♥ now bid 4♠ (`AKQ843.AK985.J.A` under `f1`);
+  when they have bid the longer major (`(1♠) - (4♦)`), five hearts still bid
+  4♥. Equal lengths (5-5, 6-6) remain hearts-first as measured. Not
+  separately measured (too few boards); covered by the flip's smoke identity
+  and new assertions in
+  `four_level_overcall_bids_a_long_major_over_their_four_level_bid`. User
+  impact: none by itself; the knobs were still `None` when it landed.
 - **Restored worklists one to four and the anchor-bucket backlog in
   `docs/ml-opt-out/worklists.md` (2026-12-14).** The fifth re-anchor's commit
   `51a69477` overwrote the file instead of appending; the title, intro and five

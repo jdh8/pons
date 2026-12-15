@@ -229,6 +229,20 @@ recorded, no veto vs BBA. Flip is jdh8's and owes `scripts/smoke-identity.sh`
   `(3♣) - (4♣)` likewise; both weigh 105, ties went to hearts. Proposed
   reversible default: 5-card yields to qualifying 6-card major (21/3.3M).
 
+**Six-five in the majors, fixed 2026-12-15.** Flag 2 of the A/B read found 21
+boards of 3.3 million (`f1` vs `p10`, +17 / -1 total IMPs, plain / PD) where
+six of one major and five of the other bid the five-card suit: both rules
+weigh 105 and hearts are tried first. Fixed in `four_level_overcall`
+(`src/bidding/instinct.rs`): the rule for a major now stands aside when the
+other major is strictly longer and opponents have not bid it. Over
+`(3♦) - (4♦)`, 6♠5♥ and 7♠6♥ now bid 4♠ (`AKQ843.AK985.J.A` bids 4♠ under
+`f1`); when opponents have bid the longer major (`(1♠) - (4♦)`), the five
+hearts still bid 4♥. Equal lengths (5-5, 6-6) are unchanged: both rules
+qualify and hearts go first (jdh8 chose to leave that as measured). Not
+separately measured (too few boards); covered by the flip's smoke identity
+and new assertions in
+`four_level_overcall_bids_a_long_major_over_their_four_level_bid`.
+
 **Leads left by the same trace.** Not authored and not measured; each figure
 is plain / PD on the same 409,600 boards. The net pulls partner's `3NT` to
 `4♥` or `4♠` in a major nobody named on 311 boards, +794 / +931 (six cards

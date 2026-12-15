@@ -2937,7 +2937,8 @@ fn advance_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
 /// False while the knob is `None` and unless their live undoubled bid is a
 /// four-level suit bid.  The rule adds that we have not bid, the cheapest
 /// level, that they have not bid the major, and the five cards the call
-/// reads as.
+/// reads as.  With both majors the longer one bids (equal lengths both
+/// qualify and the rule order decides, hearts first).
 fn four_level_overcall(major: Suit) -> Cons<impl Constraint + Clone> {
     pred(move |hand: Hand, context: &Context<'_>| {
         let profile = pinned(context);
@@ -2951,6 +2952,16 @@ fn four_level_overcall(major: Suit) -> Cons<impl Constraint + Clone> {
             return false;
         };
         let length = hand[major].len();
+        // The longer major wins: with six spades and five hearts the heart
+        // rule stands aside, unless they have bid the spades.
+        let other = if major == Suit::Hearts {
+            Suit::Spades
+        } else {
+            Suit::Hearts
+        };
+        if hand[other].len() > length && !context.they_bid(Strain::from(other)) {
+            return false;
+        }
         let five = profile
             .four_level_overcall_five
             .is_some_and(|most| length == 5 && hand[theirs].len() <= usize::from(most));

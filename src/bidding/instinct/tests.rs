@@ -5789,6 +5789,17 @@ fn four_level_overcall_bids_a_long_major_over_their_four_level_bid() {
         ladder_call(&on(10, Some(1)), none, "1♥ P 4♥", five),
         four_spades
     );
+    // The longer major wins: six spades outrank five hearts over a minor,
+    // and the five hearts still bid when the spades are theirs.
+    let six_five = "AKQ843.AK985.J.A";
+    assert_eq!(
+        ladder_call(&on(10, Some(1)), none, "3♦ P 4♦", six_five),
+        four_spades
+    );
+    assert_eq!(
+        ladder_call(&on(10, Some(1)), none, "1♠ P 4♦", six_five),
+        call(4, Strain::Hearts)
+    );
     // Not over `(3♠)`, not in their suit, not once our side has bid, and not
     // over partner's double of the bid.
     assert_eq!(
