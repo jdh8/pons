@@ -27,6 +27,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`scripts/ab-four-level-overcall-five.sh`, `base` vs `q13` at 13 points,
   819,200 boards/arm/cell, four cells, ladder arm vs BBA). User impact: none;
   the default is unchanged.
+- **Strawberry round 16 selects `ACCEPT = 24` (2026-12-15).** Pueue
+  `strawberry-accept` (`scripts/ab-strawberry-outlets.sh`, `base` `24d80eaf`,
+  `a24` `26acbe6b`, `a25` `ee949b29`, `SEED_BASE=1797329462930818499`,
+  1,638,400 boards/cell none/both vs BBA 2/1, delta 0.002). Plain/PD IMPs/bd
+  (W=win, NI=non-inferior): `a24` vs `base` none +0.0003±0.0001 W /
+  +0.0007±0.0002 W, both +0.0003±0.0002 W / +0.0008±0.0002 W; `a25` vs `base`
+  none +0.0003±0.0002 W / +0.0010±0.0002 W, both +0.0002±0.0003 NI /
+  +0.0010±0.0003 W; `a25` vs `a24` none -0.0000±0.0001 NI / +0.0003±0.0002 W,
+  both -0.0001±0.0002 NI / +0.0002±0.0002 W. By the pre-registered rule, `a24`
+  wins plain in both cells and `a25` vs `a24` wins neither, so 24 replaces 23
+  (PD prefers 25, recorded not verdict); `a25` drops forcing `3♥`/`3♠` at
+  23-24 combined (-112 / -156 plain IMPs on 42 / 44 boards), while `a24` moves
+  no forcing-`3M` board. User impact: none yet; `ACCEPT` is still 23 on `main`
+  until the change lands with its smoke identity.
 - **Extract Strawberry `ACCEPT` constant and queue round 16 (2026-12-15).**
   Opener's combined-HCP accept threshold over six-card-minor invitations is
   now `ACCEPT = 23` in `src/bidding/strawberry/one_club.rs`, behaviour

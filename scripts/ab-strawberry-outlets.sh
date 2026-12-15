@@ -263,6 +263,26 @@
 #       scripts/queue-ab.sh strawberry-accept \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-accept
 #
+# MEASURED 2026-12-15 (pueue `strawberry-accept`, base snapshot 24d80eaf,
+# a24 26acbe6b, a25 ee949b29; seed 1797329462930818499; 1,638,400
+# bd/cell).  IMPs/board none / both:
+#
+#   a24 vs base  plain +0.0003 +-0.0001 / +0.0003 +-0.0002  (win both)
+#                PD    +0.0007 +-0.0002 / +0.0008 +-0.0002  (win both)
+#                contract-divergent 350 / 366
+#   a25 vs base  plain +0.0003 +-0.0002 / +0.0002 +-0.0003  (win / non-inf)
+#                PD    +0.0010 +-0.0002 / +0.0010 +-0.0003  (win both)
+#                contract-divergent 609 / 633
+#   a25 vs a24   plain -0.0000 +-0.0001 / -0.0001 +-0.0002  (non-inf both)
+#                PD    +0.0003 +-0.0002 / +0.0002 +-0.0002  (win both)
+#                contract-divergent 259 / 267
+#
+# a24 wins plain in both cells and a25 vs a24 in neither: by the rule 24
+# replaces 23.  Every a24 board is a `3NT` base bid and a24 does not (pass
+# over `3C`, `3D` over `2S`), all four nodes up on both scores.  a25 also
+# drops the forcing `3M` at 23-24 combined: -112 / -156 plain on 42 / 44
+# boards.  PD prefers 25 by +0.0003 / +0.0002, recorded.
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}

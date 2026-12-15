@@ -1605,6 +1605,64 @@ six-card-minor invitations belongs at 23, 24, or 25).
   flatters a slam, but the lead is still seen; no stopper check in any arm;
   one opponent, BBA.
 
+**Round 16, read 2026-12-15: 24 wins plain in both cells and 25 adds nothing
+on plain; `ACCEPT` goes to 24.**
+
+Run: pueue `strawberry-accept` (`scripts/ab-strawberry-outlets.sh`), `base`
+snapshot `24d80eaf` (`ACCEPT` = 23), arms `a24` (`26acbe6b`, 24) and `a25`
+(`ee949b29`, 25), `SEED_BASE=1797329462930818499`, 1,638,400 boards per cell
+(none and both vulnerable) against BBA 2/1, delta 0.002 IMPs/board. Plain DD
+is the verdict; perfect defense (PD) is the guard. Plain and PD are IMPs/board
+with 95% intervals; Contract-divergent gives board count and total plain / PD
+IMPs.
+
+| Comparison | Cell | Plain | PD | Contract-divergent |
+| --- | --- | --- | --- | --- |
+| `a24` vs `base` | none | +0.0003 ±0.0001 (win) | +0.0007 ±0.0002 (win) | 350 (+427 / +1,154) |
+| `a24` vs `base` | both | +0.0003 ±0.0002 (win) | +0.0008 ±0.0002 (win) | 366 (+479 / +1,339) |
+| `a25` vs `base` | none | +0.0003 ±0.0002 (win) | +0.0010 ±0.0002 (win) | 609 (+425 / +1,590) |
+| `a25` vs `base` | both | +0.0002 ±0.0003 (non-inferior) | +0.0010 ±0.0003 (win) | 633 (+370 / +1,718) |
+| `a25` vs `a24` | none | -0.0000 ±0.0001 (non-inferior) | +0.0003 ±0.0002 (win) | 259 (-2 / +436) |
+| `a25` vs `a24` | both | -0.0001 ±0.0002 (non-inferior) | +0.0002 ±0.0002 (win) | 267 (-109 / +379) |
+
+By node for `a24` vs `base` (`boards: plain / PD IMPs`; leading `-` is a
+pass). Every divergent board is one where `base` bids `3NT` and `a24` does
+not; no forcing-`3M` board moved under `a24`.
+
+| Node, `a24`'s call | none | both |
+| --- | --- | --- |
+| `1♣ - 3♣ -`, `pass` | 85: +94 / +255 | 90: +79 / +274 |
+| `- 1♣ - 3♣ -`, `pass` | 33: +66 / +138 | 34: +66 / +146 |
+| `1♣ - 2♠ -`, `3♦` | 160: +217 / +564 | 165: +281 / +688 |
+| `- 1♣ - 2♠ -`, `3♦` | 72: +50 / +197 | 77: +53 / +231 |
+
+All four nodes gain on both scores in both cells, about +1.2 / +1.3 plain and
++3.3 / +3.7 PD IMPs per divergent board.
+
+Under `a25` vs `base`, boards where `base` bids `3NT` and `a25` signs off gain
+on plain: 567 boards (+537 plain) at none and 589 boards (+526) at both. On
+boards where `base` bids the forcing `3♥`/`3♠` on a five-card major and `a25`
+does not, `a25` loses on both scores: 42 boards (-112 plain / -84 PD) at none
+and 44 boards (-156 / -120) at both, about -2.7 / -3.5 plain IMPs per board.
+The forcing `3M` at 23-24 combined HCP is worth keeping, and stepping to 25
+gives it up. From 24 to 25 (`a25` vs `a24`), the net is -2 / -109 plain and
++436 / +379 PD: the 24-HCP `3NT`s removed are break-even on plain and go down
+doubled often enough to lose on PD.
+
+Verdict under the pre-registered rule: `a24` wins plain in both cells and
+`a25` vs `a24` wins plain in neither (non-inferior in both), so 24 replaces 23
+for `ACCEPT` in `src/bidding/strawberry/one_club.rs`. PD prefers 25 over 24 by
++0.0003 / +0.0002 IMPs/board; recorded, not the verdict. This agrees with
+`docs/notrump-game-threshold.md` (`3NT` break-even 23.5 to 23.75 combined HCP
+with a six-card suit, gate 24). The overall effect is tiny: about one board in
+4,600 moves. The answers after `1♣ - 1♦ - 2♣` keep their own 23 and did not
+move.
+
+Next (per the pre-registered plan, no second ask needed): land `ACCEPT = 24`
+on `main` with its smoke identity, then rerun round 15's `minors` and
+`negative` arms over the tuned base (book-lab B4 unchanged). Not done in this
+commit. Limits: no stopper check in any arm, one opponent (BBA), double dummy.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The
