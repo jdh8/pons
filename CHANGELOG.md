@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Queue Strawberry round 17: rerun and `1♣ - 3♣` floor (2026-12-15).**
+  Queued as pueue `strawberry-club-floor` (`scripts/ab-strawberry-outlets.sh`,
+  1,638,400 boards per cell, none and both, vs BBA): round 15's `minors` and
+  `negative` rerun over `ACCEPT = 24`, plus a sweep of the constructive
+  `1♣ - 3♣` floor at 5, 6, and 8 points beside 7 (`m5`, `m6`, `m8`, under the
+  both-minors `2♠!`). No code change on main: the arms are snapshots with
+  `CLUB_INVITE` and `CONSTRUCTIVE` set. User impact: none.
 - **Five-card four-level overcall A/B keeps the knob at `None` (2026-12-15).**
   Pueue `four-level-overcall-five` (`4f9d750f`, 819,200 boards/arm/cell vs
   BBA, delta 0.002) tested `decision.instinct.four_level_overcall_five_points`

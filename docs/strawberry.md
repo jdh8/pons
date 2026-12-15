@@ -1664,6 +1664,66 @@ on `main` with its smoke identity, then rerun round 15's `minors` and
 day as `ACCEPT = 24`; smoke identity queued as pueue
 `smoke-strawberry-accept` (control `3996866d`'s tree, both house arms). Limits: no stopper check in any arm, one opponent (BBA), double dummy.
 
+**Round 17, queued 2026-12-15** (whether the `minors` and `negative`
+club-invitation treatments still beat the page over `ACCEPT = 24`, and where
+the constructive `1♣ - 3♣` floor belongs among 5, 6, 7, and 8 with the top
+fixed at 10).
+
+- **Why.** Two questions share one run so `base` is generated once and every
+  arm shares one seed. (a) Round 15's rerun, owed since round 16: round 15
+  found only the both-minors `2♠!` (`minors`) winning plain in both cells,
+  with a quarter of its gain coming from opener's too-light accept rule; round
+  16 tuned that threshold to `ACCEPT = 24` (commit `0f2c4b0c`), so `minors`
+  and `negative` must be re-tested against the page. (b) New, asked by jdh8 on
+  2026-12-15: round 15's arms all played constructive `1♣ - 3♣` as 7-10 and
+  never varied its floor; this tests floors of 5, 6, 7, and 8 with the top
+  fixed at 10.
+- **Arms.** Each arm is a snapshot of checkout `0f2c4b0c` with only constants
+  in `src/bidding/strawberry/one_club.rs` changed, pinned as
+  `refs/ab/strawberry-club-floor-NAME`: `base` is the checkout, the page
+  (`CLUB_INVITE = Direct`: `3♣` is 9-11 invitational); `negative` is
+  `CLUB_INVITE = Negative`, `CONSTRUCTIVE = 7`; `minors` is
+  `CLUB_INVITE = BothMinors`, `CONSTRUCTIVE = 7`; `m5`, `m6`, and `m8` are
+  `BothMinors` with `CONSTRUCTIVE` = 5, 6, 8. The floor sweep runs under
+  `BothMinors` only (the treatment round 15 proposed); `twospades` and `prior`
+  stay dropped. Responder with six clubs, no four-card major, and
+  `CONSTRUCTIVE` to 10 points that is not the invitation bids `3♣`; hands
+  below the floor stay in the negative `1♦!`. The count is the book's upgraded
+  points (`constraint::points`: HCP plus a shape upgrade of 0 to 2; a 6-3-2-2
+  hand counts one above its HCP), the same gauge round 15's 7-10 used.
+  Opener's answers move with the floor automatically: `3NT` on 24 combined HCP
+  counting responder at the floor (23 with three clubs), so at floor 5 opener
+  needs 19 HCP, or 18 with three clubs. A scratch build of `m5` confirmed
+  `32.432.32.A65432` bids `3♣`, `32.432.32.K65432` bids `1♦!`, and opener's
+  `3NT` over it needs 19. Queued via `scripts/ab-strawberry-outlets.sh`
+  (pueue label `strawberry-club-floor`, results in
+  `ab-results/strawberry-club-floor`): `--our-floor strawberry` vs BBA, cells
+  none and both, 1,638,400 boards per cell, one fresh seed, `DIFF_JSONL=1`.
+  `STEPS` also prints the adjacent floor diffs: `m6 vs minors`, `m5 vs m6`,
+  `m8 vs minors`.
+- **Reading rule.** For (a): book-lab B4 unchanged; a book change is proposed
+  only on a plain double-dummy win in both cells of `ARM vs base`, with PD as
+  the guard. For (b) (proposed by the agent, not yet confirmed by jdh8; jdh8
+  should confirm or replace it before the read): the floor moves one step only
+  when that step's adjacent diff wins plain in both cells. Choose 6 if
+  `m6 vs minors` wins; 5 only if `m5 vs m6` also wins; 8 if `m8 vs minors`
+  wins; otherwise 7 stays. If both `m6 vs minors` and `m8 vs minors` win, that
+  is a contradiction to trace, not a verdict. The floor that wins becomes the
+  constructive floor of any proposal to the book; it is not a ledger row of
+  its own.
+- **Read first.** Check `bucket.node.ARM.VUL.txt` at responder's first call
+  before any headline. For the steps, run `ab-dump-bucket` by hand on the two
+  arm directories (the runner writes bucket files only against `base`). Split
+  each step by the points of the hands that moved (the 5s, the 6s, the 7s) and
+  by opener's hand type (12-14 balanced, clubs, strong), and trace the worst
+  boards before calling a loss.
+- **Limits.** Double dummy prices a weak jump's obstruction only through what
+  BBA chose to bid over it, and counts every overbid in full. BBA's card is
+  unchanged and its reading of our `1♣ - 3♣` is unchecked. The sweep runs
+  under `BothMinors` only, so a floor verdict under `Negative` is an
+  inference. Each step moves few boards, so intervals will be near ±0.0002.
+  One opponent, BBA.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The

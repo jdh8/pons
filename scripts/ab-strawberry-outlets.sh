@@ -283,6 +283,26 @@
 # drops the forcing `3M` at 23-24 combined: -112 / -156 plain on 42 / 44
 # boards.  PD prefers 25 by +0.0003 / +0.0002, recorded.
 #
+# Round 17 (round 15's rerun and the floor of the constructive `1♣ - 3♣`,
+# docs/strawberry.md §6) reuses it.  `base` is the checkout at 0f2c4b0c:
+# the page (`CLUB_INVITE = Direct`) over round 16's `ACCEPT = 24`.  Five
+# arms, each that tree with only constants in
+# src/bidding/strawberry/one_club.rs changed (refs/ab/strawberry-club-floor-*):
+# `negative` and `minors` are round 15's (`CLUB_INVITE` = `Negative`,
+# `BothMinors`; `CONSTRUCTIVE = 7`); `m5`, `m6`, `m8` are `BothMinors` with
+# `CONSTRUCTIVE` = 5, 6, 8, in points.  STEPS adds the adjacent floor diffs.
+# `ARM vs base` is read by book-lab B4.  The floor rule is the agent's
+# proposal, for jdh8 to confirm before the read: the floor moves a step only
+# when that step wins plain in both cells (6 on `m6 vs minors`, 5 only if
+# `m5 vs m6` wins too, 8 on `m8 vs minors`, else 7 stays).  Read
+# `bucket.node.ARM.VUL.txt` at responder's first call before the headline;
+# for a step, run `ab-dump-bucket` on its two arm directories by hand.
+#
+#   ARMS="negative:a904a0ea minors:3223f7ac m5:3cf62eb0 m6:1c98e56a m8:33ada823" \
+#       STEPS="m6:minors m5:m6 m8:minors" DIFF_JSONL=1 BOARDS=1638400 \
+#       scripts/queue-ab.sh strawberry-club-floor \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-club-floor
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
