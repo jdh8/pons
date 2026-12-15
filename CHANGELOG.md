@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Two opt-in `InstinctProfile` ladder knobs for new suits (2026-12-16).**
+  Both default `None` (byte-identical). `decision.instinct.doubler_new_suit`
+  bids a five-card unnamed suit after our takeout double and partner's suit
+  advance (`(1♠) X - 2♥ - 3♦`). `decision.instinct.preempt_advance_new_suit`
+  bids one over partner's suit overcall of a preempt (`(2♠) 3♦ - 3♥`). Anchor
+  `cc2154cf`: 997 of 409,600 boards where the net bids three of an unnamed
+  suit over partner's live bid and the ladder passes (+2,166 plain / +1,592 PD
+  IMPs). Notes in `docs/ml-opt-out/three-level-new-suit.md`. CLI flags:
+  `bba-gen --ns-preempt-advance-new-suit HCP`, `--ns-doubler-new-suit HCP`.
+  A/B queued: pueue `three-level-new-suit` (base/p9/p6/d17/d15, ladder vs BBA,
+  819,200 boards/arm/cell), read owed. User impact: none until a knob is set.
 - **Queue Strawberry round 17: rerun and `1♣ - 3♣` floor (2026-12-15).**
   Queued as pueue `strawberry-club-floor` (`scripts/ab-strawberry-outlets.sh`,
   1,638,400 boards per cell, none and both, vs BBA): round 15's `minors` and

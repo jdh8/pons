@@ -5931,3 +5931,103 @@ fn high_level_double_is_inert_under_the_net_floor() {
         );
     }
 }
+
+#[test]
+fn preempt_advance_new_suit_bids_over_partners_overcall_of_a_preempt() {
+    let none = RelativeVulnerability::NONE;
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .preempt_advance_new_suit,
+        None
+    );
+    let set = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.preempt_advance_new_suit = floor;
+        agreements
+    };
+    let off = set(None);
+    let three_hearts = call(3, Strain::Hearts);
+    // `(2♠) 3♦ - ?`: five hearts and 9 HCP.
+    let nine = "K8.QJ832.42.QJ87";
+    assert_eq!(ladder_call(&off, none, "2♠ 3♦ P", nine), Call::Pass);
+    assert_eq!(
+        ladder_call(&set(Some(9)), none, "2♠ 3♦ P", nine),
+        three_hearts
+    );
+    assert_eq!(
+        ladder_call(&set(Some(9)), none, "P P 2♠ 3♦ P", nine),
+        three_hearts
+    );
+    assert_eq!(
+        ladder_call(&set(Some(10)), none, "2♠ 3♦ P", nine),
+        Call::Pass
+    );
+    // At the two level when that is the cheapest, and over a three-level opening.
+    assert_eq!(
+        ladder_call(&set(Some(9)), none, "2♦ 2♥ P", "KJ832.Q8.42.QJ87"),
+        call(2, Strain::Spades)
+    );
+    assert_eq!(
+        ladder_call(&set(Some(9)), none, "3♣ 3♦ P", nine),
+        three_hearts
+    );
+    // Not over RHO's double or bid, a strong `2♣`, or a one-level opening.
+    for auction in ["2♠ 3♦ X", "2♠ 3♦ 3♠", "2♣ 2♦ P", "1♠ 2♦ P"] {
+        assert_eq!(
+            ladder_call(&set(Some(9)), none, auction, nine),
+            ladder_call(&off, none, auction, nine),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn doubler_new_suit_bids_the_suit_the_double_was_hiding() {
+    let none = RelativeVulnerability::NONE;
+    assert_eq!(
+        Agreements::default().decision.instinct.doubler_new_suit,
+        None
+    );
+    let set = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.doubler_new_suit = floor;
+        agreements
+    };
+    let off = set(None);
+    let on = set(Some(17));
+    let three_diamonds = call(3, Strain::Diamonds);
+    // `(1♠) X - 2♥ - ?`: 20 HCP and six diamonds.
+    let strong = "A2.K4.AKJ954.KQ9";
+    assert_ne!(
+        ladder_call(&off, none, "1♠ X P 2♥ P", strong),
+        three_diamonds
+    );
+    assert_eq!(
+        ladder_call(&on, none, "1♠ X P 2♥ P", strong),
+        three_diamonds
+    );
+    assert_eq!(
+        ladder_call(&on, none, "P 1♠ X P 2♥ P", strong),
+        three_diamonds
+    );
+    // The cheapest level: two over a one-level advance.
+    assert_eq!(
+        ladder_call(&on, none, "1♥ X P 1♠ P", "K4.A2.AKJ954.KQ9"),
+        call(2, Strain::Diamonds)
+    );
+    // Not under the floor, not after their bid, not once our side has bid.
+    let minimum = "A2.K4.AJ9542.K93";
+    assert_eq!(
+        ladder_call(&on, none, "1♠ X P 2♥ P", minimum),
+        ladder_call(&off, none, "1♠ X P 2♥ P", minimum)
+    );
+    for auction in ["1♠ X P 2♥ 2♠", "1♥ 1♠ 2♥ X P 2♠ P"] {
+        assert_eq!(
+            ladder_call(&on, none, auction, strong),
+            ladder_call(&off, none, auction, strong),
+            "{auction}"
+        );
+    }
+}

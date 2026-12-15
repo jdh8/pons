@@ -1011,6 +1011,35 @@ pub struct InstinctProfile {
     /// or five with at most a singleton in partner's suit, are 1,202 of
     /// them, +1,833 / +350.
     pub advance_new_suit: Option<u8>,
+    /// Advance partner's overcall of their preempt in a new suit of our own
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-three-level-new-suit.sh`):
+    /// [`advance_new_suit`][Self::advance_new_suit] reads only a simple
+    /// overcall of a one-level opening, so over partner's overcall of a
+    /// weak two or a three-level opening the advancer still raises or
+    /// passes.  `Some(n)` bids a five-card or longer suit neither side has
+    /// named at the cheapest level, two or three, on `n` HCP, when they
+    /// opened `2♦`, `2♥`, `2♠` or three of a suit, partner overcalled in a
+    /// suit below the four level and RHO passed (`P* (2♠) 3♦ -`).  Natural.
+    /// `docs/ml-opt-out/three-level-new-suit.md`: at the anchor `cc2154cf`
+    /// the net bids three of such a suit where the ladder passes on 365
+    /// boards of 409,600, +591 plain / +573 PD IMPs.
+    pub preempt_advance_new_suit: Option<u8>,
+    /// Bid our own suit after doubling for takeout and hearing the advance
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-three-level-new-suit.sh`):
+    /// the overcall rule stops at 16 points because stronger hands double
+    /// first, but once partner has advanced it is closed (`we_have_not_bid`)
+    /// and the doubler has no rule for the suit the double was hiding.
+    /// `Some(n)` bids a five-card or longer suit neither side has named at
+    /// the cheapest level, up to three, on `n` HCP, when our takeout double
+    /// was our side's first action, LHO passed, partner advanced in a suit
+    /// and RHO passed (`P* (1♠) X - 2♥ -`).  Natural, the classic hand too
+    /// strong to overcall.  `docs/ml-opt-out/three-level-new-suit.md`: at
+    /// the anchor `cc2154cf` the net bids three of such a suit where the
+    /// ladder passes on 219 boards of 409,600, +484 plain / +395 PD IMPs;
+    /// 17 HCP or more are 135 of them, +368 / +371.
+    pub doubler_new_suit: Option<u8>,
     /// Overcall a major at the four level over their four-level suit bid
     ///
     /// **Default `Some(10)`** (jdh8, 2026-12-15; `None` under
@@ -1432,6 +1461,8 @@ impl Default for InstinctProfile {
             balancing_double: Some(8),
             free_advance: None,
             advance_new_suit: Some(0),
+            preempt_advance_new_suit: None,
+            doubler_new_suit: None,
             four_level_overcall: Some(10),
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
@@ -1521,6 +1552,8 @@ impl InstinctProfile {
             balancing_double: None,
             free_advance: None,
             advance_new_suit: None,
+            preempt_advance_new_suit: None,
+            doubler_new_suit: None,
             four_level_overcall: None,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
@@ -2944,6 +2977,75 @@ fn advance_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
         !transfer
             && raw_hcp(hand) >= 6
             && (length >= 6 || length == 5 && hand[y].len() <= usize::from(most))
+    })
+}
+
+/// The new-suit advance of partner's overcall of their preempt in `suit`
+/// ([`preempt_advance_new_suit`][InstinctProfile::preempt_advance_new_suit])
+///
+/// False while the knob is `None`.  The rule adds the five cards, the
+/// cheapest level and that they have not bid the suit.
+fn preempt_advance_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let auction = context.auction();
+        let Some(floor) = pinned(context).preempt_advance_new_suit else {
+            return false;
+        };
+        let Some((open_index, opening)) = opening_bid(auction) else {
+            return false;
+        };
+        // A weak two (`2♣` is strong) or a three-level suit opening.
+        let preempt = match (opening.level.get(), opening.strain.suit()) {
+            (2, Some(x)) => x != Suit::Clubs,
+            (3, Some(_)) => true,
+            _ => false,
+        };
+        // Partner's suit overcall, RHO's pass, and our first turn since.
+        preempt
+            && auction.len() == open_index + 3
+            && auction[open_index + 2] == Call::Pass
+            && matches!(
+                auction[open_index + 1],
+                Call::Bid(overcall)
+                    if overcall.level.get() <= 3
+                        && overcall.strain.suit().is_some_and(|y| y != suit)
+            )
+            && raw_hcp(hand) >= floor
+    })
+}
+
+/// The takeout doubler's own `suit` over partner's advance
+/// ([`doubler_new_suit`][InstinctProfile::doubler_new_suit])
+///
+/// False while the knob is `None`.  The rule adds the five cards, the
+/// cheapest level and that they have not bid the suit.
+fn doubler_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let auction = context.auction();
+        let Some(floor) = pinned(context).doubler_new_suit else {
+            return false;
+        };
+        // `X - advance -` to us, the advance a suit other than ours.
+        let [.., Call::Double, Call::Pass, Call::Bid(advance), Call::Pass] = auction else {
+            return false;
+        };
+        let double = auction.len() - 4;
+        // Our side's first action, and a double of their suit bid.
+        let first_action = auction[..double]
+            .iter()
+            .rev()
+            .skip(1)
+            .step_by(2)
+            .all(|&call| call == Call::Pass);
+        let takeout = auction[..double]
+            .iter()
+            .rev()
+            .find(|&&call| call != Call::Pass)
+            .is_some_and(|call| matches!(call, Call::Bid(bid) if bid.strain.suit().is_some()));
+        first_action
+            && takeout
+            && advance.strain.suit().is_some_and(|p| p != suit)
+            && raw_hcp(hand) >= floor
     })
 }
 
@@ -6934,6 +7036,21 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 Bid::new(level, strain),
                 110 + major_bonus,
                 advance_new_suit(suit)
+                    & len(suit, 5..)
+                    & min_level_is(level, strain)
+                    & !they_bid(strain),
+            );
+        }
+
+        // New-suit advance of partner's overcall of their preempt
+        // (`preempt_advance_new_suit`, default off) and the takeout
+        // doubler's own suit over the advance (`doubler_new_suit`, default
+        // off), at the same weight.
+        for level in 1u8..=3 {
+            rules = rules.rule(
+                Bid::new(level, strain),
+                110 + major_bonus,
+                (preempt_advance_new_suit(suit) | doubler_new_suit(suit))
                     & len(suit, 5..)
                     & min_level_is(level, strain)
                     & !they_bid(strain),

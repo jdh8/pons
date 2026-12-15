@@ -867,6 +867,18 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_advance_new_suit: Option<u8>,
 
+    /// HCP for a new-suit advance of partner's overcall of their preempt
+    /// (`InstinctProfile::preempt_advance_new_suit`, crate default off).  An
+    /// arm of `scripts/ab-three-level-new-suit.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_preempt_advance_new_suit: Option<u8>,
+
+    /// HCP for the takeout doubler's own suit over partner's advance
+    /// (`InstinctProfile::doubler_new_suit`, crate default off).  An arm of
+    /// `scripts/ab-three-level-new-suit.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_doubler_new_suit: Option<u8>,
+
     /// Turn OFF the new-suit advance of partner's simple overcall
     /// (`InstinctProfile::advance_new_suit = None`).  The `base` arm of
     /// `scripts/ab-advance-new-suit.sh`.
@@ -3860,6 +3872,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.decision.instinct.free_advance = args.ns_free_advance;
     if args.ns_advance_new_suit.is_some() {
         agreements.decision.instinct.advance_new_suit = args.ns_advance_new_suit;
+    }
+    if args.ns_preempt_advance_new_suit.is_some() {
+        agreements.decision.instinct.preempt_advance_new_suit = args.ns_preempt_advance_new_suit;
+    }
+    if args.ns_doubler_new_suit.is_some() {
+        agreements.decision.instinct.doubler_new_suit = args.ns_doubler_new_suit;
     }
     if args.ns_no_advance_new_suit {
         agreements.decision.instinct.advance_new_suit = None;
