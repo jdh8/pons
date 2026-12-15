@@ -20,6 +20,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bba-gen --ns-preempt-advance-new-suit HCP`, `--ns-doubler-new-suit HCP`.
   A/B queued: pueue `three-level-new-suit` (base/p9/p6/d17/d15, ladder vs BBA,
   819,200 boards/arm/cell), read owed. User impact: none until a knob is set.
+- **Strawberry round 17 read: the club-invitation proposal is withdrawn
+  (2026-12-16).** Pueue `strawberry-club-floor` (1,638,400 boards per cell,
+  none and both, vs BBA; seed `1797347132278792545`). Over `ACCEPT = 24` no
+  arm wins plain in both cells against the page's 9-11 `1♣ - 3♣`: `minors`
+  +0.0002 ±0.0003 / +0.0002 ±0.0004, `negative` -0.0001 ±0.0002 /
+  -0.0000 ±0.0002 (IMPs/board, none / both), so book-lab B4 is not met and
+  round 15's both-minors `2♠!` proposal is withdrawn. No floor step of the
+  constructive `3♣` wins plain in both cells (`m6 vs minors` +70 / -49 IMPs,
+  `m5 vs m6` -149 / -294, `m8 vs minors` +192 / +196, a win at none only), so
+  7 stays; each step mostly measured opener's forcing `3M`, which moves with
+  the floor. Record in `docs/strawberry.md` §6, round 17. User impact: none;
+  `strawberry()` bids as before.
 - **Queue Strawberry round 17: rerun and `1♣ - 3♣` floor (2026-12-15).**
   Queued as pueue `strawberry-club-floor` (`scripts/ab-strawberry-outlets.sh`,
   1,638,400 boards per cell, none and both, vs BBA): round 15's `minors` and

@@ -303,6 +303,35 @@
 #       scripts/queue-ab.sh strawberry-club-floor \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-club-floor
 #
+# MEASURED 2026-12-16 (pueue `strawberry-club-floor`, snapshot fce647b5,
+# base the tree of cb93446b; seed 1797347132278792545; 1,638,400 bd/cell).
+# IMPs/board none / both:
+#
+#   negative vs base  plain -0.0001 +-0.0002 / -0.0000 +-0.0002  (non-inf both)
+#                     PD    -0.0001 +-0.0002 / -0.0001 +-0.0003  (non-inf both)
+#                     contract-divergent 583 / 622
+#   minors vs base    plain +0.0002 +-0.0003 / +0.0002 +-0.0004  (non-inf both)
+#                     PD    +0.0002 +-0.0003 / +0.0001 +-0.0004  (non-inf both)
+#                     contract-divergent 2746 / 2852
+#   m5 vs base        plain +0.0002 +-0.0003 / -0.0000 +-0.0004  (non-inf both)
+#   m6 vs base        plain +0.0003 +-0.0003 / +0.0002 +-0.0004  (non-inf both)
+#   m8 vs base        plain +0.0003 +-0.0003 / +0.0003 +-0.0004  (win / non-inf)
+#   m6 vs minors      plain +0.0000 +-0.0001 / -0.0000 +-0.0001  (non-inf both)
+#                     PD    +0.0001 +-0.0001 / +0.0000 +-0.0002  (non-inf both)
+#   m5 vs m6          plain -0.0001 +-0.0001 / -0.0002 +-0.0001  (non-inf / loss)
+#                     PD    -0.0000 +-0.0001 / -0.0001 +-0.0002  (non-inf both)
+#   m8 vs minors      plain +0.0001 +-0.0001 / +0.0001 +-0.0001  (win / non-inf)
+#                     PD    +0.0002 +-0.0001 / +0.0002 +-0.0001  (win both)
+#
+# No arm wins plain in both cells over `ACCEPT = 24`: B4 is not met and
+# round 15's `minors` proposal is withdrawn (+347 / +299 plain IMPs, down
+# from +506 / +648).  No floor step wins plain in both cells either: by the
+# proposed rule (never confirmed by jdh8) 7 stays.  The steps are confounded:
+# opener counts responder at the floor, so each step also moves the forcing
+# `3M` by one HCP on every `3C` hand, and that is most of `m8 vs minors`
+# (+118 / +165 plain on 28 boards) and of the `m5`, `m6` losses.  Split by
+# class: docs/strawberry.md section 6, round 17.
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}

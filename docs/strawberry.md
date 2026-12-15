@@ -1725,6 +1725,137 @@ fixed at 10).
   inference. Each step moves few boards, so intervals will be near ±0.0002.
   One opponent, BBA.
 
+**Round 17, read 2026-12-16: neither rerun arm wins plain over `ACCEPT = 24`,
+so round 15's proposal is withdrawn; no floor step wins plain in both cells, 7
+stays, and the floor is confounded with opener's forcing `3M`.**
+
+**Run:** pueue label `strawberry-club-floor`, runner
+`scripts/ab-strawberry-outlets.sh`, queue snapshot `fce647b5`, `base` = tree
+of `cb93446b` (page: `CLUB_INVITE = Direct`, `1♣ - 3♣` = 9-11 invitational,
+over round 16's `ACCEPT = 24`). Arms: `negative` `a904a0ea` (`3♣` 7-10
+constructive, club invitation through `1♦!`), `minors` `3223f7ac` (`3♣` 7-10
+constructive, `2♠!` = 9-11 both minors, one-minor invitations through `1♦!`),
+`m5` `3cf62eb0`, `m6` `1c98e56a`, `m8` `33ada823` (`minors` with floor 5, 6,
+8 instead of 7, top 10). `SEED_BASE=1797347132278792545`. Run with
+`--our-floor strawberry` vs BBA 2/1, 1,638,400 boards/cell, none and both
+vulnerable, delta 0.002 IMPs/board; plain DD verdict, perfect defence guard.
+
+Headline, arm vs `base` (IMPs/board ±95%; NI = non-inferior, W = win,
+L = loss; Div = contract-divergent boards; Total = plain / PD IMPs):
+
+| Arm | Vul | Div | Plain | PD | Total |
+| --- | --- | --- | --- | --- | --- |
+| `negative` | none | 583 | -0.0001 ±0.0002 (NI) | -0.0001 ±0.0002 (NI) | -182 / -172 |
+| `negative` | both | 622 | -0.0000 ±0.0002 (NI) | -0.0001 ±0.0003 (NI) | -71 / -137 |
+| `minors` | none | 2,746 | +0.0002 ±0.0003 (NI) | +0.0002 ±0.0003 (NI) | +347 / +377 |
+| `minors` | both | 2,852 | +0.0002 ±0.0004 (NI) | +0.0001 ±0.0004 (NI) | +299 / +168 |
+| `m5` | none | 3,057 | +0.0002 ±0.0003 (NI) | +0.0003 ±0.0004 (NI) | +275 / +458 |
+| `m5` | both | 3,179 | -0.0000 ±0.0004 (NI) | +0.0000 ±0.0005 (NI) | -17 / +22 |
+| `m6` | none | 2,897 | +0.0003 ±0.0003 (NI) | +0.0003 ±0.0004 (NI) | +424 / +536 |
+| `m6` | both | 3,014 | +0.0002 ±0.0004 (NI) | +0.0001 ±0.0005 (NI) | +265 / +232 |
+| `m8` | none | 2,588 | +0.0003 ±0.0003 (W) | +0.0004 ±0.0003 (W) | +540 / +668 |
+| `m8` | both | 2,680 | +0.0003 ±0.0004 (NI) | +0.0003 ±0.0004 (NI) | +499 / +479 |
+
+Floor steps (one arm vs its neighbour):
+
+| Step | Vul | Div | Plain | PD | Total |
+| --- | --- | --- | --- | --- | --- |
+| `m6` vs `minors` (floor 7 to 6) | none | 210 | +0.0000 ±0.0001 (NI) | +0.0001 ±0.0001 (NI) | +70 / +155 |
+| `m6` vs `minors` | both | 227 | -0.0000 ±0.0001 (NI) | +0.0000 ±0.0002 (NI) | -49 / +47 |
+| `m5` vs `m6` (floor 6 to 5) | none | 221 | -0.0001 ±0.0001 (NI) | -0.0000 ±0.0001 (NI) | -149 / -62 |
+| `m5` vs `m6` | both | 233 | -0.0002 ±0.0001 (L) | -0.0001 ±0.0002 (NI) | -294 / -219 |
+| `m8` vs `minors` (floor 7 to 8) | none | 172 | +0.0001 ±0.0001 (W) | +0.0002 ±0.0001 (W) | +192 / +293 |
+| `m8` vs `minors` | both | 187 | +0.0001 ±0.0001 (NI) | +0.0002 ±0.0001 (W) | +196 / +308 |
+
+**(a) Round 15 rerun.** Round 15 (over the old accept of 23) had `minors` at
++0.0003 ±0.0003 and +0.0004 ±0.0004 (win both; totals +506 and +648 plain).
+`minors` vs `base` by hand class (seats merged; boards, plain / PD IMPs):
+
+| Class | None | Both |
+| --- | --- | --- |
+| Diamond invitation, `1♦!` instead of `2♠!` | 887, +126 / +374 | 902, +262 / +539 |
+| 5-4 minors, `2♠!` instead of `1♦!` | 713, +386 / +243 | 741, +199 / -73 |
+| 5-4 minors, `2♠!` instead of `1NT` | 409, -63 / -168 | 426, -170 / -286 |
+| 5-4 minors, `2♠!` instead of `2NT` | 84, -13 / +27 | 86, -29 / +19 |
+| 7-8 points, `3♣` instead of `1♦!` | 313, -41 / -239 | 348, +91 / -147 |
+| Club invitation, `1♦!` instead of `3♣` | 159, -108 / -61 | 165, -141 / -127 |
+| 6-4 hands, `2♠!` instead of `3♣` | 50, +24 / +59 | 50, +30 / +62 |
+| Both bid `3♣`, opener passes where `base` bids `3NT` | 28, +39 / +100 | 29, +55 / +134 |
+| Both bid `3♣`, opener passes where `base` bids forcing `3M` | 17, -62 / -50 | 17, -92 / -74 |
+
+From round 15: "opener passes where `base` bids `3NT`" shrank from 69 boards
+(+128, +163 plain) to 28 and 29 (+39, +55) as round 16 intended; club invite
+via `1♦!` went from flat (-3, -11) to a loss (-108, -141); the rest matches.
+
+**`negative` vs `base` (none; both):** 7-8 points `3♣` vs `1♦!`: 313, -41 /
+-239; 348, +91 / -147. Club invite `1♦!` vs `3♣`: 203, -138 / -40; 208, -161 /
+-114. Pass vs `3NT`: 36, +59 / +136; 37, +79 / +176. Pass vs forcing `3M`: 22,
+-65 / -44; 22, -95 / -67.
+
+**Verdict (a):** book-lab B4 requires a plain win in both cells. Over
+`ACCEPT = 24` no arm meets B4: `minors` is +347 and +299 (NI both), `negative`
+is slightly negative, and `m8` vs `base` wins plain at none only. Round 15's
+proposal (both-minors `2♠!`) is withdrawn; the page is told "no change".
+`minors` keeps a positive point estimate, so it is not refuted, only unproven.
+
+**(b) Constructive `3♣` floor.** Main finding: a confound. Opener's answers
+count responder at the floor (`3NT`, or forcing `3♥`/`3♠` on a five-card
+major, needs `ACCEPT` (24) HCP counting responder at the floor). Every
+one-point step also moves opener's threshold by one HCP on every `3♣` hand.
+Step split (first call vs opener answer to `3♣`; boards, plain / PD):
+
+| Step and class | None | Both |
+| --- | --- | --- |
+| `m8` vs `minors`: first call (7-point hands back to `1♦!`) | 137, +75 / +200 | 151, +45 / +188 |
+| `m8` vs `minors`: opener bids forcing `3M` on 16 where `minors` passes | 28, +118 / +99 | 28, +165 / +141 |
+| `m8` vs `minors`: other | 7, -1 / -6 | 8, -14 / -21 |
+| `m6` vs `minors`: first call (6-point hands bid `3♣`) | 121, +136 / +108 | 128, +120 / +70 |
+| `m6` vs `minors`: opener passes where `minors` bids forcing `3M` on 17 | 62, -75 / +11 | 70, -173 / -68 |
+| `m6` vs `minors`: opener bids `3NT` instead of `3M` | 15, -33 / -37 | 16, -40 / -44 |
+| `m6` vs `minors`: opener passes instead of `3NT` | 9, +34 / +63 | 9, +43 / +69 |
+| `m5` vs `m6`: first call (5-point hands bid `3♣`) | 110, +8 / -24 | 117, -51 / -130 |
+| `m5` vs `m6`: opener passes where `m6` bids `3♥` | 29, -133 / -123 | 32, -203 / -190 |
+| `m5` vs `m6`: opener passes where `m6` bids `3♠` | 27, -19 / +25 | 29, -45 / +11 |
+| `m5` vs `m6`: opener bids `3NT` instead of `3M` | 14, -26 / -28 | 14, -30 / -32 |
+| `m5` vs `m6`: opener passes instead of `3NT` | 36, +37 / +94 | 37, +37 / +109 |
+
+Responder's hands are within noise at every step (6-pt `3♣` gains about +1
+plain IMP/board, 7-pt loses about half an IMP/board, 5-pt flat to negative;
+110 to 150 boards/class, 95% noise roughly ±140 IMPs). The clear signal is
+opener's forcing `3M`: bidding one HCP lighter gains about +4 to +6 plain
+IMPs/board in `m8` (28 boards), and giving it up costs in `m6` and `m5`. This
+agrees with round 16 (dropping forcing `3M` at 23-24 cost -112 / -156 plain
+on 42 / 44 boards); the floor verdict is coupled, `m8`'s edge mostly `3M`.
+
+**First call by opener's hand type** (reader's classes: strong = 18+ HCP;
+balanced = 12-14, 4333/4432/5332; clubs = rest; boards, plain / PD, none;
+both; `m8` vs `minors` positive = `1♦!` beating `3♣`). Weak `3♣` gains vs
+weak balanced (obstruction), loses vs strong and clubs at every floor (noise):
+
+| Step | Balanced | Strong | Clubs |
+| --- | --- | --- | --- |
+| `m6` vs `minors` (6-pt `3♣`) | 42, +109 / +131; 43, +90 / +109 | 57, +52 / +11; 61, +79 / +21 | 22, -25 / -34; 24, -49 / -60 |
+| `m5` vs `m6` (5-pt `3♣`) | 27, +60 / +61; 29, +60 / +59 | 58, -40 / -77; 63, -62 / -128 | 25, -12 / -8; 25, -49 / -61 |
+| `m8` vs `minors` (7-pt `1♦!`) | 33, -44 / +3; 36, -23 / +55 | 62, +65 / +101; 70, +28 / +60 | 42, +54 / +96; 45, +40 / +73 |
+
+**Loss trace (`m5` vs `m6`, both):** the worst boards are opener jumping
+`1♣ - 3♣ - 6♣` opposite a 5-count (3 of the worst 6), and opener passing `3♣`
+on 18 with a five-card major. Both are opener's answers, not the jump.
+
+**Verdict (b):** reading rule (agent's proposal, unconfirmed by jdh8): floor
+moves only on a plain win in both cells. No step does (`m6` vs `minors`
+neither, `m5` vs `m6` L at both, `m8` vs `minors` W at none and NI at both,
+W PD in both). So 7 stays; accepting PD or one cell picks 8 (jdh8's choice).
+
+**Proposed (not queued; needs new constant + jdh8's rule):** give forcing `3M`
+its own threshold one below `ACCEPT` under `minors` at 7; re-read floor step.
+
+**Limits:** DD prices obstruction only via BBA's calls; BBA's card unchanged
+and its reading of `1♣ - 3♣` unchecked; floor sweep under `BothMinors` only;
+one opponent; both cells share one seed (same deals, not independent);
+opener-type classes are reader's (HCP and shape), not the book's; still
+unpriced from round 15: `1♣ - 1♦ - 2♣ - 2♦` as 7-11 vs 8-11.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The
