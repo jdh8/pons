@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Five-card four-level overcall A/B keeps the knob at `None` (2026-12-15).**
+  Pueue `four-level-overcall-five` (`4f9d750f`, 819,200 boards/arm/cell vs
+  BBA, delta 0.002) tested `decision.instinct.four_level_overcall_five_points`
+  at 13 (`q13`) vs `None` (`base`). Plain / PD IMPs/board (±95%, same verdict
+  on both): none -0.0001 ±0.0004 / +0.0003 ±0.0004 (non-inferior), ns
+  +0.0005 ±0.0004 / +0.0013 ±0.0005 (win), ew -0.0009 ±0.0005 /
+  -0.0005 ±0.0004 (loss), both -0.0001 ±0.0005 / +0.0004 ±0.0005
+  (non-inferior) across 1,671 divergent boards. `q13` saves doubled `4♥`/`4♠`
+  and gives up boards where BBA bids five over `base`'s `4M` (62% at ew, 39%
+  at ns), deciding cell sign. Neither the four-cell plain-win bar nor the
+  vulnerable-only condition was met, so nothing changes or is proposed. User
+  impact: none; the default is unchanged and the knob stays opt-in.
 - **Add `four_level_overcall_five_points` knob and queue A/B (2026-12-15).**
   New `decision.instinct.four_level_overcall_five_points: Option<u8>`
   defaults to `None` (byte-identical: five-card overcalls need

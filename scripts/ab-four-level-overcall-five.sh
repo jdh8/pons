@@ -34,6 +34,24 @@
 # 4H or 4S on a five-card suit where q13 passes or doubles.  Break down by
 # cell, points, seat (direct / balancing) and final contract.
 #
+# MEASURED 2026-12-15 (pueue `four-level-overcall-five`, snapshot 4f9d750f;
+# seed 1797339588264980403; 819,200 bd/arm/cell).  q13 vs base, IMPs/board
+# none / ns / ew / both:
+#
+#   plain -0.0001 +-0.0004 / +0.0005 +-0.0004 / -0.0009 +-0.0005 / -0.0001 +-0.0005
+#         (non-inferior / win / loss / non-inferior)
+#   PD    +0.0003 +-0.0004 / +0.0013 +-0.0005 / -0.0005 +-0.0004 / +0.0004 +-0.0005
+#   divergent 395 / 402 / 423 / 451, all at base's five-card 4H/4S where
+#   q13 passes (1590) or doubles (81; the doubles lose in every cell)
+#
+# By the fate of base's 4M, plain IMPs for q13:
+#   doubled        +727 / +1131 /  +506 / +1049
+#   undoubled      -235 /  -371 /    +6 /  -296
+#   BBA bid on     -569 /  -311 / -1254 /  -867
+#
+# Not a 4/4 plain win: the knob stays `None`.  The vulnerable-only
+# condition (win ns and both, lose none and ew) is not met: nothing proposed.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-four-level-overcall-five.sh RESULTS_DIR}

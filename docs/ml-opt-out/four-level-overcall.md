@@ -305,6 +305,55 @@ Default-off smoke identity, read 2026-12-15: **IDENTICAL** on both arms
   parts at `base`'s five-card 4♥/4♠ where `q13` passes or doubles; break down
   first by cell, points, seat, and final contract.
 
+**The five-card floor, read 2026-12-15: `q13` wins plain only at ns and loses
+at ew; the knob stays `None`.** Pueue `four-level-overcall-five`
+(`scripts/ab-four-level-overcall-five.sh`, snapshot `4f9d750f`,
+`SEED_BASE=1797339588264980403`), 819,200 boards per arm per cell vs BBA,
+delta 0.002 IMPs/board (`q13` vs `base`, IMPs/board ±95%; cells named by who
+is vulnerable: none, ns (we), ew (they), both).
+
+| Cell | Plain | PD | Divergent | IMPs plain / PD |
+| --- | --- | --- | --- | --- |
+| none | -0.0001 ±0.0004 (non-inferior) | +0.0003 ±0.0004 (non-inferior) | 395 | -77 / +235 |
+| ns | +0.0005 ±0.0004 (win) | +0.0013 ±0.0005 (win) | 402 | +449 / +1,036 |
+| ew | -0.0009 ±0.0005 (loss) | -0.0005 ±0.0004 (loss) | 423 | -742 / -440 |
+| both | -0.0001 ±0.0005 (non-inferior) | +0.0004 ±0.0005 (non-inferior) | 451 | -114 / +364 |
+
+Outcome of `base`'s `4M` (boards: plain / PD IMPs for `q13`):
+
+| Outcome | none | ns | ew | both |
+| --- | --- | --- | --- | --- |
+| `base`'s `4M` doubled | 111: +727 / +781 | 120: +1,131 / +1,188 | 103: +506 / +551 | 132: +1,049 / +1,117 |
+| `base`'s `4M` undoubled | 82: -235 / +121 | 125: -371 / +286 | 57: +6 / +322 | 99: -296 / +232 |
+| BBA bid on over `base`'s `4M` | 202: -569 / -667 | 157: -311 / -438 | 263: -1,254 / -1,313 | 220: -867 / -985 |
+
+`q13` saves the doubled `4M` and gives up the boards where BBA bids five over
+it; the cell sign is which of the two is bigger. BBA bids on most at ew (62%
+of boards) and least at ns (39%). The read-first check passed: every
+divergent board (all 1,671) parts at `base`'s `4♥` or `4♠` on a five-card
+suit where `q13` passes (373 / 390 / 395 / 432 across none / ns / ew / both)
+or doubles (22 / 12 / 28 / 19). The doubles lose in every cell (-100 / -94 /
+-116 / -119 plain).
+
+Splits by seat and overcaller's HCP (boards: plain / PD IMPs across none | ns
+| ew | both): direct seat 220: -176 / -59 | 213: +84 / +393 | 232: -468 / -392
+| 243: -210 / +4; balancing seat 175: +99 / +294 | 189: +365 / +643 | 191:
+-274 / -48 | 208: +96 / +360. Dropping the balancing overcall does better
+for `q13` than dropping the direct one in every cell. By HCP: 10-12 HCP 220: -6 / +196 |
+207: +270 / +643 | 245: -379 / -126 | 234: -5 / +295; 9 or fewer 175: -71 /
++39 | 195: +179 / +393 | 178: -363 / -314 | 217: -109 / +69.
+
+Verdict: one plain win (ns), one plain loss (ew), and two non-inferior, so
+`q13` is not a plain win in all four cells; the knob stays `None` and the
+default is unchanged. The vulnerable-only proposal's condition is not met
+either (both and none are non-inferior, not a win and a loss), so nothing is
+proposed. The prediction held in sign and roughly in size at ns and ew. The
+ns gain replicates the earlier trace's vulnerable loss of the light five-card
+overcall, and the recorded ns PD trade-off of the flip (-0.0007 ±0.0006) is
+what `q13` would repair (+0.0013 ±0.0005 PD at ns), at the cost of ew. The
+knob stays as an opt-in. Like the flip itself, the result leans on BBA
+bidding five over our `4M`; BEN sees it at its next re-anchor.
+
 **Leads left by the same trace.** Not authored and not measured; each figure
 is plain / PD on the same 409,600 boards. The net pulls partner's `3NT` to
 `4♥` or `4♠` in a major nobody named on 311 boards, +794 / +931 (six cards
