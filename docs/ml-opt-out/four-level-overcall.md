@@ -254,11 +254,12 @@ on 0.14% to 0.18% of boards. Recorded trade-offs: the five-card step lost
 our 4M (accepted on BBA evidence without a prior BEN check; BEN sees it at
 its next re-anchor). `american()` is expected unchanged: the rule is inert
 under the net floor (`four_level_overcall_is_inert_under_the_net_floor`).
-Owed: the flip's smoke identity, queued as pueue
-`smoke-four-level-overcall-flip` (`scripts/smoke-identity.sh 525fa110
-ab-results/smoke-four-level-overcall-flip 400000 default`; arm `default`
-only since the ladder arm moves by design, against control `525fa110` on main
-before the six-five fix so the run covers both the fix and the flip).
+The flip's smoke identity, read 2026-12-15: **IDENTICAL** on `american()`
+(pueue `smoke-four-level-overcall-flip`, `scripts/smoke-identity.sh 525fa110
+ab-results/smoke-four-level-overcall-flip 400000 default`, seed 1; arm
+`default` only since the ladder arm moves by design, against control
+`525fa110` on main before the six-five fix so the run covers both the fix
+and the flip).
 `bba-gen` flags `--ns-four-level-overcall POINTS` and
 `--ns-four-level-overcall-five CARDS` now override the default only when
 given (the second no longer requires the first); new

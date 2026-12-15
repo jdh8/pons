@@ -1924,11 +1924,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only, and `scripts/ab-four-level-overcall.sh` pins every arm with them. No
   web toggle, no alert, and no convention-card change (the call is natural).
   Inert under `american()`'s net floor
-  (`four_level_overcall_is_inert_under_the_net_floor`); smoke identity is
-  queued as pueue `smoke-four-level-overcall-flip` (control `525fa110`,
-  400,000 boards, `default` arm, covering both the six-five fix and the
-  flip). User impact: `american_instinct()` now bids these 4♥/4♠ overcalls;
-  `american()` unchanged (smoke read owed).
+  (`four_level_overcall_is_inert_under_the_net_floor`); smoke identity
+  read IDENTICAL (pueue `smoke-four-level-overcall-flip`, control
+  `525fa110`, 400,000 boards, `default` arm, covering both the six-five fix
+  and the flip). User impact: `american_instinct()` now bids these 4♥/4♠
+  overcalls; `american()` unchanged.
 - **`strawberry()` now answers an unpassed hand's `1♣ - 3♣` and `1♣ - 2♠!`
   with one authored rule and carries two unplayed alternatives for the club
   invitation behind `one_club::CLUB_INVITE` (2026-12-15).** In
