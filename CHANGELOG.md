@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Strawberry round 15 (`1♣ - 3♣` outlets) measured (2026-12-15).** Pueue 5
+  `strawberry-club-invite` ran 1,638,400 boards/cell (none, both; vs BBA;
+  `--our-floor strawberry`; base `a1c99277` = `59a261f7`; δ = 0.002 IMPs/bd;
+  seed `1797290617227823909`; plain / PD). `minors` won plain in both cells
+  (+0.0003 ±0.0003 / +0.0003 ±0.0004; +0.0004 ±0.0004 / +0.0002 ±0.0005; PD
+  non-inferior), meeting B4. `negative` (+0.0001 ±0.0002 / +0.0002 ±0.0002;
+  +0.0002 ±0.0002 / +0.0002 ±0.0003) and `twospades` (+0.0001 ±0.0001 /
+  +0.0002 ±0.0002; +0.0002 ±0.0002 / +0.0001 ±0.0002) were plain non-inferior
+  in both. `prior` (`8827ac13`, no prerequisites) beat `base` on PD
+  (+0.0001 ±0.0002 / +0.0007 ±0.0003; +0.0002 ±0.0003 / +0.0008 ±0.0004):
+  the shared `3NT` accept rule (23 combined HCP, no stopper check) overbid,
+  driving all plain gain in `negative` and `twospades` and a quarter in
+  `minors` (128 of 506, 163 of 648). `BothMinors` is proposed to jdh8 for
+  the page; rerun after tightening `3NT` accept is proposed. User impact:
+  none; `strawberry()` still plays the page's `1♣ - 3♣` invitation.
 - **Smoke identity verified for Strawberry round 15 (2026-12-15).**
   `IDENTICAL` on `default` (`american()`) and `instinct` (the ladder arm),
   400,000 boards per arm (`smoke-default`, seed 1; pueue 4

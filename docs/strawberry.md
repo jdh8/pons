@@ -1331,6 +1331,116 @@ author both arms").
   prerequisites; only docs and a runner comment differ). Round 15's code is
   confined to `src/bidding/strawberry/`, so this is all it owes KR1.
 
+**Round 15, read 2026-12-15** (pueue 5 `strawberry-club-invite`,
+`scripts/ab-strawberry-outlets.sh`, base `a1c99277` = `59a261f7`, arms
+`prior` `8827ac13`, `negative` `2d4989a9`, `twospades` `9735049e`, `minors`
+`09c483cc`; seed `1797290617227823909`; `--our-floor strawberry` vs BBA;
+1,638,400 boards/cell, none and both; δ = 0.002 IMPs/board; ARM vs `base`,
+positive = arm beats page). Unpassed responder, 6♣ without 4M over Polish
+`1♣` (INV within 9-11 = 11 pts or two of top three ♣ honours; other 7-10
+CONST): `base` (`Direct`) `3♣` 9-11 INV 6♣, `2♠!` 9-11 6♦; `negative` `3♣`
+7-10 CONST NF, ♣ INV via `1♦!` then `3♣` over `1M`, `2♠!` same; `twospades`
+`3♣` CONST, `2♠!` either 6-card minor INV; `minors` (`BothMinors`) `3♣`
+CONST, `2♠!` 9-11 both minors (5-4+), both one-minor INV via `1♦!` then `3m`
+over `1M`; `prior` = pre-round `main` without the five prerequisites.
+
+- **Headline (ARM vs `base`, IMPs/board; NI = non-inferior, W = win).**
+
+  | Arm | Vul | Div | Plain | PD |
+  | --- | --- | ---: | --- | --- |
+  | `prior` | none | 1,393 | +0.0001 ±0.0002 (NI) | +0.0007 ±0.0003 (W) |
+  | `prior` | both | 1,439 | +0.0002 ±0.0003 (NI) | +0.0008 ±0.0004 (W) |
+  | `negative` | none | 623 | +0.0001 ±0.0002 (NI) | +0.0002 ±0.0002 (W) |
+  | `negative` | both | 631 | +0.0002 ±0.0002 (NI) | +0.0002 ±0.0003 (NI) |
+  | `twospades` | none | 839 | +0.0001 ±0.0001 (NI) | +0.0002 ±0.0002 (NI) |
+  | `twospades` | both | 863 | +0.0002 ±0.0002 (NI) | +0.0001 ±0.0002 (NI) |
+  | `minors` | none | 2,581 | +0.0003 ±0.0003 (W) | +0.0003 ±0.0004 (NI) |
+  | `minors` | both | 2,639 | +0.0004 ±0.0004 (W) | +0.0002 ±0.0005 (NI) |
+
+  Total IMPs plain / PD (none; both): `prior` +138 / +1,075; +291 / +1,391.
+  `negative` +210 / +389; +291 / +380. `twospades` +196 / +255; +288 / +232.
+  `minors` +506 / +413; +648 / +312. About one board in 600 to 2,600 moved,
+  so non-inferiority at δ was automatic and says little.
+
+- **Prerequisites (`prior` vs `base`; positive = pre-round `main` better).**
+  Five prerequisites (shared accept over `1♣ - 3♣` and `1♣ - 2♠!`, systems
+  on over X of `2♠!`, answers to `1♣ - 1♦! - 2♣ - 3♣` and `2♦`): plain wash,
+  PD loss 0.0007 (none), 0.0008 (both) for prerequisites. Where `prior`
+  signed off (passed `3♣`, or `3♦` over `2♠!`) vs `base` `3NT` (23 combined
+  HCP, 22 with 3-card support, no stopper check; 14 HCP or 13 with 3 opposite
+  9-11), `prior` gained +517 / +1,497 on 482 boards (none) and +690 / +1,849
+  on 495 (both), about +1.1 to +1.4 plain and +3.1 to +3.7 PD/board. The rest
+  (forcing `3M`, slam rows, `2♦` answers) was -379 / -422 on 911 (none) and
+  -399 / -458 on 944 (both) to `prior` (prerequisite gain). The light `3NT`
+  accept loses to signoff; clearest finding, common to every arm.
+
+- **Split by hand class (fired boards, total IMPs plain / PD).**
+
+  | `negative` class | None | Both |
+  | --- | --- | --- |
+  | 7-8 pts, 3♣ vs 1♦! | 349, +1 / -129 | 361, +71 / -164 |
+  | ♣ INV, 1♦! vs 3♣ | 177, +42 / +115 | 177, -3 / +73 |
+  | Same 3♣, pass vs 3NT (weaker 9-10) | 84, +212 / +441 | 85, +282 / +532 |
+  | Same 3♣, pass vs forcing 3M | 7, -43 / -41 | 7, -56 / -54 |
+  | Contested and later | 6, -2 / +3 | 1, -3 / -7 |
+
+  | `twospades` class | None | Both |
+  | --- | --- | --- |
+  | 7-8 pts, 3♣ vs 1♦! | 349, +1 / -129 | 361, +71 / -164 |
+  | ♣ INV, 2♠! vs 3♣ | 42, +17 / +7 | 46, -14 / -34 |
+  | Same 3♣, pass vs 3NT | 84, +212 / +441 | 85, +282 / +532 |
+  | Same 3♣, pass vs forcing 3M | 7, -43 / -41 | 7, -56 / -54 |
+  | Same 2♠! (♦), 3♣! P/C vs 3♦ etc. | 331, -7 / -17 | 342, -11 / -26 |
+  | Contested and later | 26, +16 / -6 | 22, +16 / -22 |
+
+  | `minors` class | None | Both |
+  | --- | --- | --- |
+  | 7-8 pts, 3♣ vs 1♦! | 349, +1 / -129 | 361, +71 / -164 |
+  | ♣ INV, 1♦! vs 3♣ | 137, -3 / +39 | 136, -11 / +20 |
+  | 6-4 hands, 2♠! vs 3♣ | 37, +37 / +44 | 34, +23 / +31 |
+  | ♦ INV, 1♦! vs 2♠! | 777, +91 / +411 | 775, +237 / +573 |
+  | 5-4 minors, 2♠! vs 1♦! | 698, +253 / -140 | 733, +187 / -307 |
+  | 5-4 minors, 2♠! vs 1NT/2NT | 469, +5 / -148 | 485, -8 / -216 |
+  | Same 3♣, pass vs 3NT | 69, +128 / +309 | 69, +163 / +359 |
+  | Same 3♣, pass vs forcing 3M | 5, -34 / -34 | 5, -46 / -46 |
+  | Same 2♠!, opener's answer | 37, +31 / +61 | 40, +38 / +68 |
+  | Contested and later | 3, -3 / +0 | 1, -6 / -6 |
+
+  In `negative` and `twospades`, passing `3♣` vs `base` `3NT` is the whole
+  plain gain (+212 of +210 none, +282 of +291 both): the accept rule (opener
+  stops bidding thin `3NT` once `3♣` no longer promises 9), not rerouting.
+  Rerouting ♣ INV was plain-flat (+42 none, -3 both; +17 none, -14 both);
+  7-8 `3♣` jumps were plain-flat (+1, +71) and lost PD (-129, -164); DD does
+  not price obstruction. Removing the accept-rule class leaves `minors` +378
+  (none) and +485 (both) plain (no CI computed), from ♦ INV via `1♦!` (+91,
+  +237), 5-4 minors out of `1♦!` (+253, +187; PD -140, -307), and 6-4 (+37,
+  +23); 5-4 out of NT were plain-flat (+5, -8) and lost PD (-148, -216).
+
+- **Verdict (B4).** Rule B4 proposes a book change only on a plain win in
+  both cells. `minors` meets it (+0.0003 ±0.0003, +0.0004 ±0.0004; PD
+  non-inferior both); `negative` and `twospades` do not (plain non-inferior
+  both; no change proposed). Win is thin: lower bounds near zero, totals +506
+  and +648 in 1,638,400 boards, a quarter (128 of 506, 163 of 648) from the
+  accept-rule class. The note's original `negative` proposal was flat apart
+  from the accept rule (neither supported nor refuted).
+
+- **Limits and confounds.** (1) Every arm ran over the light first-cut accept
+  rule; tightening it changes 9-11 INV's value in `base`, so rerun `minors`
+  vs `base` after raising `3NT` accept to 24 or 25 combined HCP or requiring
+  a stopper (proposed follow-up, not queued). (2) DD counts `3♣` overbid in
+  full and obstruction only via BBA's calls. (3) `Negative` and `BothMinors`
+  hide INV behind `1♦!`; 4th-hand overcalls hit a neural floor never trained
+  on Polish club. (4) BBA's card was unchanged; its reading of `1♣ - 3♣` and
+  `1♣ - 2♠!` was unchecked. (5) Under `BothMinors`, `2♦` over `1♣ - 1♦! - 2♣`
+  is 7-11; jdh8's 8-11 option is unpriced. (6) One opponent (BBA). (7) No
+  worst-board trace was made because no arm lost.
+
+- **Proposed.** Both-minors `2♠!` with constructive `3♣` and both one-minor
+  invitations via `1♦!` is proposed to jdh8 for the page (his to take or
+  decline). `main` keeps `CLUB_INVITE = ClubInvite::Direct` in
+  `src/bidding/strawberry/one_club.rs`; switching sets that constant to
+  `ClubInvite::BothMinors`, so no branch is needed.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The

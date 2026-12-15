@@ -194,6 +194,32 @@
 #       scripts/queue-ab.sh strawberry-club-invite \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-club-invite
 #
+# MEASURED 2026-12-15 (pueue `strawberry-club-invite`, base snapshot
+# a1c99277, the tree of 59a261f7; seed 1797290617227823909; 1,638,400
+# bd/cell).  ARM vs base, IMPs/board none / both:
+#
+#   prior      plain +0.0001 +-0.0002 / +0.0002 +-0.0003  (non-inferior both)
+#              PD    +0.0007 +-0.0003 / +0.0008 +-0.0004  (win both)
+#              contract-divergent 1393 / 1439
+#   negative   plain +0.0001 +-0.0002 / +0.0002 +-0.0002  (non-inferior both)
+#              PD    +0.0002 +-0.0002 / +0.0002 +-0.0003  (win / non-inferior)
+#              contract-divergent 623 / 631
+#   twospades  plain +0.0001 +-0.0001 / +0.0002 +-0.0002  (non-inferior both)
+#              PD    +0.0002 +-0.0002 / +0.0001 +-0.0002  (non-inferior both)
+#              contract-divergent 839 / 863
+#   minors     plain +0.0003 +-0.0003 / +0.0004 +-0.0004  (win both)
+#              PD    +0.0003 +-0.0004 / +0.0002 +-0.0005  (non-inferior both)
+#              contract-divergent 2581 / 2639
+#
+# Only `minors` wins plain in both cells (B4 met, thinly; the change is
+# jdh8's to take).  Where prior signs off and base bids the new `3NT`
+# (23 combined HCP, no stopper check), prior gains +517 / +1497 plain / PD
+# IMPs on 482 boards at none and +690 / +1849 on 495 at both: the shared
+# accept rule is too light, and opener passing `3♣` instead of bidding that
+# `3NT` is the whole plain gain of `negative` and `twospades` (+212 of +210,
+# +282 of +291) and a quarter of `minors`'.  Split by hand class:
+# docs/strawberry.md §6, round 15.
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
