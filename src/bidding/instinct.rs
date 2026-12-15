@@ -1013,8 +1013,9 @@ pub struct InstinctProfile {
     pub advance_new_suit: Option<u8>,
     /// Overcall a major at the four level over their four-level suit bid
     ///
-    /// **Default `None`**, the ladder as it was: the overcall rule stops at
-    /// the three level, so a hand that has not bid passes
+    /// **Default `Some(10)`** (jdh8, 2026-12-15; `None` under
+    /// `nondefault`).  `None` is the ladder as it was: the overcall rule
+    /// stops at the three level, so a hand that has not bid passes
     /// `AKJ6532.J.A7.Q42` over `(4♥)`.  `Some(p)` bids `4♥` or `4♠` at
     /// the cheapest level on `p` points and six cards when our side has
     /// not bid (partner's double is not a bid) and their four-level suit
@@ -1024,12 +1025,16 @@ pub struct InstinctProfile {
     /// the cheapest bid too: the trace found little there.
     /// `docs/ml-opt-out/four-level-overcall.md`: at the anchor `7b8296d9`
     /// the net bids such a major where the ladder passes or doubles on
-    /// 348 boards of 409,600, +1,337 plain / +878 PD IMPs.
+    /// 348 boards of 409,600, +1,337 plain / +878 PD IMPs.  Measured on
+    /// the ladder arm against BBA with the five-card widening at one:
+    /// plain +0.0044 / +0.0021 / +0.0068 / +0.0042 IMPs a board at none /
+    /// ns / ew / both, PD +0.0027 / +0.0003 / +0.0041 / +0.0018.
     pub four_level_overcall: Option<u8>,
     /// Let [`four_level_overcall`][Self::four_level_overcall] bid a
     /// five-card major
     ///
-    /// **Default `None`**: six cards.  `Some(n)` also bids five cards with
+    /// **Default `Some(1)`** (jdh8, 2026-12-15; `None` under `nondefault`).
+    /// `None` is six cards only.  `Some(n)` also bids five cards with
     /// at most `n` cards in the suit of their live bid, on the same
     /// points.  Nothing while `four_level_overcall` is `None`.
     pub four_level_overcall_five: Option<u8>,
@@ -1418,8 +1423,8 @@ impl Default for InstinctProfile {
             balancing_double: Some(8),
             free_advance: None,
             advance_new_suit: Some(0),
-            four_level_overcall: None,
-            four_level_overcall_five: None,
+            four_level_overcall: Some(10),
+            four_level_overcall_five: Some(1),
             own_suit_preemptive_jump: false,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,

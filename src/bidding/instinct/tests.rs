@@ -5742,9 +5742,12 @@ fn advance_new_suit_bids_a_long_suit_over_partners_overcall() {
 #[test]
 fn four_level_overcall_bids_a_long_major_over_their_four_level_bid() {
     let none = RelativeVulnerability::NONE;
-    let off = Agreements::default();
-    assert_eq!(off.decision.instinct.four_level_overcall, None);
-    assert_eq!(off.decision.instinct.four_level_overcall_five, None);
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.four_level_overcall, Some(10));
+    assert_eq!(default.decision.instinct.four_level_overcall_five, Some(1));
+    let mut off = Agreements::default();
+    off.decision.instinct.four_level_overcall = None;
+    off.decision.instinct.four_level_overcall_five = None;
     let on = |points, five| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.four_level_overcall = Some(points);
@@ -5824,7 +5827,9 @@ fn four_level_overcall_bids_a_long_major_over_their_four_level_bid() {
 fn four_level_overcall_is_inert_under_the_net_floor() {
     // They opened, so the node is defensive: the shipped system's net answers
     // and never consults the rule.
-    let off = Agreements::default();
+    let mut off = Agreements::default();
+    off.decision.instinct.four_level_overcall = None;
+    off.decision.instinct.four_level_overcall_five = None;
     let mut on = Agreements::default();
     on.decision.instinct.four_level_overcall = Some(0);
     on.decision.instinct.four_level_overcall_five = Some(13);

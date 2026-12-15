@@ -243,6 +243,31 @@ separately measured (too few boards); covered by the flip's smoke identity
 and new assertions in
 `four_level_overcall_bids_a_long_major_over_their_four_level_bid`.
 
+**Flipped 2026-12-15.** `InstinctProfile::default()` now has
+`four_level_overcall: Some(10)` and `four_level_overcall_five: Some(1)`
+(arm `f1`), per jdh8's 2026-12-15 decision under the pre-registered rule. On
+the ladder arm (`american_instinct()`) vs BBA (819,200 boards/arm/cell, pueue
+`four-level-overcall`), `f1` gained plain +0.0044 / +0.0021 / +0.0068 /
++0.0042 and PD +0.0027 / +0.0003 / +0.0041 / +0.0018 (none / ns / ew / both)
+on 0.14% to 0.18% of boards. Recorded trade-offs: the five-card step lost
+-0.0007 ±0.0006 PD at ns, and 88% of the plain gain is BBA bidding five over
+our 4M (accepted on BBA evidence without a prior BEN check; BEN sees it at
+its next re-anchor). `american()` is expected unchanged: the rule is inert
+under the net floor (`four_level_overcall_is_inert_under_the_net_floor`).
+Owed: the flip's smoke identity, queued as pueue
+`smoke-four-level-overcall-flip` (`scripts/smoke-identity.sh 525fa110
+ab-results/smoke-four-level-overcall-flip 400000 default`; arm `default`
+only since the ladder arm moves by design, against control `525fa110` on main
+before the six-five fix so the run covers both the fix and the flip).
+`bba-gen` flags `--ns-four-level-overcall POINTS` and
+`--ns-four-level-overcall-five CARDS` now override the default only when
+given (the second no longer requires the first); new
+`--ns-no-four-level-overcall` turns the rule off and new
+`--ns-no-four-level-overcall-five` restores six cards only.
+`scripts/ab-four-level-overcall.sh` pins every arm with these flags so a
+rerun measures the same four arms. No web toggle, no alert, and no
+convention-card change (the call is natural).
+
 **Leads left by the same trace.** Not authored and not measured; each figure
 is plain / PD on the same 409,600 boards. The net pulls partner's `3NT` to
 `4♥` or `4♠` in a major nobody named on 311 boards, +794 / +931 (six cards

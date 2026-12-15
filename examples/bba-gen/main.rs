@@ -874,15 +874,26 @@ struct Args {
     ns_no_advance_new_suit: bool,
 
     /// Points for a six-card `4♥`/`4♠` overcall of their four-level suit
-    /// bid (`InstinctProfile::four_level_overcall`, crate default off).
+    /// bid (`InstinctProfile::four_level_overcall`, crate default 10).
     /// An arm of `scripts/ab-four-level-overcall.sh`.
     #[arg(long, value_name = "POINTS")]
     ns_four_level_overcall: Option<u8>,
 
+    /// Turn OFF the four-level overcall
+    /// (`InstinctProfile::four_level_overcall = None`).  The `base` arm of
+    /// `scripts/ab-four-level-overcall.sh`.
+    #[arg(long, conflicts_with = "ns_four_level_overcall")]
+    ns_no_four_level_overcall: bool,
+
     /// Most cards in their suit for the same overcall on a five-card major
-    /// (`InstinctProfile::four_level_overcall_five`, crate default off).
-    #[arg(long, value_name = "CARDS", requires = "ns_four_level_overcall")]
+    /// (`InstinctProfile::four_level_overcall_five`, crate default 1).
+    #[arg(long, value_name = "CARDS")]
     ns_four_level_overcall_five: Option<u8>,
+
+    /// Six cards only for the four-level overcall
+    /// (`InstinctProfile::four_level_overcall_five = None`).
+    #[arg(long, conflicts_with = "ns_four_level_overcall_five")]
+    ns_no_four_level_overcall_five: bool,
 
     /// Combined HCP for raising partner's live `1NT` to `3NT` on his
     /// stoppers (`InstinctProfile::trusted_one_notrump_count`, crate default
@@ -3846,8 +3857,18 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_no_advance_new_suit {
         agreements.decision.instinct.advance_new_suit = None;
     }
-    agreements.decision.instinct.four_level_overcall = args.ns_four_level_overcall;
-    agreements.decision.instinct.four_level_overcall_five = args.ns_four_level_overcall_five;
+    if args.ns_four_level_overcall.is_some() {
+        agreements.decision.instinct.four_level_overcall = args.ns_four_level_overcall;
+    }
+    if args.ns_no_four_level_overcall {
+        agreements.decision.instinct.four_level_overcall = None;
+    }
+    if args.ns_four_level_overcall_five.is_some() {
+        agreements.decision.instinct.four_level_overcall_five = args.ns_four_level_overcall_five;
+    }
+    if args.ns_no_four_level_overcall_five {
+        agreements.decision.instinct.four_level_overcall_five = None;
+    }
     // `0` is off: a count of zero would double everything, never an arm.
     if let Some(count) = args.ns_high_level_double {
         agreements.decision.instinct.high_level_double = Some(count).filter(|&n| n > 0);

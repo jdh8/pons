@@ -1856,6 +1856,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Enable 4♥/4♠ overcalls over four-level bids by default (2026-12-15).**
+  `InstinctProfile::default()` now has `four_level_overcall: Some(10)` and
+  `four_level_overcall_five: Some(1)` (arm `f1`: over their live undoubled
+  4♣/4♦/4♥ before our side has bid, bid 4♥ or 4♠ in an unbid major with six
+  cards or with five cards and at most one card in their suit). Against BBA
+  on the ladder arm (`american_instinct()`, 819,200 boards/arm/cell, pueue
+  `four-level-overcall`), `f1` gained plain +0.0044 / +0.0021 / +0.0068 /
+  +0.0042 and PD +0.0027 / +0.0003 / +0.0041 / +0.0018 (none / ns / ew /
+  both) on 0.14% to 0.18% of boards. Recorded trade-offs (jdh8, 2026-12-15,
+  pre-registered rule): the five-card step lost -0.0007 ±0.0006 PD at ns, and
+  88% of the plain gain is BBA bidding five over our 4M (accepted on BBA
+  evidence without a prior BEN check; BEN sees it at its next re-anchor).
+  `bba-gen` flags `--ns-four-level-overcall POINTS` and
+  `--ns-four-level-overcall-five CARDS` now override only when given (the
+  second no longer requires the first); new `--ns-no-four-level-overcall` and
+  `--ns-no-four-level-overcall-five` disable the rule or restore six cards
+  only, and `scripts/ab-four-level-overcall.sh` pins every arm with them. No
+  web toggle, no alert, and no convention-card change (the call is natural).
+  Inert under `american()`'s net floor
+  (`four_level_overcall_is_inert_under_the_net_floor`); smoke identity is
+  queued as pueue `smoke-four-level-overcall-flip` (control `525fa110`,
+  400,000 boards, `default` arm, covering both the six-five fix and the
+  flip). User impact: `american_instinct()` now bids these 4♥/4♠ overcalls;
+  `american()` unchanged (smoke read owed).
 - **`strawberry()` now answers an unpassed hand's `1♣ - 3♣` and `1♣ - 2♠!`
   with one authored rule and carries two unplayed alternatives for the club
   invitation behind `one_club::CLUB_INVITE` (2026-12-15).** In

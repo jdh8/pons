@@ -8,7 +8,7 @@
 #   BOARDS=819200 scripts/queue-ab.sh four-level-overcall \
 #       scripts/ab-four-level-overcall.sh ab-results/four-level-overcall
 #
-#   base  … (both knobs off, the default)
+#   base  … --ns-no-four-level-overcall  (off, the default when this ran)
 #   p13   … --ns-four-level-overcall 13   (six cards, 13 points)
 #   p10   … --ns-four-level-overcall 10   (six cards, 10 points)
 #   f1    … --ns-four-level-overcall 10 --ns-four-level-overcall-five 1
@@ -98,9 +98,11 @@ SEED_BASE=$(seed_for)
 log "=== four-level-overcall A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
-    arm p13 "$vul" --our-floor american-instinct --ns-four-level-overcall 13
-    arm p10 "$vul" --our-floor american-instinct --ns-four-level-overcall 10
+    # The default flipped to f1 on 2026-12-15, so every arm pins both knobs
+    # and a rerun measures the same four arms.
+    arm base "$vul" --our-floor american-instinct --ns-no-four-level-overcall
+    arm p13 "$vul" --our-floor american-instinct --ns-four-level-overcall 13 --ns-no-four-level-overcall-five
+    arm p10 "$vul" --our-floor american-instinct --ns-four-level-overcall 10 --ns-no-four-level-overcall-five
     arm f1 "$vul" --our-floor american-instinct --ns-four-level-overcall 10 --ns-four-level-overcall-five 1
     diffpair p13 base "$vul"
     diffpair p10 base "$vul"
