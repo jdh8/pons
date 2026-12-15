@@ -52,6 +52,41 @@
 # suit, by points, and by the final contract (our major, the same doubled,
 # theirs at the five level).
 #
+# MEASURED 2026-12-15 at 7a028b61 (the tree landed on main as 9cc3d8c8;
+# pueue 3 `four-level-overcall`, SEED_BASE=1797277763851346966, 819200
+# bd/arm/vul).  IMPs/board +- 95%, every divergent board in the rule's
+# shape (1,097 / 2,608 / 5,278 boards for p13 / p10 / f1 over four cells):
+#   p13 - base  fired   plain DD          PD
+#   none        286     +0.0018 +-0.0003  +0.0012 +-0.0003
+#   ns          220     +0.0016 +-0.0003  +0.0012 +-0.0003
+#   ew          330     +0.0025 +-0.0004  +0.0014 +-0.0004
+#   both        261     +0.0019 +-0.0004  +0.0012 +-0.0003
+#   p10 - base
+#   none        643     +0.0027 +-0.0005  +0.0019 +-0.0004
+#   ns          585     +0.0018 +-0.0005  +0.0010 +-0.0005
+#   ew          716     +0.0038 +-0.0006  +0.0023 +-0.0005
+#   both        664     +0.0027 +-0.0006  +0.0015 +-0.0005
+#   f1 - base
+#   none        1312    +0.0044 +-0.0007  +0.0027 +-0.0007
+#   ns          1162    +0.0021 +-0.0008  +0.0003 +-0.0008
+#   ew          1450    +0.0068 +-0.0008  +0.0041 +-0.0008
+#   both        1354    +0.0042 +-0.0009  +0.0018 +-0.0008
+#   p10 - p13
+#   none        357     +0.0009 +-0.0004  +0.0007 +-0.0003
+#   ns          365     +0.0002 +-0.0004  -0.0002 +-0.0004
+#   ew          386     +0.0014 +-0.0004  +0.0009 +-0.0004
+#   both        403     +0.0008 +-0.0005  +0.0003 +-0.0004
+#   f1 - p10
+#   none        679     +0.0017 +-0.0005  +0.0008 +-0.0005
+#   ns          583     +0.0003 +-0.0005  -0.0007 +-0.0006  (PD loss)
+#   ew          743     +0.0030 +-0.0006  +0.0017 +-0.0006
+#   both        695     +0.0015 +-0.0006  +0.0003 +-0.0006
+# VERDICT by the rule above: f1 wins plain 4/4 and neither step is a plain
+# loss in any cell, so f1 (`Some(10)` with five cards at `Some(1)`) is the
+# arm proposed to jdh8; the ns PD loss of the five-card step is recorded,
+# no veto against BBA.  88% of f1's plain is BBA bidding five over our 4M.
+# Breakdowns and two flags: docs/ml-opt-out/four-level-overcall.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-four-level-overcall.sh RESULTS_DIR}

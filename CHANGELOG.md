@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Read `four-level-overcall` ladder A/B (2026-12-15); `f1` proposed.**
+  `scripts/ab-four-level-overcall.sh` (pueue 3, `7a028b61`, 819,200/arm/cell,
+  `SEED_BASE=1797277763851346966`, `--our-floor american-instinct` vs BBA,
+  δ = 0.002). Plain / PD IMPs/board (`none`, `ns`, `ew`, `both`): `p13`
+  (`four_level_overcall = Some(13)`, 8 wins) +0.0018 / +0.0012, +0.0016 /
+  +0.0012, +0.0025 / +0.0014, +0.0019 / +0.0012; `p10` (`Some(10)`, 8 wins)
+  +0.0027 / +0.0019, +0.0018 / +0.0010, +0.0038 / +0.0023, +0.0027 / +0.0015;
+  `f1` (`Some(10)`, `four_level_overcall_five = Some(1)`) +0.0044 ±0.0007 /
+  +0.0027 ±0.0007, +0.0021 ±0.0008 / +0.0003 ±0.0008, +0.0068 ±0.0008 /
+  +0.0041 ±0.0008, +0.0042 ±0.0009 / +0.0018 ±0.0008 (4 plain, 3 PD wins;
+  `ns` non-inferior). Step `f1 - p10` had no plain loss (win, non-inferior,
+  win, win) and a recorded `ns` PD loss (-0.0007 ±0.0006, no veto vs BBA);
+  `f1` is proposed as ladder default (88% of plain gain was BBA bidding five
+  over 4M; 21 6-5 major boards bid the 5-card suit).
+  User impact: none; both knobs stay `None` until jdh8 decides the flip.
 - **Book-lab round 14 is provisional: BBA read our Muiderberg `2♥`/`2♠` as
   `Not defined`; a disclosed rerun is queued (2026-12-15).** Under
   Strawberry's card EPBot reads the opening as 0-37 points with any shape,

@@ -133,6 +133,102 @@ test asserts it and the flip's smoke identity will check it. Read below.
 moves no call on either arm, so it owes KR1 nothing further; a flip owes its
 own identity run.
 
+**The A/B, read 2026-12-15.** Pueue 3 `four-level-overcall`, `7a028b61` (main
+tree), `scripts/ab-four-level-overcall.sh`, `SEED_BASE=1797277763851346966`,
+ladder (`--our-floor american-instinct`) vs BBA, 819,200 boards/arm/cell
+(`none`/`ns`/`ew`/`both`), δ = 0.002 IMPs/board. Arms: `base` (both off),
+`p13` (`four_level_overcall = Some(13)`), `p10` (`Some(10)`), `f1`
+(`Some(10)`, `four_level_overcall_five = Some(1)`). Plain / PD IMPs/board
+±95% CI (`ab-dump-diff`; `NI` = non-inferior). Read-first: all 1,097 (`p13`),
+2,608 (`p10`), 5,278 (`f1`) divergent boards vs `base` parted at 4♥/4♠ (`base`
+pass/X) over their live undoubled 4♣/4♦/4♥ before our side bid; no exception.
+
+| Arm | Cell | Fired | Plain           | PD              | Verdict   |
+| --- | ---- | ----: | --------------- | --------------- | --------- |
+| p13 | none |   286 | +0.0018 ±0.0003 | +0.0012 ±0.0003 | win / win |
+| p13 | ns   |   220 | +0.0016 ±0.0003 | +0.0012 ±0.0003 | win / win |
+| p13 | ew   |   330 | +0.0025 ±0.0004 | +0.0014 ±0.0004 | win / win |
+| p13 | both |   261 | +0.0019 ±0.0004 | +0.0012 ±0.0003 | win / win |
+| p10 | none |   643 | +0.0027 ±0.0005 | +0.0019 ±0.0004 | win / win |
+| p10 | ns   |   585 | +0.0018 ±0.0005 | +0.0010 ±0.0005 | win / win |
+| p10 | ew   |   716 | +0.0038 ±0.0006 | +0.0023 ±0.0005 | win / win |
+| p10 | both |   664 | +0.0027 ±0.0006 | +0.0015 ±0.0005 | win / win |
+| f1  | none | 1,312 | +0.0044 ±0.0007 | +0.0027 ±0.0007 | win / win |
+| f1  | ns   | 1,162 | +0.0021 ±0.0008 | +0.0003 ±0.0008 | win / NI  |
+| f1  | ew   | 1,450 | +0.0068 ±0.0008 | +0.0041 ±0.0008 | win / win |
+| f1  | both | 1,354 | +0.0042 ±0.0009 | +0.0018 ±0.0008 | win / win |
+
+Every arm beat its trace upper bound (plain / PD, `none` and `both`: `p13`
++0.0014 / +0.0008, `p10` +0.0019 / +0.0011, `f1` +0.0028 / +0.0018; measured
+plain: +0.0018 and +0.0019, +0.0027 and +0.0027, +0.0044 and +0.0042). The
+trace counted only net-bid boards; the rule also bid hands the net passed.
+
+| Step    | Cell | Fired | Plain           | PD              | Verdict   |
+| ------- | ---- | ----: | --------------- | --------------- | --------- |
+| p10-p13 | none |   357 | +0.0009 ±0.0004 | +0.0007 ±0.0003 | win / win |
+| p10-p13 | ns   |   365 | +0.0002 ±0.0004 | -0.0002 ±0.0004 | NI / NI   |
+| p10-p13 | ew   |   386 | +0.0014 ±0.0004 | +0.0009 ±0.0004 | win / win |
+| p10-p13 | both |   403 | +0.0008 ±0.0005 | +0.0003 ±0.0004 | win / NI  |
+| f1-p10  | none |   679 | +0.0017 ±0.0005 | +0.0008 ±0.0005 | win / win |
+| f1-p10  | ns   |   583 | +0.0003 ±0.0005 | -0.0007 ±0.0006 | NI / LOSS |
+| f1-p10  | ew   |   743 | +0.0030 ±0.0006 | +0.0017 ±0.0006 | win / win |
+| f1-p10  | both |   695 | +0.0015 ±0.0006 | +0.0003 ±0.0006 | win / NI  |
+
+`f1` vs `base` (5,278 boards, total IMPs plain / PD): +14,394 / +7,316 (+2.73
+/ +1.39 per fired). `base`: pass 4,891 (+12,559 / +5,838), X 387 (+1,835 /
++1,478). Seat: direct 3,398 (+11,113 / +6,943), balancing 1,880 (+3,281 /
++373). Bid: 4♥ 3,585 (+9,106 / +6,082), 4♦ 1,011 (+3,331 / +939), 4♣ 682
+(+1,957 / +295). Earlier X: none 4,751 (+11,853 / +5,588), bidder 340 (+1,607
+/ +927), partner 187 (+934 / +801). Holding: 7+ 544 (+2,727 / +1,890), 6
+2,027 (+6,224 / +3,569), 5 (<=1 theirs) 2,707 (+5,443 / +1,857). Their suit,
+6+: 0: 413 (+2,014 / +1,741), 1: 1,015 (+4,361 / +3,056), 2: 829 (+2,085 /
++820), 3: 240 (+350 / -156), 4: 61 (+181 / +96), 5: 13 (-40 / -98); 5-card:
+0: 720 (+2,607 / +1,463), 1: 1,987 (+2,836 / +394). HCP (ladder pts, <10 on
+upgrades), 6+: <10 624 (+1,177 / +962), 10-12 1,082 (+2,511 / +1,283), 13-15
+457 (+2,578 / +1,633), 16+ 408 (+2,685 / +1,581); 5-card: <10 679 (+568 /
++122), 10-12 1,116 (+379 / -724), 13-15 470 (+2,229 / +1,227), 16+ 442
+(+2,267 / +1,232). Final contract (`f1`): our 4M undbl 1,417 (+6,412 / +250),
+our 4M X 1,182 (-5,465 / -6,410), their 5-level X 1,880 (+10,914 / +10,838),
+their 5-level undbl 532 (+1,774 / +2,280), our 5+ 101 (+318 / -85), their
+slam 115 (+424 / +480), their 4♠ 51 (+17 / -37). BBA bid five on 2,412 of
+5,278 (46%, +12,688 of +14,394 plain); our 4M (2,599) netted +947 / -6,160.
+
+| Cell | f1 vs base            | Their 5-level X     | Our 4M X            |
+| ---- | --------------------- | ------------------- | ------------------- |
+| none | 1,312 +3,640 / +2,189 | 485 +2,320 / +2,441 | 269 -1,091 / -1,317 |
+| ns   | 1,162 +1,703 / +274   | 246 +596 / +1,002   | 308 -2,042 / -2,270 |
+| ew   | 1,450 +5,594 / +3,357 | 664 +4,912 / +4,370 | 280 -631 / -859     |
+| both | 1,354 +3,457 / +1,496 | 485 +3,086 / +3,025 | 325 -1,701 / -1,964 |
+
+`ns` was weakest: BBA at favourable vul saved least profitably for us and our
+4M X cost most. Step `f1-p10` by cell and HCP: `none` <10 162 (+175 / +108),
+10-12 273 (+100 / -169), 13-15 119 (+550 / +344), 16+ 119 (+547 / +328); `ns`
+<10 163 (-92 / -223), 10-12 247 (-399 / -669), 13-15 90 (+322 / +180), 16+ 78
+(+378 / +162); `ew` <10 172 (+338 / +248), 10-12 300 (+655 / +338), 13-15 135
+(+739 / +425), 16+ 130 (+713 / +420); `both` <10 182 (+147 / -11), 10-12 282
+(-14 / -243), 13-15 116 (+514 / +202), 16+ 111 (+577 / +311). At `ns`: bal
+260 (-120 / -452), direct 318 (+329 / -98); singleton 428 (-186 / -746), void
+150 (+395 / +196). The 5-card step earned plain on 13+ HCP in every cell; <13
+HCP was flat-to-negative vul (`ns` 410, -491 / -892; `both` 464, +133 / -254)
+and positive non-vul; no 13-point 5-card arm was run (lead, not measurement).
+
+**Verdict.** By the pre-registered rule, `f1` is widest, won plain in all 4
+cells, with no plain `f1-p10` loss (win, non-inferior, win, win);
+`four_level_overcall = Some(10)` with `four_level_overcall_five = Some(1)` is
+proposed to jdh8 as ladder default. `ns` step PD loss (-0.0007 ±0.0006) is
+recorded, no veto vs BBA. Flip is jdh8's and owes `scripts/smoke-identity.sh`
+`default`; inert under net floor, so `american()` should read `IDENTICAL`.
+
+- **Flag 1 (opponent dependence).** 88% of plain gain (+12,688 of +14,394) was
+  BBA bidding five over 4M, mostly doubled. Real vs BBA (its doubles and saves
+  are already in plain) but BBA's behaviour; BEN has not seen this rule, and
+  DD cannot say whether another opponent takes the same push.
+- **Flag 2 (defect, unfixed).** On 6-5 majors, `f1` bid the 5-card suit: 21
+  `f1` vs `p10` boards parted between overcalls (+17 / -1): `AKQ843.AK985.J.A`
+  over `(3♦) - (4♦)` bid 4♥ (`f1`) vs 4♠ (`p10`), `QT9854.AK964.AQ.` over
+  `(3♣) - (4♣)` likewise; both weigh 105, ties went to hearts. Proposed
+  reversible default: 5-card yields to qualifying 6-card major (21/3.3M).
+
 **Leads left by the same trace.** Not authored and not measured; each figure
 is plain / PD on the same 409,600 boards. The net pulls partner's `3NT` to
 `4♥` or `4♠` in a major nobody named on 311 boards, +794 / +931 (six cards
