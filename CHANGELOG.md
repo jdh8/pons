@@ -1919,6 +1919,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`strawberry()`: opener's accept over a six-card-minor invitation is 24
+  combined HCP, up from 23 (2026-12-15).** `ACCEPT = 24` in
+  `src/bidding/strawberry/one_club.rs`: over `1♣ - 3♣` and the `2♠!` routes
+  opener bids `3NT` (or a forcing `3M` on five cards) on 15 opposite the
+  invitation's floor of 9, on 14 with three cards in the minor. Round 16
+  (`strawberry-accept`, 1,638,400 boards/cell vs BBA): plain +0.0003 ±0.0001
+  none, +0.0003 ±0.0002 both; PD +0.0007 ±0.0002, +0.0008 ±0.0002; 25 did
+  not beat 24 on plain. The answers after `1♣ - 1♦ - 2♣` keep 23. Smoke
+  identity queued as pueue `smoke-strawberry-accept`. User impact:
+  `strawberry()` only; `american()` and the ladder arm are untouched.
 - **Enable 4♥/4♠ overcalls over four-level bids by default (2026-12-15).**
   `InstinctProfile::default()` now has `four_level_overcall: Some(10)` and
   `four_level_overcall_five: Some(1)` (arm `f1`: over their live undoubled

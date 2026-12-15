@@ -49,15 +49,15 @@
 //! 7–10 bids the constructive `3♣`.
 //!
 //! No page gives opener's call over an invitation in a minor, so one rule
-//! serves every treatment ([`game_opposite`]): `3NT` on [`ACCEPT`] (23) HCP
+//! serves every treatment ([`game_opposite`]): `3NT` on [`ACCEPT`] (24) HCP
 //! between the hands counting the invitation at its floor, or on one less
 //! with three cards in the suit; `6m` on 22+ HCP with a doubleton; and a
-//! forcing `3M` on five cards and those 23 HCP, which responder raises on three and otherwise
+//! forcing `3M` on five cards and those 24 HCP, which responder raises on three and otherwise
 //! converts to `3NT`.
 //!
 //! Under [`ClubInvite::BothMinors`], `1♣ - 2♠!` is both minors, five-four or
 //! better, as a passed hand's is: opener bids the longer minor (clubs on
-//! equal length), `3NT` on 14, a forcing `3M` or `6NT`.  The invitation in
+//! equal length), `3NT` on 15, a forcing `3M` or `6NT`.  The invitation in
 //! one minor, diamonds as well as clubs, bids the negative and jumps to `3♣`
 //! or `3♦` over `1M`.  Over opener's `2♣` there is no jump, since opener may
 //! hold long clubs: the diamond hand bids a `2♦` widened from 7–9 to 7–11.
@@ -71,7 +71,7 @@
 //! | `2NT!` | 22+, asks the minor (`3♣`, `3♦`) |
 //! | `3♣!` | pass or correct: no game opposite clubs |
 //! | `3♦!` | pass or correct: game opposite clubs (`3NT`), none opposite diamonds |
-//! | `3♥`, `3♠` | forcing, five cards, 14+ HCP |
+//! | `3♥`, `3♠` | forcing, five cards, 15+ HCP |
 //! | `3NT` | game opposite either |
 //!
 //! Over `3♣ - 3♦` opener still bids `3NT` on a hand that accepts diamonds.
@@ -176,9 +176,9 @@ pub(super) const CLUB_INVITE: ClubInvite = ClubInvite::Direct;
 /// partner counted at the floor of the range shown
 ///
 /// One less with three cards in the minor.  Round 16 of
-/// `docs/strawberry.md` §6 measures 24 and 25 as snapshots with only this
-/// constant changed (`scripts/ab-strawberry-outlets.sh`).
-const ACCEPT: u8 = 23;
+/// `docs/strawberry.md` §6 measured 23, 24 and 25: 24 beat 23 on plain double
+/// dummy in both cells and 25 did not beat 24.
+const ACCEPT: u8 = 24;
 
 /// The floor of every minor-suit invitation, in points
 const INVITE: u8 = 9;
@@ -1145,7 +1145,7 @@ fn minor_invite_entries(route: ClubInvite) -> Vec<Entry> {
 /// Everything below `1♣ - 2♠!` when it shows both minors, five-four or
 /// better ([`ClubInvite::BothMinors`])
 ///
-/// Opener bids `3NT` on 23 HCP counting the invitation's floor, a forcing
+/// Opener bids `3NT` on 24 HCP counting the invitation's floor, a forcing
 /// `3M` on five cards and the same values, `6NT` on 22+, and otherwise the
 /// longer minor, clubs on equal length; responder corrects `3♣` to `3♦` on
 /// six diamonds.

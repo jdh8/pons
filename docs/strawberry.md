@@ -1660,8 +1660,9 @@ move.
 
 Next (per the pre-registered plan, no second ask needed): land `ACCEPT = 24`
 on `main` with its smoke identity, then rerun round 15's `minors` and
-`negative` arms over the tuned base (book-lab B4 unchanged). Not done in this
-commit. Limits: no stopper check in any arm, one opponent (BBA), double dummy.
+`negative` arms over the tuned base (book-lab B4 unchanged). Landed the same
+day as `ACCEPT = 24`; smoke identity queued as pueue
+`smoke-strawberry-accept` (control `3996866d`'s tree, both house arms). Limits: no stopper check in any arm, one opponent (BBA), double dummy.
 
 ## 7. Decisions owed to jdh8
 
