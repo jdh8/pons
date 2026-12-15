@@ -175,6 +175,35 @@
 #       scripts/queue-ab.sh strawberry-muiderberg-told \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-muiderberg-told
 #
+# MEASURED 2026-12-15 (pueue `strawberry-muiderberg-told`, control `told`
+# 38fbc410; seed 1797307782841678783; 1,638,400 bd/cell).  IMPs/board
+# none / both:
+#
+#   multi vs told  plain -0.0147 +-0.0015 / -0.0114 +-0.0020  (loss both)
+#                  PD    +0.0001 +-0.0018 / +0.0151 +-0.0023  (non-inf / win)
+#                  contract-divergent 52107 / 52800
+#   weak2 vs told  plain -0.0096 +-0.0020 / -0.0049 +-0.0025  (loss both)
+#                  PD    +0.0148 +-0.0023 / +0.0330 +-0.0029  (win both)
+#                  contract-divergent 87196 / 88388
+#
+# Muiderberg's disclosed worth (multi vs told negated) by seat and major,
+# fired: plain / PD IMPs, none | both:
+#   first  2H  17065: +7716 / -668   | 17211: +5823 / -8615
+#   first  2S  17173: +9034 / +2     | 17400: +6447 / -10785
+#   second 2H   7242: +2238 / -1023  |  7301: +1414 / -3522
+#   second 2S   7308: +2290 / -552   |  7535: +1799 / -3596
+#   third  2H   1931: +1603 / +1142  |  1965: +1657 / +729
+#   third  2S   1168: +1036 / +816   |  1178: +1124 / +725
+#
+# Disclosed, Muiderberg keeps 54% / 44% of round 14's plain gain and still
+# wins plain in every seat, major and cell; BBA's direct double is back
+# (12.6% / 13.3% at none, 16.1 HCP).  told beats weak2 on plain in both
+# cells: the withdrawal of round 13's proposal is confirmed and this read
+# replaces round 14's.  Six-card slice inside weak2, per board dealt:
+# plain +0.0051 +-0.0012 / +0.0063 +-0.0016 (35096 / 35593 boards), the
+# third estimate between round 13's +0.0040 and round 14's +0.0070.  The
+# card row is not on main: jdh8's decision.
+#
 # Round 15 (the club invitation over the Polish `1♣`, docs/strawberry.md §6)
 # reuses it once more.  `base` is the checkout: the page's `1♣ - 3♣`
 # invitation (`ClubInvite::Direct` in src/bidding/strawberry/one_club.rs),

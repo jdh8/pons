@@ -1157,6 +1157,117 @@ continuations (`2NT` ask and replies) by WJ's two-suiter structure, not
 ours; whether the row should become Strawberry's standing card is jdh8's
 decision after the read (the snapshot is not on `main`).
 
+**Round 14b, read 2026-12-15: disclosed, Muiderberg keeps about half its
+plain gain and still beats the weak twos; the withdrawal stands.**
+
+Round 14 was provisional because a probe showed BBA read Strawberry's
+Muiderberg `2♥`/`2♠` (five-card major plus a 4+ minor, 4-10 HCP, seats one
+to three) as `Not defined`, doubling it in direct seat only 8.8% / 8.5% of
+the time (average 17.5 HCP) against 14.6% / 13.7% (16.0 / 15.8 HCP) over a
+natural weak two. Round 14b reran the comparison with the convention-card
+row `Polish two suiters` on, which BBA reads as 5-10 points with 5+ cards in
+the major. Run: pueue `strawberry-muiderberg-told`,
+`scripts/ab-strawberry-outlets.sh`, `SEED_BASE=1797307782841678783`,
+1,638,400 boards per cell (none and both vulnerable) against BBA 2/1,
+delta = 0.002 IMPs/board, read 2026-12-15. Control arm `told` is snapshot
+`38fbc410` (branch `park/strawberry-muiderberg-told`, not on `main`), adding
+the card row to round 14's base `8827ac13`. Arm `multi` (`cc2154cf`) plays
+the Multi `2♦` alone with Muiderberg hands passing; arm `weak2` (`5a1d74e9`)
+plays natural weak twos with Ogust, `2♦` unused, and no Muiderberg.
+
+Headlines, ARM vs `told` as the runner prints them (plain double dummy is
+the verdict; PD = perfect defense is the guard, where against BBA a PD loss
+is recorded and never a veto):
+
+| Comparison | Cell | Plain | PD | Contract-divergent |
+| --- | --- | --- | --- | --- |
+| `multi` vs `told` | none | -0.0147 ±0.0015 (loss) | +0.0001 ±0.0018 (non-inferior) | 52,107 (3.18%) |
+| `multi` vs `told` | both | -0.0114 ±0.0020 (loss) | +0.0151 ±0.0023 (win) | 52,800 (3.22%) |
+| `weak2` vs `told` | none | -0.0096 ±0.0020 (loss) | +0.0148 ±0.0023 (win) | 87,196 (5.32%) |
+| `weak2` vs `told` | both | -0.0049 ±0.0025 (loss) | +0.0330 ±0.0029 (win) | 88,388 (5.39%) |
+
+Total IMPs (plain / PD) for those four rows are -24,113 / +188 (`multi` vs
+`told`, none), -18,630 / +24,746 (`multi` vs `told`, both), -15,728 /
++24,226 (`weak2` vs `told`, none), and -8,088 / +54,003 (`weak2` vs `told`,
+both). Negating `multi` vs `told` gives Muiderberg's disclosed worth: plain
++0.0147 ±0.0015 at none and +0.0114 ±0.0020 at both (a win in both cells,
+about +0.46 / +0.35 IMPs per differing board), and PD -0.0001 ±0.0018 (a
+wash) at none and -0.0151 ±0.0023 (loss, recorded) at both. Disclosed plain
+worth is 54% of round 14's +0.0271 ±0.0015 at none and 44% of its +0.0257
+±0.0020 at both: about half of round 14's gain was BBA defending a call it
+could not read.
+
+By seat and major, from Muiderberg's side (boards fired: plain / PD IMPs):
+
+| Seat, major | None | Both |
+| --- | --- | --- |
+| 1st `2♥` | 17,065: +7,716 / -668 | 17,211: +5,823 / -8,615 |
+| 1st `2♠` | 17,173: +9,034 / +2 | 17,400: +6,447 / -10,785 |
+| 2nd `2♥` | 7,242: +2,238 / -1,023 | 7,301: +1,414 / -3,522 |
+| 2nd `2♠` | 7,308: +2,290 / -552 | 7,535: +1,799 / -3,596 |
+| 3rd `2♥` | 1,931: +1,603 / +1,142 | 1,965: +1,657 / +729 |
+| 3rd `2♠` | 1,168: +1,036 / +816 | 1,178: +1,124 / +725 |
+
+Every seat and major still wins plain in both cells. On PD, seats one and
+two lose or wash (heavily when vulnerable), while third seat wins both
+scores in both cells. Third seat's plain gain is nearly unchanged from round
+14 (+1,969 / +1,222 at none then), while first seat's roughly halved (was
++16,252 / +16,055 at none).
+
+BBA's direct-seat action over our first-seat opening, none vulnerable, first
+four shards, both tables, comparing `told` against `weak2`'s natural weak
+two on the same deals (round 14's table counted one table, so board counts
+here are about double):
+
+| Opening | Boards | Pass | Double (avg HCP) | 2NT | Suit |
+| --- | --- | --- | --- | --- | --- |
+| `told` `2♥` | 10,621 | 59.3% | 12.6% (16.1) | 4.3% | 23.8% |
+| `told` `2♠` | 10,757 | 58.8% | 13.3% (16.1) | 4.1% | 23.8% |
+| `weak2` `2♥` | 7,664 | 56.7% | 13.9% (16.0) | 4.2% | 25.2% |
+| `weak2` `2♠` | 7,657 | 56.3% | 14.2% (15.8) | 4.0% | 25.5% |
+
+The takeout double is back, at about the weak-two rate and strength.
+
+By the rule fixed before the run (withdraw round 13's weak-two proposal if
+`told` beats `weak2` on plain in both cells, let it stand if `weak2` wins
+plain in both, else inconclusive; this read replaces round 14's), `told`
+beats `weak2` on plain in both cells: +0.0096 ±0.0020 at none and +0.0049
+±0.0025 at both, with both lower bounds above zero (the vulnerable lower
+bound is +0.0024). The withdrawal of round 13's weak-two proposal is
+confirmed, on a margin about a half (none) to a quarter (both) of round 14's
++0.0201 / +0.0196. PD favours the weak twos more than before (+0.0148
+±0.0023 at none, +0.0330 ±0.0029 at both).
+
+Inside `weak2` vs `told`, the six-card slice (weak two `2♥`/`2♠` against
+Multi `2♦`, from per-board records, per board dealt) gives +8,297 plain
+(+0.0051 ±0.0012) and +23,976 PD (+0.0146 ±0.0014) over 35,096 boards at
+none, and +10,332 plain (+0.0063 ±0.0016) and +29,105 PD (+0.0178 ±0.0018)
+over 35,593 boards at both. At none this is a third estimate beside +0.0040
+±0.0012 (round 13) and +0.0070 (round 14); it lands between them, so the
+three are consistent with one true value near +0.005 and round 14's gap was
+deal sampling. At both the three estimates are +0.0060, +0.0061, and
++0.0063. The weak two remains the better opening for the six-card hand;
+disclosed Muiderberg is worth about three times that at none and about twice
+at both on plain.
+
+Limits still standing: the `Polish two suiters` card row says 5-5 where we
+are 5-4 (it promises nothing about a four-card minor and caps hearts at
+three under `2♠`), and BBA reads our continuations (`2NT` ask and replies)
+by WJ's two-suiter structure rather than ours. Bars and continuations are
+untuned, and the neural floor in contested auctions was never trained on
+Muiderberg. Double dummy is blind to obstruction and the lead problem, which
+understates Muiderberg, while the vulnerable PD loss says doubled sets are
+the real risk at the table. Every board was played against one opponent.
+Under `weak2`, the `2♦` opening is unused and unpriced, so a weak-two system
+that put something worth more than about 0.010 (none) / 0.005 (both)
+IMPs/board on `2♦` is not ruled out (the bar dropped from round 14's 0.020).
+
+Consequence: nothing changes in pons code; to the book, "no change". Open
+decision for jdh8: whether `Polish two suiters` becomes Strawberry's
+standing card. Right now it lives only on `park/strawberry-muiderberg-told`;
+with it on, BBA is told the truth as nearly as EPBot allows and our measured
+score against it is lower.
+
 **Round 15, queued 2026-12-15** (where a hand worth an invitation with six
 clubs goes over the Polish `1♣`; the fifth question of
 [book-lab.md §5](book-lab.md#5-ledger)). The book (`1C.md`, read at book

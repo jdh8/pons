@@ -79,6 +79,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `f1` is proposed as ladder default (88% of plain gain was BBA bidding five
   over 4M; 21 6-5 major boards bid the 5-card suit).
   User impact: none; both knobs stay `None` until jdh8 decides the flip.
+- **Book-lab round 14b confirms the withdrawal of round 13's weak-two
+  proposal with Muiderberg disclosed to BBA (2026-12-15).** Reran
+  `strawberry-muiderberg-told` (1,638,400 boards/cell vs BBA 2/1, delta =
+  0.002) with `Polish two suiters` on (`told` `38fbc410`) against `multi`
+  (`cc2154cf`) and `weak2` (`5a1d74e9`). Headlines (ARM vs `told`, plain /
+  PD): `multi` none -0.0147 ±0.0015 / +0.0001 ±0.0018, both -0.0114 ±0.0020
+  / +0.0151 ±0.0023; `weak2` none -0.0096 ±0.0020 / +0.0148 ±0.0023, both
+  -0.0049 ±0.0025 / +0.0330 ±0.0029. Disclosed Muiderberg is worth +0.0147 /
+  +0.0114 plain (54% / 44% of round 14; about half was BBA defending blind)
+  and -0.0001 / -0.0151 PD. `told` beats `weak2` on plain in both cells
+  (+0.0096 ±0.0020 none, +0.0049 ±0.0025 both), confirming the withdrawal
+  and replacing round 14's provisional read. The six-card slice (`weak2` vs
+  Multi `2♦`) gives a third estimate of +0.0051 ±0.0012 (none) and +0.0063
+  ±0.0016 (both), between round 13 (+0.0040 ±0.0012) and round 14 (+0.0070)
+  at none. User impact: none; `strawberry()` is unchanged, and the card row
+  stays off `main` until jdh8 decides.
 - **Book-lab round 14 is provisional: BBA read our Muiderberg `2♥`/`2♠` as
   `Not defined`; a disclosed rerun is queued (2026-12-15).** Under
   Strawberry's card EPBot reads the opening as 0-37 points with any shape,
