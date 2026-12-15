@@ -1888,14 +1888,74 @@ constructive `1♣ - 3♣` should need only the five cards, and the floor of tha
   results `ab-results/strawberry-major-force`: `--our-floor strawberry` vs BBA,
   cells none and both, 1,638,400 boards per cell, one fresh seed,
   `DIFF_JSONL=1`, `STEPS="any:minors m6any:any m8any:any"`. About 5 hours.
-- **Reading rule.** Proposed by the agent, for jdh8 to confirm or replace
-  before the read. (1) `any vs minors`: `ANY_MAJOR_FORCES` becomes `true` only
-  on a plain double-dummy win in both cells, PD the guard. (2) Floor:
-  `m6any vs any` and `m8any vs any` are the floor steps with the `3M` fixed;
-  the floor moves a step only on a plain win in both cells of that step, and
-  both winning is a contradiction to trace. (3) Book-lab B4 unchanged: `any`,
-  `m6any`, and `m8any` vs `base` propose a book change only on a plain win in
-  both cells.
+- **Reading rule.** Version 2 (proposed by the agent 2026-12-16 after jdh8
+  asked for it to be worked on; still jdh8's to confirm or replace before the
+  read). Replaces the first proposal, which read all three questions as "plain
+  win in both cells". The two cells are the same deals scored twice, and on
+  round 17's boards their per-board swings correlate 0.99 on the `3M` class and
+  0.91 to 0.93 on the other classes, so "both cells" is one test read twice,
+  not a replication; and the three questions are of three different kinds.
+  - (1) **The `3M` (`any vs minors`).** Accuracy: a continuation the book is
+    silent on, and a gate that was the agent's first cut, not the book's.
+    Validity check first: every contract-divergent board must sit at opener's
+    answer to `3♣` with a five-card major and 15 or 16 HCP; anything else
+    moving voids the read. Rule: `ANY_MAJOR_FORCES` becomes `true` unless `any`
+    loses. Precisely, it flips on a plain win in either cell, and also on a
+    wash, as the simpler rule (no gate; opener in the strong leg, 17+ points,
+    facing 7-10 is game values) with the point estimate recorded as the
+    evidence; it stays `false` only if a cell's verdict is a plain loss, or
+    both cells' plain point estimates are negative, in which case the worst
+    boards are traced before the gate is called right. Non-inferiority at delta
+    0.002 is automatic here (about 30 boards cannot move 0.002 IMPs/board) and
+    is not cited as proof. PD is recorded, not a veto (against BBA). The flip
+    on main is still jdh8's and owes the smoke identity.
+  - (2) **The floor (`m6any vs any`, `m8any vs any`).** Obstruction in part
+    (book-lab §4): DD counts the weak jump's overbid in full and its effect
+    only through BBA's calls, so a DD loss is not a veto and a DD win is
+    understated. Read on responder's first call only (the hands that change
+    between `3♣` and `1♦!`); boards differing only at opener's answer (the
+    `3NT` accept still counts responder at the floor) are reported separately
+    and excluded from the floor's statistic. Statistic: mean plain IMPs per
+    first-call board, averaged over the two cells per deal, with its 95%
+    interval. Rule: the floor moves off 7 only if that interval excludes 0 in
+    round 18 alone, in favour of the step; both steps winning is a
+    contradiction to trace, not a verdict. Otherwise 7 stays, recorded as "DD
+    cannot separate the floors", not as "7 is right", and the floor remains the
+    book's judgement. Beside the verdict, report the pooled estimate with round
+    17's first-call boards for the same step (`m6 vs minors`, `m8 vs minors`;
+    independent deals, same hands, opener's `3M` differing on a few of them):
+    an estimate only, because round 17 was read before this rule was written.
+  - (3) **The page (book-lab B4).** Candidate fixed by (1) and (2) before it is
+    read: `any` if the constant flips, else `minors`; with the floor (2) picks.
+    B4 unchanged: a book change is proposed only on a plain win in every cell
+    of that arm vs `base`. Round 18's `minors vs base` is an exact replication
+    of round 17's (the same two behaviours on fresh deals): report the two
+    rounds pooled, 3,276,800 boards per cell, as the best estimate of the
+    both-minors treatment under the gated `3M`. A wash leaves the page
+    unchanged and the proposal "unproven".
+- **Power.** From round 17's per-board spreads (IMPs per contract-divergent
+  board, average of the two cells):
+  - **`3M` class.** 29 boards, mean +4.60, sd 7.00, t = 3.54. Round 18 expects
+    about 30 boards, standard error about 1.3. If the true effect is +4.6, a
+    win is about 90% likely; if it is half that (the estimate was found after
+    the fact), about 45%. Hence the rule in (1) does not hang on a win.
+  - **Floor, first call.** sd about 6.5 on 118 to 153 boards per step, standard
+    error about 0.58, so a single round detects (80% power) only effects of
+    about 1.6 IMPs per affected board. Round 17 measured +1.00 (t = 1.71) for
+    the 6-point `3♣`, +0.39 (t = 0.75) for sending the 7-point hand to `1♦!`,
+    and -0.18 (t = -0.31) for the 5-point `3♣`. Pooled over two rounds, the
+    standard error is about 0.41. One IMP per affected board is about 0.0001
+    IMPs/board overall: whichever floor is right, DD prices the choice at no
+    more than that.
+  - **The page.** Round 17's `minors vs base` was +0.11 IMPs per divergent
+    board, sd 5.15, on 2,899 boards (t = 1.16); overall +0.0002 ±0.0003 (none)
+    and +0.0002 ±0.0004 (both). If the true effect is +0.0002 to +0.0003
+    IMPs/board, one round wins in both cells well under half the time. A
+    decisive B4 read at +0.0002 (80% power in the both cell) needs about eight
+    times the boards, roughly 13 million per cell and about 16 hours of queue
+    for the two arms and two cells. Not queued; jdh8's call whether the page
+    question is worth it, or whether B4's recorded alternative (propose on
+    non-inferiority) or bridge judgement decides.
 - **Read first.** `any vs minors` should move about 30 contract-divergent
   boards per cell, all at opener's answer to `3♣` with 15 or 16 HCP: check that
   via the jsonl node split before the headline; anything else moving is a bug.

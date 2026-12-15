@@ -339,10 +339,13 @@
 # (`BothMinors`, `CONSTRUCTIVE = 7`); `any` adds `ANY_MAJOR_FORCES = true`
 # (the `3M` on any five-card major: every such opener is in the strong leg);
 # `m6any` and `m8any` are `any` with `CONSTRUCTIVE` = 6 and 8, the floor
-# steps with the `3M` held fixed.  The rule is the agent's proposal, for
-# jdh8 to confirm before the read: the constant flips on a plain win in both
-# cells of `any vs minors`; the floor moves a step on a plain win in both
-# cells of that step; `ARM vs base` is read by book-lab B4.  `any vs minors`
+# steps with the `3M` held fixed.  The rule (version 2, docs/strawberry.md
+# §6, round 18) is the agent's proposal, for jdh8 to confirm before the
+# read; the cells share deals, so "both cells" is one test read twice.  The
+# constant flips unless `any vs minors` loses plain (a wash flips it, as the
+# simpler rule); the floor moves a step only when the mean plain IMPs per
+# first-call board, averaged over the cells, excludes 0 for that step; then
+# the arm those two pick is read against `base` by book-lab B4.  `any vs minors`
 # should move about 30 boards a cell, all at opener's answer to `3♣`: check
 # the node split of the jsonl before the headline.
 #
