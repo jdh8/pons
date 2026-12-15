@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Extract Strawberry `ACCEPT` constant and queue round 16 (2026-12-15).**
+  Opener's combined-HCP accept threshold over six-card-minor invitations is
+  now `ACCEPT = 23` in `src/bidding/strawberry/one_club.rs`, behaviour
+  unchanged, used by `game_opposite` (3NT at `ACCEPT`, `ACCEPT - 1` with
+  three cards in the minor) and `over_minor_invite` (forcing `3M` on a
+  five-card major, same total). Round 15 (read 2026-12-15) found 23 too
+  light: where pre-round main signed off and base bid 3NT, signing off gained
+  +517 / +1,497 total IMPs on 482 boards at none and +690 / +1,849 on 495 at
+  both (plain / PD), matching `docs/notrump-game-threshold.md`'s 23.5 to
+  23.75 break-even. Added `STEPS` to `scripts/ab-strawberry-outlets.sh` (to
+  print `a25 vs a24`) and queued round 16 as pueue `strawberry-accept`
+  (`base` 23, `a24`, `a25`; `--our-floor strawberry` vs BBA; 1,638,400
+  boards/cell at none and both) to tune the base before rerunning round 15's
+  `minors` and `negative` arms. User impact: none; `strawberry()` bids as
+  before.
 - **Strawberry round 15 (`1♣ - 3♣` outlets) measured (2026-12-15).** Pueue 5
   `strawberry-club-invite` ran 1,638,400 boards/cell (none, both; vs BBA;
   `--our-floor strawberry`; base `a1c99277` = `59a261f7`; δ = 0.002 IMPs/bd;

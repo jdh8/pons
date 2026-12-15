@@ -220,6 +220,20 @@
 # +282 of +291) and a quarter of `minors`'.  Split by hand class:
 # docs/strawberry.md §6, round 15.
 #
+# Round 16 (opener's accept threshold over a six-card-minor invitation,
+# docs/strawberry.md §6) reuses it.  `base` is the checkout, `ACCEPT = 23`
+# in src/bidding/strawberry/one_club.rs; `a24` and `a25` are the checkout
+# with only that constant changed.  STEPS adds the diff `a25 vs a24`.
+# PRE-REGISTERED (jdh8, 2026-12-15): an arm replaces 23 only on a plain win
+# in both cells; `a24` unless `a25 vs a24` also wins plain in both, then 25;
+# neither -> 23 stays and a stopper check is the next proposal.  Read
+# `bucket.node.ARM.VUL.txt` at opener's answer to `1♣ - 3♣` and `1♣ - 2♠`
+# before the headline.
+#
+#   ARMS="a24:SHA a25:SHA" STEPS="a25:a24" BOARDS=1638400 \
+#       scripts/queue-ab.sh strawberry-accept \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-accept
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
@@ -257,6 +271,10 @@ for vul in $VULS; do
         diffpair "$name" "$BASE" "$vul"
         target/release/examples/ab-dump-bucket "$R/$name-$vul" "$R/$BASE-$vul" \
             --by node --top 200 >"$R/bucket.node.$name.$vul.txt"
+    done
+    # STEPS="on:off ..." also diffs one arm against another.
+    for s in ${STEPS:-}; do
+        diffpair "${s%%:*}" "${s#*:}" "$vul"
     done
 done
 log "=== strawberry-outlets done"

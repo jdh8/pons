@@ -1441,6 +1441,59 @@ over `1M`; `prior` = pre-round `main` without the five prerequisites.
   `src/bidding/strawberry/one_club.rs`; switching sets that constant to
   `ClubInvite::BothMinors`, so no branch is needed.
 
+**Round 16, queued 2026-12-15** (whether opener's accept threshold over
+six-card-minor invitations belongs at 23, 24, or 25).
+
+- **Why.** Round 15 (read 2026-12-15) found opener's shared accept rule too
+  light: opposite a six-card-minor invitation, opener bid 3NT at 23 combined
+  HCP (opener's HCP plus the floor of responder's range; 22 with three-card
+  support) with no stopper check. Where pre-round main signed off and round
+  15's base bid that 3NT, signing off gained +517 / +1,497 total IMPs on 482
+  boards at none and +690 / +1,849 on 495 at both (plain / PD). That
+  confounds round 15's verdict: the both-minors `2♠!` won plain, and a
+  quarter of its gain was opener passing `3♣` instead of bidding that 3NT.
+  `docs/notrump-game-threshold.md` puts 3NT's break-even at 23.5 to 23.75
+  combined HCP even with a six-card suit (gate 24). On 2026-12-15 jdh8
+  decided to hold the polish.club page change, tune the accept rule by
+  measurement first, and then rerun round 15's `minors` and `negative` arms
+  over the tuned base. The accept rule is Strawberry code, not a book page
+  (the page gives no continuation over `1♣ - 3♣` or `1♣ - 2♠!`), so this
+  round is not a book-lab ledger question.
+- **The change on main.** The threshold is now `ACCEPT = 23` in
+  `src/bidding/strawberry/one_club.rs`, behaviour unchanged, used by
+  `game_opposite` (3NT on `ACCEPT` combined, `ACCEPT - 1` with three cards in
+  the minor) and by opener's forcing `3M` on a five-card major in
+  `over_minor_invite` (same total). The same constant also sets opener's
+  `3NT` and forcing `3M` over the both-minors `2♠!` and the forcing `3M` of
+  the either-minor table, which only the round 15 alternatives play, so the
+  rerun measures them over the tuned value. Not swept: the answers after
+  `1♣ - 1♦ - 2♣` (`3♣` raise, `2♦`), which keep their own 23.
+- **Arms.** Each arm is a snapshot of the checkout with only `ACCEPT`
+  changed: `base` (23), `a24` (24, or 23 with three cards), and `a25` (25,
+  or 24 with three). The three-card discount is kept; no stopper arm this
+  round. Run: `scripts/ab-strawberry-outlets.sh`, pueue `strawberry-accept`,
+  results `ab-results/strawberry-accept`, `--our-floor strawberry` vs BBA,
+  cells none and both, 1,638,400 boards/cell, one fresh seed; the runner's
+  new `STEPS` option also prints `a25 vs a24`. Read `bucket.node.ARM.VUL.txt`
+  first, at opener's answer to `1♣ - 3♣` and `1♣ - 2♠!`, and after
+  `1♣ - 1♦ - 2♣ - 3♣` if it moves.
+- **The rule fixed beforehand.** Plain double-dummy is the verdict, PD the
+  guard (jdh8, 2026-12-15): an arm replaces 23 only on a plain win in both
+  cells. If `a24` wins plain in both cells it becomes the base, unless
+  `a25 vs a24` also wins plain in both, in which case 25 does. If neither
+  wins both cells, 23 stays and a stopper check is the next proposal. The
+  winner lands on `main` without a second ask (Strawberry's own code; it owes
+  only the smoke identity).
+- **What follows.** Round 15's `minors` and `negative` arms are rerun against
+  the tuned base (B4 unchanged: a book change is proposed only on a plain win
+  in both cells), queued when this round is read. `twospades` and `prior` are
+  dropped (`twospades` rerouted about 45 boards/cell and measured flat on
+  them; the sweep itself prices the accept rule).
+- **Limits.** About one board in 1,200 reaches these nodes, so intervals will
+  be about ±0.0002 to ±0.0003; double dummy flatters a thin 3NT less than it
+  flatters a slam, but the lead is still seen; no stopper check in any arm;
+  one opponent, BBA.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The

@@ -49,10 +49,10 @@
 //! 7–10 bids the constructive `3♣`.
 //!
 //! No page gives opener's call over an invitation in a minor, so one rule
-//! serves every treatment ([`game_opposite`]): `3NT` on 23 HCP between the
-//! hands counting the invitation at its floor, or on 22 with three cards in
-//! the suit; `6m` on 22+ HCP with a doubleton; and a forcing `3M` on five
-//! cards and those 23 HCP, which responder raises on three and otherwise
+//! serves every treatment ([`game_opposite`]): `3NT` on [`ACCEPT`] (23) HCP
+//! between the hands counting the invitation at its floor, or on one less
+//! with three cards in the suit; `6m` on 22+ HCP with a doubleton; and a
+//! forcing `3M` on five cards and those 23 HCP, which responder raises on three and otherwise
 //! converts to `3NT`.
 //!
 //! Under [`ClubInvite::BothMinors`], `1♣ - 2♠!` is both minors, five-four or
@@ -172,6 +172,14 @@ pub(super) enum ClubInvite {
 /// The treatment this build plays: the page's
 pub(super) const CLUB_INVITE: ClubInvite = ClubInvite::Direct;
 
+/// Combined HCP on which opener bids game opposite a six-card minor, the
+/// partner counted at the floor of the range shown
+///
+/// One less with three cards in the minor.  Round 16 of
+/// `docs/strawberry.md` §6 measures 24 and 25 as snapshots with only this
+/// constant changed (`scripts/ab-strawberry-outlets.sh`).
+const ACCEPT: u8 = 23;
+
 /// The floor of every minor-suit invitation, in points
 const INVITE: u8 = 9;
 /// The floor of the constructive `1♣ - 3♣`
@@ -237,9 +245,10 @@ fn club_invitation() -> Cons<impl Constraint + Clone> {
 }
 
 /// Opener's game opposite six cards in `minor` and a range starting at
-/// `floor`: 23 HCP between the hands, or 22 with three-card support
+/// `floor`: [`ACCEPT`] HCP between the hands, or one less with three-card
+/// support
 fn game_opposite(floor: u8, minor: Suit) -> Cons<impl Constraint + Clone> {
-    hcp(23 - floor..) | (hcp(22 - floor..) & len(minor, 3..))
+    hcp(ACCEPT - floor..) | (hcp(ACCEPT - 1 - floor..) & len(minor, 3..))
 }
 
 /// Opener over a natural call showing six cards in `minor` from `floor` up:
@@ -248,7 +257,11 @@ fn game_opposite(floor: u8, minor: Suit) -> Cons<impl Constraint + Clone> {
 fn over_minor_invite(floor: u8, minor: Suit, sign_off: Call) -> Rules {
     let mut rules = Rules::new().rule(bid(6, minor), 120, hcp(SLAM..) & len(minor, 2..));
     for (major, weight) in [(Suit::Spades, 112), (Suit::Hearts, 110)] {
-        rules = rules.rule(bid(3, major), weight, hcp(23 - floor..) & len(major, 5..));
+        rules = rules.rule(
+            bid(3, major),
+            weight,
+            hcp(ACCEPT - floor..) & len(major, 5..),
+        );
     }
     rules
         .rule(bid(3, Strain::Notrump), 100, game_opposite(floor, minor))
@@ -1147,9 +1160,13 @@ fn both_minors_entries() -> Vec<Entry> {
     let game = bid(3, Strain::Notrump);
     let mut opener = Rules::new().rule(bid(6, Strain::Notrump), 120, hcp(SLAM..));
     for (major, weight) in [(Suit::Spades, 112), (Suit::Hearts, 110)] {
-        opener = opener.rule(bid(3, major), weight, hcp(23 - INVITE..) & len(major, 5..));
+        opener = opener.rule(
+            bid(3, major),
+            weight,
+            hcp(ACCEPT - INVITE..) & len(major, 5..),
+        );
     }
-    opener = opener.rule(game, 100, hcp(23 - INVITE..));
+    opener = opener.rule(game, 100, hcp(ACCEPT - INVITE..));
     // Diamonds longer than clubs, one rule a length: no two share a weight.
     for (longer, weight) in (1..=6).zip(50..) {
         opener = opener.rule(
@@ -1209,12 +1226,12 @@ fn either_minor_entries() -> Vec<Entry> {
             .rule(
                 bid(3, Suit::Spades),
                 116,
-                hcp(23 - INVITE..) & len(Suit::Spades, 5..),
+                hcp(ACCEPT - INVITE..) & len(Suit::Spades, 5..),
             )
             .rule(
                 bid(3, Suit::Hearts),
                 114,
-                hcp(23 - INVITE..) & len(Suit::Hearts, 5..),
+                hcp(ACCEPT - INVITE..) & len(Suit::Hearts, 5..),
             )
             .rule(game, 110, accepts(Suit::Clubs) & accepts(Suit::Diamonds))
             .rule(
