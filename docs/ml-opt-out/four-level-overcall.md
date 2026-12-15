@@ -268,6 +268,41 @@ given (the second no longer requires the first); new
 rerun measures the same four arms. No web toggle, no alert, and no
 convention-card change (the call is natural).
 
+**The five-card floor, authored and queued 2026-12-15.** In the A/B trace,
+the five-card step (`f1 - p10`) earned plain on 13+ HCP in every cell; under
+13 HCP it lost vulnerable (ns: 410 boards, -491 / -892 total IMPs, plain /
+PD; both: 464, +133 / -254) and gained non-vulnerable (none: 435, +275 / -61;
+ew: 472, +993 / +586). New knob
+`decision.instinct.four_level_overcall_five_points: Option<u8>` defaults to
+`None` (byte-identical: five cards need `four_level_overcall`'s points);
+`Some(p)` requires `p` ladder points on five cards while six cards still need
+`four_level_overcall`'s (ladder count, not raw HCP as in the trace bands).
+CLI: `bba-gen --ns-four-level-overcall-five-points POINTS`. Over
+`(1♥) - (4♥)` at `Some(13)`, `AK963.4.AJ2.Q943` (14 HCP) still bids 4♠,
+while a five-card 10-count (`KQJ63.4.A872.842`) bids at `None` and passes
+at `Some(13)` (new assertions in
+`four_level_overcall_bids_a_long_major_over_their_four_level_bid`).
+Default-off smoke identity is queued as pueue `smoke-four-level-five-points`
+(both arms, control = the flip commit).
+
+- **Run.** `scripts/ab-four-level-overcall-five.sh`, pueue
+  `four-level-overcall-five`, results `ab-results/four-level-overcall-five`:
+  ladder arm vs BBA, 819,200 boards/arm/cell, four cells, one fresh seed.
+- **Arms.** `base` (flipped default: `Some(10)`, five at `Some(1)`) and `q13`
+  (`--ns-four-level-overcall-five-points 13`). jdh8 chose one arm, 13 points
+  at every vulnerability, over a vulnerable-only gate (the ladder's overcall
+  table has no vulnerability-dependent row anywhere else).
+- **Pre-registered rule (2026-12-15).** `q13` replaces the default only on a
+  plain win in all four cells; otherwise the knob stays `None`. If `q13` wins
+  plain at ns and both and loses at none and ew, a vulnerable-only floor is
+  proposed to jdh8, not built.
+- **Expected size and read order.** From the trace (an upper bound in the
+  vulnerable cells): about +0.0006 plain at ns, about -0.0002 at both, and
+  losses of about -0.0003 at none and -0.0012 at ew; a 4/4 win is not the
+  expected outcome, and the run measures the split. Every divergent board
+  parts at `base`'s five-card 4♥/4♠ where `q13` passes or doubles; break down
+  first by cell, points, seat, and final contract.
+
 **Leads left by the same trace.** Not authored and not measured; each figure
 is plain / PD on the same 409,600 boards. The net pulls partner's `3NT` to
 `4♥` or `4♠` in a major nobody named on 311 boards, +794 / +931 (six cards

@@ -1038,6 +1038,15 @@ pub struct InstinctProfile {
     /// at most `n` cards in the suit of their live bid, on the same
     /// points.  Nothing while `four_level_overcall` is `None`.
     pub four_level_overcall_five: Option<u8>,
+    /// A points floor of its own for the five-card
+    /// [`four_level_overcall`][Self::four_level_overcall]
+    ///
+    /// **Default `None`**: five cards need the six-card floor.  `Some(p)`
+    /// makes the five-card overcall need `p` points; six cards keep
+    /// `four_level_overcall`'s.  In that knob's A/B the five-card hands
+    /// under 13 HCP lost when we were vulnerable
+    /// (`docs/ml-opt-out/four-level-overcall.md`).
+    pub four_level_overcall_five_points: Option<u8>,
     /// Let the weak jump to game fire in a suit the bidder named first
     ///
     /// **Default off** (flipped 2026-12-13; on, the behavior before the
@@ -1425,6 +1434,7 @@ impl Default for InstinctProfile {
             advance_new_suit: Some(0),
             four_level_overcall: Some(10),
             four_level_overcall_five: Some(1),
+            four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
             four_level_minor_raise: false,
             notrump_overcall_over_notrump: false,
@@ -1513,6 +1523,7 @@ impl InstinctProfile {
             advance_new_suit: None,
             four_level_overcall: None,
             four_level_overcall_five: None,
+            four_level_overcall_five_points: None,
             own_suit_preemptive_jump: true,
             four_level_minor_raise: true,
             notrump_overcall_over_notrump: true,
@@ -2970,8 +2981,9 @@ fn four_level_overcall(major: Suit) -> Cons<impl Constraint + Clone> {
         let five = profile
             .four_level_overcall_five
             .is_some_and(|most| length == 5 && hand[theirs].len() <= usize::from(most));
-        (length >= 6 || five)
-            && point_count_on(context.reading_profile().point_scale, hand) >= floor
+        let points = point_count_on(context.reading_profile().point_scale, hand);
+        length >= 6 && points >= floor
+            || five && points >= profile.four_level_overcall_five_points.unwrap_or(floor)
     })
 }
 

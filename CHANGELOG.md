@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Add `four_level_overcall_five_points` knob and queue A/B (2026-12-15).**
+  New `decision.instinct.four_level_overcall_five_points: Option<u8>`
+  defaults to `None` (byte-identical: five-card overcalls need
+  `four_level_overcall`'s points); `Some(p)` requires `p` ladder points on
+  five cards while six cards keep `four_level_overcall`'s floor. Exposed via
+  `bba-gen --ns-four-level-overcall-five-points POINTS` and covered by new
+  assertions in
+  `four_level_overcall_bids_a_long_major_over_their_four_level_bid` (over
+  `(1♥) - (4♥)` at `Some(13)`, `AK963.4.AJ2.Q943` bids 4♠ and 10-count
+  `KQJ63.4.A872.842` passes). Follows the A/B trace where the five-card step
+  (`f1 - p10`) under 13 HCP lost vulnerable (ns: 410 boards, -491 / -892
+  total IMPs, plain / PD; both: 464, +133 / -254) and gained non-vulnerable
+  (none: 435, +275 / -61; ew: 472, +993 / +586). Queued default-off smoke
+  identity as pueue `smoke-four-level-five-points` (both arms, control = the
+  flip commit) and A/B `four-level-overcall-five`
+  (`scripts/ab-four-level-overcall-five.sh`, `base` vs `q13` at 13 points,
+  819,200 boards/arm/cell, four cells, ladder arm vs BBA). User impact: none;
+  the default is unchanged.
 - **Extract Strawberry `ACCEPT` constant and queue round 16 (2026-12-15).**
   Opener's combined-HCP accept threshold over six-card-minor invitations is
   now `ACCEPT = 23` in `src/bidding/strawberry/one_club.rs`, behaviour

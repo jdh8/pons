@@ -890,6 +890,13 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_four_level_overcall_five: Option<u8>,
 
+    /// Points for the five-card four-level overcall
+    /// (`InstinctProfile::four_level_overcall_five_points`, crate default
+    /// off: the six-card floor).  The `q13` arm of
+    /// `scripts/ab-four-level-overcall-five.sh`.
+    #[arg(long, value_name = "POINTS")]
+    ns_four_level_overcall_five_points: Option<u8>,
+
     /// Six cards only for the four-level overcall
     /// (`InstinctProfile::four_level_overcall_five = None`).
     #[arg(long, conflicts_with = "ns_four_level_overcall_five")]
@@ -3868,6 +3875,10 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_no_four_level_overcall_five {
         agreements.decision.instinct.four_level_overcall_five = None;
+    }
+    if args.ns_four_level_overcall_five_points.is_some() {
+        agreements.decision.instinct.four_level_overcall_five_points =
+            args.ns_four_level_overcall_five_points;
     }
     // `0` is off: a count of zero would double everything, never an arm.
     if let Some(count) = args.ns_high_level_double {

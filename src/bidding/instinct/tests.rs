@@ -5745,6 +5745,10 @@ fn four_level_overcall_bids_a_long_major_over_their_four_level_bid() {
     let default = Agreements::default();
     assert_eq!(default.decision.instinct.four_level_overcall, Some(10));
     assert_eq!(default.decision.instinct.four_level_overcall_five, Some(1));
+    assert_eq!(
+        default.decision.instinct.four_level_overcall_five_points,
+        None
+    );
     let mut off = Agreements::default();
     off.decision.instinct.four_level_overcall = None;
     off.decision.instinct.four_level_overcall_five = None;
@@ -5790,6 +5794,30 @@ fn four_level_overcall_bids_a_long_major_over_their_four_level_bid() {
     );
     assert_eq!(
         ladder_call(&on(10, Some(1)), none, "1♥ P 4♥", five),
+        four_spades
+    );
+    // A floor of its own for five cards: 13 keeps the 14-count and drops the
+    // 10-count, which the six-card floor of 10 still bids.
+    let with_five_points = |points| {
+        let mut agreements = on(10, Some(1));
+        agreements.decision.instinct.four_level_overcall_five_points = points;
+        agreements
+    };
+    let light_five = "KQJ63.4.A872.842";
+    assert_eq!(
+        ladder_call(&with_five_points(Some(13)), none, "1♥ P 4♥", five),
+        four_spades
+    );
+    assert_eq!(
+        ladder_call(&with_five_points(None), none, "1♥ P 4♥", light_five),
+        four_spades
+    );
+    assert_eq!(
+        ladder_call(&with_five_points(Some(13)), none, "1♥ P 4♥", light_five),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&with_five_points(Some(13)), none, "4♥", light),
         four_spades
     );
     // The longer major wins: six spades outrank five hearts over a minor,
