@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Strawberry's card discloses Muiderberg as `Polish two suiters`
+  (2026-12-16).** `strawberry_card` turns the row on, so BBA reads our
+  `2♥`/`2♠` as 5-10 points with 5+ in the major instead of `Not defined`.
+  Round 14b measured the disclosed opening: it keeps about half its plain
+  gain and still beats the Multi-only and weak-two arms (`docs/strawberry.md`
+  §6). jdh8 made it the standing card, so later Strawberry rounds are
+  controlled against it. User impact: `strawberry()` against BBA meets a
+  defender who knows the opening; `american()` and its cards are unchanged.
 - **The BBA and BEN harnesses declare the opponents' book from the shipped
   defaults (2026-12-16).** `common::european_minors_opponents` copied the
   arm's `Agreements` into the book we read EPBot's and BEN's calls off, so

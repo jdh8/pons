@@ -484,10 +484,19 @@ pub fn american_card(a: &Agreements) -> Card {
 pub fn strawberry_card(a: &Agreements) -> Card {
     let mut ours = *a;
     ours.opening.multi_two_diamonds = true;
-    Card {
+    let mut card = Card {
         system: 2,
         ..american_card(&ours)
+    };
+    // The nearest row EPBot has for Muiderberg (book-lab round 14b; the
+    // standing card since 2026-12-16).  Without
+    // it BBA reads our `2M` as `Not defined` (0-37 points, any shape).
+    for row in &mut card.rows {
+        if row.0 == "Polish two suiters" {
+            row.1 = 1;
+        }
     }
+    card
 }
 
 /// The card a **foreign** bidder holds, read one row at a time

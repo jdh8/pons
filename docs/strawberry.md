@@ -1160,6 +1160,10 @@ decision after the read (the snapshot is not on `main`).
 **Round 14b, read 2026-12-15: disclosed, Muiderberg keeps about half its
 plain gain and still beats the weak twos; the withdrawal stands.**
 
+**Standing card since 2026-12-16 (jdh8):** the `Polish two suiters` row is on
+in `strawberry_card` on `main`, so every later round is controlled against the
+disclosed opening; rounds 15 to 18 ran before it, with the row off.
+
 Round 14 was provisional because a probe showed BBA read Strawberry's
 Muiderberg `2♥`/`2♠` (five-card major plus a 4+ minor, 4-10 HCP, seats one
 to three) as `Not defined`, doubling it in direct seat only 8.8% / 8.5% of
