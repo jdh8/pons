@@ -46,6 +46,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in ladder knob for the overcaller's answer to the preempt
+  advance (2026-12-16).** `decision.instinct.preempt_advance_rebid`, default
+  `None` (byte-identical): under `Some(n)` the overcaller returns to a
+  six-card suit at the cheapest level, three or four, holding at most `n`
+  cards in the suit partner advanced in over our overcall of their preempt
+  (`(2♠) 3♣ - 3♥ - 4♣`). In the A/B that shipped the advance the overcaller
+  passed it on such a misfit on 513 of 3,276,800 boards, -1,336 plain /
+  -2,187 PD IMPs against playing the overcall; trace in
+  `docs/ml-opt-out/three-level-new-suit.md`. CLI flag: `bba-gen
+  --ns-preempt-advance-rebid CARDS`. A/B queued: pueue
+  `preempt-advance-rebid` (base/r2/r1, ladder vs BBA, 819,200
+  boards/arm/cell), read owed. User impact: none until the knob is set.
 - **Strawberry's card discloses Muiderberg as `Polish two suiters`
   (2026-12-16).** `strawberry_card` turns the row on, so BBA reads our
   `2♥`/`2♠` as 5-10 points with 5+ in the major instead of `Not defined`.

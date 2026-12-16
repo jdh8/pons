@@ -6031,3 +6031,69 @@ fn doubler_new_suit_bids_the_suit_the_double_was_hiding() {
         );
     }
 }
+
+#[test]
+fn preempt_advance_rebid_returns_to_the_six_card_suit() {
+    let none = RelativeVulnerability::NONE;
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .preempt_advance_rebid,
+        None
+    );
+    let set = |most| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.preempt_advance_rebid = most;
+        agreements
+    };
+    let off = set(None);
+    let four_clubs = call(4, Strain::Clubs);
+    // `(2♠) 3♣ - 3♥ - ?`: six clubs, a doubleton heart, 11 HCP.
+    let doubleton = "83.84.KJ9.KQ7642";
+    let auction = "2♠ 3♣ P 3♥ P";
+    assert_eq!(ladder_call(&off, none, auction, doubleton), Call::Pass);
+    assert_eq!(
+        ladder_call(&set(Some(2)), none, auction, doubleton),
+        four_clubs
+    );
+    assert_eq!(
+        ladder_call(&set(Some(1)), none, auction, doubleton),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&set(Some(1)), none, auction, "843.4.KJ9.KQ7642"),
+        four_clubs
+    );
+    assert_eq!(
+        ladder_call(&set(Some(2)), none, "P P 2♠ 3♣ P 3♥ P", doubleton),
+        four_clubs
+    );
+    // At the three level when that is the cheapest.
+    assert_eq!(
+        ladder_call(&set(Some(2)), none, "2♦ 2♠ P 3♥ P", "KQ9875.83.3.K872"),
+        call(3, Strain::Spades)
+    );
+    // Five cards pass, and three-card support is not a misfit.
+    for hand in ["83.84.KJ92.KQ764", "83.843.K9.KQ7642"] {
+        assert_eq!(
+            ladder_call(&set(Some(2)), none, auction, hand),
+            ladder_call(&off, none, auction, hand),
+            "{hand}"
+        );
+    }
+    // Not over RHO's double or bid, partner's cue-bid, or a one-level
+    // opening.
+    for auction in [
+        "2♠ 3♣ P 3♥ X",
+        "2♠ 3♣ P 3♥ 3♠",
+        "2♥ 3♣ P 3♥ P",
+        "1♠ 2♣ P 2♥ P",
+    ] {
+        assert_eq!(
+            ladder_call(&set(Some(2)), none, auction, doubleton),
+            ladder_call(&off, none, auction, doubleton),
+            "{auction}"
+        );
+    }
+}

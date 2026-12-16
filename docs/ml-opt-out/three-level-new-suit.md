@@ -284,3 +284,90 @@ advance is the thin end (+473 / -102 on 877 boards), still positive on plain.
 was positive on both scores. The rest of the lane (the fit bid on the flip
 ledger, the raise of partner's live two-level bid, the doubled Lebensohl
 puppet) is untouched.
+
+## The overcaller's answer: traced and authored (2026-12-16)
+
+**Scope and method.** Flag (1) of the A/B above. An ad hoc script read
+`diff.p9.vs.base.{none,ns,ew,both}.jsonl` of `three-level-new-suit`: 3,119
+divergent boards over 3,276,800. Each swing is the advance arm minus the old
+base, and the old base passes and plays partner's overcall. So the numbers
+price the contract reached after the advance against the overcall as the
+contract; they price no alternative answer. A trace, not a measurement.
+
+**Where the pass loses.** By the overcaller's call after `(preempt) overcall
+- advance -` (opener passed on 3,109 of the 3,119 boards): pass 1,721 boards,
+-1,075 / -1,938; raise 497, +2,569 / +2,606; notrump 562, +2,032 / +1,556; a
+rebid of our suit 327, +448 / -6 (319 of them jumps to game). The pass loses
+on the misfit and nowhere else. Passed-out boards by the overcaller's length
+in the overcall suit and support for partner's:
+
+| Our length | Support | Boards | Plain |     PD |
+| ---------- | ------- | -----: | ----: | -----: |
+| 5          | 0-1     |    187 |  -457 |   -881 |
+| 5          | 2       |    572 |   +91 |   +112 |
+| 5          | 3+      |    344 |  +550 |   +896 |
+| 6+         | 0-1     |    175 |  -816 | -1,316 |
+| 6+         | 2       |    338 |  -520 |   -871 |
+| 6+         | 3+      |    105 |   +77 |   +122 |
+
+Six cards with at most a doubleton are 513 boards, -1,336 / -2,187. By the
+level a rebid would need: support 0-1, three level (a major) 51 boards -224 /
+-320, four level (a minor) 124, -592 / -996; support 2, three level 81, -188
+/ -338, four level 257, -332 / -533. The loss does not depend on the
+overcaller's strength: every HCP count up to 15 loses 1.9 to 3.2 plain IMPs
+a board in the six-card class (16 or more is 24 boards, flat). In that class the advancer held
+two cards in the overcaller's suit on 259 boards (-818 / -1,357) and three or
+more on 121 (-422 / -627): the eight-card fit was in the first suit.
+
+**What the ladder already answers.** The raise ladder (three-card support,
+weight 120) and the game milestones (weight 140: `3NT` behind a stopper, or a
+suit game on the combined count) fire over the advance and carry its whole
+gain. Passing with three-card support is positive. Nothing corrects a misfit:
+the competitive rebid rule is anchored on the opponents' live bid, and here
+partner's bid is live.
+
+**Authored, default off.** `decision.instinct.preempt_advance_rebid`, an
+`Option<u8>` on `InstinctProfile`, default `None` (byte-identical), CLI
+`bba-gen --ns-preempt-advance-rebid CARDS`, no web toggle. Under `Some(n)`,
+when they opened `2♦`, `2♥`, `2♠` or three of a suit (never `2♣`, which is
+strong), we overcalled in a suit, partner advanced in a new suit and both
+opponents passed, the overcaller rebids the overcall suit at the cheapest
+level, three or four, on six cards with at most `n` cards in partner's suit.
+Weight 110 plus the major bonus, the weight of the advance: below the raises
+and the game milestones, above pass. Natural, no alert; the natural reading
+already reads a repeated suit as six. Examples: `(2♠) 3♣ - 3♥ -` with
+`83.84.KJ9.KQ7642` passes off, bids `4♣` at `Some(2)`, passes at `Some(1)`;
+`(2♦) 2♠ - 3♥ -` with `KQ9875.83.3.K872` bids `3♠` at `Some(2)`. Out of
+scope: opener's double or bid over the advance, a five-card suit, a
+one-level opening. Test: `preempt_advance_rebid_returns_to_the_six_card_suit`.
+
+**Not authored.** Two findings are recorded without a rule. (1) A five-card
+suit with a singleton or void in partner's (187 boards, -457 / -881): a
+five-card rebid would break the six-card reading of a repeated suit, and it
+returns to five cards opposite at most two, one level higher. (2) The
+advancer's side: a five-card advance holding three or more cards in
+partner's suit is 640 boards, -351 / -1,247 (368 of them over a `3♣`
+overcall, -92 / -648). Capping the advance at a doubleton in partner's suit
+has a plain upper bound of +0.0001 IMPs a board and would bar the natural
+major-suit advance over partner's minor; it is left alone.
+
+**The A/B.** `scripts/ab-preempt-advance-rebid.sh`, queued 2026-12-16 as
+`preempt-advance-rebid`: ladder (`--our-floor american-instinct`) vs BBA,
+819,200 boards/arm/cell, four vulnerability cells, one fresh seed, arms
+`base`, `r2`, `r1` (`preempt_advance_rebid` at 2 and 1), results in
+`ab-results/preempt-advance-rebid`. Upper-bound prediction (it prices the
+rebid as the overcall itself, and the rebid plays one level higher; expect
+about half): `r2` at most +0.0004 plain / +0.0007 PD a board on 0.016% of
+boards, `r1` at most +0.0002 / +0.0004 on 0.005%. Where we are vulnerable
+the class is about 47 boards a cell, an upper bound near +0.00015 a board,
+so those two cells will likely read non-inferior and not a win.
+Pre-registered in the runner header (the agent's proposal; jdh8 may replace
+it before the read): each arm is read against `base`, and the step
+`r2 - r1`, worst cell per scorer. `r2` is proposed as the default if it is a
+plain win, or plain non-inferior with a PD win, and its step from `r1` is
+not a plain loss in any cell; else `r1` on the same test. Non-inferior
+everywhere without a win leaves the knob `None` and the naturalness tiebreak
+to jdh8. A plain loss in any cell owes a trace of the worst boards first.
+The flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`: the
+node is defensive (they opened), so shipped `american()` answers with the
+net and should not consult the rule. Read owed.

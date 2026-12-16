@@ -1045,6 +1045,24 @@ pub struct InstinctProfile {
     /// ladder passes on 219 boards of 409,600, +484 plain / +395 PD IMPs;
     /// 17 HCP or more are 135 of them, +368 / +371.
     pub doubler_new_suit: Option<u8>,
+    /// Return to our six-card suit over partner's new-suit advance of our
+    /// overcall of their preempt
+    ///
+    /// **Default `None`**, under measurement
+    /// (`scripts/ab-preempt-advance-rebid.sh`).  The advance
+    /// ([`preempt_advance_new_suit`][Self::preempt_advance_new_suit]) is
+    /// natural and not forcing, and the overcaller has rules to raise it or
+    /// to bid a game, none to correct a misfit.  `Some(n)` rebids our
+    /// overcall suit at the cheapest level, three or four, on six cards
+    /// with at most `n` cards in partner's suit, when they opened `2♦`,
+    /// `2♥`, `2♠` or three of a suit, we overcalled in a suit, partner
+    /// advanced in a new suit and both opponents passed
+    /// (`P* (2♠) 3♣ - 3♥ -`).  Natural; a repeated suit already reads as
+    /// six.  `docs/ml-opt-out/three-level-new-suit.md`: in the A/B that
+    /// shipped the advance the overcaller passed it with six cards and at
+    /// most a doubleton on 513 boards of 3,276,800, -1,336 plain / -2,187
+    /// PD IMPs against playing the overcall.
+    pub preempt_advance_rebid: Option<u8>,
     /// Overcall a major at the four level over their four-level suit bid
     ///
     /// **Default `Some(10)`** (jdh8, 2026-12-15; `None` under
@@ -1468,6 +1486,7 @@ impl Default for InstinctProfile {
             advance_new_suit: Some(0),
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
+            preempt_advance_rebid: None,
             four_level_overcall: Some(10),
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
@@ -1559,6 +1578,7 @@ impl InstinctProfile {
             advance_new_suit: None,
             preempt_advance_new_suit: None,
             doubler_new_suit: None,
+            preempt_advance_rebid: None,
             four_level_overcall: None,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
@@ -3016,6 +3036,48 @@ fn preempt_advance_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
                         && overcall.strain.suit().is_some_and(|y| y != suit)
             )
             && raw_hcp(hand) >= floor
+    })
+}
+
+/// The overcaller's return to `suit` over partner's new-suit advance of our
+/// overcall of their preempt
+/// ([`preempt_advance_rebid`][InstinctProfile::preempt_advance_rebid])
+///
+/// False while the knob is `None`.  The rule adds the six cards and the
+/// cheapest level.
+fn preempt_advance_rebid(suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let Some(most) = pinned(context).preempt_advance_rebid else {
+            return false;
+        };
+        // `(preempt) overcall - advance -` to us, the overcall in `suit`.
+        let [
+            ..,
+            Call::Bid(overcall),
+            Call::Pass,
+            Call::Bid(advance),
+            Call::Pass,
+        ] = context.auction()
+        else {
+            return false;
+        };
+        let Some((open_index, opening)) = opening_bid(context.auction()) else {
+            return false;
+        };
+        // A weak two (`2♣` is strong) or a three-level suit opening.
+        let preempt = match (opening.level.get(), opening.strain.suit()) {
+            (2, Some(x)) => x != Suit::Clubs,
+            (3, Some(_)) => true,
+            _ => false,
+        };
+        // Partner's suit is a new one: their suit would be a cue-bid.
+        preempt
+            && context.auction().len() == open_index + 5
+            && overcall.strain == Strain::from(suit)
+            && advance.strain != opening.strain
+            && advance.strain.suit().is_some_and(|partners| {
+                partners != suit && hand[partners].len() <= usize::from(most)
+            })
     })
 }
 
@@ -7059,6 +7121,17 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     & len(suit, 5..)
                     & min_level_is(level, strain)
                     & !they_bid(strain),
+            );
+        }
+
+        // The overcaller's return to a six-card suit over that advance
+        // (`preempt_advance_rebid`, default off), at the same weight: below
+        // the raises (120) and the game milestones (140).
+        for level in 3u8..=4 {
+            rules = rules.rule(
+                Bid::new(level, strain),
+                110 + major_bonus,
+                preempt_advance_rebid(suit) & len(suit, 6..) & min_level_is(level, strain),
             );
         }
 
