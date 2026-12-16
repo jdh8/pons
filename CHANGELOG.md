@@ -95,6 +95,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `p9` boards passed out at a loss; `d15 - d17` earned at 16 HCP with 15 HCP
   flat).
   User impact: none; both knobs stay `None` until jdh8 decides the flip.
+- **Measured `response.two_over_one_natural_lengths` vs BBA: a wash, the
+  knob stays opt-in (2026-12-16).** `american()` with and without the knob,
+  819,200 boards a cell (`scripts/ab-two-over-one-natural-lengths.sh`, seed
+  1797416937936410762): plain −0.0002 ±0.0004 / −0.0003 ±0.0005 / −0.0002
+  ±0.0004 / −0.0003 ±0.0005 at none / ns / ew / both, PD −0.0002 / −0.0004 /
+  −0.0002 / −0.0004; non-inferior 8/8, no plain win, −766 plain IMPs on
+  2,371 boards. Traced: the three-card `1♠ - 2♣` outranks a real suit, so a
+  five-heart hand with three clubs bids `2♣` (949 boards, −656 plain) and
+  four diamonds do the same (305, −335); five diamonds gain (792, +356); the
+  catch-all proper, three clubs and no other suit, is 20 boards (+96). The
+  field's doc said "A/B pending" and now carries the read. User impact:
+  none (default off, byte-identical).
 - **Recorded the ninth anchor worklist at `b8a0adab` in
   `docs/ml-opt-out/worklists.md` (2026-12-16).** Snapshot
   `ab-results/anchor/2026-12-16-b8a0adab/` (409,600 boards/arm, 100.00%

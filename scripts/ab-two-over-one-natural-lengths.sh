@@ -16,6 +16,24 @@
 # Its sibling `two_over_one_major_discount` was inert under the shipped
 # `Points13` gate and is removed (jdh8, 2026-12-16), so this knob runs alone.
 # Ship rule: default-on only on a plain win; a wash keeps it an opt-in knob.
+#
+# MEASURED 2026-12-16 at b8a0adab (the tree of main 0e1eb065; pueue 2
+# `two-over-one-natural-lengths`, SEED_BASE=1797416937936410762, 819200
+# bd/arm/vul), `american()` vs BBA.  IMPs/board +- 95%:
+#   nat - base  fired   plain DD          PD
+#   none        585     -0.0002 +-0.0004  -0.0002 +-0.0004
+#   ns          608     -0.0003 +-0.0005  -0.0004 +-0.0005
+#   ew          583     -0.0002 +-0.0004  -0.0002 +-0.0004
+#   both        595     -0.0003 +-0.0005  -0.0004 +-0.0005
+# Non-inferior 8/8, no plain win in any cell (-766 plain / -936 PD IMPs on
+# 2,371 boards): the knob stays opt-in.  By responder's hand, plain / PD
+# IMPs over the four cells: the three-card `2♣` outranks a real suit,
+#   five hearts, base `2♥`        795 boards  -495 / -463
+#   five hearts, base `2♦`        154         -161 / -189
+#   four diamonds, base `2♦`      305         -335 / -353
+#   five diamonds, base `2♦`      792         +356 / +243
+# while the catch-all proper (three clubs, no other suit, base `2♥` on
+# four) is 20 boards, +96 / +96; later divergences 305 boards, -233 / -278.
 set -eu
 R=${1:?usage: ab-two-over-one-natural-lengths.sh RESULTS_DIR}
 SHOW=${SHOW:-50}

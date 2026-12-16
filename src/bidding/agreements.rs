@@ -4439,7 +4439,12 @@ pub struct ResponseKnobs {
     pub two_over_one_gate: TwoOverOneGate,
     /// Name natural per-call suit lengths in the major 2/1 game force
     ///
-    /// **Default off** (uniform four, book byte-identical); A/B pending.
+    /// **Default off** (uniform four, book byte-identical).  Measured
+    /// 2026-12-16 vs BBA on `american()`: non-inferior in all eight cells and
+    /// no plain win (−0.0002 / −0.0003 / −0.0002 / −0.0003 IMPs/board, about
+    /// 590 boards a cell), so it stays opt-in.  The three-card `2♣` outranks
+    /// a five-card heart suit, which costs more than the catch-all earns
+    /// (`scripts/ab-two-over-one-natural-lengths.sh`).
     /// `--ns-two-over-one-natural-lengths` in `bba-gen`.
     ///
     /// On: `1♠ - 2♥` promises five (a 2/1 into a major is a real five-card
