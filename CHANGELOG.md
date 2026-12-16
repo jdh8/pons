@@ -21,6 +21,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **bba-gen: the declared BBA book is told our own 1NT defense (jdh8,
+  2026-12-16).** `european_minors_opponents` sets the declared book's Landy
+  `2♣` / Multi `2♦` from what *we* play over their `1NT` (both off under
+  the shipped natural defense) instead of copying EPBot's defense to ours,
+  so EPBot's calls after our natural `(1NT) 2♣` / `(1NT) 2♦` are no longer
+  read as answers to a Landy and a Multi. Measured non-inferior 16/16
+  (below, under the measurement entry); `american()` moves about 45 boards
+  per 204,800 against BBA, which makes this an anchor series break (rule 11
+  of `docs/bba-gap-campaign.md`). Open flag there: the three-level answers
+  over `(1NT) 2♦` are still read as transfers, and a `lebensohl_style`
+  pin is measured next. User impact: none on the library; vs-BBA harness
+  numbers on `american()` shift by under 0.0005 IMPs/board.
+
 - **Strawberry: opener's forcing `3M` over a minor-suit invitation needs
   only the five cards (jdh8, 2026-12-16).** `ANY_MAJOR_FORCES` is `true` in
   `strawberry/one_club.rs`, by round 18's pre-registered rule: dropping the
@@ -96,7 +109,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   flat).
   User impact: none; both knobs stay `None` until jdh8 decides the flip.
 - **Measured the declared BBA book told our natural 1NT defense:
-  non-inferior 16/16, not yet shipped (2026-12-16).** The harness change
+  non-inferior 16/16 (2026-12-16).** The harness change
   (`european_minors_opponents` derives the declared book's Landy / Multi
   from our own `notrump_defense`, both off under the shipped natural
   defense) against the 0e1eb065 binary, 204,800 boards a cell
@@ -105,8 +118,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +0.0002 ±0.0004 at none / ns / ew / both, PD −0.0001 / −0.0003 / −0.0003 /
   −0.0002, on 178 boards, all `(1NT) 2♣` or `(1NT) 2♦` (+101 plain / −184 PD
   IMPs). `american_instinct()`: one deal a cell, −0.0001 at worst. The
-  pre-registered rule (plain non-inferior 4/4 on both floors) is met; the
-  change stays out of the tree until jdh8 calls the anchor series break.
+  pre-registered rule (plain non-inferior 4/4 on both floors) is met, and
+  jdh8 shipped it the same day (see *Changed*).
   User impact: none (a measurement record).
 - **Measured `response.two_over_one_natural_lengths` vs BBA: a wash, the
   knob stays opt-in (2026-12-16).** `american()` with and without the knob,

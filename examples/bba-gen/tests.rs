@@ -159,11 +159,13 @@ fn declared_opponents_ignore_our_semiforcing_notrump() {
     assert_declared_ignores(&["--no-ns-semiforcing-notrump"], &auction);
 }
 
-/// The declared book keeps the arm's disclosure of what they play over a
-/// `1NT`: dropping it re-read EPBot's double of our `(1NT) 2♦` and moved
-/// `american()` on the `c1bbad78` anchor (57 / 44 boards a cell).
+/// The declared book is told what *we* play over their `1NT`, not what they
+/// play over ours: EPBot's double of our natural `(1NT) 2♦` reads the same
+/// whatever EPBot's own `2♦` is, and moves only when our `2♦` is a Multi.
+/// Copying the arm's `decision.their` read it as the answer to a Multi on
+/// every run (the `c1bbad78` anchor: 57 / 44 `american()` boards a cell).
 #[test]
-fn declared_opponents_keep_their_disclosures() {
+fn declared_opponents_are_told_our_notrump_defense() {
     use contract_bridge::auction::Call;
     use contract_bridge::{Bid, Strain};
     let auction = [
@@ -171,8 +173,10 @@ fn declared_opponents_keep_their_disclosures() {
         Call::Bid(Bid::new(2, Strain::Diamonds)),
         Call::Double,
     ];
+    assert_declared_ignores(&["--their-2d-multi=false"], &auction);
+    assert_declared_ignores(&["--their-2c-landy=false"], &auction);
     assert_ne!(
         declared_reading(&["bba-gen"], &auction),
-        declared_reading(&["bba-gen", "--their-2d-multi=false"], &auction)
+        declared_reading(&["bba-gen", "--ns-notrump-defense", "woolsey"], &auction)
     );
 }

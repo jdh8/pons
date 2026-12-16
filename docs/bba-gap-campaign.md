@@ -199,6 +199,29 @@ Each was paid for; the story behind each is in the archive.
    continuous across the flip; natural-walk − declared-all on the anchor
    deals is the same +0.0173 ±0.0049 / +0.0122 ±0.0060 plain, and the
    instinct arm recovers too, +0.0021 ±0.0024 / +0.0082 ±0.0035 plain.
+11. **Our-defense series break (2026-12-16).** The declared EPBot book is
+   now told what *we* overcall its `1NT` with (natural: Landy and Multi
+   off), where it had copied the arm's `decision.their`, which is EPBot's
+   defense to *our* `1NT`. Until then EPBot's calls after our natural
+   `(1NT) 2♣` / `(1NT) 2♦` were read as answers to a Landy and a Multi.
+   Measured alone on a fresh seed (`scripts/ab-declared-our-defense.sh`,
+   204,800 boards a cell, both floors): non-inferior 16/16; `american()`
+   plain +0.0002 / −0.0001 / +0.0002 / +0.0002 (±0.0004) at none / ns / ew /
+   both, PD −0.0001 / −0.0003 / −0.0003 / −0.0002, on 178 boards; the ladder
+   arm one deal. On the series seed it is the contaminated
+   `2026-12-16-91533ec3` snapshot: `american()` −0.0004 / −0.0005 plain on
+   57 / 44 boards. `american()` moves across this break for a protocol
+   reason; the first row after it says so.
+   **Open flag (probed 2026-12-16, `probe-bba-book --prefix="1NT 2♦"` under
+   our card):** the truthful book is right at the two level and still wrong
+   at the three level over `(1NT) 2♦`. EPBot bids `3♥` / `3♠` naturally
+   (six cards, 5-8 HCP), `3♣` naturally (five clubs, 9-13) and `3♦` as an
+   artificial cue; the declared book inherits our shipped
+   `lebensohl_style = Transfer` and reads them as transfers and Stayman.
+   Over `(1NT) 2♣` EPBot's `2♦` / `2♥` are transfers and its `2NT` shows
+   diamonds, as read; its `2♠` is natural and its double negative. The
+   repair is a fifth pin, `lebensohl_style = Plain`, measured on its own
+   before the re-anchor that opens the new segment.
 
 ## Runbook
 

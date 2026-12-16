@@ -43,8 +43,9 @@
 # Non-inferior 16/16: the pre-registered rule is met on both floors.
 # `american()` moves 178 boards, all `(1NT) 2♣` (90) or `(1NT) 2♦` (88), for
 # +101 plain / -184 PD IMPs; the ladder arm moves one deal (index 180791,
-# `(1NT) 2♣ (3♣) - (3♦) - - 4♥`, -8 to -12 IMPs a cell).  Not shipped here:
-# the change is stashed and the series break is jdh8's call.
+# `(1NT) 2♣ (3♣) - (3♦) - - 4♥`, -8 to -12 IMPs a cell).  Shipped
+# 2026-12-16 on jdh8's word, as series break 11 of
+# docs/bba-gap-campaign.md.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir → a new seed).
 set -eu

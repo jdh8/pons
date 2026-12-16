@@ -1631,6 +1631,13 @@ pub fn blinded(partnership: &Partnership) -> Partnership {
 /// ([`ReadingProfile::with_house_defense`][pons::bidding::ReadingProfile::with_house_defense]):
 /// copying `notrump_defense` read their calls over *our* 1NT as Woolsey
 /// whenever we played Woolsey (found 2026-10-20).
+///
+/// What the book is told the *other* side plays over its `1NT`
+/// ([`TheirDisclosures`][pons::bidding::agreements::TheirDisclosures]) is our own defense:
+/// a Landy `2♣` and a Multi `2♦` only when the arm plays them.  Until
+/// 2026-12-16 it was the arm's `decision.their`, which is EPBot's defense to
+/// our `1NT`, so EPBot's calls after our natural `(1NT) 2♣` / `(1NT) 2♦` were
+/// read as answers to a Landy and a Multi.
 pub fn european_minors_opponents(ours: Partnership, agreements: &Agreements) -> Partnership {
     // Start from the shipped defaults, never from the arm: copying the arm
     // leaked every new knob into our reading of EPBot's calls until it was
@@ -1639,9 +1646,17 @@ pub fn european_minors_opponents(ours: Partnership, agreements: &Agreements) -> 
     // profile is the arm's: how we read a call is ours to vary.
     let mut theirs = Agreements::default();
     theirs.decision.reading = agreements.decision.reading;
-    // And what they disclosed over a `1NT`: bba-gen arms it on every run, so
-    // dropping it is no no-op (the `c1bbad78` anchor moved `american()`).
-    theirs.decision.their = agreements.decision.their;
+    // `their` in this book is *us*: what we overcall their `1NT` with, never
+    // what they overcall ours with (bba-gen arms that on every run, and
+    // copying it read EPBot's answers to our natural `2♣` / `2♦` as answers
+    // to a Landy and a Multi).  Read off the arm before the house reset.
+    let ours_over_notrump = agreements.decision.reading;
+    let woolsey =
+        ours_over_notrump.notrump_defense == pons::bidding::american::NotrumpDefense::Woolsey;
+    theirs.decision.their = pons::bidding::agreements::TheirDisclosures {
+        two_clubs_landy: woolsey || ours_over_notrump.landy,
+        two_diamonds_multi: woolsey,
+    };
     theirs.decision.reading.notrump_minors = pons::bidding::american::EUROPEAN;
     theirs.decision.reading = theirs.decision.reading.with_house_defense();
     // Shipped defaults that EPBot does not play.  Our double of the
