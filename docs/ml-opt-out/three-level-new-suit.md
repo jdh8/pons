@@ -326,8 +326,10 @@ gain. Passing with three-card support is positive. Nothing corrects a misfit:
 the competitive rebid rule is anchored on the opponents' live bid, and here
 partner's bid is live.
 
-**Authored, default off.** `decision.instinct.preempt_advance_rebid`, an
-`Option<u8>` on `InstinctProfile`, default `None` (byte-identical), CLI
+**Authored; default on since 2026-12-17** (jdh8 took the flip on the A/B
+below: `preempt_advance_rebid = Some(2)`).
+`decision.instinct.preempt_advance_rebid`, an `Option<u8>` on
+`InstinctProfile`, `None` the opt-out, CLI
 `bba-gen --ns-preempt-advance-rebid CARDS`, no web toggle. Under `Some(n)`,
 when they opened `2♦`, `2♥`, `2♠` or three of a suit (never `2♣`, which is
 strong), we overcalled in a suit, partner advanced in a new suit and both
@@ -445,7 +447,9 @@ giving it back where it is a four-level minor; `Some(1)` carries the same
 IMPs on 40% of the boards. A split by level (the doubleton at the three
 level only) is worth about +0.00003 plain IMPs a board and is not authored.
 
-**Decision and guard owed.** The flip is jdh8's. Its guard is queued ahead
-of the decision: pueue `smoke-preempt-advance-rebid` runs
-`scripts/smoke-identity.sh` on the checkout with the default at `Some(2)`
-against the commit of this read, arm `default`, 400,000 boards; read owed.
+**Flipped 2026-12-17; guard owed.** jdh8 took the flip on the read above;
+`preempt_advance_rebid = Some(2)` is the crate default, `None` the opt-out.
+The ladder arm moves by design; `american()`'s smoke-identity guard is still
+queued: pueue `smoke-preempt-advance-rebid` (`scripts/smoke-identity.sh`,
+arm `default`, 400,000 boards against `09d26d1f`), read owed. The runner's
+`base` arm is no longer the off arm at HEAD; rerun from a pre-flip checkout.

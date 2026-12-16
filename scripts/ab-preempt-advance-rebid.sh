@@ -84,6 +84,9 @@
 # in all eight cells, a win in none.  By the rule
 # `preempt_advance_rebid = Some(2)` is proposed; the whole gain is r1's
 # (+700 / +1,194 IMPs of r2's +745 / +1,125).  The flip is jdh8's.
+# FLIPPED 2026-12-17 (jdh8): `Some(2)` is the crate default now, so this
+# runner's `base` arm is no longer the off arm at HEAD; rerun it from a
+# checkout before the flip.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

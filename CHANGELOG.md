@@ -21,6 +21,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The ladder rebids six-card overcalls over preempt advances by default
+  (2026-12-17).** `decision.instinct.preempt_advance_rebid` is `Some(2)`:
+  when they open `2♦`, `2♥`, `2♠` or three of a suit, we overcall in a suit
+  and partner advances in a natural non-forcing new suit (both opponents
+  passing), the overcaller with at most two in partner's suit and 6+ in their
+  own rebids it at the cheapest level (`(2♠) 3♣ - 3♥ - 4♣`). Ladder vs BBA,
+  819,200 boards a cell: `Some(2)` wins plain in all four cells (+0.0003 /
+  +0.0001 / +0.0004 / +0.0001 IMPs/board at none / ns / ew / both; PD win at
+  none, ns and ew, non-inferior at both). The whole gain is `Some(1)`'s (+700
+  plain / +1,194 PD IMPs on 220 boards); the doubleton step is flat (+45 /
+  -69 on 325, non-inferior in every cell); the pre-registered rule chose
+  `Some(2)`.
+  User impact: `american_instinct()` rebids instead of passing; `american()`
+  is expected unchanged (smoke identity `smoke-preempt-advance-rebid` queued,
+  read owed). `None` restores the old behaviour.
 - **bba-gen: the declared BBA book is told our own 1NT defense (jdh8,
   2026-12-16).** `european_minors_opponents` sets the declared book's Landy
   `2♣` / Multi `2♦` from what *we* play over their `1NT` (both off under

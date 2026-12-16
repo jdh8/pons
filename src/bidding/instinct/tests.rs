@@ -6040,7 +6040,7 @@ fn preempt_advance_rebid_returns_to_the_six_card_suit() {
             .decision
             .instinct
             .preempt_advance_rebid,
-        None
+        Some(2)
     );
     let set = |most| {
         let mut agreements = Agreements::default();

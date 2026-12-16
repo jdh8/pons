@@ -889,7 +889,7 @@ struct Args {
     /// Most cards in partner's suit for the overcaller's return to a
     /// six-card suit over partner's new-suit advance of our overcall of
     /// their preempt (`InstinctProfile::preempt_advance_rebid`, crate
-    /// default off).  An arm of `scripts/ab-preempt-advance-rebid.sh`.
+    /// default 2).  An arm of `scripts/ab-preempt-advance-rebid.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_preempt_advance_rebid: Option<u8>,
 

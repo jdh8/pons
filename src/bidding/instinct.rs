@@ -1126,8 +1126,11 @@ pub struct InstinctProfile {
     /// Return to our six-card suit over partner's new-suit advance of our
     /// overcall of their preempt
     ///
-    /// **Default `None`**, under measurement
-    /// (`scripts/ab-preempt-advance-rebid.sh`).  The advance
+    /// **Default `Some(2)`** (flipped 2026-12-17: ladder vs BBA, plain win in
+    /// all four cells, +0.0001 to +0.0004 IMPs/board, PD win in three and
+    /// non-inferior in one; the whole gain is `Some(1)`'s, the doubleton
+    /// step is flat; `scripts/ab-preempt-advance-rebid.sh`).  `None` is the
+    /// opt-out: the advance
     /// ([`preempt_advance_new_suit`][Self::preempt_advance_new_suit]) is
     /// natural and not forcing, and the overcaller has rules to raise it or
     /// to bid a game, none to correct a misfit.  `Some(n)` rebids our
@@ -1568,7 +1571,7 @@ impl Default for InstinctProfile {
             advance_new_suit: Some(0),
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
-            preempt_advance_rebid: None,
+            preempt_advance_rebid: Some(2),
             four_level_overcall: Some(10),
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
@@ -7372,8 +7375,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         }
 
         // The overcaller's return to a six-card suit over that advance
-        // (`preempt_advance_rebid`, default off), at the same weight: below
-        // the raises (120) and the game milestones (140).
+        // (`preempt_advance_rebid`, default `Some(2)`), at the same weight:
+        // below the raises (120) and the game milestones (140).
         for level in 3u8..=4 {
             rules = rules.rule(
                 Bid::new(level, strain),
