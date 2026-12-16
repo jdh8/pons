@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   HCP off the no-fit `1♠ - 2♥`, but only under the `Hcp*` gates; under the
   shipped `Points13` gate it hashed identical to the default, so it could
   not be measured as shipped. User impact: none at the defaults (smoke
-  identity on both arms recorded with the run); a caller that set the field
+  identity: `american()` and `american_instinct()` both IDENTICAL on
+  400,000 boards, seed 1, against c1bbad78); a caller that set the field
   must drop the line. `two_over_one_natural_lengths` stays, with its A/B
   queued alone.
 
