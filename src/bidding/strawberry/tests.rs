@@ -898,12 +898,12 @@ fn opener_probes_for_a_major_over_a_minor_invitation() {
             assert_eq!(best(&system, &raised, strong), P);
         }
     }
-    // The weak notrump has no five-card major; 13 with five hearts and six
-    // clubs is short of the values opposite the constructive call.
+    // The five cards are enough since 2026-12-16 (`ANY_MAJOR_FORCES`): even
+    // 13 with five hearts and six clubs, a hand the opening does not hold.
     let clubs = [bid(1, Suit::Clubs), P, bid(3, Suit::Clubs), P];
     assert_eq!(
         best(&routed(ClubInvite::Negative), &clubs, "2.AKJ32.2.KQ5432"),
-        P
+        bid(3, Suit::Hearts)
     );
 }
 

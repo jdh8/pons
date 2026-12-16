@@ -2026,6 +2026,14 @@ evidence. Round 17's +118 / +165 on the 16-HCP hands (+4.6 per board) did
 not replicate at that size: the fresh seed prices the ungated `3M` at under
 one IMP a board. The flip on main is jdh8's and owes the smoke identity.
 
+Flipped by jdh8 2026-12-16: `ANY_MAJOR_FORCES = true` on main. On the page's
+route (`Direct`, floor 9) the dropped gate was 15 HCP, and no hand under it
+reached the node in this round's 3.28M boards (every moved hand held 15 or
+16), so the page route is taken as unmoved; that is an inference from this
+run, not a seeded identity of `strawberry()`.
+The page stays as it is, 9-11 invitational (jdh8, 2026-12-16): (3) below is
+not a plain win in both cells.
+
 **(2) The floor.** Split by where the auctions part (deals, plain / PD IMPs;
 "first call" = responder's `3♣` vs `1♦!`, "answer" = opener's answer to
 `3♣`, the residual `3NT` coupling):
@@ -2139,7 +2147,7 @@ upgraded count (`constraint::points`).
 | R21 | `1♣ - 1♦ - 2M` "20–23, 5+" with no table | `4M` on three trumps and 4–9 points, `3NT` on 4–9 HCP without them, pass to 3 HCP; opener passes `4M`, corrects `3NT` on six. Stronger hands are the floor's | forcing, with a second negative | `after_strong_major` |
 | R22 | `1♣ - 3♦!` with no table | `3NT`; `4NT` on 18–19 (accepted on 14+); `6NT` on 20+ | suits, a five-card major | `after_balanced_force` |
 | R23 | a passed hand's `3♦`: "STR INV, 10–11, 6+" | opener bids `3NT` on 14+ HCP, else passes | a fit or stopper test | `closing_entries` |
-| R24 | no table over `1♣ - 3♣` or `1♣ - 2♠!` | shared answer rule (`3NT` when opener HCP + range floor reach 23, or 22 with three cards in the minor: 14/13 opposite 9–11, 16/15 opposite 7–10; `6m` on 22+ HCP with at least a doubleton; a forcing `3M` on five cards and those 23 HCP, raised on three; else sign-off); round-15 club invitation: within 9–11 points and six clubs, 11 points or two of A, K, Q | other bars; a stopper check | `game_opposite`, `over_minor_invite`, `club_invitation` |
+| R24 | no table over `1♣ - 3♣` or `1♣ - 2♠!` | shared answer rule (`3NT` when opener HCP + range floor reach 23, or 22 with three cards in the minor: 14/13 opposite 9–11, 16/15 opposite 7–10; `6m` on 22+ HCP with at least a doubleton; a forcing `3M` on five cards (no HCP gate since 2026-12-16, round 18), raised on three; else sign-off); round-15 club invitation: within 9–11 points and six clubs, 11 points or two of A, K, Q | other bars; a stopper check | `game_opposite`, `over_minor_invite`, `club_invitation` |
 
 ### 7.4a The contested `1♣`
 

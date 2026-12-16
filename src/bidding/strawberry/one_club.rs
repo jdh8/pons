@@ -190,8 +190,9 @@ const CONSTRUCTIVE: u8 = 7;
 /// A `1♣` opener with a five-card major is in the strong leg, 17+ points
 /// (the club leg excludes one), so the [`ACCEPT`] gate in HCP only holds back
 /// the hands upgraded for shape.  Round 17 of `docs/strawberry.md` §6 found
-/// that gate, not responder's floor, moving the boards; round 18 prices it.
-const ANY_MAJOR_FORCES: bool = false;
+/// that gate, not responder's floor, moving the boards; round 18 priced
+/// dropping it as a wash, so the simpler rule stands (jdh8, 2026-12-16).
+const ANY_MAJOR_FORCES: bool = true;
 /// Opener's slam opposite a six-card minor: HCP, on a doubleton or better
 const SLAM: u8 = 22;
 /// The floor of responder's `2♦` over `1♣ - 1♦ - 2♣`

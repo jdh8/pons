@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Strawberry: opener's forcing `3M` over a minor-suit invitation needs
+  only the five cards (jdh8, 2026-12-16).** `ANY_MAJOR_FORCES` is `true` in
+  `strawberry/one_club.rs`, by round 18's pre-registered rule: dropping the
+  HCP gate was a wash with a positive estimate (+45 / +43 plain IMPs on
+  52 / 53 boards, +0.83 per deal, t = 0.75; PD −29 / −31), and the simpler
+  rule stands. The `1♣ - 3♣` page stays 9-11 invitational (jdh8): no arm
+  wins plain in both cells against it. User impact: `strawberry()` only,
+  and on the page's route no hand under the old 15 HCP gate reached the
+  node in 3.28M boards; `american()` is untouched.
+
 ### Added
 
 - **Strawberry's card discloses Muiderberg as `Polish two suiters`
