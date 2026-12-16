@@ -354,6 +354,32 @@
 #       scripts/queue-ab.sh strawberry-major-force \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-major-force
 #
+# MEASURED 2026-12-16 (pueue `strawberry-major-force`, snapshot 1430d155,
+# base the checkout; seed 1797386697631271898; 1,638,400 bd/cell).
+# IMPs/board none / both:
+#
+#   any vs minors     plain +0.0000 +-0.0001 / +0.0000 +-0.0001  (non-inf both)
+#                     PD    -0.0000 +-0.0001 / -0.0000 +-0.0001  (non-inf both)
+#                     contract-divergent 52 / 53, +45 / +43 plain IMPs
+#   m6any vs any      plain +0.0000 +-0.0001 / +0.0001 +-0.0001  (non-inf both)
+#                     PD    -0.0001 +-0.0001 / -0.0000 +-0.0001  (non-inf both)
+#   m8any vs any      plain -0.0001 +-0.0001 / -0.0001 +-0.0001  (loss both)
+#                     PD    -0.0000 +-0.0001 / -0.0001 +-0.0001  (non-inf both)
+#   minors vs base    plain +0.0002 +-0.0003 / +0.0001 +-0.0004  (non-inf both)
+#   any vs base       plain +0.0002 +-0.0003 / +0.0002 +-0.0004  (non-inf both)
+#                     PD    +0.0002 +-0.0003 / +0.0000 +-0.0004  (non-inf both)
+#
+# Read-first check passes: all 52 / 53 boards of `any vs minors` part at
+# opener's answer to `3C`, five-card major, 15 or 16 HCP.  (1) A wash with a
+# positive estimate (+0.83 plain IMPs a deal, t = 0.75): by the rule
+# `ANY_MAJOR_FORCES` becomes `true`, jdh8's flip.  (2) Per first-call deal,
+# cells averaged: 7 to 6 +0.44 (95% -0.58 to +1.46), 7 to 8 -1.20 (-2.20 to
+# -0.19).  7 stays; DD rejects 8 and cannot separate 6 from 7.  (3) `any` at
+# floor 7 does not win plain vs `base`: B4 not met, the page unchanged.
+# `minors vs base` pooled with round 17 (3,276,800 bd/cell): plain
+# +0.00020 +-0.00021 / +0.00016 +-0.00027.  docs/strawberry.md section 6,
+# round 18.
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}

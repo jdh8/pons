@@ -64,6 +64,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   vs BBA): `any` against round 17's `minors`, and the constructive floor at 6
   and 8 with the `3M` held fixed. User impact: none; `strawberry()` bids as
   before.
+- **Strawberry round 18 read: the forcing `3M` on any five-card major is a
+  wash, the `1♣ - 3♣` floor stays 7 (2026-12-16).** Pueue
+  `strawberry-major-force` (1,638,400 boards per cell, none and both, vs BBA;
+  seed `1797386697631271898`). `any vs minors` moves 52 / 53 boards, all at
+  opener's answer to `3♣` on a five-card major with 15 or 16 HCP: +45 / +43
+  plain IMPs (+0.83 a deal, t = 0.75), PD -29 / -31. By the pre-registered
+  rule a wash makes `ANY_MAJOR_FORCES` `true`; the flip is jdh8's. With the
+  `3M` held fixed, the floor step 7 to 6 is +0.44 plain IMPs per first-call
+  deal (95% -0.58 to +1.46) and 7 to 8 is -1.20 (-2.20 to -0.19): 7 stays,
+  and round 17's gain at 8 was the confound. `any` at floor 7 against the
+  page is +0.0002 ±0.0003 / +0.0002 ±0.0004 IMPs/board, not a win, so the
+  page proposal stays unproven; `minors vs base` pooled with round 17 is
+  +0.00020 ±0.00021 / +0.00016 ±0.00027. Record in `docs/strawberry.md` §6,
+  round 18. User impact: none; `strawberry()` bids as before.
 - **Strawberry round 17 read: the club-invitation proposal is withdrawn
   (2026-12-16).** Pueue `strawberry-club-floor` (1,638,400 boards per cell,
   none and both, vs BBA; seed `1797347132278792545`). Over `ACCEPT = 24` no

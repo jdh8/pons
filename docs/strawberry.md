@@ -1970,6 +1970,100 @@ constructive `1♣ - 3♣` should need only the five cards, and the floor of tha
   unchanged. The continuation is the first cut: no slam try over `3M`, and
   responder's `3NT` is not checked for stoppers.
 
+**Round 18, read 2026-12-16: the forcing `3M` on any five-card major is a
+wash with a positive estimate, so by the rule `ANY_MAJOR_FORCES` becomes
+`true` (jdh8's flip); the floor stays 7, and 8 is the one step DD rejects;
+the page proposal stays unproven.**
+
+**Run:** pueue label `strawberry-major-force`, runner
+`scripts/ab-strawberry-outlets.sh`, queue snapshot `1430d155`, `base` the
+checkout (the page). Arms `minors` `2522306e`, `any` `8b11001a`, `m6any`
+`fe8e256d`, `m8any` `b9a7415c`. `SEED_BASE=1797386697631271898`,
+`--our-floor strawberry` vs BBA 2/1, 1,638,400 boards/cell, none and both
+vulnerable, delta 0.002 IMPs/board; plain DD verdict, perfect defence
+recorded. The reading rule is version 2 above, unchanged between its
+confirmation and the read.
+
+Headline (IMPs/board ±95%; NI = non-inferior, L = loss; Div =
+contract-divergent boards; Total = plain / PD IMPs):
+
+| Pair | Vul | Div | Plain | PD | Total |
+| --- | --- | --- | --- | --- | --- |
+| `any` vs `minors` | none | 52 | +0.0000 ±0.0001 (NI) | -0.0000 ±0.0001 (NI) | +45 / -29 |
+| `any` vs `minors` | both | 53 | +0.0000 ±0.0001 (NI) | -0.0000 ±0.0001 (NI) | +43 / -31 |
+| `m6any` vs `any` (floor 7 to 6) | none | 159 | +0.0000 ±0.0001 (NI) | -0.0001 ±0.0001 (NI) | +39 / -90 |
+| `m6any` vs `any` | both | 165 | +0.0001 ±0.0001 (NI) | -0.0000 ±0.0001 (NI) | +90 / -73 |
+| `m8any` vs `any` (floor 7 to 8) | none | 130 | -0.0001 ±0.0001 (L) | -0.0000 ±0.0001 (NI) | -139 / -76 |
+| `m8any` vs `any` | both | 145 | -0.0001 ±0.0001 (L) | -0.0001 ±0.0001 (NI) | -190 / -85 |
+| `minors` vs `base` | none | 2,658 | +0.0002 ±0.0003 (NI) | +0.0002 ±0.0003 (NI) | +298 / +303 |
+| `minors` vs `base` | both | 2,768 | +0.0001 ±0.0004 (NI) | +0.0000 ±0.0004 (NI) | +210 / +49 |
+| `any` vs `base` | none | 2,635 | +0.0002 ±0.0003 (NI) | +0.0002 ±0.0003 (NI) | +348 / +268 |
+| `any` vs `base` | both | 2,744 | +0.0002 ±0.0004 (NI) | +0.0000 ±0.0004 (NI) | +265 / +18 |
+| `m6any` vs `base` | none | | +0.0002 ±0.0003 (NI) | +0.0001 ±0.0004 (NI) | +387 / +177 |
+| `m6any` vs `base` | both | | +0.0002 ±0.0004 (NI) | -0.0000 ±0.0005 (NI) | +351 / -58 |
+| `m8any` vs `base` | none | | +0.0001 ±0.0003 (NI) | +0.0001 ±0.0003 (NI) | +208 / +192 |
+| `m8any` vs `base` | both | | +0.0000 ±0.0004 (NI) | -0.0000 ±0.0004 (NI) | +79 / -64 |
+
+**Read first: passes.** Every contract-divergent board of `any vs minors`
+(52 none, 53 both; 53 deals in the union) parts at opener's answer to `3♣`,
+where `any` bids `3♥`/`3♠` and `minors` passes, on a five-card major with 16
+HCP (33, 34 boards) or 15 HCP (19, 19). The count is about 50, not the 30 the
+queue note expected: round 17's 28 boards were the 16-HCP hands alone, and
+the 15-HCP hands are the rest.
+
+**(1) The `3M`.** Per deal, averaged over the two cells: plain +0.83 IMPs
+(53 deals, sd 8.07, se 1.11, t = +0.75, 95% -1.34 to +3.00); PD -0.57 (sd
+10.19, t = -0.40). Neither cell is a plain loss and both plain point
+estimates are positive, so this is the rule's wash: `ANY_MAJOR_FORCES`
+becomes `true` as the simpler rule, with +45 / +43 plain IMPs the recorded
+evidence. Round 17's +118 / +165 on the 16-HCP hands (+4.6 per board) did
+not replicate at that size: the fresh seed prices the ungated `3M` at under
+one IMP a board. The flip on main is jdh8's and owes the smoke identity.
+
+**(2) The floor.** Split by where the auctions part (deals, plain / PD IMPs;
+"first call" = responder's `3♣` vs `1♦!`, "answer" = opener's answer to
+`3♣`, the residual `3NT` coupling):
+
+| Step and class | None | Both |
+| --- | --- | --- |
+| `m6any` vs `any`: first call (6-point hands bid `3♣`) | 153, +46 / -85 | 159, +96 / -70 |
+| `m6any` vs `any`: answer | 6, -7 / -5 | 6, -6 / -3 |
+| `m8any` vs `any`: first call (7-point hands back to `1♦!`) | 127, -140 / -67 | 141, -202 / -91 |
+| `m8any` vs `any`: answer | 3, +1 / -9 | 3, +6 / -2 |
+| `m8any` vs `any`: later (one deal, parts eight calls after `1♣`) | 0 | 1, +6 / +8 |
+
+The rule's statistic, mean plain IMPs per first-call deal averaged over the
+cells, with the pooled estimate beside it (round 17's `m6 vs minors` and
+`m8 vs minors` first-call deals; an estimate only):
+
+| Step | Round 18 | Round 17 | Pooled |
+| --- | --- | --- | --- |
+| 7 to 6 | +0.44 (161 deals, se 0.52, 95% -0.58 to +1.46) | +1.00 (128, se 0.58) | +0.69 (289, se 0.39, 95% -0.07 to +1.45) |
+| 7 to 8 | -1.20 (143 deals, se 0.51, 95% -2.20 to -0.19) | +0.39 (153, se 0.52) | -0.38 (296, se 0.37, 95% -1.10 to +0.35) |
+
+No step's interval excludes 0 in its favour, so 7 stays. The step to 8 has an
+interval wholly below 0 in round 18 alone: with the `3M` held fixed, DD
+rejects sending the 7-point hand through `1♦!`, and round 17's `m8` gain was
+the confound (the `3M` one HCP lighter), as round 17 suspected. The step to 6
+is positive in both rounds and short of the rule in both: between 6 and 7 DD
+cannot separate the floors, and the floor remains the book's judgement. PD
+per first-call deal is -0.48 (7 to 6) and -0.55 (7 to 8), both within noise.
+
+**(3) The page.** The candidate is `any` at floor 7. Against `base` it is
++348 / +265 plain IMPs, non-inferior in both cells and a win in neither, so
+B4 is not met: the page is told "no change" and the both-minors treatment
+stays unproven, not refuted. `minors vs base` replicated round 17 (+298 /
++210 here, +347 / +299 there). Pooled over the two rounds, 3,276,800 boards
+per cell: plain +0.00020 ±0.00021 (none, +645 IMPs) and +0.00016 ±0.00027
+(both, +509); PD +0.00021 ±0.00024 (+680) and +0.00007 ±0.00031 (+217). The
+pooled none cell sits just short of a win. Whether that is "interesting
+enough" for the page is jdh8's call; the 13M-board B4 run is not queued.
+
+**Limits.** As queued: double dummy, one opponent (BBA, card unchanged), the
+two cells share deals. The `3M` continuation is still the first cut (no slam
+try over `3M`, responder's `3NT` unchecked for stoppers), and the PD estimate
+of the ungated `3M` is negative (-29 / -31), within noise.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The
