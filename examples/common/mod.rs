@@ -1639,6 +1639,9 @@ pub fn european_minors_opponents(ours: Partnership, agreements: &Agreements) -> 
     // profile is the arm's: how we read a call is ours to vary.
     let mut theirs = Agreements::default();
     theirs.decision.reading = agreements.decision.reading;
+    // And what they disclosed over a `1NT`: bba-gen arms it on every run, so
+    // dropping it is no no-op (the `c1bbad78` anchor moved `american()`).
+    theirs.decision.their = agreements.decision.their;
     theirs.decision.reading.notrump_minors = pons::bidding::american::EUROPEAN;
     theirs.decision.reading = theirs.decision.reading.with_house_defense();
     // Shipped defaults that EPBot does not play.  Our double of the

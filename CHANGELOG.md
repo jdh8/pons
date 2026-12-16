@@ -25,10 +25,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   takes only the reading profile from the arm. Four pins stay, for shipped
   defaults the opponents do not play (`other_major_takeout_double`,
   `rebid_checkback_shape_keycard`, `heart_spade_strong_jump_shift`,
-  `semiforcing_notrump`); four that restated a default are gone. The
-  declared book of a default arm is equal to the old one (checked field by
-  field), so the anchor series is unbroken. User impact: none outside the
-  measurement harness; a preset arm (`--ns-preset bws`) no longer leaks.
+  `semiforcing_notrump`); four that restated a default are gone. It also
+  keeps the arm's `decision.their` (what they disclosed over our `1NT`).
+  The first cut dropped it, on a check against `Agreements::default()`
+  where it is off, but `bba-gen` arms Landy and Multi on every run: the
+  `c1bbad78` anchor moved `american()` on 57 / 44 boards a cell (none /
+  both), plain −0.0004 ±0.0003 / −0.0005 ±0.0004, all in `(1NT) 2♣` and
+  `(1NT) 2♦`. That snapshot is contaminated and is not a series row; the
+  fix is pinned by `declared_opponents_keep_their_disclosures`, and the
+  rerun's `american()` window owes 0 boards. User impact: none outside
+  the measurement harness; a preset arm (`--ns-preset bws`) no longer leaks.
 - **The ladder bids two new suits at the three level by default
   (2026-12-16).** `decision.instinct.preempt_advance_new_suit` is `Some(9)`:
   over partner's suit overcall of their weak two or three-level opening,
