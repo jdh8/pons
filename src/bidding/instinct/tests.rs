@@ -6257,3 +6257,64 @@ fn passed_opening_double_floor_gates_the_openers_double() {
         }
     }
 }
+
+#[test]
+fn responder_preference_returns_to_openers_first_suit() {
+    let none = RelativeVulnerability::NONE;
+    assert_eq!(
+        Agreements::default().decision.instinct.responder_preference,
+        None
+    );
+    let set = |surplus| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.responder_preference = surplus;
+        agreements
+    };
+    let off = set(None);
+    let equal = set(Some(0));
+    let longer = set(Some(1));
+    let two_diamonds = call(2, Strain::Diamonds);
+    // `1♦ (1♠) X - 2♣ - ?`: four diamonds and two clubs.
+    let four_two = "J73.QT84.Q764.A9";
+    assert_eq!(
+        ladder_call(&off, none, "1♦ 1♠ X P 2♣ P", four_two),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&longer, none, "1♦ 1♠ X P 2♣ P", four_two),
+        two_diamonds
+    );
+    // RHO's double of the second suit changes nothing.
+    assert_eq!(
+        ladder_call(&longer, none, "1♦ 1♠ X P 2♣ X", four_two),
+        two_diamonds
+    );
+    // Equal length goes back at `Some(0)` only.
+    let three_three = "J73.QT84.Q76.A93";
+    assert_eq!(
+        ladder_call(&equal, none, "1♦ 1♠ X P 2♣ P", three_three),
+        two_diamonds
+    );
+    assert_eq!(
+        ladder_call(&longer, none, "1♦ 1♠ X P 2♣ P", three_three),
+        ladder_call(&off, none, "1♦ 1♠ X P 2♣ P", three_three)
+    );
+    // After our own suit, and into a major.
+    assert_eq!(
+        ladder_call(&equal, none, "1♠ 1NT 2♦ P 2♥ P", "QJ3.AT7.J97532.K"),
+        call(2, Strain::Spades)
+    );
+    // Not with the second suit longer, after a negative double that asked
+    // for the major, or in an uncontested auction.
+    for (auction, hand) in [
+        ("1♦ 1♠ X P 2♣ P", "J73.QT84.Q7.A964"),
+        ("1♠ 2♣ X P 2♥ P", "K93.QJ7.J9842.T6"),
+        ("1♦ P 1♠ P 2♣ P", "QJ73.T84.Q764.A9"),
+    ] {
+        assert_eq!(
+            ladder_call(&equal, none, auction, hand),
+            ladder_call(&off, none, auction, hand),
+            "{hand} at {auction}"
+        );
+    }
+}

@@ -957,6 +957,26 @@ pub struct InstinctProfile {
     /// where the ladder passes on 431 boards of 409,600, +1,020 plain /
     /// +723 PD IMPs (303 of them to the two level, +655 / +477).
     pub two_level_fit: Option<u8>,
+    /// Extra length in opener's first suit for responder's preference over
+    /// opener's two-level second suit in a contested auction
+    ///
+    /// **Default `None`**, under measurement
+    /// (`scripts/ab-responder-preference.sh`): the ladder has no preference,
+    /// so responder passes opener's second suit on any hand short of a
+    /// raise.  `Some(n)` returns to two of opener's first suit when partner
+    /// opened it at the one level, an opponent has bid or doubled, we have
+    /// already acted without bidding that suit, partner's two-level bid of
+    /// a lower new suit is the last bid and RHO passed or doubled it, and
+    /// we hold two or more cards in the first suit and at least `n` more
+    /// than in the second (`1♦ (1♠) X - 2♣ - 2♦`, `1♠ (1NT) 2♦ - 2♥ - 2♠`).
+    /// `Some(0)` is the textbook preference, equal length to the first
+    /// suit; `Some(1)` wants it longer.  Not after our negative double when
+    /// the second suit is a major: the double asked for it.
+    /// `docs/ml-opt-out/responder-preference.md`: at the anchor `b8a0adab`
+    /// the net returns to the first suit over a live two-level second suit
+    /// where the ladder passes on 122 boards of 409,600, +336 plain / +442
+    /// PD IMPs.
+    pub responder_preference: Option<u8>,
     /// Trust partner's natural notrump for the stoppers when raising it to
     /// `3NT`
     ///
@@ -1538,6 +1558,7 @@ impl Default for InstinctProfile {
             three_level_fit_not_vulnerable: None,
             overcall_raise_fit: None,
             two_level_fit: None,
+            responder_preference: None,
             partner_notrump_stops: true,
             trusted_one_notrump_count: None,
             high_level_double: Some(19),
@@ -1633,6 +1654,7 @@ impl InstinctProfile {
             three_level_fit_not_vulnerable: None,
             overcall_raise_fit: None,
             two_level_fit: None,
+            responder_preference: None,
             partner_notrump_stops: false,
             trusted_one_notrump_count: None,
             high_level_double: None,
@@ -2888,6 +2910,44 @@ fn two_level_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
             .count()
             == 1
         && hand[suit].len() + usize::from(shown) >= usize::from(fit)
+}
+
+/// Two of `suit`, opener's first suit, is the preference of
+/// [`responder_preference`][InstinctProfile::responder_preference]
+///
+/// False while the knob is `None`, unless partner opened one of `suit` and
+/// has just bid a lower new suit at the two level, RHO passed or doubled
+/// it, an opponent has acted, and we have acted without bidding `suit`.
+fn responder_preference_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(surplus) = pinned(context).responder_preference else {
+        return false;
+    };
+    let auction = context.auction();
+    let [.., Call::Bid(rebid), Call::Pass | Call::Double] = auction else {
+        return false;
+    };
+    let Some(second) = rebid.strain.suit() else {
+        return false;
+    };
+    let first = Call::Bid(Bid::new(1, Strain::from(suit)));
+    let partner_opened = opening_bid(auction).is_some_and(|(index, opening)| {
+        (auction.len() - index) % 4 == 2 && Call::Bid(opening) == first
+    });
+    let partner_bids = seat_calls(auction, 2).filter(|&call| call != Call::Pass);
+    let asked_for_it = matches!(second, Suit::Hearts | Suit::Spades)
+        && seat_calls(auction, 0).any(|call| call == Call::Double);
+    partner_opened
+        && rebid.level.get() == 2
+        && (second as u8) < (suit as u8)
+        && partner_bids.eq([first, Call::Bid(*rebid)])
+        && seat_calls(auction, 1)
+            .chain(seat_calls(auction, 3))
+            .any(|call| call != Call::Pass)
+        && seat_calls(auction, 0).any(|call| call != Call::Pass)
+        && !seat_calls(auction, 0).any(|call| call_suit(call) == Some(suit))
+        && !asked_for_it
+        && hand[suit].len() >= 2
+        && hand[suit].len() >= hand[second].len() + usize::from(surplus)
 }
 
 /// Our suit at `level` over their game or higher suit bid clears
@@ -7198,6 +7258,18 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             min_level_is(2, strain)
                 & pred(move |hand: Hand, context: &Context<'_>| {
                     two_level_fit_now(suit, hand, context)
+                }),
+        );
+
+        // Responder's preference to opener's first suit over the live
+        // second one (`responder_preference`, default off).  Below the
+        // raises and the game milestones, above pass.
+        rules = rules.rule(
+            Bid::new(2, strain),
+            110,
+            min_level_is(2, strain)
+                & pred(move |hand: Hand, context: &Context<'_>| {
+                    responder_preference_now(suit, hand, context)
                 }),
         );
 

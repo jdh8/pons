@@ -221,6 +221,7 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [The raise on known trumps: traced and authored (2026-12-16)](ml-opt-out/overcall-raise-fit.md) | `overcall_raise_fit` | default `None`; A/B `overcall-raise-fit` queued 2026-12-16 (arms `base`, `f10`, `f9`, 819,200 boards/arm/cell), read owed |
 | [The two-level raise on known trumps: traced and authored (2026-12-17)](ml-opt-out/two-level-fit.md) | `two_level_fit` | default `None`; A/B `two-level-fit` queued 2026-12-17 (arms `base`, `t9`, 819,200 boards/arm/cell), read owed |
 | [Opener's double facing a passed opening: traced and authored (2026-12-17)](ml-opt-out/passed-opening-double.md) | `passed_opening_double_floor` | default `None`; A/B `passed-opening-double` queued 2026-12-17 (arms `base`, `d15`, `d18`, `d20`, `d38`, 819,200 boards/arm/cell), read owed |
+| [The preference to opener's first suit: traced and authored (2026-12-17)](ml-opt-out/responder-preference.md) | `responder_preference` | default `None`; A/B `responder-preference` queued 2026-12-17 (arms `base`, `p1`, `p0`, 819,200 boards/arm/cell), read owed |
 
 ## 6. The flip
 

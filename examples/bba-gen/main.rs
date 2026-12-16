@@ -906,6 +906,13 @@ struct Args {
     #[arg(long, value_name = "TRUMPS")]
     ns_two_level_fit: Option<u8>,
 
+    /// Extra length in opener's first suit for responder's preference over
+    /// opener's live two-level second suit in a contested auction
+    /// (`InstinctProfile::responder_preference`, crate default off).  An
+    /// arm of `scripts/ab-responder-preference.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_responder_preference: Option<u8>,
+
     /// Turn OFF the new-suit advance of partner's simple overcall
     /// (`InstinctProfile::advance_new_suit = None`).  The `base` arm of
     /// `scripts/ab-advance-new-suit.sh`.
@@ -3908,6 +3915,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_two_level_fit.is_some() {
         agreements.decision.instinct.two_level_fit = args.ns_two_level_fit;
+    }
+    if args.ns_responder_preference.is_some() {
+        agreements.decision.instinct.responder_preference = args.ns_responder_preference;
     }
     if args.ns_passed_opening_double_floor.is_some() {
         agreements.decision.instinct.passed_opening_double_floor =

@@ -63,6 +63,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in ladder knob for responder's preference in a contested
+  auction (2026-12-17).** `decision.instinct.responder_preference`, default
+  `None` (byte-identical): under `Some(n)` responder returns to two of
+  opener's first suit over opener's live two-level second suit, holding at
+  least `n` more cards in the first (`1♦ (1♠) X - 2♣ - 2♦`); the ladder had
+  no preference and passed. Anchor `b8a0adab`: the net gives this
+  preference where the ladder passes on 122 of 409,600 boards, +336 plain
+  / +442 PD IMPs; trace in `docs/ml-opt-out/responder-preference.md`. CLI
+  flag: `bba-gen --ns-responder-preference CARDS`. A/B queued: pueue
+  `responder-preference` (base/p1/p0, ladder vs BBA, 819,200
+  boards/arm/cell), read owed. User impact: none until the knob is set.
 - **An opt-in ladder floor for the double by an opener whose partner
   passed the opening (2026-12-17).**
   `decision.instinct.passed_opening_double_floor`, default `None`
