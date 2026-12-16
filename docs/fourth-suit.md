@@ -40,10 +40,10 @@ below is a read-only walk of `src/bidding/american` at anchor `25aea82c`
   1 whenever either knob is on, so the card claims 4SF everywhere while the
   book plays it in one lane.  Owes a correction once the agreement is
   decided: either author 4SF as a system rule (every three-suit round-2
-  node, one shared answer/placement scheme) or narrow the card row.  **jdh8
-  to decide** — proposed default: keep the row (BBA reads our fourth suit as
-  4SF in every lane regardless, and the floor's natural reading only matters
-  to us), author the XYZ placements next.
+  node, one shared answer/placement scheme) or narrow the card row.  **Decided
+  by jdh8 2026-12-16:** keep the row (BBA reads our fourth suit as 4SF in
+  every lane regardless, and the floor's natural reading only matters to
+  us); no system-wide rule; the XYZ placements are the next authoring step.
 - **Ours in practice, same anchor:** two lanes bid it (`1♥ - 1♠ - 2♣ - 2♦`
   39 % at 10–22, `1♣ - 1♥ - 1♠ - 2♦` 42 % — the XYZ force), the rest never
   (`1♥ - 1♠ - 2♦` 0 / 2014 before a77ecbe4, `1♠ - 2♣ - 2♥` 0 / 929,
@@ -138,8 +138,8 @@ Results in `ab-results/reverse-fourth-suit-v{1,2}` and
   its CI; CHANGELOG) and stays opt-in.  Untouched: the club slams (a `4NT`
   names one suit per node, so clubs need their own ask — a `4♣` set-trump
   or Kickback) and the no-fit notrump slams (a quantitative `4NT`).
-- The card row / ledger row 58 correction, once the disclosure decision
-  lands.
+- The card row stays as it is (jdh8, 2026-12-16); owed instead: the XYZ
+  placements after the game-forcing answers.
 - **Flag — `1♠ - 2♣ - 2♦ - 4♥`:** 22 boards, responder 11–12 HCP with a
   spade void and 6–7 hearts, the floor's natural jump in the fourth suit,
   passed 22 / 22.  Proposed default: a natural `2♥` rung (BBA's reading) in

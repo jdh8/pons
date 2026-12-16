@@ -1854,7 +1854,9 @@ its own threshold one below `ACCEPT` under `minors` at 7; re-read floor step.
 and its reading of `1♣ - 3♣` unchecked; floor sweep under `BothMinors` only;
 one opponent; both cells share one seed (same deals, not independent);
 opener-type classes are reader's (HCP and shape), not the book's; still
-unpriced from round 15: `1♣ - 1♦ - 2♣ - 2♦` as 7-11 vs 8-11.
+unpriced from round 15: `1♣ - 1♦ - 2♣ - 2♦` as 7-11 vs 8-11. (Dropped by jdh8
+2026-12-16: the range exists only under the withdrawn both-minors arm; it
+reopens only if that proposal is revived.)
 
 **Round 18, queued 2026-12-16** (whether opener's forcing `3M` over the
 constructive `1♣ - 3♣` should need only the five cards, and the floor of that

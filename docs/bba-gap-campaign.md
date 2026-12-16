@@ -728,6 +728,9 @@ fallback@2 / round-1, −5 plain / −12 PD on one deal in both cells, where
 15–16 ladder cut fires over it. This is the same mechanism as the
 `1♠ (X) 1NT - 2♥ - 3♥` flag (*Open work*), and a shadow table for
 `1x (X) 1y -` would cover both.
+**jdh8, 2026-12-16:** no table on two boards; count the `1x (X) 1y -` node on
+the next re-anchor and author it only if it is a bucket, otherwise close the
+flag.
 
 **Shipping's top two buckets, by node** (`shrunk-pools.py`, shrunk plain,
 read at `7f3d57bd`; at `b3ffe8ee` only the `3NT` node moved, see above).

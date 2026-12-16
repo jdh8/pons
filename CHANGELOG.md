@@ -2442,6 +2442,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   jump overcall over `1♣` on seven cards. Ranking, leads and series row in
   [docs/bba-gap-campaign.md](docs/bba-gap-campaign.md); snapshot
   `ab-results/anchor/2026-11-29-bc64fc7a/`.
+- **BBA re-anchor (2026-11-25, `4592d0a3`)**: shipping `american()` scores
+  **−0.1110 plain / +0.0214 perfect-defense IMPs/board** (none −0.1178 /
+  +0.0238, both −0.1042 / +0.0190), the series' best plain, up 0.0043;
+  `american_instinct()` −0.867 / −0.890. Same seed `1783375064`, all four
+  cells replayed at 100% with zero mismatches, 22 new DD tables, 40 minutes.
+  The window since `a0977ce9` is seven book knobs: the Drury keycard floor,
+  the choice-of-games keycard, the three `1♥ - 1♠ - 2x` responder fixes, the
+  checkback shape gate and the spade rebids over `1♥ - 1♠ - 2♥`. Paired per
+  table on the same deals, shipping gains +0.0019 ±0.0012 / +0.0020 ±0.0016
+  plain (none / both) and +0.0023 / +0.0027 PD, a win in all four cells, on
+  359 / 383 boards fired. That is +379 / +414 plain IMPs against +682 /
+  +906 predicted from the seven ship A/Bs: about half, with the prediction
+  outside the window's CI in both cells. Summed with the two windows before
+  it the series deals paid 0.92× / 0.86× of the A/Bs. Shipping round-2
+  gains +1,103 plain and round-1 +386. Floor paired worth unchanged at
+  +0.387 plain / +0.464 PD. Ranking, the by-auction lead table and series
+  row in [docs/bba-gap-campaign.md](docs/bba-gap-campaign.md); snapshot
+  `ab-results/anchor/2026-11-25-4592d0a3/`.
 - **The responsive double after partner's overcall is on by default
   (2026-11-29).** `defense.responsive_overcall_enabled` is now `true`:
   over `(1x) 1y (2x)` or `(3x)` advancer's double shows the two unbid
@@ -3769,24 +3787,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Ranking and series row in
   [docs/ben-gap-campaign.md](docs/ben-gap-campaign.md); snapshot
   `ab-results/ben-anchor/2026-11-13-f43436de/`.
-- **BBA re-anchor (2026-11-25, `4592d0a3`)**: shipping `american()` scores
-  **−0.1110 plain / +0.0214 perfect-defense IMPs/board** (none −0.1178 /
-  +0.0238, both −0.1042 / +0.0190), the series' best plain, up 0.0043;
-  `american_instinct()` −0.867 / −0.890. Same seed `1783375064`, all four
-  cells replayed at 100% with zero mismatches, 22 new DD tables, 40 minutes.
-  The window since `a0977ce9` is seven book knobs: the Drury keycard floor,
-  the choice-of-games keycard, the three `1♥ - 1♠ - 2x` responder fixes, the
-  checkback shape gate and the spade rebids over `1♥ - 1♠ - 2♥`. Paired per
-  table on the same deals, shipping gains +0.0019 ±0.0012 / +0.0020 ±0.0016
-  plain (none / both) and +0.0023 / +0.0027 PD, a win in all four cells, on
-  359 / 383 boards fired. That is +379 / +414 plain IMPs against +682 /
-  +906 predicted from the seven ship A/Bs: about half, with the prediction
-  outside the window's CI in both cells. Summed with the two windows before
-  it the series deals paid 0.92× / 0.86× of the A/Bs. Shipping round-2
-  gains +1,103 plain and round-1 +386. Floor paired worth unchanged at
-  +0.387 plain / +0.464 PD. Ranking, the by-auction lead table and series
-  row in [docs/bba-gap-campaign.md](docs/bba-gap-campaign.md); snapshot
-  `ab-results/anchor/2026-11-25-4592d0a3/`.
 - **BBA re-anchor (2026-11-23, `a0977ce9`)**: shipping `american()` scores
   **−0.1153 plain / +0.0159 perfect-defense IMPs/board** (none −0.1217 /
   +0.0189, both −0.1088 / +0.0129), the series' best plain, up 0.0085;

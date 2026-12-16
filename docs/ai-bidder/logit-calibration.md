@@ -2056,6 +2056,14 @@ Findings from the inventory that are wrong on paper and (mostly) harmless in
 production. Each carries a reversible default so nothing is silently resolved.
 The first four are session 6's, then session 5's, then session 3's, then session 1's.
 
+**Closed by jdh8 2026-12-16, moot under the ML freeze
+([ml-opt-out.md](../ml-opt-out.md)):** the four calls that served the relabel
+and retrain, namely the epsilon fallback default, `M = 32` against
+cross-fitting, back-filling the calibration fields into
+`american_bba_v6.json` (not done: nothing in `src/` reads the sidecar), and a
+second machine for the 14.6 box-day pass. No net is retrained, so none of
+them is owed.
+
 **`dump-teacher`'s reader is built symmetric while the row it writes is
 asymmetric — inert today, load-bearing the moment a relabel lands.**
 `examples/dump-teacher/main.rs:778-782` builds the per-side reader with
