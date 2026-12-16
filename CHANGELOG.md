@@ -85,9 +85,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   passed it on such a misfit on 513 of 3,276,800 boards, -1,336 plain /
   -2,187 PD IMPs against playing the overcall; trace in
   `docs/ml-opt-out/three-level-new-suit.md`. CLI flag: `bba-gen
-  --ns-preempt-advance-rebid CARDS`. A/B queued: pueue
+  --ns-preempt-advance-rebid CARDS`. A/B
   `preempt-advance-rebid` (base/r2/r1, ladder vs BBA, 819,200
-  boards/arm/cell), read owed. User impact: none until the knob is set.
+  boards/arm/cell), read 2026-12-17: `Some(2)` wins plain DD in all four
+  cells (+0.0003 / +0.0001 / +0.0004 / +0.0001 IMPs/board at none / ns / ew
+  / both, +745 plain / +1,125 PD IMPs on 545 boards) and so does `Some(1)`
+  (+700 / +1,194 on 220); the doubleton step between them is flat (+45 /
+  -69 on 325). `Some(2)` is proposed as the default by the pre-registered
+  rule; the flip is jdh8's. User impact: none until the knob is set.
 - **Strawberry's card discloses Muiderberg as `Polish two suiters`
   (2026-12-16).** `strawberry_card` turns the row on, so BBA reads our
   `2♥`/`2♠` as 5-10 points with 5+ in the major instead of `Not defined`.

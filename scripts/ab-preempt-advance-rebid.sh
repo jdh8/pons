@@ -57,6 +57,34 @@
 # our support for partner (0-1 / 2), and by the final contract (our suit at
 # the rebid's level, our suit higher, notrump, partner's suit, theirs).
 #
+# MEASURED 2026-12-17 at a9f29b7d (pueue 1 `preempt-advance-rebid`,
+# SEED_BASE=1797436963256167655, 819200 bd/arm/vul).  IMPs/board +- 95%,
+# every divergent board in the rule's shape (545 / 220 / 325 boards for
+# r2 / r1 / r2 - r1 over four cells):
+#   r2 - base   fired   plain DD          PD
+#   none        220     +0.0003 +-0.0001  +0.0005 +-0.0002
+#   ns          49      +0.0001 +-0.0001  +0.0001 +-0.0001
+#   ew          227     +0.0004 +-0.0001  +0.0006 +-0.0002
+#   both        49      +0.0001 +-0.0001  +0.0001 +-0.0001
+#   r1 - base
+#   none        90      +0.0003 +-0.0001  +0.0005 +-0.0002
+#   ns          18      +0.0001 +-0.0001  +0.0002 +-0.0001
+#   ew          94      +0.0003 +-0.0001  +0.0006 +-0.0002
+#   both        18      +0.0001 +-0.0001  +0.0002 +-0.0001
+#   r2 - r1     (IMPs: plain -3 / +15 / +20 / +13, PD -35 / -15 / -3 / -16)
+#   none        130     -0.0000 +-0.0001  -0.0000 +-0.0001
+#   ns          31      +0.0000 +-0.0001  -0.0000 +-0.0001
+#   ew          133     +0.0000 +-0.0001  -0.0000 +-0.0001
+#   both        31      +0.0000 +-0.0001  -0.0000 +-0.0001
+# By support for partner: void 35 boards +177 / +342 IMPs, singleton 185
+# +523 / +852, doubleton 325 +45 / -69 (three-level rebid 80 +85 / +79,
+# four-level 245 -40 / -148).
+# VERDICT.  r2 and r1 win plain 4/4 (r2 PD win at none, ns, ew and
+# non-inferior at both; r1 PD win 4/4); the step r2 - r1 is non-inferior
+# in all eight cells, a win in none.  By the rule
+# `preempt_advance_rebid = Some(2)` is proposed; the whole gain is r1's
+# (+700 / +1,194 IMPs of r2's +745 / +1,125).  The flip is jdh8's.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-preempt-advance-rebid.sh RESULTS_DIR}

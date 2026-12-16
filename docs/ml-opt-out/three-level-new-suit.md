@@ -371,3 +371,66 @@ to jdh8. A plain loss in any cell owes a trace of the worst boards first.
 The flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`: the
 node is defensive (they opened), so shipped `american()` answers with the
 net and should not consult the rule. Read owed.
+
+**The A/B, read 2026-12-17.** Pueue 1 `preempt-advance-rebid`, snapshot
+`a9f29b7d`, `scripts/ab-preempt-advance-rebid.sh`,
+`SEED_BASE=1797436963256167655`, ladder (`--our-floor american-instinct`) vs
+BBA, 819,200 boards/arm/cell, delta = 0.002 IMPs/board, plain DD the verdict
+and PD the guard, two and a half hours. The pre-registered header was not
+changed between queueing and the read. Arms: `base` (the knob `None`), `r2`
+and `r1` (`preempt_advance_rebid` at `Some(2)` and `Some(1)`). Read-first
+check passes with no exception: all 545 divergent boards of `r2`, 220 of
+`r1` and 325 of `r2 - r1` part where the arm rebids its overcall suit and
+the other arm passes, at the overcaller's turn after `(preempt) overcall -
+advance -`. Plain and PD are IMPs/board with 95% CI half-width (`NI` =
+non-inferior).
+
+| Pair    | Cell | Fired | Plain            | PD               | Verdicts  |
+| ------- | ---- | ----: | ---------------- | ---------------- | --------- |
+| r2-base | none |   220 | +0.0003 +-0.0001 | +0.0005 +-0.0002 | win / win |
+| r2-base | ns   |    49 | +0.0001 +-0.0001 | +0.0001 +-0.0001 | win / win |
+| r2-base | ew   |   227 | +0.0004 +-0.0001 | +0.0006 +-0.0002 | win / win |
+| r2-base | both |    49 | +0.0001 +-0.0001 | +0.0001 +-0.0001 | win / NI  |
+| r1-base | none |    90 | +0.0003 +-0.0001 | +0.0005 +-0.0002 | win / win |
+| r1-base | ns   |    18 | +0.0001 +-0.0001 | +0.0002 +-0.0001 | win / win |
+| r1-base | ew   |    94 | +0.0003 +-0.0001 | +0.0006 +-0.0002 | win / win |
+| r1-base | both |    18 | +0.0001 +-0.0001 | +0.0002 +-0.0001 | win / win |
+| r2-r1   | none |   130 | -0.0000 +-0.0001 | -0.0000 +-0.0001 | NI / NI   |
+| r2-r1   | ns   |    31 | +0.0000 +-0.0001 | -0.0000 +-0.0001 | NI / NI   |
+| r2-r1   | ew   |   133 | +0.0000 +-0.0001 | -0.0000 +-0.0001 | NI / NI   |
+| r2-r1   | both |    31 | +0.0000 +-0.0001 | -0.0000 +-0.0001 | NI / NI   |
+
+In IMPs over the four cells: `r2` +745 plain / +1,125 PD, `r1` +700 /
++1,194, the doubleton step `r2 - r1` +45 / -69 (by cell -3 / +15 / +20 /
++13 plain and -35 / -15 / -3 / -16 PD).
+
+**The gain is the singleton and the void.** `r2` by the overcaller's support
+for partner's suit: void 35 boards, +177 / +342; singleton 185, +523 / +852;
+doubleton 325, +45 / -69. The doubleton step splits by the level of the
+rebid: three level 80 boards, +85 / +79; four level 245, -40 / -148. By
+strain it is a major 102, +182 / +158, and a minor 223, -137 / -227; by our
+length six cards 263, -41 / -186, seven 59, +56 / +81, eight 3, +30 / +36.
+`r2` by level: three 151 boards, +281 / +395; four 394, +464 / +730. By
+final contract: our suit at the rebid's level 491, +652 / +1,047; our suit
+higher (partner raised to game) 53, +79 / +62; their contract doubled 1,
++14 / +16. BBA never doubled the rebid: it passed on 544 of the 545 boards
+and bid `5♣` once.
+
+**Against the prediction.** `r2` was bounded at +0.0004 / +0.0007 a board on
+513 boards per 3,276,800 and measured +0.00023 / +0.00034 on 545, about half
+as expected. `r1` was bounded at +0.0002 / +0.0004 on 175 and measured
++0.00021 / +0.00036 on 220, the whole bound: with a void or a singleton the
+misfit keeps its gain one level higher.
+
+**Verdict.** By the pre-registered rule `r2` is a plain win in every cell and
+its step from `r1` is not a plain loss in any cell, so
+`preempt_advance_rebid = Some(2)` is the proposal to jdh8. Recorded beside
+it: the whole gain is `r1`'s. The doubleton step adds 325 boards for +45
+plain / -69 PD IMPs, gaining where the rebid is a three-level major and
+giving it back where it is a four-level minor; `Some(1)` carries the same
+IMPs on 40% of the boards. A split by level (the doubleton at the three
+level only) is worth about +0.00003 plain IMPs a board and is not authored.
+The flip is jdh8's. Its guard is queued ahead of the decision: pueue
+`smoke-preempt-advance-rebid` runs `scripts/smoke-identity.sh` on the
+checkout with the default at `Some(2)` against the commit of this read, arm
+`default`, 400,000 boards; read owed.
