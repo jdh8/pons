@@ -40,7 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   win in three, non-inferior in one), the doubler's suit wins plain and PD
   in all four (+0.0013 to +0.0018). User impact: `american_instinct()`
   bids these hands instead of passing; `american()` is unchanged (smoke
-  identity queued as `smoke-three-level-flip`). `None` restores the old
+  identity `smoke-three-level-flip`: IDENTICAL on 400,000 boards, seed 1,
+  control `7d43b39a`). `None` restores the old
   behaviour.
 - **Read `three-level-new-suit` ladder A/B (2026-12-16); `p9` and `d15`
   proposed.** `scripts/ab-three-level-new-suit.sh` (pueue 14, `c4997937`,
