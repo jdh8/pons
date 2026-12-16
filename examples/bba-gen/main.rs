@@ -719,6 +719,13 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_wide_two_level_double_floor: Option<u8>,
 
+    /// HCP floor for the takeout double by an opener whose partner passed
+    /// the opening (`InstinctProfile::passed_opening_double_floor`, crate
+    /// default off); `38` never doubles there.  The arms of
+    /// `scripts/ab-passed-opening-double.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_passed_opening_double_floor: Option<u8>,
+
     /// Spare a `1NT` overcaller in the pass-out seat the wide two-level
     /// double floor below this many HCP
     /// (`InstinctProfile::passout_overcaller_double_below`, crate default
@@ -3901,6 +3908,10 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_two_level_fit.is_some() {
         agreements.decision.instinct.two_level_fit = args.ns_two_level_fit;
+    }
+    if args.ns_passed_opening_double_floor.is_some() {
+        agreements.decision.instinct.passed_opening_double_floor =
+            args.ns_passed_opening_double_floor;
     }
     if args.ns_no_advance_new_suit {
         agreements.decision.instinct.advance_new_suit = None;

@@ -6204,3 +6204,56 @@ fn two_level_fit_raises_partners_one_level_overcall() {
         ladder_call(&off, none, "1♥ 1♠ 2♥", values)
     );
 }
+
+#[test]
+fn passed_opening_double_floor_gates_the_openers_double() {
+    let none = RelativeVulnerability::NONE;
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .passed_opening_double_floor,
+        None
+    );
+    let set = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.passed_opening_double_floor = floor;
+        agreements
+    };
+    let off = set(None);
+    // `1♦ - - (1♠) ?`: 13 HCP, a singleton spade.
+    let minimum = "3.KJ54.AQ865.K72";
+    assert_eq!(ladder_call(&off, none, "1♦ P P 1♠", minimum), Call::Double);
+    assert_eq!(
+        ladder_call(&set(Some(13)), none, "1♦ P P 1♠", minimum),
+        Call::Double
+    );
+    assert_ne!(
+        ladder_call(&set(Some(15)), none, "1♦ P P 1♠", minimum),
+        Call::Double
+    );
+    // `1♣ - - (X) - (1♥) - - ?`: 18 HCP, a singleton heart.
+    let strong = "AQ76.7.AK5.KQ873";
+    let balanced_out = "1♣ P P X P 1♥ P P";
+    assert_eq!(ladder_call(&off, none, balanced_out, strong), Call::Double);
+    assert_eq!(
+        ladder_call(&set(Some(18)), none, balanced_out, strong),
+        Call::Double
+    );
+    assert_ne!(
+        ladder_call(&set(Some(20)), none, balanced_out, strong),
+        Call::Double
+    );
+    // Partner passed over an overcall and may be trapping, partner
+    // responded, or we did not open: the floor does not bind.
+    let never = set(Some(38));
+    for auction in ["1♦ 1♠ P P", "1♦ P 1♥ 1♠", "1♦ P 1NT 2♠", "P P 1♠"] {
+        for hand in [minimum, "3.AQ76.AK5.KQ873"] {
+            assert_eq!(
+                ladder_call(&never, none, auction, hand),
+                ladder_call(&off, none, auction, hand),
+                "{hand} at {auction}"
+            );
+        }
+    }
+}

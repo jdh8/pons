@@ -63,6 +63,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in ladder floor for the double by an opener whose partner
+  passed the opening (2026-12-17).**
+  `decision.instinct.passed_opening_double_floor`, default `None`
+  (byte-identical): `Some(n)` demands `n` HCP of the ladder's takeout
+  double when we opened one of a suit, LHO and partner passed it, and
+  partner has only passed since (`1♦ - - (1♠) X`, `1♣ - - (X) - (1♥) - -
+  X`); `Some(38)` never doubles there. Anchor `b8a0adab`: the ladder makes
+  this double on 872 of 409,600 boards, +1,640 plain / +2,442 PD IMPs for
+  the net, losing in every HCP band; trace in
+  `docs/ml-opt-out/passed-opening-double.md`. CLI flag: `bba-gen
+  --ns-passed-opening-double-floor HCP`. A/B queued: pueue
+  `passed-opening-double` (base/d15/d18/d20/d38, ladder vs BBA, 819,200
+  boards/arm/cell), read owed. User impact: none until the knob is set.
 - **An opt-in ladder knob for the bust raise of partner's one-level
   overcall (2026-12-17).** `decision.instinct.two_level_fit`, default `None`
   (byte-identical): under `Some(n)` the advancer raises partner's one-level

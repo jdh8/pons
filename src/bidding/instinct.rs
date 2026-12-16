@@ -701,6 +701,24 @@ pub struct InstinctProfile {
     /// [`two_level_double_floor`][Self::two_level_double_floor].  `Some(38)`
     /// never doubles there.
     pub wide_two_level_double_floor: Option<u8>,
+    /// HCP floor for the takeout double by an opener whose partner passed
+    /// the opening
+    ///
+    /// **Default `None`**, under measurement
+    /// (`scripts/ab-passed-opening-double.sh`).  `Some(n)` demands `n` HCP
+    /// of either generic takeout double when we opened one of a suit, LHO
+    /// and partner passed it, and partner has only passed since
+    /// (`1♦ - - (1♠) X`, `1♣ - - (X) - (1♥) - - X`): partner is short of a
+    /// response, so no trap pass sits behind the double and the hand it
+    /// asks to bid is a bust.  The other floors still bind
+    /// ([`wide_two_level_double_floor`][Self::wide_two_level_double_floor]
+    /// in the direct seat at the two level, the three-level floors); the
+    /// highest applies.  `docs/ml-opt-out/passed-opening-double.md`: at the
+    /// anchor `b8a0adab` the ladder makes this double at or after the first
+    /// divergence on 872 boards of 409,600, +1,640 plain / +2,442 PD IMPs
+    /// for the net, losing in every HCP band.  `Some(38)` never doubles
+    /// there.
+    pub passed_opening_double_floor: Option<u8>,
     /// HCP floor for any takeout double of their three-level bid
     ///
     /// **Default `Some(15)`** since 2026-12-09 (jdh8): it won 4/4 on plain
@@ -1504,6 +1522,7 @@ impl Default for InstinctProfile {
             second_double_floor: Some(18),
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
+            passed_opening_double_floor: None,
             three_level_double_floor: Some(15),
             three_level_double_minor_support: Some(3),
             three_level_double_shortness: Some(2),
@@ -1598,6 +1617,7 @@ impl InstinctProfile {
             second_double_floor: None,
             two_level_double_floor: None,
             wide_two_level_double_floor: None,
+            passed_opening_double_floor: None,
             three_level_double_floor: None,
             three_level_double_minor_support: None,
             three_level_double_shortness: None,
@@ -2616,6 +2636,11 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 /// [`passout_overcaller_double_below`][InstinctProfile::passout_overcaller_double_below]
 /// is spared.
 ///
+/// The
+/// [`passed_opening_double_floor`][InstinctProfile::passed_opening_double_floor]
+/// binds beside them at any level when partner passed our one-level suit
+/// opening over LHO's pass; the higher floor applies.
+///
 /// The [`three_level_double_floor`][InstinctProfile::three_level_double_floor]
 /// binds on top of all of them whenever their live bid is at the three
 /// level, whoever has acted, and so do the two shape gates
@@ -2648,6 +2673,11 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
             }
             _ => None,
         };
+        let floor = floor.max(
+            profile
+                .passed_opening_double_floor
+                .filter(|_| partner_passed_our_opening(auction)),
+        );
         let three_level = context.last_bid().filter(|bid| bid.level.get() == 3);
         let supports_partner_minor = |support: u8| {
             let inferences = context.inferences();
@@ -2693,6 +2723,18 @@ fn suit_opener_in_direct_seat(auction: &[Call]) -> bool {
                 && bid.level.get() == 1
                 && bid.strain.suit().is_some()
         })
+}
+
+/// The player to act opened one of a suit, and LHO and partner passed it:
+/// partner is short of a response
+fn partner_passed_our_opening(auction: &[Call]) -> bool {
+    opening_bid(auction).is_some_and(|(index, bid)| {
+        (auction.len() - index).is_multiple_of(4)
+            && bid.level.get() == 1
+            && bid.strain.suit().is_some()
+            && auction.get(index + 1) == Some(&Call::Pass)
+            && auction.get(index + 2) == Some(&Call::Pass)
+    })
 }
 
 /// The player to act did not open and sits in the pass-out seat

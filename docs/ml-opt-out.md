@@ -220,6 +220,7 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [The overcaller's answer: traced and authored (2026-12-16)](ml-opt-out/three-level-new-suit.md#the-overcallers-answer-traced-and-authored-2026-12-16) | `preempt_advance_rebid` | default `None`, `Some(2)` proposed to jdh8; A/B `preempt-advance-rebid` read 2026-12-17: `r2` plain +0.0003 / +0.0001 / +0.0004 / +0.0001 at none / ns / ew / both (win 4/4; PD win at none, ns and ew, non-inferior at both), `r1` plain +0.0003 / +0.0001 / +0.0003 / +0.0001 (plain and PD win 4/4), the doubleton step `r2 - r1` non-inferior in every cell on +45 plain / -69 PD IMPs over 325 boards; the flip's `american()` smoke identity is queued ahead (`smoke-preempt-advance-rebid`), read owed |
 | [The raise on known trumps: traced and authored (2026-12-16)](ml-opt-out/overcall-raise-fit.md) | `overcall_raise_fit` | default `None`; A/B `overcall-raise-fit` queued 2026-12-16 (arms `base`, `f10`, `f9`, 819,200 boards/arm/cell), read owed |
 | [The two-level raise on known trumps: traced and authored (2026-12-17)](ml-opt-out/two-level-fit.md) | `two_level_fit` | default `None`; A/B `two-level-fit` queued 2026-12-17 (arms `base`, `t9`, 819,200 boards/arm/cell), read owed |
+| [Opener's double facing a passed opening: traced and authored (2026-12-17)](ml-opt-out/passed-opening-double.md) | `passed_opening_double_floor` | default `None`; A/B `passed-opening-double` queued 2026-12-17 (arms `base`, `d15`, `d18`, `d20`, `d38`, 819,200 boards/arm/cell), read owed |
 
 ## 6. The flip
 
