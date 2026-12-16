@@ -128,4 +128,156 @@ trace of the worst boards by class. Upper-bound prediction: `p9` +0.0011
 plain / +0.0010 PD a board on 0.06% of boards, `d17` +0.0007 / +0.0006 on
 0.02%. Both nodes are defensive (they opened), so shipped `american()`
 answers with the net and should not consult the rules; the flip's smoke
-identity checks that. Read owed.
+identity checks that. Read below.
+
+**The A/B, read 2026-12-16.** Pueue 14 `three-level-new-suit`, snapshot
+`c4997937` (the tree of main `cc88aa08`), `scripts/ab-three-level-new-suit.sh`,
+`SEED_BASE=1797372431829344356`, ladder (`--our-floor american-instinct`) vs
+BBA, 819,200 boards/arm/cell (`none`, `ns`, `ew`, `both`; `ns` = our side
+vulnerable), delta = 0.002 IMPs/board, plain DD the verdict and PD the guard,
+about four hours. The pre-registered header was not changed between queueing
+and the read. Arms: `base` (both knobs `None`); `p9`, `p6`
+(`preempt_advance_new_suit` `Some(9)`, `Some(6)`); `d17`, `d15`
+(`doubler_new_suit` `Some(17)`, `Some(15)`). Plain and PD are IMPs/board with
+95% CI half-width (`NI` = non-inferior). Read-first check passes with no
+exception: all 3,119 divergent boards of `p9`, 1,452 of `p6 - p9`, 1,969 of
+`d17`, and 477 of `d15 - d17` part where the arm bids a suit nobody has named
+and the other arm passes (never a double), at the advancer's first turn after
+partner's suit overcall of their `2♦`/`2♥`/`2♠`/3-level opening with RHO
+passing (`p` arms) or at the doubler's first turn after partner's suit
+advance with RHO passing (`d` arms); no divergent board lies outside the
+rule's shape.
+
+| Pair     | Cell | Fired | Plain            | PD               | Verdicts    |
+| -------- | ---- | ----: | ---------------- | ---------------- | ----------- |
+| p9-base  | none | 1,157 | +0.0012 +-0.0004 | +0.0005 +-0.0005 | win / NI    |
+| p9-base  | ns   |   356 | +0.0011 +-0.0003 | +0.0008 +-0.0004 | win / win   |
+| p9-base  | ew   | 1,211 | +0.0014 +-0.0004 | +0.0007 +-0.0006 | win / win   |
+| p9-base  | both |   395 | +0.0012 +-0.0004 | +0.0008 +-0.0004 | win / win   |
+| p6-base  | none | 1,608 | +0.0008 +-0.0005 | -0.0006 +-0.0007 | win / NI    |
+| p6-base  | ns   |   577 | +0.0009 +-0.0004 | +0.0001 +-0.0005 | win / NI    |
+| p6-base  | ew   | 1,732 | +0.0010 +-0.0005 | -0.0005 +-0.0007 | win / NI    |
+| p6-base  | both |   654 | +0.0010 +-0.0005 | +0.0000 +-0.0006 | win / NI    |
+| p6-p9    | none |   451 | -0.0004 +-0.0003 | -0.0011 +-0.0004 | loss / loss |
+| p6-p9    | ns   |   221 | -0.0002 +-0.0003 | -0.0007 +-0.0003 | NI / loss   |
+| p6-p9    | ew   |   521 | -0.0004 +-0.0003 | -0.0012 +-0.0004 | loss / loss |
+| p6-p9    | both |   259 | -0.0002 +-0.0003 | -0.0008 +-0.0004 | NI / loss   |
+| d17-base | none |   507 | +0.0012 +-0.0003 | +0.0013 +-0.0003 | win / win   |
+| d17-base | ns   |   486 | +0.0015 +-0.0004 | +0.0014 +-0.0004 | win / win   |
+| d17-base | ew   |   498 | +0.0012 +-0.0003 | +0.0014 +-0.0004 | win / win   |
+| d17-base | both |   478 | +0.0015 +-0.0004 | +0.0015 +-0.0004 | win / win   |
+| d15-base | none |   625 | +0.0013 +-0.0003 | +0.0015 +-0.0004 | win / win   |
+| d15-base | ns   |   611 | +0.0018 +-0.0004 | +0.0017 +-0.0005 | win / win   |
+| d15-base | ew   |   614 | +0.0014 +-0.0003 | +0.0016 +-0.0004 | win / win   |
+| d15-base | both |   596 | +0.0018 +-0.0004 | +0.0018 +-0.0005 | win / win   |
+| d15-d17  | none |   118 | +0.0002 +-0.0001 | +0.0002 +-0.0002 | win / NI    |
+| d15-d17  | ns   |   125 | +0.0003 +-0.0002 | +0.0002 +-0.0002 | win / NI    |
+| d15-d17  | ew   |   116 | +0.0002 +-0.0001 | +0.0002 +-0.0002 | win / win   |
+| d15-d17  | both |   118 | +0.0003 +-0.0002 | +0.0003 +-0.0002 | win / win   |
+
+Pooled over the four cells (3,276,800 boards, plain / PD total IMPs): `p9`
++4,000 / +2,244 on 3,119 boards (0.095%, +0.0012 / +0.0007 a board, +1.28 /
++0.72 a fired board); `p6` +2,992 / -820 on 4,571; `d17` +4,384 / +4,680 on
+1,969 (0.060%, +0.0013 / +0.0014 a board, +2.23 / +2.38 a fired board); `d15`
++5,158 / +5,393 on 2,446 (0.075%, +0.0016 / +0.0016 a board). Against the
+upper-bound prediction: `p9` predicted at most +0.0011 / +0.0010 on 0.06% of
+boards and measured +0.0012 / +0.0007 on 0.095%; `d17` predicted at most
++0.0007 / +0.0006 on 0.02% and measured +0.0013 / +0.0014 on 0.060%. Both
+rules fire more often than the trace of the net's three-level bids suggested
+(the rules also bid at the one and two level, and the trace saw only two
+cells' net choices); the doubler's rule earned about twice its bound.
+
+`preempt_advance_new_suit` (`p9 - base`, 3,119 boards, +4,000 / +2,244 total
+IMPs plain / PD). By our vulnerability: not vulnerable (`none` + `ew`) 2,368
+(+2,124 / +921; +0.90 / +0.39 a fired board), vulnerable (`ns` + `both`) 751
+(+1,876 / +1,323; +2.50 / +1.76); the rule fires a third as often vulnerable
+(partner's overcall of the preempt is rarer there) and earns almost three
+times as much per board. Level: two 216 (+266 / +228), three 2,903 (+3,734 /
++2,016). Suit: major 1,934 (+3,058 / +2,118), minor 1,185 (+942 / +126).
+Length: five 2,467 (+2,756 / +1,043), six 574 (+1,011 / +946), seven or more
+78 (+233 / +255). Their opening: `2♦` 1,251 (+1,175 / +336), `2♥` 1,052
+(+1,551 / +971), `2♠` 620 (+707 / +436), `3♣` 153 (+298 / +225), `3♦` 43
+(+269 / +276). Partner's overcall: `3♣` 1,120 (+1,382 / +844), `2♠` 914
+(+891 / +28), `3♦` 571 (+892 / +642), `2♥` 425 (+452 / +333), `3♥` 89 (+383 /
++397). Final contract: our new suit 2,160 (+1,372 / +353), notrump 554
+(+1,940 / +1,461), partner's suit 327 (+472 / +14), theirs 75 (+198 / +397),
+another suit of ours 3 (+18 / +19). Partner passes the new suit and it is the
+final contract on 1,656 boards (53%, -965 / -2,013); on the other 1,463
+boards, where the auction goes on, +4,965 / +4,257: the whole gain is in the
+auctions that continue. Step `p6 - p9` (1,452 boards, -1,008 / -3,064): major
+836 (-194 / -1,279), minor 616 (-814 / -1,785); partner's overcall `2♠` 437
+(-717 / -1,683), `3♣` 471 (-249 / -822), `3♦` 237 (-67 / -300), `2♥` 235
+(-133 / -425), `3♥` 72 (+158 / +166); passed out in the new suit 685 (-1,076
+/ -1,943), auction continues 767 (+68 / -1,121); final contract notrump 312
+(-327 / -1,108).
+
+| Pair    | HCP   | Boards | Plain IMPs | PD IMPs |
+| ------- | ----- | -----: | ---------: | ------: |
+| p6-p9   | 6     |    297 |       -503 |  -1,100 |
+| p6-p9   | 7     |    443 |       -153 |    -755 |
+| p6-p9   | 8     |    712 |       -352 |  -1,209 |
+| p9-base | 9     |    877 |       +473 |    -102 |
+| p9-base | 10    |    929 |     +1,039 |    +474 |
+| p9-base | 11    |    833 |     +1,079 |    +591 |
+| p9-base | 12-14 |    397 |     +1,053 |    +939 |
+| p9-base | 15+   |     83 |       +356 |    +342 |
+
+`doubler_new_suit` (`d17 - base`, 1,969 boards, +4,384 / +4,680 total IMPs
+plain / PD). Firing rate is flat across cells (478 to 507). Level: one 209
+(+891 / +847), two 926 (+1,558 / +1,533), three 834 (+1,935 / +2,300). Suit:
+major 979 (+3,035 / +3,099), minor 990 (+1,349 / +1,581). Length: five 1,449
+(+3,029 / +3,199), six 456 (+1,142 / +1,182), seven or more 64 (+213 / +299).
+Partner's advance: `1♠` 414 (+396 / +156), `2♣` 318 (+753 / +930), `2♥` 308
+(+615 / +739), `1♥` 263 (+789 / +693), `2♦` 174 (+227 / +301), `2♠` 167
+(+397 / +443), `3♣` 149 (+426 / +556), `3♦` 93 (+396 / +446), `3♥` 43 (+159 /
++188), `1♦` 40 (+226 / +228). Their doubled bid: `1♦` 515 (+953 / +821), `1♠`
+416 (+531 / +755), `1♣` 313 (+850 / +569), `1♥` 213 (+502 / +648), `2♦` 168
+(+510 / +619), `2♥` 162 (+413 / +510), `3♣` 84 (+269 / +310), `2♠` 75 (+246 /
++322), `3♦` 23 (+110 / +126). Final contract: our new suit 1,449 (+3,008 /
++3,193), notrump 252 (+916 / +789), partner's suit 167 (-8 / -189), theirs 99
+(+448 / +867), another suit of ours 2 (+20 / +20). Passed out in the new suit
+1,135 boards (58%, +1,305 / +1,891); auction continues 834 (+3,079 / +2,789):
+unlike the advance, the doubler's suit gains even when partner passes it. Step
+`d15 - d17` (477 boards, +774 / +713): major 179 (+642 / +671), minor 298
+(+132 / +42); level one 6 (+66 / +70), two 95 (+272 / +350), three 376 (+436 /
++293); final contract our new suit 328 (+559 / +679), notrump 90 (+75 / -115).
+
+| Pair     | HCP | Boards | Plain IMPs | PD IMPs |
+| -------- | --- | -----: | ---------: | ------: |
+| d15-d17  | 15  |    156 |        +28 |     -50 |
+| d15-d17  | 16  |    321 |       +746 |    +763 |
+| d17-base | 17  |    366 |       +861 |  +1,135 |
+| d17-base | 18  |    682 |     +1,812 |  +2,043 |
+| d17-base | 19  |    503 |       +912 |    +733 |
+| d17-base | 20  |    241 |       +351 |    +359 |
+| d17-base | 21+ |    177 |       +448 |    +410 |
+
+**Verdict.** By the pre-registered rule (knobs judged separately): for
+`preempt_advance_new_suit`, `p9` and `p6` both win plain 4/4 against `base`,
+but the step `p6 - p9` is a plain loss at `none` and `ew` (and a PD loss in
+all four), so `p9` is the widest qualifying arm and `Some(9)` is proposed to
+jdh8 as the default. For `doubler_new_suit`, `d15` wins plain and PD 4/4 and
+its step `d15 - d17` wins plain 4/4 with no PD loss, so `Some(15)` is
+proposed. Both flips are jdh8's and each owes `scripts/smoke-identity.sh`
+with `default` (the nodes are defensive, so `american()` should be
+byte-identical). No trace of worst boards is owed (no qualifying arm lost
+plain in a cell). The two knobs fire at disjoint nodes (advancer of an
+overcall, doubler after an advance); no combined arm was run.
+
+**Flags.** None blocks the proposal. (1) Partner's pass of the preempt
+advance: on 53% of `p9`'s boards (1,656 of 3,119) the new suit is passed out
+and that class loses (-965 / -2,013) while the continuing auctions carry the
+gain (+4,965 / +4,257). The authoring left partner's answer to the existing
+ladder and did not check whether the ladder treats the new suit as forcing;
+this measures that it does not. An authored answer by the overcaller (raise,
+rebid, notrump with their suit stopped) is the natural follow-up and is not
+authored. (2) The 15-HCP doubler: the step `d15 - d17` is earned at 16 HCP
+(+746 / +763 on 321 boards); at 15 it is flat (+28 / -50 on 156). `Some(15)`
+and `Some(16)` are not distinguishable on plain in this run; the
+pre-registered rule names 15 as the widest arm measured. (3) Nine HCP in the
+advance is the thin end (+473 / -102 on 877 boards), still positive on plain.
+(4) The anchor's "three-level bids against a pass" lane was 14,275 boards and
++18,196 plain at `cc2154cf`; these two rules address the 584-board part that
+was positive on both scores. The rest of the lane (the fit bid on the flip
+ledger, the raise of partner's live two-level bid, the doubled Lebensohl
+puppet) is untouched.

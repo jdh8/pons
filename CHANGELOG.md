@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Read `three-level-new-suit` ladder A/B (2026-12-16); `p9` and `d15`
+  proposed.** `scripts/ab-three-level-new-suit.sh` (pueue 14, `c4997937`,
+  819,200/arm/cell, `SEED_BASE=1797372431829344356`,
+  `--our-floor american-instinct` vs BBA, δ = 0.002). Plain / PD IMPs/board
+  (`none`, `ns`, `ew`, `both`): `p9` (`preempt_advance_new_suit = Some(9)`)
+  +0.0012 ±0.0004 / +0.0005 ±0.0005, +0.0011 ±0.0003 / +0.0008 ±0.0004,
+  +0.0014 ±0.0004 / +0.0007 ±0.0006, +0.0012 ±0.0004 / +0.0008 ±0.0004 (4
+  plain, 3 PD wins; `none` non-inferior); `p6` (`Some(6)`, 4 plain wins, 4 PD
+  non-inferior) +0.0008 / -0.0006, +0.0009 / +0.0001, +0.0010 / -0.0005,
+  +0.0010 / +0.0000, step `p6 - p9` lost plain at `none`/`ew`
+  (-0.0004 ±0.0003 each) and PD in all four (-0.0011 ±0.0004,
+  -0.0007 ±0.0003, -0.0012 ±0.0004, -0.0008 ±0.0004); `d17`
+  (`doubler_new_suit = Some(17)`, 8 wins) +0.0012 / +0.0013, +0.0015 /
+  +0.0014, +0.0012 / +0.0014, +0.0015 / +0.0015; `d15` (`Some(15)`, 8 wins)
+  +0.0013 ±0.0003 / +0.0015 ±0.0004, +0.0018 ±0.0004 / +0.0017 ±0.0005,
+  +0.0014 ±0.0003 / +0.0016 ±0.0004, +0.0018 ±0.0004 / +0.0018 ±0.0005, step
+  `d15 - d17` won plain 4/4 with no PD loss (non-inferior at `none`/`ns`, win
+  at `ew`/`both`). Proposed as defaults: `p9` (`Some(9)`) and `d15`
+  (`Some(15)`), firing at disjoint nodes with no combined arm run (53% of
+  `p9` boards passed out at a loss; `d15 - d17` earned at 16 HCP with 15 HCP
+  flat).
+  User impact: none; both knobs stay `None` until jdh8 decides the flip.
 - **Recorded the eighth anchor worklist at `34a5d402` in
   `docs/ml-opt-out/worklists.md` (2026-12-16).** Snapshot
   `ab-results/anchor/2026-12-15-34a5d402/` (409,600 boards/arm, 100.00%

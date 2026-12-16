@@ -57,6 +57,50 @@
 # partner's advance (d), and by the final contract (our new suit, partner's
 # suit, notrump, theirs).
 #
+# MEASURED 2026-12-16 at c4997937 (the tree of main cc88aa08; pueue 14
+# `three-level-new-suit`, SEED_BASE=1797372431829344356, 819200
+# bd/arm/vul).  IMPs/board +- 95%, every divergent board in the rule's
+# shape (3,119 / 4,571 / 1,969 / 2,446 boards for p9 / p6 / d17 / d15 over
+# four cells):
+#   p9 - base   fired   plain DD          PD
+#   none        1157    +0.0012 +-0.0004  +0.0005 +-0.0005
+#   ns          356     +0.0011 +-0.0003  +0.0008 +-0.0004
+#   ew          1211    +0.0014 +-0.0004  +0.0007 +-0.0006
+#   both        395     +0.0012 +-0.0004  +0.0008 +-0.0004
+#   p6 - base
+#   none        1608    +0.0008 +-0.0005  -0.0006 +-0.0007
+#   ns          577     +0.0009 +-0.0004  +0.0001 +-0.0005
+#   ew          1732    +0.0010 +-0.0005  -0.0005 +-0.0007
+#   both        654     +0.0010 +-0.0005  +0.0000 +-0.0006
+#   p6 - p9
+#   none        451     -0.0004 +-0.0003  -0.0011 +-0.0004
+#   ns          221     -0.0002 +-0.0003  -0.0007 +-0.0003
+#   ew          521     -0.0004 +-0.0003  -0.0012 +-0.0004
+#   both        259     -0.0002 +-0.0003  -0.0008 +-0.0004
+#   d17 - base
+#   none        507     +0.0012 +-0.0003  +0.0013 +-0.0003
+#   ns          486     +0.0015 +-0.0004  +0.0014 +-0.0004
+#   ew          498     +0.0012 +-0.0003  +0.0014 +-0.0004
+#   both        478     +0.0015 +-0.0004  +0.0015 +-0.0004
+#   d15 - base
+#   none        625     +0.0013 +-0.0003  +0.0015 +-0.0004
+#   ns          611     +0.0018 +-0.0004  +0.0017 +-0.0005
+#   ew          614     +0.0014 +-0.0003  +0.0016 +-0.0004
+#   both        596     +0.0018 +-0.0004  +0.0018 +-0.0005
+#   d15 - d17
+#   none        118     +0.0002 +-0.0001  +0.0002 +-0.0002
+#   ns          125     +0.0003 +-0.0002  +0.0002 +-0.0002
+#   ew          116     +0.0002 +-0.0001  +0.0002 +-0.0002
+#   both        118     +0.0003 +-0.0002  +0.0003 +-0.0002
+# VERDICT.  p9 and p6 win plain 4/4, but the step p6 - p9 loses plain at
+# none and ew (and PD in all four): `preempt_advance_new_suit = Some(9)` is
+# proposed.  d15 wins plain and PD 4/4 and its step from d17 wins plain
+# 4/4: `doubler_new_suit = Some(15)` is proposed.  The flips are jdh8's.
+# Partner passes the advance on 53% of p9's boards and that class loses
+# (-965 plain / -2,013 PD IMPs on 1,656); the overcaller's answer is not
+# authored.  The d15 step is earned at 16 HCP; 15 is flat (+28 / -50 on
+# 156).  docs/ml-opt-out/three-level-new-suit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-three-level-new-suit.sh RESULTS_DIR}
