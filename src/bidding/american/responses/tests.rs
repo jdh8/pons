@@ -148,22 +148,17 @@ fn two_over_one_fit_leg_and_gates() {
 }
 
 #[test]
-fn two_over_one_natural_lengths_and_light_major() {
+fn two_over_one_natural_lengths() {
     let a = [call(1, Strain::Spades), Call::Pass];
-    // The major discount subtracts from an `Hcp*` floor (`hcp_floor -
-    // discount`); the shipped `Points13` gate hardcodes `points(13..)` and
-    // ignores it, so pin the raw-HCP gate this knob was designed against.
     let mut base = Agreements::default();
     base.response.two_over_one_gate = TwoOverOneGate::Hcp13;
-    let arm = |natural_lengths: bool, discount: bool| {
+    let arm = |natural_lengths: bool| {
         let mut agreements = base;
         agreements.response.two_over_one_natural_lengths = natural_lengths;
-        agreements.response.two_over_one_major_discount = discount;
         major_responses(Suit::Spades, &agreements)
     };
-    let nat = arm(true, false);
-    let nat_light = arm(true, true);
-    let baseline = arm(false, false);
+    let nat = arm(true);
+    let baseline = arm(false);
 
     // 1♠ - 2♣ is the catch-all and may be three: a 2=4=4=3 game force bids
     // the cheaper club (weight 1.1) once three qualifies; on the uniform
@@ -174,14 +169,9 @@ fn two_over_one_natural_lengths_and_light_major() {
     );
     assert_eq!(best(&nat, &a, "AK.KJ54.KJ54.432"), call(2, Strain::Clubs));
 
-    // 1♠ - 2♥ promises five, and the discount lets a 12-HCP five-carder with
-    // no spade fit force game; without it the no-fit floor is 13 and the
-    // hand makes a forcing 1NT.
+    // A 12-HCP five-card heart suit with no spade fit is under the 13 floor
+    // and makes a forcing 1NT.
     assert_eq!(best(&nat, &a, "Q2.KQJ54.K32.J43"), call(1, Strain::Notrump));
-    assert_eq!(
-        best(&nat_light, &a, "Q2.KQJ54.K32.J43"),
-        call(2, Strain::Hearts)
-    );
 }
 
 /// `single_raise_gap`: three trumps on 9 HCP and 10+ support points raise

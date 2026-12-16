@@ -88,8 +88,6 @@ pub(super) fn with_two_over_one(rules: Rules, major: Suit, knobs: &ResponseKnobs
             } else {
                 4
             };
-            // 2♥ over 1♠ (the five-card major) may force game one HCP light.
-            let discount = u8::from(knobs.two_over_one_major_discount && suit == Suit::Hearts);
             // Heart-light overrides the gate on `1♠ - 2♥` alone: the ensured
             // five-card suit forces game on a flat twelve (`len(♥,5..) &
             // hcp(12..)`), reaching `4♥` on the 5-3 fit — the strain-location
@@ -128,7 +126,7 @@ pub(super) fn with_two_over_one(rules: Rules, major: Suit, knobs: &ResponseKnobs
                     yields,
                     bid,
                     weight,
-                    len(suit, min_len..) & hcp((gate.hcp_floor() - discount)..) & !support(4..),
+                    len(suit, min_len..) & hcp(gate.hcp_floor()..) & !support(4..),
                 ),
                 (true, TwoOverOneGate::Points13) => two_over_one_rule(
                     rules,
@@ -165,8 +163,8 @@ pub(super) fn with_two_over_one(rules: Rules, major: Suit, knobs: &ResponseKnobs
                         suit,
                         min_len,
                         major,
-                        hcp((gate.hcp_floor() - discount)..),
-                        gauge_floor(|s| &mut s.hcp, gate.hcp_floor() - discount),
+                        hcp(gate.hcp_floor()..),
+                        gauge_floor(|s| &mut s.hcp, gate.hcp_floor()),
                     ),
                 ),
             }

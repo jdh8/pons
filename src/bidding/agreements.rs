@@ -4446,16 +4446,6 @@ pub struct ResponseKnobs {
     /// suit) and `1♠ - 2♣` allows three (the cheapest 2/1 is the catch-all);
     /// every other 2/1 keeps its 4+ floor.
     pub two_over_one_natural_lengths: bool,
-    /// Force game one HCP light on `1♠ - 2♥`
-    ///
-    /// **Default off** (book byte-identical); A/B pending.
-    /// `--ns-two-over-one-major-discount` in `bba-gen`.
-    ///
-    /// On: the no-fit leg of `1♠ - 2♥` (the five-card-major 2/1) drops its
-    /// `Hcp*` floor by one — `hcp(12..)` at the default `Hcp13` gate — because
-    /// the five-card major is worth a game force a shade light, serving both
-    /// 3NT and `4♥`.  No effect on the `Points*` gates or on any other 2/1.
-    pub two_over_one_major_discount: bool,
     /// Force game on a flat twelve with five hearts on `1♠ - 2♥`
     ///
     /// **Default off**; measured via `ab-point-count --fix
@@ -4468,9 +4458,7 @@ pub struct ResponseKnobs {
     /// bet: unlike the minor 2/1s' thin 3NT, a five-card major finds a `4♥`
     /// landing whenever opener holds three — the strain-location fix, not the
     /// upgrade.  The fit leg (exactly-three-card spade support on
-    /// `support_points(13..)`) is unchanged.  Unlike
-    /// [`two_over_one_major_discount`][Self::two_over_one_major_discount]
-    /// (which threads only the `Hcp*` gates), this overrides the `Points*`
+    /// `support_points(13..)`) is unchanged.  This overrides the `Points*`
     /// default directly.
     ///
     /// **Refuted 2026-07-25** (default stays off): the admitted flat twelves do
@@ -4745,7 +4733,6 @@ impl Default for ResponseKnobs {
             two_over_one_fit: true,
             two_over_one_gate: TwoOverOneGate::Points13,
             two_over_one_natural_lengths: false,
-            two_over_one_major_discount: false,
             two_over_one_heart_light: false,
             two_over_one_hearts_first: false,
             single_raise_gap: false,

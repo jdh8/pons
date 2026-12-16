@@ -2288,12 +2288,6 @@ struct Args {
     #[arg(long, default_value_t = false)]
     no_ns_forcing_notrump_heart_raise: bool,
 
-    /// Lighten `1♠ - 2♥` by one HCP on its no-fit leg (`hcp(12..)` at the default
-    /// hcp13 gate), the five-card major worth a shade-light game force. Off by
-    /// default — on-switch for the A/B (see `response.two_over_one_major_discount`).
-    #[arg(long, default_value_t = false)]
-    ns_two_over_one_major_discount: bool,
-
     /// Disable the XYZ two-way checkback after three one-level bids (2♣
     /// puppets 2♦ for sign-off or invite, 2♦ game-forces); on by default.
     /// Off-switch for the A/B.
@@ -4388,7 +4382,6 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.rebid.xyz_weak_spade_preference = !args.no_ns_xyz_weak_spade_preference;
     agreements.rebid.xyz_notrump_invite_floor = args.ns_xyz_notrump_invite_floor;
     agreements.rebid.xyz_notrump_accept = args.ns_xyz_notrump_accept;
-    agreements.response.two_over_one_major_discount = args.ns_two_over_one_major_discount;
     agreements.response.major_game_tries = !args.no_ns_major_game_tries;
     agreements.response.major_raise_slam_try = !args.no_ns_major_raise_slam_try;
     agreements.response.limit_raise_acceptance = !args.no_ns_limit_raise_acceptance;

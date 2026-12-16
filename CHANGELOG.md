@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **`response.two_over_one_major_discount` and bba-gen's
+  `--ns-two-over-one-major-discount` (jdh8, 2026-12-16).** The knob took one
+  HCP off the no-fit `1♠ - 2♥`, but only under the `Hcp*` gates; under the
+  shipped `Points13` gate it hashed identical to the default, so it could
+  not be measured as shipped. User impact: none at the defaults (smoke
+  identity on both arms recorded with the run); a caller that set the field
+  must drop the line. `two_over_one_natural_lengths` stays, with its A/B
+  queued alone.
+
 ### Changed
 
 - **Strawberry: opener's forcing `3M` over a minor-suit invitation needs
