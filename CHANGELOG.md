@@ -29,10 +29,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   read as answers to a Landy and a Multi. Measured non-inferior 16/16
   (below, under the measurement entry); `american()` moves about 45 boards
   per 204,800 against BBA, which makes this an anchor series break (rule 11
-  of `docs/bba-gap-campaign.md`). Open flag there: the three-level answers
+  of `docs/bba-gap-campaign.md`). Open flag there (closed 2026-12-17, next entry): the three-level answers
   over `(1NT) 2♦` are still read as transfers, and a `lebensohl_style`
   pin is measured next. User impact: none on the library; vs-BBA harness
   numbers on `american()` shift by under 0.0005 IMPs/board.
+
+- **bba-gen: the declared BBA book reads EPBot's answers to our natural
+  overcall of its `1NT` as plain Lebensohl (2026-12-17).**
+  `european_minors_opponents` pins `lebensohl_style = Plain` in the declared
+  book, which had inherited our shipped `Transfer` and read EPBot's natural
+  `(1NT) 2♦ (3♥)` as five spades. Measured against the 3ca1dfb8 binary,
+  204,800 boards a cell, both floors (`scripts/ab-declared-lebensohl.sh`,
+  seed 1797433067086157349): non-inferior 16/16. `american()`: plain
+  +0.0001 ±0.0003 / +0.0001 ±0.0003 / +0.0001 ±0.0004 / +0.0001 ±0.0003 at
+  none / ns / ew / both, PD +0.0002 / +0.0004 / +0.0001 / +0.0002, on 110
+  boards, all `(1NT) 2♥`, `(1NT) 2♠` or `(1NT) 2♦` (+93 plain / +177 PD
+  IMPs). `american_instinct()`: one deal a cell. The pre-registered rule
+  (plain non-inferior 4/4 on both floors) is met; this closes the open flag
+  of series break 11 in `docs/bba-gap-campaign.md`. Known limit: the
+  natural three-level suit now reads as nothing, not as the suit bid. User
+  impact: none on the library; vs-BBA harness numbers on `american()` shift
+  by about 0.0001 IMPs/board.
 
 - **Strawberry: opener's forcing `3M` over a minor-suit invitation needs
   only the five cards (jdh8, 2026-12-16).** `ANY_MAJOR_FORCES` is `true` in

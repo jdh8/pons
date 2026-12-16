@@ -31,6 +31,24 @@
 # re-anchor follows and opens the segment after series break 11
 # (docs/bba-gap-campaign.md, "Rules the series taught").
 #
+# MEASURED 2026-12-16 at 376b5faa (78986756 plus the stashed pin; control
+# 3ca1dfb8; pueue 0 `declared-lebensohl`, SEED_BASE=1797433067086157349,
+# 204800 bd/arm/vul).  IMPs/board +- 95%:
+#   plain - base, american   fired  plain DD          PD
+#   none                     32     +0.0001 +-0.0003  +0.0002 +-0.0003
+#   ns                       19     +0.0001 +-0.0003  +0.0004 +-0.0004
+#   ew                       37     +0.0001 +-0.0004  +0.0001 +-0.0004
+#   both                     22     +0.0001 +-0.0003  +0.0002 +-0.0003
+#   plain - base, american-instinct
+#   none / ns / ew / both    1      +3 / -2 / +3 / -2 IMPs on the one deal
+#                                   (0.0000 a board; PD +2 / -2 / +2 / -2)
+# Non-inferior 16/16: the pre-registered rule is met on both floors.
+# `american()` moves 110 boards, `(1NT) 2♥` (62), `(1NT) 2♠` (43) and
+# `(1NT) 2♦` (5), for +93 plain / +177 PD IMPs; the ladder arm moves one
+# deal (index 56557, `(1NT) 2♥ (3♣) - - 4♥` where the control bid `3♥`).
+# Shipped 2026-12-17 by the rule; it closes the open flag of series break
+# 11 in docs/bba-gap-campaign.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir → a new seed).
 set -eu
 R=${1:?usage: ab-declared-lebensohl.sh RESULTS_DIR}

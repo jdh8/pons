@@ -180,3 +180,23 @@ fn declared_opponents_are_told_our_notrump_defense() {
         declared_reading(&["bba-gen", "--ns-notrump-defense", "woolsey"], &auction)
     );
 }
+
+/// EPBot plays plain Lebensohl over our natural overcall of its `1NT`: its
+/// `3♥` over our `2♦` is hearts, so the declared book must not read it as
+/// the transfer our own card plays (five spades).
+#[test]
+fn declared_opponents_bid_natural_suits_over_our_overcall() {
+    use contract_bridge::auction::{Call, RelativeVulnerability};
+    use contract_bridge::{Bid, Strain};
+    let auction = [
+        Call::Bid(Bid::new(1, Strain::Notrump)),
+        Call::Bid(Bid::new(2, Strain::Diamonds)),
+        Call::Bid(Bid::new(3, Strain::Hearts)),
+    ];
+    let agreements = arm_knobs(&Args::parse_from(["bba-gen"])).unwrap();
+    let ours = super::seat_floor("american", &agreements).unwrap();
+    let reading = super::european_minors_opponents(ours, &agreements)
+        .infer(RelativeVulnerability::NONE, &auction);
+    // Right-hand opponent, the `3♥` bidder; lengths run ♣ ♦ ♥ ♠.
+    assert_eq!(reading.rho().lengths[3].min, 0);
+}

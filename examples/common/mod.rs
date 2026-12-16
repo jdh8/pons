@@ -1670,6 +1670,11 @@ pub fn european_minors_opponents(ours: Partnership, agreements: &Agreements) -> 
     // and the semiforcing `1NT`, which re-read EPBot's `1♠ - 1NT - Pass` as
     // a balanced minimum (2026-11-27, `scripts/ab-bws.sh` arm `sf`).
     theirs.rebid.semiforcing_notrump = false;
+    // And transfer Lebensohl: over our natural `(1NT) 2♦` / `2♥` / `2♠`
+    // EPBot's three-level suits are natural and only the cue is artificial
+    // (`probe-bba-book --prefix="1NT 2♦"`, 2026-12-16), where the transfer
+    // tables read its `3♥` as five spades.
+    theirs.competition.lebensohl_style = pons::bidding::american::LebensohlStyle::Plain;
     ours.with_opponents(&pons::american(&theirs).bind())
 }
 

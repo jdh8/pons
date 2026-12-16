@@ -222,6 +222,16 @@ Each was paid for; the story behind each is in the archive.
    diamonds, as read; its `2♠` is natural and its double negative. The
    repair is a fifth pin, `lebensohl_style = Plain`, measured on its own
    before the re-anchor that opens the new segment.
+   **Closed 2026-12-17: the pin is in.** Measured alone on a fresh seed
+   (`scripts/ab-declared-lebensohl.sh`, 204,800 boards a cell, both
+   floors): non-inferior 16/16; `american()` plain +0.0001 in every cell
+   (±0.0003 / ±0.0003 / ±0.0004 / ±0.0003 at none / ns / ew / both), PD
+   +0.0002 / +0.0004 / +0.0001 / +0.0002, on 110 boards (`(1NT) 2♥` 62,
+   `(1NT) 2♠` 43, `(1NT) 2♦` 5); the ladder arm one deal. It is part of
+   this break, so the first row after it carries both changes. Known
+   limit: under `Plain` EPBot's natural `3♥` reads as nothing (0-13 cards),
+   not as six hearts. The pin removes a wrong reading and does not add the
+   right one.
 
 ## Runbook
 
