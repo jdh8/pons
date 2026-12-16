@@ -63,6 +63,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in ladder knob for the bust raise of partner's one-level
+  overcall (2026-12-17).** `decision.instinct.two_level_fit`, default `None`
+  (byte-identical): under `Some(n)` the advancer raises partner's one-level
+  overcall to two on `n` known combined trumps, whatever the points, once
+  RHO bids at the two level or doubles (`(1♥) 1♠ (2♥) 2♠` on four spades
+  and a bust at `Some(9)`). Anchor `b8a0adab`: the net raises there on four
+  trumps and under 6 HCP where the ladder passes on 431 of 409,600 boards,
+  +1,020 plain / +723 PD IMPs; trace in `docs/ml-opt-out/two-level-fit.md`.
+  CLI flag: `bba-gen --ns-two-level-fit TRUMPS`. A/B queued: pueue
+  `two-level-fit` (base/t9, ladder vs BBA, 819,200 boards/arm/cell), read
+  owed. User impact: none until the knob is set.
 - **An opt-in ladder knob for the raise of partner's two-level overcall
   (2026-12-16).** `decision.instinct.overcall_raise_fit`, default `None`
   (byte-identical): under `Some(n)` the advancer raises partner's two-level

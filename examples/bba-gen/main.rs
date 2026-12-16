@@ -892,6 +892,13 @@ struct Args {
     #[arg(long, value_name = "TRUMPS")]
     ns_overcall_raise_fit: Option<u8>,
 
+    /// Known combined trumps for raising partner's one-level overcall to two
+    /// on any strength once RHO bids at the two level or doubles
+    /// (`InstinctProfile::two_level_fit`, crate default off).  An arm of
+    /// `scripts/ab-two-level-fit.sh`.
+    #[arg(long, value_name = "TRUMPS")]
+    ns_two_level_fit: Option<u8>,
+
     /// Turn OFF the new-suit advance of partner's simple overcall
     /// (`InstinctProfile::advance_new_suit = None`).  The `base` arm of
     /// `scripts/ab-advance-new-suit.sh`.
@@ -3891,6 +3898,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_overcall_raise_fit.is_some() {
         agreements.decision.instinct.overcall_raise_fit = args.ns_overcall_raise_fit;
+    }
+    if args.ns_two_level_fit.is_some() {
+        agreements.decision.instinct.two_level_fit = args.ns_two_level_fit;
     }
     if args.ns_no_advance_new_suit {
         agreements.decision.instinct.advance_new_suit = None;

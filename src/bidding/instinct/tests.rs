@@ -6153,3 +6153,54 @@ fn overcall_raise_fit_raises_partners_two_level_overcall() {
         ladder_call(&off, none, "1♠ 2♣ P", values)
     );
 }
+
+#[test]
+fn two_level_fit_raises_partners_one_level_overcall() {
+    let none = RelativeVulnerability::NONE;
+    assert_eq!(Agreements::default().decision.instinct.two_level_fit, None);
+    let set = |fit| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.two_level_fit = fit;
+        agreements
+    };
+    let off = set(None);
+    let nine = set(Some(9));
+    let two_spades = call(2, Strain::Spades);
+    // `(1♥) 1♠ (2♥) ?`: four spades and 4 HCP, nine known trumps.
+    let four = "T543.876.64.A852";
+    assert_eq!(ladder_call(&off, none, "1♥ 1♠ 2♥", four), Call::Pass);
+    assert_eq!(ladder_call(&nine, none, "1♥ 1♠ 2♥", four), two_spades);
+    // Over RHO's new suit and double too, and as a passed hand.
+    assert_eq!(ladder_call(&nine, none, "1♣ 1♠ 2♦", four), two_spades);
+    assert_eq!(ladder_call(&nine, none, "1♥ 1♠ X", four), two_spades);
+    assert_eq!(ladder_call(&nine, none, "P 1♥ 1♠ 2♥", four), two_spades);
+    // Three cards are eight.
+    let three = "T54.8763.64.A852";
+    assert_eq!(ladder_call(&nine, none, "1♥ 1♠ 2♥", three), Call::Pass);
+    assert_eq!(
+        ladder_call(&set(Some(8)), none, "1♥ 1♠ 2♥", three),
+        two_spades
+    );
+    // Not over RHO's pass or one-level bid, a bid that takes the two level
+    // away, or partner's response to our opening.
+    for auction in ["1♥ 1♠ P", "1♣ 1♥ 1♠", "1♣ 1♥ 1NT", "1♥ 1♠ 2NT", "1♦ 1♥ 2♠"]
+    {
+        for hand in [four, "A852.T543.64.876", "876.T543.64.A852"] {
+            assert_eq!(
+                ladder_call(&nine, none, auction, hand),
+                ladder_call(&off, none, auction, hand),
+                "{hand} at {auction}"
+            );
+        }
+    }
+    assert_eq!(
+        ladder_call(&nine, none, "1♠ 2♥ P P", four),
+        ladder_call(&off, none, "1♠ 2♥ P P", four)
+    );
+    // The hand with the values keeps its own call.
+    let values = "KT43.876.64.AQ52";
+    assert_eq!(
+        ladder_call(&nine, none, "1♥ 1♠ 2♥", values),
+        ladder_call(&off, none, "1♥ 1♠ 2♥", values)
+    );
+}
