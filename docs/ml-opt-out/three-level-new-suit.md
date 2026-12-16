@@ -374,16 +374,18 @@ net and should not consult the rule. Read owed.
 
 **The A/B, read 2026-12-17.** Pueue 1 `preempt-advance-rebid`, snapshot
 `a9f29b7d`, `scripts/ab-preempt-advance-rebid.sh`,
-`SEED_BASE=1797436963256167655`, ladder (`--our-floor american-instinct`) vs
+`SEED_BASE=1797436963256167655`. Ladder (`--our-floor american-instinct`) vs
 BBA, 819,200 boards/arm/cell, delta = 0.002 IMPs/board, plain DD the verdict
 and PD the guard, two and a half hours. The pre-registered header was not
-changed between queueing and the read. Arms: `base` (the knob `None`), `r2`
-and `r1` (`preempt_advance_rebid` at `Some(2)` and `Some(1)`). Read-first
-check passes with no exception: all 545 divergent boards of `r2`, 220 of
-`r1` and 325 of `r2 - r1` part where the arm rebids its overcall suit and
-the other arm passes, at the overcaller's turn after `(preempt) overcall -
-advance -`. Plain and PD are IMPs/board with 95% CI half-width (`NI` =
-non-inferior).
+changed between queueing and the read.
+
+Arms: `base` (the knob `None`), `r2` (`preempt_advance_rebid` at `Some(2)`),
+and `r1` (`Some(1)`). The read-first check passes with no exception: all 545
+divergent boards of `r2`, 220 of `r1`, and 325 of `r2 - r1` part at the
+overcaller's turn after `(preempt) overcall - advance -`, where the arm
+rebids its overcall suit and the other arm passes.
+
+Plain and PD are IMPs/board with 95% CI half-width (`NI` = non-inferior):
 
 | Pair    | Cell | Fired | Plain            | PD               | Verdicts  |
 | ------- | ---- | ----: | ---------------- | ---------------- | --------- |
@@ -400,37 +402,50 @@ non-inferior).
 | r2-r1   | ew   |   133 | +0.0000 +-0.0001 | -0.0000 +-0.0001 | NI / NI   |
 | r2-r1   | both |    31 | +0.0000 +-0.0001 | -0.0000 +-0.0001 | NI / NI   |
 
-In IMPs over the four cells: `r2` +745 plain / +1,125 PD, `r1` +700 /
-+1,194, the doubleton step `r2 - r1` +45 / -69 (by cell -3 / +15 / +20 /
-+13 plain and -35 / -15 / -3 / -16 PD).
+In IMPs over the four cells: `r2` +745 plain / +1,125 PD, `r1` +700 / +1,194,
+and the doubleton step `r2 - r1` +45 / -69 (by cell: -3 / +15 / +20 / +13
+plain and -35 / -15 / -3 / -16 PD).
 
-**The gain is the singleton and the void.** `r2` by the overcaller's support
-for partner's suit: void 35 boards, +177 / +342; singleton 185, +523 / +852;
-doubleton 325, +45 / -69. The doubleton step splits by the level of the
-rebid: three level 80 boards, +85 / +79; four level 245, -40 / -148. By
-strain it is a major 102, +182 / +158, and a minor 223, -137 / -227; by our
-length six cards 263, -41 / -186, seven 59, +56 / +81, eight 3, +30 / +36.
-`r2` by level: three 151 boards, +281 / +395; four 394, +464 / +730. By
-final contract: our suit at the rebid's level 491, +652 / +1,047; our suit
-higher (partner raised to game) 53, +79 / +62; their contract doubled 1,
-+14 / +16. BBA never doubled the rebid: it passed on 544 of the 545 boards
-and bid `5♣` once.
+**The gain is the singleton and the void.** Splitting `r2` (545 boards) by
+the overcaller's support for partner's suit, by rebid level, and by final
+contract:
+
+- Support for partner's suit: void 35 boards (+177 / +342); singleton 185
+  (+523 / +852); doubleton 325 (+45 / -69).
+- Rebid level: three level 151 boards (+281 / +395); four level 394
+  (+464 / +730).
+- Final contract: our suit at the rebid's level 491 boards (+652 / +1,047);
+  our suit higher (partner raised to game) 53 (+79 / +62); their contract
+  doubled 1 (+14 / +16).
+
+BBA never doubled the rebid: it passed on 544 of the 545 boards and bid `5♣`
+once.
+
+The doubleton step (`r2 - r1`, 325 boards, +45 / -69) splits by level,
+strain, and our length:
+
+- Level of the rebid: three level 80 boards (+85 / +79); four level 245
+  (-40 / -148).
+- Strain: major 102 boards (+182 / +158); minor 223 (-137 / -227).
+- Our length: six cards 263 boards (-41 / -186); seven 59 (+56 / +81);
+  eight 3 (+30 / +36).
 
 **Against the prediction.** `r2` was bounded at +0.0004 / +0.0007 a board on
 513 boards per 3,276,800 and measured +0.00023 / +0.00034 on 545, about half
 as expected. `r1` was bounded at +0.0002 / +0.0004 on 175 and measured
-+0.00021 / +0.00036 on 220, the whole bound: with a void or a singleton the
++0.00021 / +0.00036 on 220, the whole bound: with a void or a singleton, the
 misfit keeps its gain one level higher.
 
-**Verdict.** By the pre-registered rule `r2` is a plain win in every cell and
-its step from `r1` is not a plain loss in any cell, so
+**Verdict.** By the pre-registered rule, `r2` is a plain win in every cell
+and its step from `r1` is not a plain loss in any cell, so
 `preempt_advance_rebid = Some(2)` is the proposal to jdh8. Recorded beside
 it: the whole gain is `r1`'s. The doubleton step adds 325 boards for +45
 plain / -69 PD IMPs, gaining where the rebid is a three-level major and
 giving it back where it is a four-level minor; `Some(1)` carries the same
 IMPs on 40% of the boards. A split by level (the doubleton at the three
 level only) is worth about +0.00003 plain IMPs a board and is not authored.
-The flip is jdh8's. Its guard is queued ahead of the decision: pueue
-`smoke-preempt-advance-rebid` runs `scripts/smoke-identity.sh` on the
-checkout with the default at `Some(2)` against the commit of this read, arm
-`default`, 400,000 boards; read owed.
+
+**Decision and guard owed.** The flip is jdh8's. Its guard is queued ahead
+of the decision: pueue `smoke-preempt-advance-rebid` runs
+`scripts/smoke-identity.sh` on the checkout with the default at `Some(2)`
+against the commit of this read, arm `default`, 400,000 boards; read owed.
