@@ -5940,7 +5940,7 @@ fn preempt_advance_new_suit_bids_over_partners_overcall_of_a_preempt() {
             .decision
             .instinct
             .preempt_advance_new_suit,
-        None
+        Some(9)
     );
     let set = |floor| {
         let mut agreements = Agreements::default();
@@ -5988,7 +5988,7 @@ fn doubler_new_suit_bids_the_suit_the_double_was_hiding() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(
         Agreements::default().decision.instinct.doubler_new_suit,
-        None
+        Some(15)
     );
     let set = |floor| {
         let mut agreements = Agreements::default();

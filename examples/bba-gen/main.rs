@@ -868,13 +868,13 @@ struct Args {
     ns_advance_new_suit: Option<u8>,
 
     /// HCP for a new-suit advance of partner's overcall of their preempt
-    /// (`InstinctProfile::preempt_advance_new_suit`, crate default off).  An
+    /// (`InstinctProfile::preempt_advance_new_suit`, crate default 9).  An
     /// arm of `scripts/ab-three-level-new-suit.sh`.
     #[arg(long, value_name = "HCP")]
     ns_preempt_advance_new_suit: Option<u8>,
 
     /// HCP for the takeout doubler's own suit over partner's advance
-    /// (`InstinctProfile::doubler_new_suit`, crate default off).  An arm of
+    /// (`InstinctProfile::doubler_new_suit`, crate default 15).  An arm of
     /// `scripts/ab-three-level-new-suit.sh`.
     #[arg(long, value_name = "HCP")]
     ns_doubler_new_suit: Option<u8>,

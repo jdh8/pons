@@ -1013,7 +1013,10 @@ pub struct InstinctProfile {
     pub advance_new_suit: Option<u8>,
     /// Advance partner's overcall of their preempt in a new suit of our own
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-three-level-new-suit.sh`):
+    /// **Default `Some(9)`** (flipped 2026-12-16: ladder vs BBA, plain win in
+    /// all four cells, +0.0011 to +0.0014 IMPs/board, PD win in three and
+    /// non-inferior in one; `Some(6)` is worse in every cell;
+    /// `scripts/ab-three-level-new-suit.sh`).  `None` is the opt-out:
     /// [`advance_new_suit`][Self::advance_new_suit] reads only a simple
     /// overcall of a one-level opening, so over partner's overcall of a
     /// weak two or a three-level opening the advancer still raises or
@@ -1027,8 +1030,10 @@ pub struct InstinctProfile {
     pub preempt_advance_new_suit: Option<u8>,
     /// Bid our own suit after doubling for takeout and hearing the advance
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-three-level-new-suit.sh`):
-    /// the overcall rule stops at 16 points because stronger hands double
+    /// **Default `Some(15)`** (flipped 2026-12-16: ladder vs BBA, plain and PD
+    /// win in all four cells, +0.0013 to +0.0018 IMPs/board, and a plain win
+    /// over `Some(17)` in every cell; `scripts/ab-three-level-new-suit.sh`).
+    /// `None` is the opt-out: the overcall rule stops at 16 points because stronger hands double
     /// first, but once partner has advanced it is closed (`we_have_not_bid`)
     /// and the doubler has no rule for the suit the double was hiding.
     /// `Some(n)` bids a five-card or longer suit neither side has named at
@@ -1461,8 +1466,8 @@ impl Default for InstinctProfile {
             balancing_double: Some(8),
             free_advance: None,
             advance_new_suit: Some(0),
-            preempt_advance_new_suit: None,
-            doubler_new_suit: None,
+            preempt_advance_new_suit: Some(9),
+            doubler_new_suit: Some(15),
             four_level_overcall: Some(10),
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,

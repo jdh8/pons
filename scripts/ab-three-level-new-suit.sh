@@ -96,6 +96,9 @@
 # none and ew (and PD in all four): `preempt_advance_new_suit = Some(9)` is
 # proposed.  d15 wins plain and PD 4/4 and its step from d17 wins plain
 # 4/4: `doubler_new_suit = Some(15)` is proposed.  The flips are jdh8's.
+# FLIPPED 2026-12-16 (jdh8): both are the crate defaults now, so this
+# runner's `base` arm is no longer the off arm at HEAD; rerun it from a
+# checkout before the flip.
 # Partner passes the advance on 53% of p9's boards and that class loses
 # (-965 plain / -2,013 PD IMPs on 1,656); the overcaller's answer is not
 # authored.  The d15 step is earned at 16 HCP; 15 is flat (+28 / -50 on

@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The ladder bids two new suits at the three level by default
+  (2026-12-16).** `decision.instinct.preempt_advance_new_suit` is `Some(9)`:
+  over partner's suit overcall of their weak two or three-level opening,
+  with RHO passing, the advancer bids a five-card suit of their own on 9 HCP
+  (`(2♠) 3♦ - 3♥`). `decision.instinct.doubler_new_suit` is `Some(15)`: a
+  takeout doubler with a five-card suit and 15 HCP bids it over partner's
+  advance (`(1♠) X - 2♥ - 3♦`). Ladder vs BBA, 819,200 boards a cell: the
+  advance wins plain in all four cells (+0.0011 to +0.0014 IMPs/board; PD
+  win in three, non-inferior in one), the doubler's suit wins plain and PD
+  in all four (+0.0013 to +0.0018). User impact: `american_instinct()`
+  bids these hands instead of passing; `american()` is unchanged (smoke
+  identity queued as `smoke-three-level-flip`). `None` restores the old
+  behaviour.
 - **Read `three-level-new-suit` ladder A/B (2026-12-16); `p9` and `d15`
   proposed.** `scripts/ab-three-level-new-suit.sh` (pueue 14, `c4997937`,
   819,200/arm/cell, `SEED_BASE=1797372431829344356`,

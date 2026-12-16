@@ -85,8 +85,11 @@ first) anchors on `we_have_not_bid`, false once partner has bid.
 a simple overcall of a one-level opening. The doubler has rules to raise the
 advance, none for the suit the double was hiding.
 
-**Authored (default off).** Two knobs on `InstinctProfile`, both
-`Option<u8>`, default `None` (byte-identical), no web toggle.
+**Authored; default on since 2026-12-16** (jdh8 took both flips on the A/B
+below: `preempt_advance_new_suit = Some(9)`, `doubler_new_suit = Some(15)`;
+`american()` is guarded by the smoke identity, the ladder arm moves by
+design). Two knobs on `InstinctProfile`, both `Option<u8>`, `None` the
+opt-out, no web toggle.
 `decision.instinct.preempt_advance_new_suit`, CLI
 `bba-gen --ns-preempt-advance-new-suit HCP`: under `Some(n)`, when they
 opened `2♦`, `2♥`, `2♠` or three of a suit (never `2♣`, which is strong),
