@@ -29,6 +29,23 @@
 # taught"); the contaminated `2026-12-16-91533ec3` anchor is this change on
 # the series seed (american: −0.0004 / −0.0005 plain, 57 / 44 boards).
 #
+# MEASURED 2026-12-16 at da7840e6 (0e1eb065 plus the stashed harness change;
+# control b8a0adab = 0e1eb065; pueue 3 `declared-our-defense`,
+# SEED_BASE=1797423604020483602, 204800 bd/arm/vul).  IMPs/board +- 95%:
+#   truth - base, american   fired  plain DD          PD
+#   none                     50     +0.0002 +-0.0004  -0.0001 +-0.0004
+#   ns                       42     -0.0001 +-0.0004  -0.0003 +-0.0005
+#   ew                       46     +0.0002 +-0.0004  -0.0003 +-0.0005
+#   both                     40     +0.0002 +-0.0004  -0.0002 +-0.0005
+#   truth - base, american-instinct
+#   none / ns / ew / both    1      -0.0000 / -0.0001 / -0.0000 / -0.0001
+#                                   (+-0.0001; PD the same to 0.0001)
+# Non-inferior 16/16: the pre-registered rule is met on both floors.
+# `american()` moves 178 boards, all `(1NT) 2♣` (90) or `(1NT) 2♦` (88), for
+# +101 plain / -184 PD IMPs; the ladder arm moves one deal (index 180791,
+# `(1NT) 2♣ (3♣) - (3♦) - - 4♥`, -8 to -12 IMPs a cell).  Not shipped here:
+# the change is stashed and the series break is jdh8's call.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir → a new seed).
 set -eu
 R=${1:?usage: ab-declared-our-defense.sh RESULTS_DIR}

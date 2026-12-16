@@ -95,6 +95,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `p9` boards passed out at a loss; `d15 - d17` earned at 16 HCP with 15 HCP
   flat).
   User impact: none; both knobs stay `None` until jdh8 decides the flip.
+- **Measured the declared BBA book told our natural 1NT defense:
+  non-inferior 16/16, not yet shipped (2026-12-16).** The harness change
+  (`european_minors_opponents` derives the declared book's Landy / Multi
+  from our own `notrump_defense`, both off under the shipped natural
+  defense) against the 0e1eb065 binary, 204,800 boards a cell
+  (`scripts/ab-declared-our-defense.sh`, seed 1797423604020483602).
+  `american()`: plain +0.0002 ±0.0004 / −0.0001 ±0.0004 / +0.0002 ±0.0004 /
+  +0.0002 ±0.0004 at none / ns / ew / both, PD −0.0001 / −0.0003 / −0.0003 /
+  −0.0002, on 178 boards, all `(1NT) 2♣` or `(1NT) 2♦` (+101 plain / −184 PD
+  IMPs). `american_instinct()`: one deal a cell, −0.0001 at worst. The
+  pre-registered rule (plain non-inferior 4/4 on both floors) is met; the
+  change stays out of the tree until jdh8 calls the anchor series break.
+  User impact: none (a measurement record).
 - **Measured `response.two_over_one_natural_lengths` vs BBA: a wash, the
   knob stays opt-in (2026-12-16).** `american()` with and without the knob,
   819,200 boards a cell (`scripts/ab-two-over-one-natural-lengths.sh`, seed
