@@ -6097,3 +6097,59 @@ fn preempt_advance_rebid_returns_to_the_six_card_suit() {
         );
     }
 }
+
+#[test]
+fn overcall_raise_fit_raises_partners_two_level_overcall() {
+    let none = RelativeVulnerability::NONE;
+    assert_eq!(
+        Agreements::default().decision.instinct.overcall_raise_fit,
+        None
+    );
+    let set = |fit| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.overcall_raise_fit = fit;
+        agreements
+    };
+    let off = set(None);
+    let nine = set(Some(9));
+    let ten = set(Some(10));
+    let three_clubs = call(3, Strain::Clubs);
+    // `(1♠) 2♣ - ?`: four clubs and 6 HCP, nine known trumps.
+    let four = "83.Q842.J93.K742";
+    assert_eq!(ladder_call(&off, none, "1♠ 2♣ P", four), Call::Pass);
+    assert_eq!(ladder_call(&nine, none, "1♠ 2♣ P", four), three_clubs);
+    assert_eq!(ladder_call(&ten, none, "1♠ 2♣ P", four), Call::Pass);
+    // Five clubs are ten; RHO's double and a passed hand change nothing.
+    assert_eq!(
+        ladder_call(&ten, none, "1♠ 2♣ P", "83.Q84.J93.K7642"),
+        three_clubs
+    );
+    assert_eq!(ladder_call(&nine, none, "1♠ 2♣ X", four), three_clubs);
+    assert_eq!(ladder_call(&nine, none, "P 1♠ 2♣ P", four), three_clubs);
+    // Over their `1NT` once RHO doubles (the book owns `(1NT) 2♥ -`), and
+    // three cards opposite a weak jump overcall.
+    assert_eq!(
+        ladder_call(&nine, none, "1NT 2♥ X", "83.Q842.J93.K742"),
+        call(3, Strain::Hearts)
+    );
+    assert_eq!(
+        ladder_call(&nine, none, "1♣ 2♠ P", "Q83.842.J932.K74"),
+        call(3, Strain::Spades)
+    );
+    // Not over RHO's bid, a weak two, or partner's response to our opening.
+    for auction in ["1♠ 2♣ 2♠", "2♦ 2♠ P", "1♦ 1♠ 2♣ P"] {
+        for hand in [four, "Q832.842.J93.K74"] {
+            assert_eq!(
+                ladder_call(&nine, none, auction, hand),
+                ladder_call(&off, none, auction, hand),
+                "{hand} at {auction}"
+            );
+        }
+    }
+    // The hand with the values keeps its own call.
+    let values = "83.AQ42.J93.KQ42";
+    assert_eq!(
+        ladder_call(&nine, none, "1♠ 2♣ P", values),
+        ladder_call(&off, none, "1♠ 2♣ P", values)
+    );
+}

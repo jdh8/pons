@@ -886,6 +886,12 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_preempt_advance_rebid: Option<u8>,
 
+    /// Known combined trumps for raising partner's two-level overcall to
+    /// three on any strength (`InstinctProfile::overcall_raise_fit`, crate
+    /// default off).  An arm of `scripts/ab-overcall-raise-fit.sh`.
+    #[arg(long, value_name = "TRUMPS")]
+    ns_overcall_raise_fit: Option<u8>,
+
     /// Turn OFF the new-suit advance of partner's simple overcall
     /// (`InstinctProfile::advance_new_suit = None`).  The `base` arm of
     /// `scripts/ab-advance-new-suit.sh`.
@@ -3882,6 +3888,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_preempt_advance_rebid.is_some() {
         agreements.decision.instinct.preempt_advance_rebid = args.ns_preempt_advance_rebid;
+    }
+    if args.ns_overcall_raise_fit.is_some() {
+        agreements.decision.instinct.overcall_raise_fit = args.ns_overcall_raise_fit;
     }
     if args.ns_no_advance_new_suit {
         agreements.decision.instinct.advance_new_suit = None;

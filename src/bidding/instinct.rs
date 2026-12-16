@@ -899,6 +899,26 @@ pub struct InstinctProfile {
     /// trump on top of ten gained +0.0100 / +0.0077 plain IMPs/board in the
     /// two cells where we are not vulnerable and lost in the other two.
     pub three_level_fit_not_vulnerable: Option<u8>,
+    /// Known combined trumps for raising partner's two-level overcall to
+    /// three
+    ///
+    /// **Default `None`**, under measurement
+    /// (`scripts/ab-overcall-raise-fit.sh`): the point-count raise ladder
+    /// asks ten points for the three level, so a weak hand with the trumps
+    /// passes.  [`three_level_fit`][Self::three_level_fit] is the same bid
+    /// over their live bid; this one is made while partner's bid is live.
+    /// `Some(n)` raises to three, whatever the points, when they opened at
+    /// the one level, partner's two-level suit bid is our side's first
+    /// action, RHO passed or doubled, and our length plus the length
+    /// partner has shown reaches `n` (`P* (1♠) 2♣ - 3♣`, `(1♦) 2♠ (X) 3♠`,
+    /// `(1NT) 2♥ (X) 3♥`).  `Some(9)` is the Law of Total Tricks: four cards
+    /// opposite a simple overcall, three opposite a weak jump.  Preemptive;
+    /// the hand with the values still raises on points or cue-bids.
+    /// `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor `b8a0adab`
+    /// the net makes this raise on nine known trumps where the ladder
+    /// passes on 1,319 boards of 409,600, +2,221 plain / +319 PD IMPs; ten
+    /// known are 397 of them, +808 / +316.
+    pub overcall_raise_fit: Option<u8>,
     /// Trust partner's natural notrump for the stoppers when raising it to
     /// `3NT`
     ///
@@ -1477,6 +1497,7 @@ impl Default for InstinctProfile {
             high_level_double_fit_their_length: None,
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
+            overcall_raise_fit: None,
             partner_notrump_stops: true,
             trusted_one_notrump_count: None,
             high_level_double: Some(19),
@@ -1569,6 +1590,7 @@ impl InstinctProfile {
             high_level_double_fit_their_length: None,
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
+            overcall_raise_fit: None,
             partner_notrump_stops: false,
             trusted_one_notrump_count: None,
             high_level_double: None,
@@ -2733,6 +2755,37 @@ fn three_level_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
         && context
             .min_level(Strain::from(suit))
             .is_some_and(|min| min.get() == 3)
+        && hand[suit].len() + usize::from(shown) >= usize::from(fit)
+}
+
+/// Three of partner's two-level overcall suit clears
+/// [`overcall_raise_fit`][InstinctProfile::overcall_raise_fit]
+///
+/// False while the knob is `None`, unless they opened at the one level,
+/// partner's two-level bid of `suit` is our side's first action and the
+/// last bid, and RHO passed or doubled.
+fn overcall_raise_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(fit) = pinned(context).overcall_raise_fit else {
+        return false;
+    };
+    let auction = context.auction();
+    let [.., Call::Bid(overcall), Call::Pass | Call::Double] = auction else {
+        return false;
+    };
+    let strain = Strain::from(suit);
+    let they_opened_at_one = opening_bid(auction).is_some_and(|(index, opening)| {
+        opening.level.get() == 1 && !(auction.len() - index).is_multiple_of(2)
+    });
+    let shown = context.inferences().partner().length(suit).min;
+    they_opened_at_one
+        && overcall.level.get() == 2
+        && overcall.strain == strain
+        && !context.they_bid(strain)
+        && seat_calls(auction, 0).all(|call| call == Call::Pass)
+        && seat_calls(auction, 2)
+            .filter(|&call| call != Call::Pass)
+            .count()
+            == 1
         && hand[suit].len() + usize::from(shown) >= usize::from(fit)
 }
 
@@ -7024,6 +7077,16 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             Bid::new(3, strain),
             118,
             pred(move |hand: Hand, context: &Context<'_>| three_level_fit_now(suit, hand, context)),
+        );
+
+        // The same bid while partner's two-level overcall is live
+        // (`overcall_raise_fit`, default off), at the same weight.
+        rules = rules.rule(
+            Bid::new(3, strain),
+            118,
+            pred(move |hand: Hand, context: &Context<'_>| {
+                overcall_raise_fit_now(suit, hand, context)
+            }),
         );
 
         // Over their four-level or higher suit bid, the known fit bids on

@@ -46,6 +46,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in ladder knob for the raise of partner's two-level overcall
+  (2026-12-16).** `decision.instinct.overcall_raise_fit`, default `None`
+  (byte-identical): under `Some(n)` the advancer raises partner's two-level
+  overcall of their one-level opening to three on `n` known combined
+  trumps, whatever the points, when RHO passed or doubled (`(1♠) 2♣ - 3♣`
+  on four clubs at `Some(9)`). It is `three_level_fit`'s bid while
+  partner's bid is live. Anchor `b8a0adab`: the net makes this raise on
+  nine known trumps where the ladder passes on 1,319 of 409,600 boards,
+  +2,221 plain / +319 PD IMPs; trace in
+  `docs/ml-opt-out/overcall-raise-fit.md`. CLI flag: `bba-gen
+  --ns-overcall-raise-fit TRUMPS`. A/B queued: pueue `overcall-raise-fit`
+  (base/f10/f9, ladder vs BBA, 819,200 boards/arm/cell), read owed. User
+  impact: none until the knob is set.
 - **An opt-in ladder knob for the overcaller's answer to the preempt
   advance (2026-12-16).** `decision.instinct.preempt_advance_rebid`, default
   `None` (byte-identical): under `Some(n)` the overcaller returns to a
