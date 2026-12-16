@@ -14,7 +14,7 @@
 #   truth-<floor>  this checkout: reads the natural overcall
 #
 # Preparation (done 2026-12-16): copy 0e1eb065's release bba-gen (from the
-# anchor worktree `~/ab/pons-anchor-0e1eb065`) to $R/bin/bba-gen-base and its
+# anchor worktree `~/ab/pons-anchor-b8a0adab`) to $R/bin/bba-gen-base and its
 # sha to $R/bin/base.sha.
 #
 #   BOARDS=204800 scripts/queue-ab.sh declared-our-defense \
@@ -26,7 +26,7 @@
 # divergent boards traced before any conclusion (the truthful reading leans
 # on our continuations over a natural overcall, which may be thin).  Shipping
 # it is an anchor series break (docs/bba-gap-campaign.md, "Rules the series
-# taught"); the contaminated `2026-12-16-c1bbad78` anchor is this change on
+# taught"); the contaminated `2026-12-16-91533ec3` anchor is this change on
 # the series seed (american: −0.0004 / −0.0005 plain, 57 / 44 boards).
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir → a new seed).
