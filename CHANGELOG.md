@@ -95,6 +95,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `p9` boards passed out at a loss; `d15 - d17` earned at 16 HCP with 15 HCP
   flat).
   User impact: none; both knobs stay `None` until jdh8 decides the flip.
+- **Recorded the ninth anchor worklist at `b8a0adab` in
+  `docs/ml-opt-out/worklists.md` (2026-12-16).** Snapshot
+  `ab-results/anchor/2026-12-16-b8a0adab/` (409,600 boards/arm, 100.00%
+  replay, 0 mismatches; the unsigned twin of `0e1eb065`) measures
+  `preempt_advance_new_suit = Some(9)` and `doubler_new_suit = Some(15)`
+  (`61028896`) since `34a5d402`. Net floor worth (`diff.floor.*`) moved to
+  +0.168 / +0.164 from +0.171 / +0.167 (86,245 divergent boards; 57% / 65%
+  closed since `bc64fc7a`), closing 0.003 plain and 0.002 PD. Paired vs
+  `34a5d402` (`window.sh`): `instinct` won all four cells (+0.0027 / +0.0024
+  pooled, equal to the worth drop and to the two knobs' A/B sum); `shipping`
+  had 0 boards fired, byte-identical, which proves the declared-book fix
+  (`b17ca6d8`) restored the harness. Pooled vs BBA: `instinct` -0.399 /
+  -0.303, `shipping` -0.086 / +0.016. The `1x (X) 1y -` node is 141 / 129
+  rows and flat on plain, not a bucket: the shadow-table flag is closed.
+  Next: the overcaller's answer to the preempt advance. User impact: none (a
+  measurement record).
 - **Recorded the eighth anchor worklist at `34a5d402` in
   `docs/ml-opt-out/worklists.md` (2026-12-16).** Snapshot
   `ab-results/anchor/2026-12-15-34a5d402/` (409,600 boards/arm, 100.00%
