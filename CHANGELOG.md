@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Recorded the eighth anchor worklist at `34a5d402` in
+  `docs/ml-opt-out/worklists.md` (2026-12-16).** Snapshot
+  `ab-results/anchor/2026-12-15-34a5d402/` (409,600 boards/arm, 100.00%
+  replay, 0 mismatches) measures `four_level_overcall = Some(10)` with
+  `four_level_overcall_five = Some(1)` (`61590cb4`) since `cc2154cf`. Net
+  floor worth (`diff.floor.*`) moved to +0.171 / +0.167 from +0.175 / +0.169
+  (86,366 divergent boards; 56% / 64% closed since `bc64fc7a`), closing 0.005
+  plain and 0.002 PD. Paired vs `cc2154cf` (`window.sh`): `instinct` won all
+  four cells (+0.0045 / +0.0024 pooled, equal to the 0.0046 / 0.0023 worth
+  drop); `shipping` had 0 boards fired, byte-identical, non-inferior. Pooled
+  vs BBA: `instinct` -0.403 / -0.306, `shipping` -0.086 / +0.016. Next: read
+  `three-level-new-suit` A/B. User impact: none (a measurement record).
 - **Two opt-in `InstinctProfile` ladder knobs for new suits (2026-12-16).**
   Both default `None` (byte-identical). `decision.instinct.doubler_new_suit`
   bids a five-card unnamed suit after our takeout double and partner's suit
