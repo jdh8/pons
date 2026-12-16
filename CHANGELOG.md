@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The BBA and BEN harnesses declare the opponents' book from the shipped
+  defaults (2026-12-16).** `common::european_minors_opponents` copied the
+  arm's `Agreements` into the book we read EPBot's and BEN's calls off, so
+  every new knob re-read their calls and failed the isolation gate until it
+  was pinned off by hand. It now starts from `Agreements::default()` and
+  takes only the reading profile from the arm. Four pins stay, for shipped
+  defaults the opponents do not play (`other_major_takeout_double`,
+  `rebid_checkback_shape_keycard`, `heart_spade_strong_jump_shift`,
+  `semiforcing_notrump`); four that restated a default are gone. The
+  declared book of a default arm is equal to the old one (checked field by
+  field), so the anchor series is unbroken. User impact: none outside the
+  measurement harness; a preset arm (`--ns-preset bws`) no longer leaks.
 - **The ladder bids two new suits at the three level by default
   (2026-12-16).** `decision.instinct.preempt_advance_new_suit` is `Some(9)`:
   over partner's suit overcall of their weak two or three-level opening,

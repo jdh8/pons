@@ -1632,35 +1632,26 @@ pub fn blinded(partnership: &Partnership) -> Partnership {
 /// copying `notrump_defense` read their calls over *our* 1NT as Woolsey
 /// whenever we played Woolsey (found 2026-10-20).
 pub fn european_minors_opponents(ours: Partnership, agreements: &Agreements) -> Partnership {
-    let mut theirs = *agreements;
+    // Start from the shipped defaults, never from the arm: copying the arm
+    // leaked every new knob into our reading of EPBot's calls until it was
+    // pinned off by hand (eight pins and a failed gate each, 2026-11-09 to
+    // 2026-11-28; `--ns-preset bws` leaked all its flips).  Only the reading
+    // profile is the arm's: how we read a call is ours to vary.
+    let mut theirs = Agreements::default();
+    theirs.decision.reading = agreements.decision.reading;
     theirs.decision.reading.notrump_minors = pons::bidding::american::EUROPEAN;
-    theirs.defense = Agreements::default().defense;
     theirs.decision.reading = theirs.decision.reading.with_house_defense();
-    // Likewise our double of the other-major overcall: the arm's own shape
-    // must not re-read EPBot's `1M (OM) X` (2026-11-09: 1042 foreign boards).
+    // Shipped defaults that EPBot does not play.  Our double of the
+    // other-major overcall (2026-11-09: 1042 foreign boards);
     theirs.competition.other_major_takeout_double = false;
-    // And the checkback's keycard gate: the arm re-read EPBot's alerted `4NT`
-    // in `1♣ - 1♠ - 2NT - 3♠ - 4♠ - 4NT` on support points, and our double of
-    // the `5♣` answer moved (2026-11-24: 6 foreign boards in four cells).
+    // the checkback's keycard gate, which re-read EPBot's alerted `4NT` in
+    // `1♣ - 1♠ - 2NT - 3♠ - 4♠ - 4NT` on support points (2026-11-24);
     theirs.notrump.rebid_checkback_shape_keycard = false;
-    // And the 2/1 suit order and the lighter six-major `2♣`: the arm re-read
-    // EPBot's `1♠ - 2♥` / `2♦` and their `2♣`, and our defensive calls moved
-    // (2026-11-25/27: 28–76 and 72–119 foreign boards a cell).
-    theirs.response.two_over_one_hearts_first = false;
-    theirs.opening.strong_two_six_major = None;
-    // And lead 4 / lead 5 of the 4592d0a3 anchor: the arm re-read EPBot's
-    // `1♥ - 2♠` as strong and their `1M - 2M` as up to 10+ support points
-    // (2026-11-27: 22–49 and 155–257 foreign boards a cell).
-    theirs.response.single_raise_gap = false;
+    // the strong `1♥ - 2♠` (2026-11-27: EPBot's is weak);
     theirs.response.heart_spade_strong_jump_shift = None;
-    // And the semiforcing `1NT`: the arm re-read EPBot's `1♠ - 1NT - Pass`
-    // as a balanced minimum and our balancing call moved (2026-11-27: 0–2
-    // foreign boards a cell, `scripts/ab-bws.sh` arm `sf`).
+    // and the semiforcing `1NT`, which re-read EPBot's `1♠ - 1NT - Pass` as
+    // a balanced minimum (2026-11-27, `scripts/ab-bws.sh` arm `sf`).
     theirs.rebid.semiforcing_notrump = false;
-    // And the `1NT` super-accept, pinned before its run rather than after a
-    // failed gate (2026-11-28, `scripts/ab-transfer-super-accept.sh`): the arm
-    // would re-read EPBot's `1NT - 2♦ - 3♥` as four trumps and a maximum.
-    theirs.notrump.transfer_super_accept = false;
     ours.with_opponents(&pons::american(&theirs).bind())
 }
 
