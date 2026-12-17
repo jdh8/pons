@@ -60,6 +60,54 @@
 # their live bid, by what the arm bids instead (pass / a suit / notrump),
 # and by the final contract (theirs undoubled, ours, theirs doubled).
 #
+# MEASURED 2026-12-17 at e5b1058a (pueue 6 `passed-opening-double`,
+# SEED_BASE=1797464007981579860, 819200 bd/arm/vul).  IMPs/board +- 95%.
+# Every divergent board is in the rule's shape (2,293 / 3,557 / 7,019 /
+# 7,651 for d15 / d18 / d20 / d38), and the barred hand always passed.
+#   cell  fired  plain DD          PD                verdicts
+#   d15 - base
+#   none  581    +0.0007 +-0.0003  +0.0005 +-0.0003  win / win
+#   ns    566    +0.0011 +-0.0003  +0.0011 +-0.0003  win / win
+#   ew    577    +0.0011 +-0.0004  +0.0006 +-0.0004  win / win
+#   both  569    +0.0015 +-0.0004  +0.0012 +-0.0004  win / win
+#   d18 - base
+#   none  897    +0.0010 +-0.0003  +0.0010 +-0.0004  win / win
+#   ns    882    +0.0016 +-0.0004  +0.0020 +-0.0004  win / win
+#   ew    895    +0.0014 +-0.0005  +0.0012 +-0.0005  win / win
+#   both  883    +0.0021 +-0.0005  +0.0022 +-0.0005  win / win
+#   d20 - base
+#   none  1794   +0.0001 +-0.0005  +0.0029 +-0.0006  non-inferior / win
+#   ns    1715   +0.0019 +-0.0005  +0.0052 +-0.0007  win / win
+#   ew    1792   +0.0010 +-0.0006  +0.0038 +-0.0007  win / win
+#   both  1718   +0.0029 +-0.0006  +0.0061 +-0.0008  win / win
+#   d38 - base
+#   none  1964   -0.0004 +-0.0005  +0.0029 +-0.0006  non-inferior / win
+#   ns    1861   +0.0015 +-0.0005  +0.0052 +-0.0007  win / win
+#   ew    1964   +0.0005 +-0.0006  +0.0039 +-0.0007  non-inferior / win
+#   both  1862   +0.0026 +-0.0007  +0.0062 +-0.0008  win / win
+#   d18 - d15
+#   none  316    +0.0002 +-0.0002  +0.0005 +-0.0002  win / win
+#   ns    316    +0.0005 +-0.0002  +0.0009 +-0.0003  win / win
+#   ew    318    +0.0003 +-0.0003  +0.0006 +-0.0003  win / win
+#   both  314    +0.0006 +-0.0003  +0.0009 +-0.0003  win / win
+#   d20 - d18
+#   none  897    -0.0009 +-0.0003  +0.0019 +-0.0004  loss / win
+#   ns    833    +0.0003 +-0.0004  +0.0032 +-0.0005  non-inferior / win
+#   ew    897    -0.0005 +-0.0004  +0.0026 +-0.0005  loss / win
+#   both  835    +0.0008 +-0.0004  +0.0039 +-0.0006  win / win
+#   d38 - d20
+#   none  170    -0.0005 +-0.0002  -0.0000 +-0.0002  loss / non-inferior
+#   ns    146    -0.0004 +-0.0002  +0.0000 +-0.0002  loss / non-inferior
+#   ew    172    -0.0005 +-0.0002  +0.0002 +-0.0002  loss / non-inferior
+#   both  144    -0.0004 +-0.0002  +0.0001 +-0.0002  loss / non-inferior
+# By HCP band barred (IMPs, plain / PD): 12-14 2,293 boards +3,619 / +2,772,
+# 15-17 1,264 +1,375 / +2,444, 18-19 3,462 -155 / +9,536, 20+ 632 -1,413 /
+# +246.
+# VERDICT.  d18 wins plain and PD 4/4 and so does its step from d15; the
+# step d20 - d18 is a plain loss at none and ew.  By the rule
+# `passed_opening_double_floor = Some(18)` is proposed.  The flip is
+# jdh8's.  Breakdown: docs/ml-opt-out/passed-opening-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-passed-opening-double.sh RESULTS_DIR}

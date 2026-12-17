@@ -98,9 +98,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   this double on 872 of 409,600 boards, +1,640 plain / +2,442 PD IMPs for
   the net, losing in every HCP band; trace in
   `docs/ml-opt-out/passed-opening-double.md`. CLI flag: `bba-gen
-  --ns-passed-opening-double-floor HCP`. A/B queued: pueue
+  --ns-passed-opening-double-floor HCP`. A/B
   `passed-opening-double` (base/d15/d18/d20/d38, ladder vs BBA, 819,200
-  boards/arm/cell), read owed. User impact: none until the knob is set.
+  boards/arm/cell), read 2026-12-17: `Some(18)` wins plain DD and PD in all
+  four cells (plain +0.0010 / +0.0016 / +0.0014 / +0.0021 IMPs/board at none
+  / ns / ew / both, +4,994 plain / +5,216 PD IMPs on 3,557 boards); the step
+  to `Some(20)` loses plain where we are not vulnerable, and never doubling
+  on 20+ HCP loses plain everywhere. `Some(18)` is proposed as the default
+  by the pre-registered rule; the flip is jdh8's. User impact: none until the knob is set.
 - **An opt-in ladder knob for the bust raise of partner's one-level
   overcall (2026-12-17).** `decision.instinct.two_level_fit`, default `None`
   (byte-identical): under `Some(n)` the advancer raises partner's one-level

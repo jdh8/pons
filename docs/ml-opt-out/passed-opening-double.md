@@ -1,6 +1,6 @@
 # The double by an opener whose partner passed the opening
 
-This file holds the trace, authoring and (later) A/B read for
+This file holds the trace, authoring and A/B read for
 `passed_opening_double_floor`, part of
 [the deterministic campaign](../ml-opt-out.md); "§N" refers to that plan's
 sections.
@@ -145,6 +145,126 @@ which jdh8 may replace before the read):
 - No arm winning 4/4 leaves the knob `None`.
 - A plain loss in any cell owes a trace of the worst boards first.
 
-**Owed:** A/B read. The flip is jdh8's and owes `scripts/smoke-identity.sh`
+The flip is jdh8's and owes `scripts/smoke-identity.sh`
 with `default`: the node is competitive (we opened), so shipped `american()`
 answers with the net and should not consult the rule.
+
+### The A/B, read 2026-12-17
+
+**Setup.** Pueue 6 `passed-opening-double` ran
+`scripts/ab-passed-opening-double.sh` on snapshot `e5b1058a` with
+`SEED_BASE=1797464007981579860`, ladder (`american_instinct()`) vs BBA,
+819,200 boards/arm/cell over four hours. The knob
+`decision.instinct.passed_opening_double_floor` sets an HCP floor for
+opener's takeout double when partner passed the opening and has only passed
+since, e.g. `1♦ - - (1♠) X` and `1♣ - - (X) - (1♥) - - X`. Arms were `base`
+(`None`), `d15`, `d18`, `d20`, and `d38` (never). Plain double-dummy IMPs
+are the verdict; PD is the guard (a loss is recorded and is no veto against
+BBA), NI is non-inferior, and delta is 0.002 IMPs/board.
+
+**Read-first check.** Every divergent board (`d15` 2,293, `d18` 3,557, `d20`
+7,019, `d38` 7,651) parts at opener's turn after `1x - -` with partner
+silent, where `base` doubles and the arm passes. The arm never found another
+call: the barred hand always passed. On 41 `d18` boards, opener had already
+acted again before that turn.
+
+| Pair | Cell | Fired | Plain | PD | Verdicts |
+| --- | --- | ---: | --- | --- | --- |
+| d15-base | none | 581 | +0.0007 +-0.0003 | +0.0005 +-0.0003 | win / win |
+| d15-base | ns | 566 | +0.0011 +-0.0003 | +0.0011 +-0.0003 | win / win |
+| d15-base | ew | 577 | +0.0011 +-0.0004 | +0.0006 +-0.0004 | win / win |
+| d15-base | both | 569 | +0.0015 +-0.0004 | +0.0012 +-0.0004 | win / win |
+| d18-base | none | 897 | +0.0010 +-0.0003 | +0.0010 +-0.0004 | win / win |
+| d18-base | ns | 882 | +0.0016 +-0.0004 | +0.0020 +-0.0004 | win / win |
+| d18-base | ew | 895 | +0.0014 +-0.0005 | +0.0012 +-0.0005 | win / win |
+| d18-base | both | 883 | +0.0021 +-0.0005 | +0.0022 +-0.0005 | win / win |
+| d20-base | none | 1794 | +0.0001 +-0.0005 | +0.0029 +-0.0006 | NI / win |
+| d20-base | ns | 1715 | +0.0019 +-0.0005 | +0.0052 +-0.0007 | win / win |
+| d20-base | ew | 1792 | +0.0010 +-0.0006 | +0.0038 +-0.0007 | win / win |
+| d20-base | both | 1718 | +0.0029 +-0.0006 | +0.0061 +-0.0008 | win / win |
+| d38-base | none | 1964 | -0.0004 +-0.0005 | +0.0029 +-0.0006 | NI / win |
+| d38-base | ns | 1861 | +0.0015 +-0.0005 | +0.0052 +-0.0007 | win / win |
+| d38-base | ew | 1964 | +0.0005 +-0.0006 | +0.0039 +-0.0007 | NI / win |
+| d38-base | both | 1862 | +0.0026 +-0.0007 | +0.0062 +-0.0008 | win / win |
+| d18-d15 | none | 316 | +0.0002 +-0.0002 | +0.0005 +-0.0002 | win / win |
+| d18-d15 | ns | 316 | +0.0005 +-0.0002 | +0.0009 +-0.0003 | win / win |
+| d18-d15 | ew | 318 | +0.0003 +-0.0003 | +0.0006 +-0.0003 | win / win |
+| d18-d15 | both | 314 | +0.0006 +-0.0003 | +0.0009 +-0.0003 | win / win |
+| d20-d18 | none | 897 | -0.0009 +-0.0003 | +0.0019 +-0.0004 | loss / win |
+| d20-d18 | ns | 833 | +0.0003 +-0.0004 | +0.0032 +-0.0005 | NI / win |
+| d20-d18 | ew | 897 | -0.0005 +-0.0004 | +0.0026 +-0.0005 | loss / win |
+| d20-d18 | both | 835 | +0.0008 +-0.0004 | +0.0039 +-0.0006 | win / win |
+| d38-d20 | none | 170 | -0.0005 +-0.0002 | -0.0000 +-0.0002 | loss / NI |
+| d38-d20 | ns | 146 | -0.0004 +-0.0002 | +0.0000 +-0.0002 | loss / NI |
+| d38-d20 | ew | 172 | -0.0005 +-0.0002 | +0.0002 +-0.0002 | loss / NI |
+| d38-d20 | both | 144 | -0.0004 +-0.0002 | +0.0001 +-0.0002 | loss / NI |
+
+**Breakdown.** Pairs below are plain / PD IMPs summed over all four cells.
+Totals vs `base` and one-step HCP-band increments (barring the double on
+each band):
+
+| Arm | Boards | Total vs `base` | HCP band | Step boards | Step |
+| --- | ---: | --- | --- | ---: | --- |
+| `d15` | 2,293 | +3,619 / +2,772 | 12-14 | 2,293 | +3,619 / +2,772 |
+| `d18` | 3,557 | +4,994 / +5,216 | 15-17 | 1,264 | +1,375 / +2,444 |
+| `d20` | 7,019 | +4,839 / +14,752 | 18-19 | 3,462 | -155 / +9,536 |
+| `d38` | 7,651 | +3,426 / +14,998 | 20+ | 632 | -1,413 / +246 |
+
+Breakdown of `d18` vs `base` (3,557 boards, +4,994 / +5,216):
+
+| Slice | Category | Boards | Plain / PD |
+| --- | --- | ---: | --- |
+| Sequence | Their balancing overcall | 1,924 | +2,916 / +1,653 |
+| Sequence | Their double and advance | 1,633 | +2,078 / +3,563 |
+| Their live bid | One | 2,647 | +3,607 / +2,346 |
+| Their live bid | Two | 910 | +1,387 / +2,870 |
+| `base`'s double led | Theirs doubled | 830 | +2,962 / +299 |
+| `base`'s double led | Ours doubled | 143 | +1,357 / +1,453 |
+| `base`'s double led | Theirs redoubled | 54 | +670 / +4 |
+| `base`'s double led | Ours undoubled | 933 | +433 / +4,392 |
+| `base`'s double led | Theirs undoubled | 1,597 | -428 / -932 |
+
+Trace of the `d20-d18` loss at `none` and `ew` (the 18-19 HCP step; N/S are
+vulnerable in `ns` and `both`):
+
+| Slice | Category | Boards | Plain / PD |
+| --- | --- | ---: | --- |
+| Vulnerability | Not vulnerable | 1,794 | -1,081 / +3,674 |
+| Vulnerability | Vulnerable | 1,668 | +926 / +5,862 |
+| Sequence | After their balancing overcall | 1,549 | -1,038 / +2,096 |
+| Sequence | After their double and advance | 1,913 | +883 / +7,440 |
+| Their level | One | 2,035 | -1,283 / +2,793 |
+| Their level | Two | 1,235 | +985 / +5,712 |
+| Their level | Three | 192 | +143 / +1,031 |
+| `base`'s double led | Ours | 2,296 | +900 / +9,796 |
+| `base`'s double led | Theirs doubled for penalty | 732 | -1,565 / -381 |
+| `base`'s double led | Theirs undoubled | 296 | -551 / -950 |
+
+At 18-19 HCP the double earns its keep over a one-level bid and not over a
+two-level one. The one-level loss is mostly the boards where the double led
+to our own undoubled contract (1,295 boards, -809 / +3,429) or pushed them
+into another undoubled one (224, -457 / -747); their bid passed out doubled
+is 318 (-210 / -2). The `d38-d20` step loses plain in
+all four cells: at 20+ HCP, the double is right.
+
+**Against the prediction.** Per-board plain / PD IMPs against the prior
+bounds and expectation (`d15` measured slightly over the plain bound):
+
+| Arm | Prior | Measured |
+| --- | --- | --- |
+| `d15` | bounded at +0.0010 / +0.0016 | +0.0011 / +0.0008 |
+| `d18` | bounded at +0.0019 / +0.0026 | +0.0015 / +0.0016 |
+| `d20` | bounded at +0.0035 / +0.0054 | +0.0015 / +0.0045 |
+| `d38` | expected near +0.0022 / +0.0039 | +0.0010 / +0.0046 |
+
+**Verdict.** By the pre-registered rule, `d18` wins plain and PD in all four
+cells, and `d18-d15` wins all four cells too. `d20` does not win plain at
+`none`, and `d20-d18` is a plain loss at `none` and `ew`.
+`passed_opening_double_floor = Some(18)` is proposed to jdh8. The knob stays
+`None` until the flip, which is jdh8's. User impact: none (default off).
+
+**What is owed.** The flip to `Some(18)` is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`. Recorded proposal, not authored:
+raising the floor to 20 only when their live bid is at the two level or
+higher, about +0.0003 plain / +0.0021 PD a board on this seed, chosen after
+the read.
