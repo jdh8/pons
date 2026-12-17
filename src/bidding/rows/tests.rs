@@ -871,6 +871,24 @@ fn tombstone_rows_lower_to_node_vetoes() {
     }
 }
 
+/// A defensive key starts with their opening, so its wildcard samples anchor
+/// on that parenthesized call, whatever their length.
+#[test]
+fn guarded_seat_checks_a_defensive_key() {
+    for sample in ["(X) 2♦", "- 2♦ (X)"] {
+        let any = guard(|_: &Context<'_>, _: &[Call]| true);
+        let pattern = Pattern::guarded("P* (1♣) 1NT - 2♣", sample, any);
+        assert_eq!(&*pattern.key, calls("1♣ 1NT - 2♣"));
+    }
+}
+
+#[test]
+#[should_panic(expected = "write theirs in parentheses")]
+fn guarded_rejects_a_flipped_defensive_sample() {
+    let any = guard(|_: &Context<'_>, _: &[Call]| true);
+    let _ = Pattern::guarded("P* (1♣) 1NT - 2♣", "X (2♦)", any);
+}
+
 #[test]
 #[should_panic(expected = "must be an exact node")]
 fn tombstone_rejects_a_guarded_pattern() {

@@ -2829,6 +2829,33 @@ pub struct DefenseKnobs {
     /// `--off-no-ns-nt-doubled-runout`).  Code in
     /// `american/defense/nt_doubled_runout.rs`.
     pub nt_overcall_doubled_runout: bool,
+    // --- defense/nt_stayman_doubled.rs
+    /// Author systems on after they double the Stayman of our `1NT` overcall
+    ///
+    /// `(1t) 1NT - 2♣ (X)` and `(1t) 1NT - 2♣ - 2♦/2♥/2♠ (X)`, by the same
+    /// entries as our `1NT` opening
+    /// ([`competition_over_stayman`][CompetitionKnobs::competition_over_stayman],
+    /// which this does not read).  The overcaller bids a four-card major or
+    /// `2♦` with a club stopper, redoubles on five good clubs, and passes
+    /// without a stopper; the Stayman bidder then re-asks with `XX` or plays
+    /// the uncontested tree.
+    ///
+    /// **Default off**: no rows compile and every node belongs to the floor.
+    /// Why: the ladder reads `2♣` as no suit at all and passes, so we play
+    /// `2♣` doubled.  The trace found 78 such boards of 409,600, net minus
+    /// ladder +450 plain / +330 PD IMPs.  The predicted ladder gain is +0.0005
+    /// to +0.0011 plain IMPs/board.  Unmeasured:
+    /// `scripts/ab-nt-overcall-stayman-doubled.sh`.
+    ///
+    /// Ours alone: an undeclared opponent's answer keeps the floor's reading.
+    /// Inert unless
+    /// [`nt_overcall_systems_on`][field@crate::bidding::ReadingProfile::nt_overcall_systems_on]
+    /// grafts the tree it rebases onto, and over a major while
+    /// [`nt_overcall_gladiator`][field@crate::bidding::ReadingProfile::nt_overcall_gladiator]
+    /// is on, where `2♣` is a relay.  Reading-active.  A book node, so it
+    /// moves `american()` as well as the ladder arm.  An A/B knob (`bba-gen
+    /// --ns-nt-overcall-stayman-doubled`).
+    pub nt_overcall_stayman_doubled: bool,
     // --- defense/leaping_michaels.rs
     /// Author Leaping Michaels over their weak two
     ///
@@ -3541,6 +3568,7 @@ impl Default for DefenseKnobs {
             xx_dont_runout: true,
             xx_dont_major_first: XxMajorFirst::Longer,
             nt_overcall_doubled_runout: true,
+            nt_overcall_stayman_doubled: false,
             leaping_michaels_enabled: true,
             weak_two_pass_gate: false,
             weak_two_notrump_shape: false,

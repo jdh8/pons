@@ -100,6 +100,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in doubled-Stayman defense after our `1NT` overcall
+  (2026-12-17).** Adds `defense.nt_overcall_stayman_doubled: bool` on
+  `DefenseKnobs` (default `false`; CLI `bba-gen
+  --ns-nt-overcall-stayman-doubled`), reusing the opening `1NT`
+  doubled-Stayman entries for `(1t) 1NT - 2♣ (X)` and
+  `(1t) 1NT - 2♣ - 2♦/2♥/2♠ (X)` while `nt_overcall_systems_on` is on
+  (skipping `(1♥)` and `(1♠)` under Gladiator, balancing unkeyed). Motivated
+  by a spec trace at anchor `d7975402` (not a measurement): 78 boards across
+  40 deals of 409,600, net minus ladder +450 plain / +330 PD IMPs. Gated on
+  the `nt-overcall-stayman-doubled` A/B (read owed). User impact: none until
+  the knob is set.
 - **An opt-in ladder floor for the passed-opening double from the two level up
   (2026-12-17).** Added `decision.instinct.passed_opening_double_high_floor`
   (`Option<u8>`, default `None`, byte-identical; no measurement yet), a

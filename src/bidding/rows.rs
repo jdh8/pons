@@ -687,10 +687,16 @@ impl Pattern {
         let seats = format!("{key} {sample}");
         let all: Vec<Token> = tokens.into_iter().chain(rest).collect();
         // Unlike an exact suffix, a wildcard sample need not end just before
-        // our turn — so anchor on the key instead: every key starts with our
-        // call, hence an even token index is ours.  Rounding the length up to
+        // our turn — so anchor on the key instead: it starts with our call, or
+        // with theirs when that is parenthesized (a defensive key), hence an
+        // even token index is ours, or an odd one.  Rounding the length up to
         // an even `our_index` says exactly that without underflowing.
-        check_sides(&seats, &all, all.len().next_multiple_of(2));
+        let they_open = all.first().is_some_and(|token| token.theirs == Some(true));
+        check_sides(
+            &seats,
+            &all,
+            all.len().next_multiple_of(2) + usize::from(they_open),
+        );
         let mut calls = all.into_iter().map(|token| token.call);
         Self {
             key: calls.by_ref().take(key_len).collect(),

@@ -95,6 +95,7 @@ pub use free_bids::FreeBidStyle;
 pub use lebensohl::LebensohlStyle;
 pub(super) use lebensohl::{complete_lebensohl_relay, lebensohl_relay_rebid, lebensohl_responder};
 pub use negative_double::NegativeDoubleShape;
+pub(super) use over_our_stayman::stayman_doubled_entries;
 pub use penalty_double::DoubleStyle;
 pub use rubensohl::{Competitive4333, MultiStopperAsk};
 pub(super) use rubensohl::{

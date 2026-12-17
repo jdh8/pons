@@ -38,6 +38,7 @@ fn row_package_invariants() {
             super::gladiator_package(),
             super::gladiator_sohl_package(),
             super::xx_dont_runout_package(),
+            super::nt_overcall_stayman_doubled_package(),
         ],
     );
 }

@@ -115,7 +115,8 @@ boards, -30 plain / +2 PD). Known gap (unpriced because both arms pass): our
 across the four cells (220 to 236 per cell of 1,638,400): 586 after partner's
 `1NT` overcall (overcaller's Stayman, e.g. `(1♣) 1NT - 2♣ (X)`) and 325 after
 the `1NT` rebid (XYZ, e.g. `1♦ - 1♠ - 1NT - 2♣ (X)`); the fix remains the
-book's unauthored systems-on `(X)` tail. Under the pre-registered rule's first
+book's unauthored systems-on `(X)` tail (authored off for the overcall
+2026-12-17, last section; the `1NT` rebid half is still open). Under the pre-registered rule's first
 branch, `run` winning plain in all four cells is proposed to jdh8 as the
 default; the flip is his decision and owes `scripts/smoke-identity.sh`
 (expected identical for `american()`, as this is a ladder rule the net arm
@@ -143,3 +144,68 @@ does not move. Of the sibling flips decided the same day,
 gates. The flips were measured one at a time against the same
 base, never together, so their combined worth is read at the next BBA
 re-anchor.
+
+## Doubled Stayman over 1NT overcalls (authored 2026-12-17)
+
+**Auction and hole.** RHO doubles Stayman after our `1NT` overcall:
+`(1t) 1NT - 2♣ (X)` or `(1t) 1NT - 2♣ - 2♦/2♥/2♠ (X)` (0-3 leading passes,
+`t` = any suit). The
+defensive book grafted only the uncontested `1NT` structure under the
+overcall, so the overcaller's answer was the floor's; `2♣` reads 0+ in every
+suit, and the ladder passes `2♣` doubled. Balancing `(1t) - - 1NT - 2♣ (X)` is unkeyed here and in
+the systems-on graft. Package `nt-overcall-stayman-doubled`
+(`src/bidding/american/defense/nt_stayman_doubled.rs`) reuses
+`stayman_doubled_entries(key, agreements)` from
+`competition/over_our_stayman.rs`, shared with our `1NT` opening (rows added
+there change both). Being a book node, it moves `american()`, the ladder,
+and Strawberry (`house.defensive`), pinned off in
+`common::mirror_agreements`.
+
+**Rule and answers.** Gated on `defense.nt_overcall_stayman_doubled` and
+`decision.reading.nt_overcall_systems_on`; skips `(1♥)`/`(1♠)` under
+`decision.reading.nt_overcall_gladiator`; ignores
+`competition.competition_over_stayman`. Off compiles no rows. Overcaller
+over `(X)`: `XX` 100 (5+ clubs, 5+ club HCP); with a club stopper, `2♥` 100
+(4+ hearts), `2♠` 100 (4+ spades, <=3 hearts), `2♦` 50 (no 4-card major);
+without a club stopper, `-` 25. Over `(X) - -`, responder re-asks `XX` (100,
+4-card major, alert `comp:stayman-redouble`) or passes (10); over `XX -`,
+overcaller uses `stayman_answers` (no Pass). After a bid, doubles strip and
+the uncontested table runs; rejected hands pass without consulting the floor.
+No new alert slug. Readings (knob on, both arms): `2♦` <=3 per major (not 4+
+diamonds), `2♥`/`2♠` 4+, `XX` 5+ clubs, `2♣` stays 0+.
+
+**Floor.** Left to the floor: Stayman overcalls, doubled transfers, their
+further bids, passing business `XX`, and responder over `(X) - - XX - 2M`
+(gap in both auctions; on the opening twin the floor raises `2♠` to `4♠`,
+bids `3NT` over `2♥`, and passes `2♦` on 9 HCP).
+
+**Evidence (trace, not a measurement).** Anchor `d7975402` (409,600 boards):
+78 boards (40 deals), net minus ladder +450 plain / +330 PD IMPs.
+
+**Knob, CLI, tests.** `defense.nt_overcall_stayman_doubled: bool` on
+`DefenseKnobs` (default `false`); `bba-gen --ns-nt-overcall-stayman-doubled`
+(absent from `ben-gen`, `ab-dump-sd`, `render-book`). Tests
+(`nt_stayman_doubled/tests.rs`): `overcaller_answers_the_doubled_stayman`,
+`the_stopperless_pass_is_re_asked_and_answered`,
+`stayman_bidder_is_systems_on_over_the_answer`,
+`the_siblings_stay_with_the_floor`, `the_answers_read_as_stayman`,
+`their_answer_to_our_double_keeps_the_floor_reading`,
+`the_gate_follows_the_systems_on_graft`; (`src/bidding/rows/tests.rs`):
+`guarded_seat_checks_a_defensive_key`,
+`guarded_rejects_a_flipped_defensive_sample`.
+
+**A/B (`nt-overcall-stayman-doubled`).** `BOARDS=819200 scripts/queue-ab.sh
+nt-overcall-stayman-doubled scripts/ab-nt-overcall-stayman-doubled.sh
+ab-results/nt-overcall-stayman-doubled`: 819,200 boards/arm/cell vs BBA,
+none/ns/ew/both, one seed; arms `ladder-off`, `ladder-on`, `net-off`,
+`net-on`, gated on-vs-off diff pairs. Predicted: ~155 fired/ladder cell,
+ladder plain +0.0005 to +0.0011 IMPs/board, `american()` ~0. Rule (delta
+0.002, plain verdict; PD loss vs BBA recorded, no veto): ladder plain win
+4/4 and `american()` plain non-inferior 4/4 proposes default-on to jdh8
+(flip owes re-blessing `tests/fixtures/alert-sites.txt`, deciding `basic()`
+with its diff test and `docs/system-variants.md`, and checking
+`european_minors_opponents` in `examples/common/mod.rs`); both non-inferior
+without ladder 4/4 stays off (wash); any plain loss stays off, trace worst
+boards; else inconclusive, stays off.
+
+**Read owed.**

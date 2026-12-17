@@ -80,6 +80,75 @@ fn stayman_overcalled_opener(over: Suit) -> Rules {
         .rule(Call::Pass, 20, hcp(0..))
 }
 
+/// The entries for their double of our `2♣` Stayman, or of the answer to it,
+/// below any `key` that ends in that `2♣`
+///
+/// Shared by the `1NT` opening (`P* 1NT - 2♣`) and our `1NT` overcall
+/// (`P* (1♦) 1NT - 2♣`, the defense's `nt_stayman_doubled`), so a row added
+/// here changes both auctions.  Both rebases strip a double and resolve
+/// again, so the uncontested Stayman tree must exist below the same `key`.
+pub(in crate::bidding::american) fn stayman_doubled_entries(
+    key: &str,
+    agreements: &Agreements,
+) -> Vec<Entry> {
+    // A.1 — our Stayman doubled.  Opener's coded reply, then the
+    // systems-on rebase off his stopper-bid.
+    let mut entries = rows_of(Pattern::after(key, "(X)"), stayman_doubled_opener());
+    entries.push(systems_on_over_double(key, "2♦"));
+    // Opener passed to deny a stopper; responder re-asks, opener must
+    // answer — `stayman_answers()` has no Pass rule, and its 2♦ is
+    // exactly the artificial "no major" denial.
+    entries.extend(rows_of(
+        Pattern::after(key, "(X) - -"),
+        stayman_redouble_reask(),
+    ));
+    entries.extend(rows_of(
+        Pattern::after(key, "(X) - - XX -"),
+        stayman_answers(agreements),
+    ));
+
+    // A.1c — opener's 2-level answer (2♦/2♥/2♠) doubled.  The double
+    // steals no room (responder's escapes all sit above 2♦), so
+    // responder is systems-on: this is the escape the invitational-5-4
+    // reroute needs — a 5♠4♥ that Staymaned bids its 2♠ instead of
+    // sitting for a doubled 2♦ — and it also lets a 4-4 hand run to
+    // 2NT rather than passing the double out.
+    entries.push(rebase(
+        Pattern::guarded(
+            key,
+            "- 2♦ (X)",
+            described_guard(
+                "- 2♦/2♥/2♠ X …",
+                guard(|_: &Context<'_>, s: &[Call]| {
+                    s.first() == Some(&Call::Pass)
+                        && matches!(
+                            s.get(1),
+                            Some(Call::Bid(b))
+                                if b.level.get() == 2
+                                    && matches!(
+                                        b.strain,
+                                        Strain::Diamonds | Strain::Hearts | Strain::Spades
+                                    )
+                        )
+                        && s.get(2) == Some(&Call::Double)
+                }),
+            ),
+        ),
+        described_rewrite(
+            "systems on: their X is stripped to a pass",
+            rewriter(|auction: &[Call], depth: usize| {
+                if auction.get(depth + 2) != Some(&Call::Double) {
+                    return None;
+                }
+                let mut rewritten = auction.to_vec();
+                rewritten[depth + 2] = Call::Pass; // strip the X → systems on
+                Some(rewritten)
+            }),
+        ),
+    ));
+    entries
+}
+
 /// Competition over our own `2♣` Stayman as a row package
 /// (`agreements.competition.competition_over_stayman`, default on)
 ///
@@ -92,61 +161,7 @@ pub(super) fn competition_over_stayman_package() -> Package {
         gate: |agreements| agreements.competition.competition_over_stayman,
         entries: |agreements| {
             const STAYMAN: &str = "P* 1NT - 2♣";
-            // A.1 — our Stayman doubled.  Opener's coded reply, then the
-            // systems-on rebase off his stopper-bid.
-            let mut entries = rows_of(Pattern::after(STAYMAN, "(X)"), stayman_doubled_opener());
-            entries.push(systems_on_over_double(STAYMAN, "2♦"));
-            // Opener passed to deny a stopper; responder re-asks, opener must
-            // answer — `stayman_answers()` has no Pass rule, and its 2♦ is
-            // exactly the artificial "no major" denial.
-            entries.extend(rows_of(
-                Pattern::after(STAYMAN, "(X) - -"),
-                stayman_redouble_reask(),
-            ));
-            entries.extend(rows_of(
-                Pattern::after(STAYMAN, "(X) - - XX -"),
-                stayman_answers(agreements),
-            ));
-
-            // A.1c — opener's 2-level answer (2♦/2♥/2♠) doubled.  The double
-            // steals no room (responder's escapes all sit above 2♦), so
-            // responder is systems-on: this is the escape the invitational-5-4
-            // reroute needs — a 5♠4♥ that Staymaned bids its 2♠ instead of
-            // sitting for a doubled 2♦ — and it also lets a 4-4 hand run to
-            // 2NT rather than passing the double out.
-            entries.push(rebase(
-                Pattern::guarded(
-                    STAYMAN,
-                    "- 2♦ (X)",
-                    described_guard(
-                        "- 2♦/2♥/2♠ X …",
-                        guard(|_: &Context<'_>, s: &[Call]| {
-                            s.first() == Some(&Call::Pass)
-                                && matches!(
-                                    s.get(1),
-                                    Some(Call::Bid(b))
-                                        if b.level.get() == 2
-                                            && matches!(
-                                                b.strain,
-                                                Strain::Diamonds | Strain::Hearts | Strain::Spades
-                                            )
-                                )
-                                && s.get(2) == Some(&Call::Double)
-                        }),
-                    ),
-                ),
-                described_rewrite(
-                    "systems on: their X is stripped to a pass",
-                    rewriter(|auction: &[Call], depth: usize| {
-                        if auction.get(depth + 2) != Some(&Call::Double) {
-                            return None;
-                        }
-                        let mut rewritten = auction.to_vec();
-                        rewritten[depth + 2] = Call::Pass; // strip the X → systems on
-                        Some(rewritten)
-                    }),
-                ),
-            ));
+            let mut entries = stayman_doubled_entries(STAYMAN, agreements);
 
             // A.2 — our Stayman overcalled at the 2-level.  Opener's natural reply.
             for over in [Suit::Diamonds, Suit::Hearts, Suit::Spades] {

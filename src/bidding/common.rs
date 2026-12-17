@@ -263,6 +263,10 @@ pub(in crate::bidding) fn mirror_agreements(agreements: &Agreements) -> Option<A
     // and redouble their `X`, their pass and `2♣` keep the floor's reading
     // (measured: the leak moved 27 of 199 divergent boards, all ours-opened).
     mirror.defense.xx_dont_runout = false;
+    // Likewise our answers to a doubled Stayman after our `1NT` overcall:
+    // when they overcall `1NT` and we double their `2♣`, the answer keeps the
+    // floor's reading.
+    mirror.defense.nt_overcall_stayman_doubled = false;
     // Likewise our defensive systems in the reading profile: when we play
     // Woolsey (or Landy, or any non-house band), their calls over our `1NT`
     // keep the house reading rather than decoding as our own defense.

@@ -24,6 +24,7 @@
 //! | [`nt_landy`], [`nt_dont`], [`nt_meckwell`], [`nt_woolsey`] | the four systems' calls and advances |
 //! | [`nt_xx_runout`] | the DONT-style runout after their redouble of our penalty `X` of their `1NT` |
 //! | [`nt_doubled_runout`] | the natural runout after they double our `1NT` overcall |
+//! | [`nt_stayman_doubled`] | systems on after they double the Stayman of our `1NT` overcall |
 //! | [`nt_their_conventions`] | defending their Stayman and transfers |
 
 use super::super::agreements::Agreements;
@@ -43,8 +44,8 @@ use super::competition::{
     LEBENSOHL_RELAY, LebensohlStyle, clubs_transfer_completion, complete_lebensohl_relay,
     cue_stayman_answer, cue_stayman_answer_no_stopper, lebensohl_relay_rebid, lebensohl_responder,
     lm_2d_both_majors_advance, lm_2d_clubs_ask, lm_2d_clubs_major, stayman_2d_answer,
-    stayman_2d_fit_rebid, transfer_completion, transfer_lebensohl_responder,
-    transfer_stayman_2d_responder, transfer_target,
+    stayman_2d_fit_rebid, stayman_doubled_entries, transfer_completion,
+    transfer_lebensohl_responder, transfer_stayman_2d_responder, transfer_target,
 };
 use super::notrump::{flat_4333, smolen_at_three, smolen_completion};
 use super::openings::two_notrump_wide_shape;
@@ -67,6 +68,7 @@ mod nt_dont;
 mod nt_doubled_runout;
 mod nt_landy;
 mod nt_meckwell;
+mod nt_stayman_doubled;
 mod nt_their_conventions;
 mod nt_woolsey;
 mod nt_xx_runout;
@@ -86,6 +88,7 @@ use nt_dont::direct_dont_advance_package;
 use nt_doubled_runout::nt_doubled_runout_package;
 use nt_landy::{both_majors_double_package, landy_advance_package};
 use nt_meckwell::meckwell_advance_package;
+use nt_stayman_doubled::nt_overcall_stayman_doubled_package;
 use nt_their_conventions::{
     their_diamond_transfer_defense_package, their_minor_transfer_defense_package,
     their_stayman_defense_package, their_transfer_defense_package,
@@ -376,6 +379,10 @@ pub fn defensive(agreements: &Agreements) -> Defensive {
     // The natural runout after they double our 1NT overcall, when on (default
     // off; the graft above authors no `(X)` key, so off it is the floor's).
     compile_into(&mut d, agreements, &[nt_doubled_runout_package()]);
+
+    // Systems on after they double the Stayman of that overcall, when on
+    // (default off); it rebases onto the graft above.
+    compile_into(&mut d, agreements, &[nt_overcall_stayman_doubled_package()]);
 
     // Responsive doubles: partner acted (double or overcall) and they raised.
     compile_into(
