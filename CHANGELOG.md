@@ -123,8 +123,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `(1t) 1NT - 2♣ - 2♦/2♥/2♠ (X)` while `nt_overcall_systems_on` is on
   (skipping `(1♥)` and `(1♠)` under Gladiator, balancing unkeyed). Motivated
   by a spec trace at anchor `d7975402` (not a measurement): 78 boards across
-  40 deals of 409,600, net minus ladder +450 plain / +330 PD IMPs. Gated on
-  the `nt-overcall-stayman-doubled` A/B (read owed). Smoke identity (pueue 5
+  40 deals of 409,600, net minus ladder +450 plain / +330 PD IMPs. A/B
+  `nt-overcall-stayman-doubled` (vs BBA, 819,200 boards/arm/cell), read
+  2026-12-18: on the ladder plain won all four cells (+0.0009 / +0.0012 /
+  +0.0009 / +0.0011 IMPs/board at none / ns / ew / both; PD won 4/4), and
+  `american()` was non-inferior in all four (plain +0.0001 / +0.0002 /
+  +0.0001 / +0.0002). Default-on is proposed, not made. Smoke identity (pueue 5
   `smoke-four-lanes`, `scripts/smoke-identity.sh`, control `60892045`,
   candidate `a17d3d3d`, 400,000 boards, seed 1, both arms) returned IDENTICAL
   on `american()` and `american_instinct()`. The opening `1NT` package

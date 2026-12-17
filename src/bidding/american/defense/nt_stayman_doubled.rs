@@ -1,7 +1,7 @@
 //! Systems on after they double the Stayman of our `1NT` overcall
 //!
 //! `(1t) 1NT - 2♣ (X)` and `(1t) 1NT - 2♣ - 2♦/2♥/2♠ (X)`, every seat, behind
-//! `agreements.defense.nt_overcall_stayman_doubled` (default off, unmeasured:
+//! `agreements.defense.nt_overcall_stayman_doubled` (default off; measured a win:
 //! `scripts/ab-nt-overcall-stayman-doubled.sh`).  The systems-on graft authors
 //! only the uncontested keys, so without this package the double hands the
 //! auction to the floor; the ladder has no suit to run to and we play `2♣`

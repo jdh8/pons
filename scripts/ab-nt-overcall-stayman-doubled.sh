@@ -44,6 +44,24 @@
 # doubled answer) and by the rule's call.  Known losers, kept in: partner
 # with exactly 8 HCP, and boards where they would have run from `2♣` doubled.
 #
+# MEASURED 2026-12-18 at 1c6d0182 (pueue 6 `nt-overcall-stayman-doubled`,
+# SEED_BASE=1797527307263463439, 819200 bd/arm/vul).  on - off, IMPs/board
+# +- 95%.  Isolation gate passed 8/8, 0 foreign.
+#   pair    cell  fired  plain DD          PD                verdicts
+#   ladder  none  132    +0.0009 +-0.0002  +0.0008 +-0.0002  win / win
+#   ladder  ns    139    +0.0012 +-0.0003  +0.0011 +-0.0003  win / win
+#   ladder  ew    135    +0.0009 +-0.0002  +0.0007 +-0.0003  win / win
+#   ladder  both  137    +0.0011 +-0.0003  +0.0010 +-0.0003  win / win
+#   net     none  62     +0.0001 +-0.0001  +0.0001 +-0.0001  non-inferior / win
+#   net     ns    69     +0.0002 +-0.0002  +0.0002 +-0.0002  win / win
+#   net     ew    60     +0.0001 +-0.0001  +0.0001 +-0.0002  non-inferior / non-inferior
+#   net     both  65     +0.0002 +-0.0002  +0.0002 +-0.0002  win / non-inferior
+# The gain is `2♣` doubled no longer passed out (311 ladder boards, +2,877
+# plain / +2,909 PD IMPs).  Neither feared loser lost.  The stopperless pass
+# and its `XX` re-ask never fired: unpriced.
+# VERDICT.  First branch: default-on is proposed to jdh8; the knob stays off
+# until he flips it.  Breakdown: docs/ml-opt-out/doubled-artificial-bid.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-nt-overcall-stayman-doubled.sh RESULTS_DIR}

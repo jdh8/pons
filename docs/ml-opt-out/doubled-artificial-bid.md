@@ -218,4 +218,60 @@ share), `xyz_minor_slam`, `responder_minor_retreat`, and bust jump to three
 (`two_level_fit_jump_shortness`). This proves the refactor and the four knobs
 at their defaults move no call.
 
-**A/B read owed.**
+**A/B read 2026-12-18: the ladder wins plain 4/4, `american()` is non-inferior 4/4.**
+
+`pueue 6` (`nt-overcall-stayman-doubled`), snapshot `1c6d0182`,
+`SEED_BASE=1797527307263463439`, 819,200 boards per arm per cell vs BBA.
+Values are `on` minus `off` in IMPs/board, 95% half-width.
+
+| pair | cell | fired | plain | PD | verdict plain/PD | IMPs plain/PD |
+| --- | --- | ---: | ---: | ---: | --- | ---: |
+| ladder | none | 132 | +0.0009 +-0.0002 | +0.0008 +-0.0002 | win/win | +727/+629 |
+| ladder | ns | 139 | +0.0012 +-0.0003 | +0.0011 +-0.0003 | win/win | +958/+898 |
+| ladder | ew | 135 | +0.0009 +-0.0002 | +0.0007 +-0.0003 | win/win | +721/+611 |
+| ladder | both | 137 | +0.0011 +-0.0003 | +0.0010 +-0.0003 | win/win | +894/+833 |
+| `american()` | none | 62 | +0.0001 +-0.0001 | +0.0001 +-0.0001 | non-inferior/win | +83/+118 |
+| `american()` | ns | 69 | +0.0002 +-0.0002 | +0.0002 +-0.0002 | win/win | +182/+174 |
+| `american()` | ew | 60 | +0.0001 +-0.0001 | +0.0001 +-0.0002 | non-inferior/non-inferior | +68/+95 |
+| `american()` | both | 65 | +0.0002 +-0.0002 | +0.0002 +-0.0002 | win/non-inferior | +152/+139 |
+
+Read-first check: isolation gate passed 8/8; they opened every divergent board,
+and we bid differently first on every one. The four cells deal the same boards:
+the ladder's 543 fired boards are 150 distinct deals (118 gain, 27 lose plain
+over the cells), and `american()`'s 256 are 79 (43 gain, 32 lose). Clustered by
+deal, pooled ladder plain is +0.0010 +-0.0002 and `american()` is
++0.00015 +-0.00014. Against prediction (about 155 fired per ladder cell and
++0.0005 to +0.0011 plain; about 0 on `american()`), the ladder measured 132 to
+139 fired and +0.0009 to +0.0012 plain, and `american()` was slightly positive.
+
+Ladder breakdown pooled over cells:
+
+| slice | category | boards | plain / PD IMPs |
+| --- | --- | ---: | ---: |
+| by trigger | `2♣ (X)` | 521 | +3,200 / +2,881 |
+| by trigger | answer doubled | 22 | +100 / +90 |
+| by first call | `2♥` by overcaller | 199 | +1,024 / +768 |
+| by first call | `2♠` by overcaller | 169 | +1,427 / +1,490 |
+| by first call | `2♦` by overcaller | 139 | +769 / +681 |
+| by first call | `XX` by overcaller | 14 | -20 / -58 |
+| by first call | responder's call over the doubled answer | 22 | +100 / +90 |
+| by what `off` did | played `2♣` doubled | 311 | +2,877 / +2,909 |
+| by what `off` did | anything else | 232 | +423 / +62 |
+
+The feared losers did not lose: overcaller's partner with exactly 8 HCP is 116
+boards (+370 / +225) on the ladder and 111 (+117 / +120) on `american()`, and
+the 232 boards where `off` escaped `2♣` doubled are still positive. The small
+negatives are overcaller's `XX` on five good clubs (14 ladder boards,
+-20 / -58) and, in `american()`, responder's first differing call `3♠` (26
+boards, -78 / -104).
+
+Coverage: 521 of 543 ladder boards are over a `1♣` opening, where the
+overcaller has a club stopper, so the stopperless pass and the `XX` re-ask
+never came up as the first differing call in either pair; that tail is
+unpriced.
+
+Verdict: the rule's first branch. Default-on is proposed to jdh8. The flip is
+his and owes re-blessing `tests/fixtures/alert-sites.txt`, the `basic()` value
+with its diff test and `docs/system-variants.md`, and a check of
+`european_minors_opponents` in `examples/common/mod.rs`. Until then the knob
+stays off.

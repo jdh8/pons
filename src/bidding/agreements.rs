@@ -2843,9 +2843,10 @@ pub struct DefenseKnobs {
     /// **Default off**: no rows compile and every node belongs to the floor.
     /// Why: the ladder reads `2♣` as no suit at all and passes, so we play
     /// `2♣` doubled.  The trace found 78 such boards of 409,600, net minus
-    /// ladder +450 plain / +330 PD IMPs.  The predicted ladder gain is +0.0005
-    /// to +0.0011 plain IMPs/board.  Unmeasured:
-    /// `scripts/ab-nt-overcall-stayman-doubled.sh`.
+    /// ladder +450 plain / +330 PD IMPs.  Read 2026-12-18 against BBA
+    /// (`scripts/ab-nt-overcall-stayman-doubled.sh`): the ladder wins plain
+    /// 4/4 (+0.0009 to +0.0012 IMPs/board) and `american()` is non-inferior
+    /// 4/4, so default-on is proposed.
     ///
     /// Ours alone: an undeclared opponent's answer keeps the floor's reading.
     /// Inert unless
