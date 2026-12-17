@@ -478,6 +478,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   page proposal stays unproven; `minors vs base` pooled with round 17 is
   +0.00020 ±0.00021 / +0.00016 ±0.00027. Record in `docs/strawberry.md` §6,
   round 18. User impact: none; `strawberry()` bids as before.
+- **Queue Strawberry round 19: the club-led `1♣ - 2♠!` (2026-12-18).** New
+  treatment `ClubInvite::ClubLed` in `src/bidding/strawberry/one_club.rs`
+  (`CLUB_INVITE` stays `Direct` on main): `1♣ - 3♣` constructive 7-10,
+  `1♣ - 2♠!` the invitation with six clubs or with five on a hand with a
+  singleton or void, declined by `3♣` on three clubs and by a natural `2NT`
+  on fewer; the diamond-led invitations bid `1♦!` and jump over `1M`, `3♦` on
+  six diamonds and `3♣!` on five diamonds and four clubs. jdh8's
+  configuration of 2026-12-18 (`research/1c-3c-swedish-club.md` in the book
+  repo). Queued as pueue `strawberry-club-led` (1,638,400 boards per cell,
+  none and both, vs BBA): `clubled` and round 18's ungated `minors` against
+  the page. User impact: none; `strawberry()` bids as before.
 - **Strawberry round 17 read: the club-invitation proposal is withdrawn
   (2026-12-16).** Pueue `strawberry-club-floor` (1,638,400 boards per cell,
   none and both, vs BBA; seed `1797347132278792545`). Over `ACCEPT = 24` no

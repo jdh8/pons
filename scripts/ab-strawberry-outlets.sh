@@ -380,6 +380,22 @@
 # +0.00020 +-0.00021 / +0.00016 +-0.00027.  docs/strawberry.md section 6,
 # round 18.
 #
+# Round 19 (the club-led `1♣ - 2♠!`, docs/strawberry.md §6) reuses it.
+# `base` is the checkout, the page.  Two arms, snapshots with only
+# `CLUB_INVITE` changed (refs/ab/strawberry-club-led-*): `clubled` is
+# `ClubLed` (constructive `3♣` 7-10; `2♠!` the invitation with six clubs or
+# with five and a short suit, declined by `3♣` on three clubs and `2NT` on
+# fewer; the diamond-led invitations through `1♦!`); `minors` is
+# `BothMinors`, round 18's `any`.  `clubled vs base` is read by book-lab B4;
+# `clubled vs minors` (STEPS) is an estimate, not a verdict; the rule is
+# PRE-REGISTERED (jdh8 confirmed it 2026-12-18, before the read).  Read
+# `bucket.node.clubled.VUL.txt` at responder's first call before the
+# headline.
+#
+#   ARMS="clubled:SHA minors:SHA" STEPS="clubled:minors" DIFF_JSONL=1 \
+#       BOARDS=1638400 scripts/queue-ab.sh strawberry-club-led \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-club-led
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}

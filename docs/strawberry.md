@@ -2078,6 +2078,102 @@ two cells share deals. The `3M` continuation is still the first cut (no slam
 try over `3M`, responder's `3NT` unchecked for stoppers), and the PD estimate
 of the ungated `3M` is negative (-29 / -31), within noise.
 
+**Round 19, queued 2026-12-18** (whether the club-led configuration jdh8 chose
+on 2026-12-18 beats the page: constructive 7-10 `1♣ - 3♣`, `1♣ - 2♠!` as the
+invitation with five or more clubs on an unbalanced hand, and the diamond-led
+invitations through the negative `1♦!`).
+
+- **Why.** Rounds 15, 17 and 18 left the both-minors treatment (`BothMinors`)
+  unproven: positive against the page in every round, never a plain win in both
+  cells. Its one component that measured negative was the six-club invitation
+  routed through `1♦!` (round 17: -108 / -141 plain IMPs on 159 / 165 deals); in
+  round 15 the same invitation through `2♠!` was flat (+17 / -14, under the old
+  23-HCP accept). jdh8 (2026-12-18) therefore takes the club hands out of `1♦!`,
+  so calls promising a club fit can be bid harder, and splits the minor
+  two-suiters at five clubs: four clubs promise no fit (six cards opposite
+  opener's doubleton). Design record: `research/1c-3c-swedish-club.md` in the
+  book repo, section "Clubs out of 1♦: the configuration to test (2026-12-18)".
+- **Arms.** New variant `ClubInvite::ClubLed` in
+  `src/bidding/strawberry/one_club.rs`; `CLUB_INVITE` stays `Direct` on main, so
+  `strawberry()` bids as before. All calls below are for an unpassed responder
+  with no four-card major. Under `ClubLed`: `1♣ - 3♣` is constructive from
+  `CONSTRUCTIVE` (7) to 10 on six clubs, every hand that is not the invitation
+  (unchanged from `BothMinors`). `1♣ - 2♠!` is 9-11 points with either six or
+  more clubs and the round-15 invitation (11 points, or two of the top three
+  club honours), or exactly five clubs with a singleton or void in another suit;
+  a 2=2=4=5 hand stays in the notrump ladder. Opener over `2♠!` bids slam (`6♣`
+  on 22+ HCP and a doubleton), forcing `3♥`/`3♠` on five cards, and `3NT` on
+  `ACCEPT` (24) HCP counting the invitation at 9, or 23 with three clubs; this
+  is the same `over_minor_invite` rule the page's `3♣` gets, so the six-card
+  invitation is answered identically in `base` and in the arm. Declining, opener
+  bids `3♣` on three or more clubs and a natural `2NT` on fewer; over `2NT`
+  responder bids `3♣` on six clubs, `3♦` on five diamonds, else passes. Through
+  `1♦!`, the six-diamond invitation jumps to `3♦` over `1M`
+  (`1♣ - 1♦! - 1M - 3♦`, as under `BothMinors`), and five or more diamonds with
+  exactly four clubs, 9-11, jumps to `3♣!` over `1M` (`1♣ - 1♦! - 1M - 3♣!`):
+  opener bids `6NT` on 22+, forcing `3M` on five cards and 15 HCP, `3NT` on 15
+  HCP, else passes with clubs at least two longer than diamonds, else bids `3♦`.
+  Over opener's `2♣` rebid, `2♦` widens to 7-11 as under `BothMinors`; the
+  two-suiter uses the existing raises. Three arms, each a snapshot of the queue
+  checkout with only `CLUB_INVITE` changed, pinned as
+  `refs/ab/strawberry-club-led-NAME`: `base` is the checkout, the page
+  (`Direct`: `3♣` 9-11 invitational, `2♠!` six diamonds); `clubled` is
+  `ClubLed`; `minors` is `BothMinors`, which with `ANY_MAJOR_FORCES = true` on
+  main is round 18's `any` arm. Runner `scripts/ab-strawberry-outlets.sh`, pueue
+  label `strawberry-club-led`, results `ab-results/strawberry-club-led`:
+  `--our-floor strawberry` vs BBA, cells none and both, 1,638,400 boards per
+  cell, one fresh seed, `DIFF_JSONL=1`, `STEPS="clubled:minors"`. Unit test
+  `the_club_led_invitation` pins who bids `2♠!`, both ways of declining,
+  responder's correction over `2NT`, both jumps through the negative, and
+  opener's placement over `3♣!`.
+- **Reading rule.** Proposed by the agent at queue time and confirmed by jdh8
+  the same day (2026-12-18), before the read: pre-registered. (1) The page,
+  book-lab B4 unchanged: a book change
+  is proposed only on a plain double-dummy win in both cells of
+  `clubled vs base`; PD is recorded, not a veto against BBA. A wash leaves the
+  page unchanged and the configuration "unproven". (2) `clubled vs minors` is
+  reported as an estimate of the three differences together (club invitation in
+  `2♠!` instead of `1♦!`; `2♠!` club-led instead of every 5-4; the diamond-led
+  two-suiter through `1♦!`); it is not a verdict. (3) `minors vs base` is a
+  third replication of the both-minors treatment in its ungated form; report it
+  pooled with round 18's `any vs base` (+348 / +265 plain IMPs), the same two
+  behaviours on different deals. (4) Class split, descriptive only, on
+  responder's first call and where needed the second: mean plain IMPs per
+  divergent deal with a 95% interval for (a) the six-club invitation, `2♠!` in
+  the arm and `3♣` in `base`; (b) constructive `3♣` hands, which in `base` bid
+  `1♦!` (7-8) or the invitational `3♣` (9-10 on a poor suit); (c) five-club
+  hands bidding `2♠!`; (d) the six-diamond invitation, `1♦!` then `3♦` in the
+  arm and `2♠!` in `base`; (e) the diamond-led two-suiter jumping to `3♣!`. No
+  class verdict moves the page by itself.
+- **Power.** Rounds 17 and 18 put the both-minors effect near +0.0002 IMPs/board
+  with one-round half-widths of about ±0.0003 (none) and ±0.0004 (both). If this
+  configuration is worth +0.0002 to +0.0003, one round wins in both cells well
+  under half the time. A decisive B4 read at +0.0002 needs roughly 13 million
+  boards per cell (round 18's estimate) and is jdh8's call; this round is the
+  standard size and can be pooled with a later replication on a fresh seed.
+- **Read first.** Check `bucket.node.clubled.VUL.txt` at responder's first call
+  before any headline. In class (a) opener's answers are the same rule in both
+  arms, so those deals should differ only in the decline (`3♣` declared by
+  opener after `2♠! - 3♣`, by responder after `2NT - 3♣` or in `base`) and in
+  what BBA bids over `2♠!` instead of `3♣`; a contract difference anywhere else
+  in that class is a bug to trace. Trace the worst boards before calling a loss.
+- **Limits.** Partly an obstruction question (book-lab section 4): double dummy
+  counts the constructive jump's overbid in full and its obstruction only
+  through BBA's calls, so a DD loss is not a veto and a DD win is understated.
+  No game-interest ask over `2♠!` is authored (`3♦!` is free for one); opener
+  decides game without knowing whether responder holds five or six clubs.
+  Opener's `6♣` over `2♠!` needs only a doubleton, although responder may hold
+  five clubs. Over the `2NT` decline a 5♣-4♦ responder always passes; the `3♦`
+  alternative is not priced. The five-club hands use the plain 9-11 point band,
+  with no good-suit test. Their `(3M)` over `2♠!` and their overcalls over
+  `1♣ - 1♦!` are the floor's in every arm; their double of `2♠!` leaves the
+  system on. BBA's card is unchanged and its reading of our `2♠!` is unchecked.
+  The two cells share deals. One opponent, BBA.
+- **KR1 guard.** The code is confined to `src/bidding/strawberry/` with
+  `CLUB_INVITE` unchanged, so it owes only the smoke identity. Queued as pueue
+  `smoke-club-led` via `scripts/smoke-identity.sh 3b7459de` (control: main
+  before round 19), 400,000 boards per arm; the read is owed with the round.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The
