@@ -1,6 +1,6 @@
 # The raise of partner's one-level overcall
 
-This file holds the trace, authoring and (later) A/B read for
+This file holds the trace, authoring and A/B read for
 `two_level_fit`, part of [the deterministic campaign](../ml-opt-out.md);
 "§N" refers to that plan's sections.
 
@@ -111,7 +111,96 @@ Over RHO's three-level bid, the same hand is 115 boards, +53 / -67.
   - Plain non-inferior without four wins: leave the knob `None`.
   - Plain loss in any cell: trace the worst boards first.
 - **Owed:**
-  - Read of the A/B results.
   - Any flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`:
     the node is defensive (they opened), so shipped `american()` answers
     with the net and should not consult the rule.
+
+### The A/B, read 2026-12-17
+
+**Setup.** Pueue 5 (`two-level-fit`), snapshot `f55829b6`,
+`scripts/ab-two-level-fit.sh`, `SEED_BASE=1797458206388398825`. The run
+pitted the ladder (`american_instinct()`) against BBA over 819,200
+boards/arm/cell (1.6 hours). Arms were `base` (`None`) and `t9`
+(`Some(9)`). The knob `decision.instinct.two_level_fit` raises partner's
+one-level overcall to two on nine known trumps (four cards) whatever the
+points, once RHO bids at the two level or doubles, e.g. `(1♥) 1♠ (2♥) 2♠`.
+
+**Read-first check.** All 2,864 divergent boards part where `t9` bids two
+of partner's one-level overcall suit and `base` passes, after RHO's
+two-level bid or double. Every divergent board holds exactly four cards
+and 0-5 HCP.
+
+**Results.** Total swing is +2,099 plain / +1,492 PD on 2,864 boards.
+Plain is plain double-dummy IMPs (the verdict) and PD is perfect-defense
+IMPs (the guard); NI is non-inferior at delta = 0.002 IMPs/board.
+
+| Pair | Cell | Fired | Plain | PD | Verdicts |
+| --- | --- | ---: | --- | --- | --- |
+| t9-base | none | 714 | +0.0007 +-0.0004 | +0.0005 +-0.0004 | win / win |
+| t9-base | ns | 717 | +0.0004 +-0.0005 | +0.0001 +-0.0005 | NI / NI |
+| t9-base | ew | 719 | +0.0010 +-0.0005 | +0.0008 +-0.0005 | win / win |
+| t9-base | both | 714 | +0.0006 +-0.0005 | +0.0003 +-0.0005 | win / NI |
+
+**Breakdown.** Pairs below are plain / PD in IMPs summed over the four
+cells, unless labeled per cell in IMPs/board (95% half-width).
+
+By RHO's action (the split that matters):
+
+- RHO bid at the two level: 1,462 boards, +1,763 / +1,474 (new suit: 980,
+  +1,308 / +1,089; raise of opener: 482, +455 / +385).
+- RHO doubled: 1,402 boards, +336 / +18. No win in any cell.
+
+Per-cell IMPs/board (95% half-width) by RHO's action:
+
+| RHO action | Cell | Plain | PD |
+| --- | --- | --- | --- |
+| Two-level bid | `none` | +0.0005 +-0.0003 | +0.0004 +-0.0003 |
+| Two-level bid | `ns` | +0.0003 +-0.0003 | +0.0002 +-0.0003 |
+| Two-level bid | `ew` | +0.0008 +-0.0004 | +0.0007 +-0.0004 |
+| Two-level bid | `both` | +0.0005 +-0.0004 | +0.0004 +-0.0004 |
+| Double | `none` | +0.0002 +-0.0003 | +0.0001 +-0.0003 |
+| Double | `ns` | +0.0001 +-0.0003 | -0.0001 +-0.0003 |
+| Double | `ew` | +0.0002 +-0.0003 | +0.0001 +-0.0004 |
+| Double | `both` | +0.0000 +-0.0004 | -0.0001 +-0.0004 |
+
+By our suit:
+
+- Spades: 1,860 boards, +1,978 / +1,686.
+- Hearts: 798 boards, +288 / -63.
+- Diamonds: 206 boards, -167 / -131.
+
+By HCP (every band gains over RHO's bid; over the double, only 4-5 HCP
+gains):
+
+| HCP | RHO bid (boards, plain / PD) | RHO double (boards, plain / PD) |
+| --- | --- | --- |
+| 0-1 | 191, +467 / +445 | 137, -264 / -279 |
+| 2-3 | 483, +412 / +501 | 428, -44 / -68 |
+| 4-5 | 788, +884 / +528 | 837, +644 / +365 |
+
+By what the overcaller did next:
+
+- Pass: 1,961 boards, +1,115 / +872.
+- Three-level bid: 440 boards, +213 / -216.
+- Game or higher: 451 boards, +827 / +823.
+- Double: 12 boards, -56 / +13.
+
+By final contract:
+
+- Theirs undoubled: 1,764 boards, +1,424 / +1,618.
+- Ours higher doubled: 474 boards, -857 / -1,211.
+- Ours higher undoubled: 286 boards, +955 / +440.
+- Two of the suit undoubled: 158 boards, +621 / +354.
+
+**Against the prediction.** The prediction was at most +0.0016 / +0.0012
+on 0.07% of boards, with about half expected. The run measured
++0.0006 / +0.0005 on 0.09% of boards.
+
+**Verdict.** By the pre-registered rule, plain wins in three cells
+(`none`, `ew`, `both`) and is NI at `ns`. That is not four wins, so
+`two_level_fit` stays `None`.
+
+**What is owed.** The gain belongs to one class: RHO's two-level bid
+accounts for 84% of the plain IMPs on 51% of the boards. The follow-up
+splits the rule and measures the raise over RHO's two-level bid alone on a
+fresh seed. The raise over the double keeps its own opt-in knob.

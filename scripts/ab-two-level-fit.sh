@@ -55,6 +55,23 @@
 # and by the final contract (two of the suit, ours higher, theirs,
 # doubled).
 #
+# MEASURED 2026-12-17 at f55829b6 (pueue 5 `two-level-fit`,
+# SEED_BASE=1797458206388398825, 819200 bd/arm/vul).  IMPs/board +- 95%.
+# Every divergent board is in the rule's shape (2,864, +2,099 plain /
+# +1,492 PD IMPs).
+#   cell  fired  plain DD          PD                verdicts
+#   t9 - base
+#   none  714    +0.0007 +-0.0004  +0.0005 +-0.0004  win / win
+#   ns    717    +0.0004 +-0.0005  +0.0001 +-0.0005  non-inferior / non-inferior
+#   ew    719    +0.0010 +-0.0005  +0.0008 +-0.0005  win / win
+#   both  714    +0.0006 +-0.0005  +0.0003 +-0.0005  win / non-inferior
+# By RHO: a two-level bid 1,462 boards +1,763 / +1,474 IMPs, a plain and PD
+# win at none, ew and both; a double 1,402 +336 / +18, no win in any cell.
+# VERDICT.  Three plain wins and a non-inferior ns cell are not four wins:
+# the knob stays `None`.  The gain is one class (RHO's bid), so the rule is
+# split and the bid half re-measured on a fresh seed.  Breakdown:
+# docs/ml-opt-out/two-level-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-two-level-fit.sh RESULTS_DIR}
