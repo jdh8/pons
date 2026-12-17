@@ -899,6 +899,12 @@ struct Args {
     #[arg(long, value_name = "TRUMPS")]
     ns_overcall_raise_fit: Option<u8>,
 
+    /// `--ns-overcall-raise-fit` while we are not vulnerable
+    /// (`InstinctProfile::overcall_raise_fit_not_vulnerable`, crate default
+    /// off).  An arm of `scripts/ab-overcall-raise-fit-split.sh`.
+    #[arg(long, value_name = "TRUMPS")]
+    ns_overcall_raise_fit_not_vulnerable: Option<u8>,
+
     /// Known combined trumps for raising partner's one-level overcall to two
     /// on any strength once RHO bids at the two level or doubles
     /// (`InstinctProfile::two_level_fit`, crate default off).  An arm of
@@ -3912,6 +3918,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_overcall_raise_fit.is_some() {
         agreements.decision.instinct.overcall_raise_fit = args.ns_overcall_raise_fit;
+    }
+    if args.ns_overcall_raise_fit_not_vulnerable.is_some() {
+        agreements
+            .decision
+            .instinct
+            .overcall_raise_fit_not_vulnerable = args.ns_overcall_raise_fit_not_vulnerable;
     }
     if args.ns_two_level_fit.is_some() {
         agreements.decision.instinct.two_level_fit = args.ns_two_level_fit;

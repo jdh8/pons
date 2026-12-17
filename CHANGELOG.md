@@ -126,6 +126,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gain is the raise over RHO's two-level bid (+1,763 plain / +1,474 PD IMPs
   on 1,462 boards); over the double it is flat (+336 / +18 on 1,402), and a
   split on the bid alone is the follow-up. User impact: none until the knob is set.
+- **An opt-in not-vulnerable threshold for that raise (2026-12-17).**
+  `decision.instinct.overcall_raise_fit_not_vulnerable`, default `None`
+  (byte-identical), replaces `overcall_raise_fit` (next entry) while our
+  side is not vulnerable: `(1♠) 2♣ - 3♣` on four clubs at `Some(9)`. CLI
+  flag: `bba-gen --ns-overcall-raise-fit-not-vulnerable TRUMPS`. A/B queued:
+  pueue `overcall-raise-fit-split`, read owed. User impact: none until the
+  knob is set.
 - **An opt-in ladder knob for the raise of partner's two-level overcall
   (2026-12-16).** `decision.instinct.overcall_raise_fit`, default `None`
   (byte-identical): under `Some(n)` the advancer raises partner's two-level

@@ -6155,6 +6155,25 @@ fn overcall_raise_fit_raises_partners_two_level_overcall() {
 }
 
 #[test]
+fn overcall_raise_fit_splits_by_our_vulnerability() {
+    let (white, red) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
+    let default = Agreements::default().decision.instinct;
+    assert_eq!(default.overcall_raise_fit_not_vulnerable, None);
+    let mut split = Agreements::default();
+    split.decision.instinct.overcall_raise_fit = Some(10);
+    split.decision.instinct.overcall_raise_fit_not_vulnerable = Some(9);
+    let three_clubs = call(3, Strain::Clubs);
+    // Nine known trumps bid only when we are not vulnerable.
+    let four = "83.Q842.J93.K742";
+    assert_eq!(ladder_call(&split, white, "1♠ 2♣ P", four), three_clubs);
+    assert_eq!(ladder_call(&split, red, "1♠ 2♣ P", four), Call::Pass);
+    // Ten bid at either vulnerability.
+    let five = "83.Q84.J93.K7642";
+    assert_eq!(ladder_call(&split, white, "1♠ 2♣ P", five), three_clubs);
+    assert_eq!(ladder_call(&split, red, "1♠ 2♣ P", five), three_clubs);
+}
+
+#[test]
 fn two_level_fit_raises_partners_one_level_overcall() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(Agreements::default().decision.instinct.two_level_fit, None);

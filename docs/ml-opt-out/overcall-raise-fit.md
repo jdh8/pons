@@ -204,4 +204,11 @@ authored.
 
 **What is owed.** `decision.instinct.overcall_raise_fit` stays `None` until
 jdh8 decides the default flip, which owes `scripts/smoke-identity.sh` with
-`default`. The not-vulnerable split of nine is queued next.
+`default`. The not-vulnerable split of nine is authored, default off:
+`decision.instinct.overcall_raise_fit_not_vulnerable`, CLI `bba-gen
+--ns-overcall-raise-fit-not-vulnerable TRUMPS`, test
+`overcall_raise_fit_splits_by_our_vulnerability`. Its A/B is queued
+2026-12-17 as `overcall-raise-fit-split`
+(`scripts/ab-overcall-raise-fit-split.sh`, `Some(9)` on top of `Some(10)`
+against `Some(10)` alone, cells none and ew, 819,200 boards/arm/cell, a fresh
+seed; the decision rule is in the runner header). Read owed.

@@ -935,8 +935,21 @@ pub struct InstinctProfile {
     /// `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor `b8a0adab`
     /// the net makes this raise on nine known trumps where the ladder
     /// passes on 1,319 boards of 409,600, +2,221 plain / +319 PD IMPs; ten
-    /// known are 397 of them, +808 / +316.
+    /// known are 397 of them, +808 / +316.  Read 2026-12-17: `Some(10)` wins
+    /// plain DD in all four cells and is proposed as the default; the ninth
+    /// trump loses where we are vulnerable.
     pub overcall_raise_fit: Option<u8>,
+    /// [`overcall_raise_fit`][Self::overcall_raise_fit] when we are not
+    /// vulnerable
+    ///
+    /// **Default `None`** (one threshold at both vulnerabilities; A/B owed,
+    /// `scripts/ab-overcall-raise-fit-split.sh`).  `Some(n)` replaces the
+    /// threshold with `n` while our side is not vulnerable, even when
+    /// [`overcall_raise_fit`][Self::overcall_raise_fit] is `None`.
+    /// `docs/ml-opt-out/overcall-raise-fit.md`: the ninth trump on top of
+    /// ten gained +0.0032 / +0.0031 plain IMPs/board in the two cells where
+    /// we are not vulnerable and lost in the other two.
+    pub overcall_raise_fit_not_vulnerable: Option<u8>,
     /// Known combined trumps for raising partner's one-level overcall to
     /// two once RHO acts
     ///
@@ -1560,6 +1573,7 @@ impl Default for InstinctProfile {
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             overcall_raise_fit: None,
+            overcall_raise_fit_not_vulnerable: None,
             two_level_fit: None,
             responder_preference: None,
             partner_notrump_stops: true,
@@ -1656,6 +1670,7 @@ impl InstinctProfile {
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             overcall_raise_fit: None,
+            overcall_raise_fit_not_vulnerable: None,
             two_level_fit: None,
             responder_preference: None,
             partner_notrump_stops: false,
@@ -2852,9 +2867,17 @@ fn three_level_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
 ///
 /// False while the knob is `None`, unless they opened at the one level,
 /// partner's two-level bid of `suit` is our side's first action and the
-/// last bid, and RHO passed or doubled.
+/// last bid, and RHO passed or doubled.  Not vulnerable,
+/// [`overcall_raise_fit_not_vulnerable`][InstinctProfile::overcall_raise_fit_not_vulnerable]
+/// replaces the threshold.
 fn overcall_raise_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
-    let Some(fit) = pinned(context).overcall_raise_fit else {
+    let profile = pinned(context);
+    let not_vulnerable = !context.vul().contains(RelativeVulnerability::WE);
+    let Some(fit) = profile
+        .overcall_raise_fit_not_vulnerable
+        .filter(|_| not_vulnerable)
+        .or(profile.overcall_raise_fit)
+    else {
         return false;
     };
     let auction = context.auction();
