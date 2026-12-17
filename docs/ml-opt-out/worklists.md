@@ -561,3 +561,67 @@ which is unauthored: in the A/B partner passed the advance on 53% of the `p9`
 boards and that class lost. The three-level bids against a pass (+17,344
 plain together) remain the largest plain worth; `X` vs pass stays PD-negative
 and is not a clean lead.
+
+## The tenth worklist (`d7975402`, read 2026-12-17)
+
+Snapshot `ab-results/anchor/2026-12-16-d7975402/` (pueue 3 `anchor-d7975402`,
+`scripts/anchor.sh`, seed 1783375064, 409,600 boards per arm across cells
+`none` and `both` at 204,800 each, 100.00% replay, 0 mismatches, 43 minutes,
+0 new DD tables; `d7975402` is the unsigned twin of `471048e5`) carries no
+bidding default changes since the ninth anchor `b8a0adab`. What changed is
+the harness: `3ca1dfb8` (the declared BBA book is told our own `1NT` defense)
+and `471048e5` (it reads EPBot's answers to our `1NT` overcall as plain
+Lebensohl). It is the first row after series break 11 (rule 11 of
+[bba-gap-campaign.md](../bba-gap-campaign.md)) and carries both changes. In
+the paired window against `2026-12-16-b8a0adab` (`window.sh`, 95% CI, `none`
+/ `both`), `shipping` scored plain -0.0005 +-0.0004 / -0.0004 +-0.0005 on 85
+/ 65 boards (-106 / -72 IMPs) and PD -0.0005 +-0.0005 / -0.0001 +-0.0006
+(-105 / -25 IMPs). The label reads `loss` at `none` on both scorers and
+non-inferior at `both`, with every lower bound above -0.002. All 150 boards
+start with our overcall of their `1NT`: `(1NT) 2♣` 53, `2♦` 49, `2♠` 35, and
+`2♥` 13. It is the size of the break, a protocol change rather than a
+regression: the same changes measured alone on fresh seeds were non-inferior
+16/16 each with plain near zero. For comparison, the contaminated
+`2026-12-16-91533ec3` snapshot, taken midway in an earlier harness rewrite,
+moved `shipping` -0.0004 / -0.0005 on 57 / 44 boards. On `instinct` (the
+ladder `american_instinct()`), 2 / 2 boards moved: plain +0.0001 +-0.0002 /
++0.0001 +-0.0002 (+23 / +26 IMPs) and PD +0.0001 / +0.0001, non-inferior in
+all four cells. The net floor's paired worth over the ladder is +0.167 /
++0.164 (unrounded +0.1672 / +0.1640), from +0.168 / +0.164 (+0.1678 /
++0.1644), on 86,208 divergent boards (was 86,245); by `none` / `both` cell,
+plain is +0.1864 +-0.0116 at 22.21% fired and +0.1480 +-0.0142 at 19.88%, and
+PD is +0.1379 +-0.0130 / +0.1902 +-0.0161. Since the `bc64fc7a` baseline
+(+0.389 / +0.466), 57% / 65% is closed, unchanged; the 0.0006 / 0.0004 drop
+is the break, not ladder progress. Pooled scores against BBA are `instinct`
+-0.399 / -0.303 (unchanged) and `shipping` -0.086 / +0.015 (was -0.086 /
++0.016).
+
+In `lanes.floor.txt` (net minus ladder across 409,600 boards, IMPs, plain /
+PD), move totals are "net acts, ladder passes" 38,893 boards, +50,003 /
++4,872, +0.1221 plain per board, 73% of plain worth (was 38,920, +50,203 /
++4,987); "net passes, ladder acts" 25,885, +7,336 / +48,934 (was 25,895); and
+"net bids, ladder doubles" 3,985, +6,290 / +5,796 (unchanged). By phase,
+plain per board is defensive +0.0980 (was +0.0985) and competitive +0.0693
+(unchanged). Largest pairs on plain are net `X` vs ladder pass 6,449 (+7,316
+/ -1,207); net `3♥` vs ladder pass 4,847 (+5,483 / -1,113); `3♠` 3,085
+(+4,858 / +22); `4♠` 1,563 (+4,364 / +3,091); `2♠` 2,819 (+4,038 / +1,272);
+`3♦` 3,500 (+4,001 / +509); `3♣` 2,576 (+2,928 / +705); and "net passes,
+ladder doubles" 5,118 (+3,606 / +12,451). Together, the four three-level bids
+against a pass are +17,270 plain (was +17,344). Where the ladder wins plain
+most: ladder `3NT` vs net pass 1,169 (-1,019 / +2,548), ladder `4♠` vs net
+pass 1,995 (-820 / +1,700), ladder `4♥` vs net `3♥` 928 (-563 / +220), ladder
+`6♠` vs net pass 74 (-496 / -481), ladder `4♠` vs net `2♠` 558 (-494 / +252),
+and ladder `2♥` vs net `1NT` 259 (-471 / -633).
+
+BBA-facing `instinct` buckets kept their top order: #1 Constructive / book /
+opening -26,491, #2 Defensive / book / round-1 -19,993 (was -20,037), and #3
+Competitive / book / round-1 -18,408. On `shipping`, #1 is -9,937, #2 is
+-8,055, and #3 is -7,987; Defensive / book / round-2 moved from -1,106 to
+-1,084. Floor rule numbers in the bucket names shifted (`floor#83` is now
+`floor#90`) because new ladder rules were inserted; compare buckets by
+content. This snapshot predates `preempt_advance_rebid = Some(2)` (flipped
+2026-12-17) and four measured ladder lanes (`overcall_raise_fit`,
+`two_level_fit`, `passed_opening_double_floor`, and `responder_preference`),
+whose A/Bs were read the same day. The next anchor measures whatever of those
+is flipped. The three-level bids against a pass remain the largest plain
+worth; `X` vs pass stays PD-negative.

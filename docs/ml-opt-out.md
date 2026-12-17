@@ -194,7 +194,8 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [The sixth worklist (`7b8296d9`, read 2026-12-14)](ml-opt-out/worklists.md#the-sixth-worklist-7b8296d9-read-2026-12-14) | none | superseded (+0.180 / +0.167 plain / PD) |
 | [The seventh worklist (`cc2154cf`, read 2026-12-15)](ml-opt-out/worklists.md#the-seventh-worklist-cc2154cf-read-2026-12-15) | none | superseded (+0.175 / +0.169 plain / PD) |
 | [The eighth worklist (`34a5d402`, read 2026-12-16)](ml-opt-out/worklists.md#the-eighth-worklist-34a5d402-read-2026-12-16) | none | superseded (+0.171 / +0.167 plain / PD) |
-| [The ninth worklist (`b8a0adab`, read 2026-12-16)](ml-opt-out/worklists.md#the-ninth-worklist-b8a0adab-read-2026-12-16) | none | current worklist (+0.168 / +0.164 plain / PD) |
+| [The ninth worklist (`b8a0adab`, read 2026-12-16)](ml-opt-out/worklists.md#the-ninth-worklist-b8a0adab-read-2026-12-16) | none | superseded (+0.168 / +0.164 plain / PD) |
+| [The tenth worklist (`d7975402`, read 2026-12-17)](ml-opt-out/worklists.md#the-tenth-worklist-d7975402-read-2026-12-17) | none | current worklist (+0.167 / +0.164 plain / PD) |
 | [First lane: the doubled minor rebid (traced 2026-12-02)](ml-opt-out/doubled-minor-rebid.md) | `doubled_rebid_runout` | default on |
 | [Worklist item 1 traced: the ladder's doubles (2026-12-02)](ml-opt-out/ladder-doubles.md) | `redoubled_takeout_runout`, `second_double_floor` | default on (five-trump sit); default `Some(18)` |
 | [Worklist item 2 traced: the ladder's three-level overbids (2026-12-03)](ml-opt-out/three-level-overbids.md#worklist-item-2-traced-the-ladders-three-level-overbids-2026-12-03) | none | trace only; authored 2026-12-05 |
@@ -331,3 +332,4 @@ All five were decided by jdh8 on 2026-12-07; none is owed any more.
 | 2026-12-15 | `cc2154cf` | +0.175 / +0.169 | after two ladder defaults (the fit bid on the high-level double's count 8, the advancer's new suit 0); instinct window +0.006 / -0.002 paired (PD loss in the both cell, recorded), shipping +0.0000 / +0.0000 |
 | 2026-12-16 | `34a5d402` | +0.171 / +0.167 | after one ladder default (the four-level overcall, six cards on 10 or five with a singleton); instinct window +0.0045 / +0.0024 paired (win all four cells), shipping byte-identical |
 | 2026-12-16 | `b8a0adab` | +0.168 / +0.164 | after two ladder defaults (the three-level new suit over partner's preempt overcall 9, the doubler's own suit 15); instinct window +0.0027 / +0.0024 paired (win all four cells), shipping byte-identical through the declared-book rewrite |
+| 2026-12-17 | `d7975402` | +0.167 / +0.164 | no ladder default; the first row after series break 11 (the declared BBA book told our own 1NT defense and reading its answers as plain Lebensohl); instinct window +0.0001 / +0.0001 paired on 4 boards, shipping -0.0004 / -0.0003 on 150, the size of the break |

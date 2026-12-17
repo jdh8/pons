@@ -236,6 +236,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   catch-all proper, three clubs and no other suit, is 20 boards (+96). The
   field's doc said "A/B pending" and now carries the read. User impact:
   none (default off, byte-identical).
+- **Recorded the tenth anchor worklist at `d7975402` in
+  `docs/ml-opt-out/worklists.md` (2026-12-17).** Snapshot
+  `ab-results/anchor/2026-12-16-d7975402/` (409,600 boards/arm, 100.00%
+  replay, 0 mismatches; unsigned twin of `471048e5`) carries no bidding
+  default changes since `b8a0adab` and is the first row after series break 11
+  (`3ca1dfb8`, `471048e5`). Paired vs `b8a0adab` (`window.sh`, `none` /
+  `both`): `shipping` moved -0.0005 +-0.0004 / -0.0004 +-0.0005 plain and
+  -0.0005 +-0.0005 / -0.0001 +-0.0006 PD on 85 / 65 boards (all 150 our `1NT`
+  overcalls; `loss` at `none`, non-inferior at `both`, lower bounds above
+  -0.002), a protocol break, not a regression; `instinct` was non-inferior in
+  all four cells (+0.0001 plain on 2 / 2 boards). Net floor worth is +0.167 /
+  +0.164 (86,208 boards; 57% / 65% closed since `bc64fc7a`); pooled vs BBA:
+  `instinct` -0.399 / -0.303, `shipping` -0.086 / +0.015. User impact: none
+  (a measurement record).
 - **Recorded the ninth anchor worklist at `b8a0adab` in
   `docs/ml-opt-out/worklists.md` (2026-12-16).** Snapshot
   `ab-results/anchor/2026-12-16-b8a0adab/` (409,600 boards/arm, 100.00%
