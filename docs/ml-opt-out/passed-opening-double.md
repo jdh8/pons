@@ -327,4 +327,84 @@ scorer.
 - A plain loss in any cell: knob stays `None` and the worst boards are traced
   by class.
 
-**Read owed.**
+### The floor from the two level up, read 2026-12-18
+
+**Setup.** Pueue 4 `passed-opening-double-high` (commit `60892045`,
+`scripts/ab-passed-opening-double-high.sh`, `SEED_BASE=1797514760510742158`),
+ladder (`american_instinct()`, we sit N/S) vs BBA, 1,638,400 boards/arm/cell,
+3.4 hours. `base` is the default (`passed_opening_double_floor = Some(18)` at
+every level); `h20` adds `passed_opening_double_high_floor = Some(20)`, so an
+opener whose partner passed the opening needs 20 HCP, not 18, to make a
+takeout double when their live bid is at the two level or higher, e.g.
+`1♦ - - (2♣) X`. The deal-overlap tool finds 0 deals shared with the first
+A/B's seed.
+
+**Read-first check.** All 3,784 divergent boards part where `base` doubles and
+`h20` passes, opener on 18-19 HCP, partner silent, their live bid at the two
+level (3,283 boards) or three level (501).
+
+**Results.** `h20` minus `base` by cell (plain is the verdict, PD the guard):
+
+| cell | fired | plain | PD | verdict | IMPs plain/PD |
+| --- | ---: | ---: | ---: | --- | ---: |
+| none | 980 | -0.0003 +-0.0002 | +0.0016 +-0.0003 | loss/win | -566/+2,559 |
+| ns | 906 | +0.0003 +-0.0002 | +0.0023 +-0.0003 | win/win | +566/+3,842 |
+| ew | 984 | -0.0001 +-0.0002 | +0.0019 +-0.0003 | NI/win | -204/+3,126 |
+| both | 914 | +0.0007 +-0.0003 | +0.0028 +-0.0003 | win/win | +1,065/+4,510 |
+
+Total: +861 plain / +14,037 PD on 3,784 boards. By our vulnerability:
+vulnerable (ns, both) 1,820 boards, +1,631 / +8,352; not vulnerable (none,
+ew) 1,964 boards, -770 / +5,685. By level: two 3,283 (+559 / +11,768); three
+501 (+302 / +2,269). By sequence: their balancing double 2,356 (+1,133 /
++10,228); their balancing overcall 1,428 (-272 / +3,809).
+
+**Trace of the loss.** Not-vulnerable boards (`h20` minus `base`) by how
+`base`'s auction ended:
+
+| `base` auction outcome (not vul) | boards | plain | PD |
+| --- | ---: | ---: | ---: |
+| their partscore doubled | 393 | -1,056 | -55 |
+| their partscore undoubled | 140 | -358 | -558 |
+| their game doubled | 91 | -441 | -433 |
+| their game undoubled | 7 | -34 | -64 |
+| our game undoubled | 269 | -143 | +1,322 |
+| our game doubled | 36 | +54 | +87 |
+| our partscore undoubled | 961 | +716 | +4,752 |
+| our partscore doubled | 67 | +492 | +634 |
+
+The runner header guessed the cause would be the strong hand passing out
+their partscore with a game on for us; that class costs only -143 not
+vulnerable. The larger loss is doubles partner leaves in: their partscore
+doubled and beaten. Vulnerable, the same left-in class is 331 boards
+(-1,006 / -12), but our undoubled partscores pay more for being kept out of
+(983 boards, +2,156 / +6,467, against +716 / +4,752 not vulnerable).
+
+By opener's length in their last suit across all cells (boards, plain / PD):
+void 110 (-128 / +22), singleton 823 (-1,373 / +534), doubleton 1,259
+(+21 / +4,193), three 895 (+136 / +3,501), four or more 697 (+2,205 /
++5,787). Barring the double loses on shortness and gains on length in their
+suit.
+
+On 1,176 boards (-246 / +3,084) the barred double was not opener's first
+action since the opening, against 2,608 boards (+1,107 / +10,953) where it
+was. Of the 1,176, opener had already doubled at a lower level on 901 (-249 /
++2,008), which the first trace did not contain, because its arm barred that
+earlier double too; on the other 275 (+3 / +1,076) opener had rebid a suit.
+Plain per cell on opener's first action is none -0.00018 +-0.00016, ns
++0.00025 +-0.00019, ew +0.00007 +-0.00019, and both +0.00053 +-0.00022, so
+that class alone also loses at none.
+
+**Against the prediction.** Predicted 0.044% of boards fired and +0.0003
+plain / +0.0021 PD a board; measured 0.058% and +0.0001 / +0.0021 averaged
+over the four cells. Without the 901 boards of an
+earlier double the rate is 0.044%, as predicted.
+
+**Verdict.** Under the pre-registered rule, a plain loss in any cell leaves
+the knob `None`. Plain loses at none, so `passed_opening_double_high_floor`
+stays `None`. The PD win in all four cells does not rescue it: PD credits
+doubles of our failing contracts that BBA did not make.
+
+**What is owed.** Nothing. Two ideas are recorded for jdh8, not authored:
+the same floor only while we are vulnerable (ns and both win plain), and
+barring the double on length in their suit (four or more cards) instead of
+on strength. Both were read off this seed, so either needs a fresh seed.

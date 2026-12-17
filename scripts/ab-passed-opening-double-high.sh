@@ -44,6 +44,23 @@
 # sequence (their balancing overcall / their double and advance), and by
 # the final contract (theirs undoubled, ours, theirs doubled).
 #
+# MEASURED 2026-12-18 at 60892045 (pueue 4 `passed-opening-double-high`,
+# SEED_BASE=1797514760510742158, 1638400 bd/arm/vul).  IMPs/board +- 95%.
+# Every divergent board is in the rule's shape (3,784, +861 plain / +14,037
+# PD IMPs); no deal is shared with the first seed.
+#   cell  fired  plain DD          PD                verdicts
+#   h20 - base
+#   none  980    -0.0003 +-0.0002  +0.0016 +-0.0003  loss / win
+#   ns    906    +0.0003 +-0.0002  +0.0023 +-0.0003  win / win
+#   ew    984    -0.0001 +-0.0002  +0.0019 +-0.0003  non-inferior / win
+#   both  914    +0.0007 +-0.0003  +0.0028 +-0.0003  win / win
+# Trace, not vulnerable, by base's final contract: their doubled partscore
+# 393 boards -1,056 / -55, our undoubled game 269 -143 / +1,322, our
+# undoubled partscore 961 +716 / +4,752.
+# VERDICT.  A plain loss at none: the knob stays `None`.  The loss is the
+# doubles partner leaves in, not the missed game guessed above.  Breakdown:
+# docs/ml-opt-out/passed-opening-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-passed-opening-double-high.sh RESULTS_DIR}

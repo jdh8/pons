@@ -149,7 +149,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the knob is set.
 - **An opt-in ladder floor for the passed-opening double from the two level up
   (2026-12-17).** Added `decision.instinct.passed_opening_double_high_floor`
-  (`Option<u8>`, default `None`, byte-identical; no measurement yet), a
+  (`Option<u8>`, default `None`, byte-identical), a
   companion to `passed_opening_double_floor` (default `Some(18)`). `Some(n)`
   demands `n` HCP for the ladder's takeout double by a one-level suit opener
   whose partner passed over LHO's pass and has only passed since, only when
@@ -159,10 +159,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   18-19 HCP (`d20 - d18`, 3,462 of 3,276,800 boards) scored -1,283 / +2,793
   plain / PD IMPs at the one level (2,035 boards) vs +985 / +5,712 at the two
   level (1,235) and +143 / +1,031 at the three level (192). CLI:
-  `bba-gen --ns-passed-opening-double-high-floor <HCP>`. Queued A/B
-  `passed-opening-double-high` (`scripts/ab-passed-opening-double-high.sh`,
-  `base` vs `h20`, 1,638,400 boards/arm/cell, four cells; read owed). User
-  impact: none until the knob is set.
+  `bba-gen --ns-passed-opening-double-high-floor <HCP>`.
+  A/B `passed-opening-double-high` (base/h20, ladder vs BBA, 1,638,400
+  boards/arm/cell), read 2026-12-18: `passed_opening_double_high_floor` at
+  `Some(20)` (vs 18 HCP) from the two level up fired on 3,784 boards (0.058%;
+  +861 plain, +14,037 PD IMPs). Plain lost at none (-0.0003 +-0.0002), was NI
+  at ew (-0.0001 +-0.0002), and won at ns (+0.0003 +-0.0002) and both
+  (+0.0007 +-0.0003); PD won all four cells. Left-in doubles of their
+  partscores (-1,056) drove the not-vulnerable loss (-770). The pre-registered rule
+  keeps it `None`. User impact: none, the knob stays off.
 - **An opt-in ladder knob for responder's preference in a contested
   auction (2026-12-17).** `decision.instinct.responder_preference`, default
   `None` (byte-identical): under `Some(n)` responder returns to two of

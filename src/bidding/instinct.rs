@@ -733,7 +733,10 @@ pub struct InstinctProfile {
     /// `scripts/ab-passed-opening-double.sh`: at 18-19 HCP the double lost
     /// plain over a two- or three-level bid (1,427 boards, +1,128 plain /
     /// +6,743 PD IMPs for barring it) and won over a one-level one (2,035,
-    /// -1,283 / +2,793).  Arms: `scripts/ab-passed-opening-double-high.sh`.
+    /// -1,283 / +2,793).  Read 2026-12-18 on a fresh seed
+    /// (`scripts/ab-passed-opening-double-high.sh`): `Some(20)` wins plain
+    /// where we are vulnerable, loses it at none, and wins PD 4/4, so the
+    /// knob stays off.
     pub passed_opening_double_high_floor: Option<u8>,
     /// HCP floor for any takeout double of their three-level bid
     ///
