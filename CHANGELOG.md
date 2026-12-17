@@ -132,8 +132,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   game raise asks 17 points instead of 13. Motivated
   by a trace at anchor `d7975402` (not a measurement, and pricing three vs
   pass rather than vs two): 75 boards / 39 deals, +202 ±181 plain / +140 ±171
-  PD IMPs. A/B `two-level-fit-jump` is held until `two-level-fit-bid` is read
-  and `two_level_fit` becomes default. User impact: none until the knob is
+  PD IMPs. A/B `two-level-fit-jump` was held on `two_level_fit` becoming the
+  default; `two-level-fit-bid` (read 2026-12-18) left it off, so the run is
+  cancelled and the knob stays an unmeasured opt-in. User impact: none until the knob is
   set.
 - **An opt-in XYZ minor-slam placement in `6m` (2026-12-17).** Adds
   `Agreements.rebid.xyz_minor_slam` (`RebidKnobs::xyz_minor_slam`, default
@@ -201,9 +202,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   bid alone, and the raise over RHO's double is
   `decision.instinct.two_level_fit_doubled`; both default `None`
   (byte-identical). CLI flag: `bba-gen --ns-two-level-fit-doubled TRUMPS`.
-  A/B of the bid half queued: pueue `two-level-fit-bid` (1,638,400
-  boards/arm/cell), read owed. User impact: none until a knob is set; a
-  caller that set `two_level_fit` for both cases sets both fields.
+  A/B `two-level-fit-bid` (base/b9, ladder vs BBA, 1,638,400 boards/arm/cell),
+  read 2026-12-18: commit `d3f84346`, +1,346 plain / +321 PD IMPs on 2,906
+  divergent boards; plain wins in none (+0.0003 +-0.0002) and ew
+  (+0.0005 +-0.0003), NI in ns (-0.0000 +-0.0002) and both (+0.0001 +-0.0003),
+  no PD loss. Two plain wins miss the rule, so `two_level_fit` stays `None`, the
+  lane closes, and `two-level-fit-jump` (`two_level_fit_jump_shortness`) never
+  runs. User impact: none, both knobs stay off; a caller that set
+  `two_level_fit` for both cases sets both fields.
 - **An opt-in ladder knob for the bust raise of partner's one-level
   overcall (2026-12-17).** `decision.instinct.two_level_fit`, default `None`
   (byte-identical): under `Some(n)` the advancer raises partner's one-level

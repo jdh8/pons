@@ -41,6 +41,22 @@
 # the overcaller's next call and by the final contract (ours higher doubled
 # was the losing one, 474 boards, -857 / -1,211 over both halves).
 #
+# MEASURED 2026-12-18 at d3f84346 (pueue 1 `two-level-fit-bid`,
+# SEED_BASE=1797494239395957274, 1638400 bd/arm/vul).  IMPs/board +- 95%.
+# Every divergent board is in the rule's shape (2,906, +1,346 plain / +321
+# PD IMPs); no deal is shared with the first seed.
+#   cell  fired  plain DD          PD                verdicts
+#   b9 - base
+#   none  723    +0.0003 +-0.0002  +0.0001 +-0.0002  win / non-inferior
+#   ns    724    -0.0000 +-0.0002  -0.0002 +-0.0002  non-inferior / non-inferior
+#   ew    735    +0.0005 +-0.0003  +0.0003 +-0.0003  win / win
+#   both  724    +0.0001 +-0.0003  -0.0000 +-0.0003  non-inferior / non-inferior
+# Not vulnerable 1,458 boards +1,174 / +726 IMPs, vulnerable 1,448 +172 /
+# -405; ours higher doubled is the losing contract again (567, -1,704 /
+# -1,947).
+# VERDICT.  Two plain wins, the rule wants three: the knob stays `None` and
+# the lane closes, no third seed.  Breakdown: docs/ml-opt-out/two-level-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-two-level-fit-bid.sh RESULTS_DIR}

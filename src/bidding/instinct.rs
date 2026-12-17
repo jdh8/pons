@@ -969,8 +969,10 @@ pub struct InstinctProfile {
     /// Known combined trumps for raising partner's one-level overcall to
     /// two once RHO acts
     ///
-    /// **Default `None`**, under measurement
-    /// (`scripts/ab-two-level-fit-bid.sh`): the point-count raise ladder asks
+    /// **Default `None`**: at `Some(9)` a plain win at none and ew and
+    /// non-inferior at ns and both, short of its rule
+    /// (`scripts/ab-two-level-fit-bid.sh`, read 2026-12-18, +1,346 plain /
+    /// +321 PD IMPs on 2,906 boards).  The point-count raise ladder asks
     /// six points for the two level, so a bust with four trumps passes and
     /// leaves the overcaller alone against their fit.  `Some(n)` raises to
     /// two, whatever the points, when they opened at the one level,
@@ -1000,8 +1002,9 @@ pub struct InstinctProfile {
     /// Longest short side suit for jumping to three of partner's one-level
     /// overcall suit on four trumps, once RHO bids a suit at the two level
     ///
-    /// **Default `None`**, unmeasured (`scripts/ab-two-level-fit-jump.sh`,
-    /// held until [`two_level_fit`][Self::two_level_fit] is the default).
+    /// **Default `None`**, unmeasured: `scripts/ab-two-level-fit-jump.sh`
+    /// was held on [`two_level_fit`][Self::two_level_fit] becoming the
+    /// default, which its own A/B refused 2026-12-18.
     /// `Some(n)` carries two parts.  Advancer, too weak for the point-count
     /// raise, jumps on nine known trumps when some side suit has at most `n`
     /// cards and two is still the cheapest level (`(1♥) 1♠ (2♥) 3♠`); it

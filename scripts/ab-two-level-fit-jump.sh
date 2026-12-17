@@ -1,10 +1,10 @@
 #!/bin/sh
-# ab-two-level-fit-jump.sh — HELD: do not queue until the A/B
-# `two-level-fit-bid` (scripts/ab-two-level-fit-bid.sh) is read AND
-# `two_level_fit` has become the default.  If it does not become the
-# default, this never runs: that runner pre-registered no third seed, and
-# the jump against passing is a subset of the same class.  The knob then
-# stays an unmeasured opt-in.
+# ab-two-level-fit-jump.sh — CLOSED UNRUN 2026-12-18: do not queue.
+# It was held on `two_level_fit` becoming the default, and the A/B
+# `two-level-fit-bid` (scripts/ab-two-level-fit-bid.sh) left that knob
+# `None`.  That runner pre-registered no third seed, and the jump against
+# passing is a subset of the same class.  The knob stays an unmeasured
+# opt-in.
 #
 # The advancer's jump to three of partner's one-level overcall suit on four
 # trumps with a singleton or void, once RHO bids a suit at the two level,

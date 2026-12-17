@@ -217,8 +217,74 @@ The A/B of the bid half is queued 2026-12-17 as `two-level-fit-bid`
 (`scripts/ab-two-level-fit-bid.sh`): ladder vs BBA, arms `base` and `b9`
 (`two_level_fit` at 9), 1,638,400 boards/arm/cell, four cells, a fresh seed.
 The boards are doubled because the bid half missed a plain win at ns by a
-hair (+0.00032 +-0.00032). The decision rule is in the runner header. Read
-owed.
+hair (+0.00032 +-0.00032). The decision rule is in the runner header.
+
+### The A/B of the bid half, read 2026-12-18
+
+**Setup.** Pueue 1 `two-level-fit-bid`, source commit `d3f84346`,
+`scripts/ab-two-level-fit-bid.sh`, `SEED_BASE=1797494239395957274`,
+1,638,400 boards/arm/cell, 4.2 hours, the ladder
+(`american_instinct()`, sitting N/S) vs BBA. Arms: `base` (`two_level_fit = None`) and `b9` (`Some(9)`),
+where advancer raises partner's one-level overcall to two on nine known
+trumps (four cards), whatever the points, once RHO bids at the two level,
+e.g. `(1♥) 1♠ (2♥) 2♠`. The deal-overlap tool finds 0 deals shared with the
+first A/B's seed.
+
+**Read-first check.** All 2,906 divergent boards part where `b9` bids two of
+partner's suit and `base` passes after RHO's two-level bid. All hold exactly
+four cards and 0-5 HCP.
+
+**Results.** `b9` minus `base`, plain/PD per-board IMPs, total IMPs, and
+verdicts (total +1,346 plain / +321 PD IMPs on 2,906 boards):
+
+| Cell | Fired | Plain (IMPs/bd)  | PD (IMPs/bd)     | IMPs P/PD | Verdict   |
+| ---- | ----: | ---------------- | ---------------- | --------: | --------- |
+| none |   723 | +0.0003 +-0.0002 | +0.0001 +-0.0002 | +431/+222 | win / NI  |
+| ns   |   724 | -0.0000 +-0.0002 | -0.0002 +-0.0002 |  -73/-388 | NI / NI   |
+| ew   |   735 | +0.0005 +-0.0003 | +0.0003 +-0.0003 | +743/+504 | win / win |
+| both |   724 | +0.0001 +-0.0003 | -0.0000 +-0.0003 |  +245/-17 | NI / NI   |
+
+**Breakdown.** Divergent boards and plain/PD IMPs summed over all four cells:
+
+| Slice             | Group                     | Boards |  Plain |     PD |
+| ----------------- | ------------------------- | -----: | -----: | -----: |
+| Our vulnerability | not vulnerable (none, ew) |  1,458 | +1,174 |   +726 |
+| Our vulnerability | vulnerable (ns, both)     |  1,448 |   +172 |   -405 |
+| RHO               | new suit                  |  1,908 |   +702 |    -63 |
+| RHO               | raise of opener           |    998 |   +644 |   +384 |
+| Our suit          | spades                    |  2,220 |   +868 |    +94 |
+| Our suit          | hearts                    |    646 |   +452 |   +161 |
+| Our suit          | diamonds                  |     40 |    +26 |    +66 |
+| HCP               | 0-1                       |    329 |    +41 |   -193 |
+| HCP               | 2-3                       |    961 |   +592 |   +272 |
+| HCP               | 4-5                       |  1,616 |   +713 |   +242 |
+| Overcaller's next | pass                      |  1,910 | +1,225 |   +669 |
+| Overcaller's next | three-level bid           |    452 |   -225 |   -304 |
+| Overcaller's next | game or higher            |    544 |   +346 |    -44 |
+| Final contract    | theirs undoubled          |  1,819 | +1,731 | +1,608 |
+| Final contract    | theirs doubled            |    154 |   +307 |   +498 |
+| Final contract    | ours higher doubled       |    567 | -1,704 | -1,947 |
+| Final contract    | ours higher undoubled     |    281 |   +615 |    -22 |
+| Final contract    | two of the suit undoubled |     75 |   +394 |   +183 |
+| Final contract    | two of the suit doubled   |     10 |     +3 |     +1 |
+
+**Against the prediction.** From the first seed, predicted plain/PD IMPs/bd
+were none +0.0005/+0.0004, ns +0.0003/+0.0002, ew +0.0008/+0.0007, and both
++0.0005/+0.0004. Gain per fired board was +1.21 plain on that seed (+1,763
+on 1,462 boards) and is +0.46 here. The class was chosen after reading that
+seed, so some shrinkage was expected; this seed is the test.
+
+**Verdict.** The pre-registered rule wanted a plain win in all four cells, or
+plain NI in all four with a win in at least three and no PD loss. There are
+two plain wins (none, ew), so `two_level_fit` stays `None` and the lane
+closes: no third seed. No plain loss in any cell, so no trace is owed.
+
+**What is owed.** Nothing. The held A/B `two-level-fit-jump` (knob
+`two_level_fit_jump_shortness`) was conditional on this knob becoming the
+default, so it never runs and that knob stays an unmeasured opt-in. The
+not-vulnerable half is the part that gained (both its cells win); it is
+recorded as an observation read off this seed, not a queued follow-up,
+because the rule closed the lane.
 
 ### Shortness jump to three after a one-level overcall (authored 2026-12-17)
 
@@ -265,6 +331,6 @@ cell). Propose `Some(1)` only on pooled plain win, every cell plain
 non-inferior (delta 0.002), and no pooled PD loss; else `None`, no second
 seed. Flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`.
 
-**Held, not queued.** Held until `two-level-fit-bid` is read and
-`two_level_fit` becomes default; otherwise it never runs and stays an
-unmeasured opt-in.
+**Closed unrun 2026-12-18.** The run was held on `two_level_fit` becoming the
+default. `two-level-fit-bid` left it `None`, so the A/B never runs and the
+knob stays an unmeasured opt-in.
