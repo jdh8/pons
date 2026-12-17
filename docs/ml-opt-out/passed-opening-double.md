@@ -277,3 +277,54 @@ is the crate default and `None` the opt-out. The ladder arm moves by design;
 arm `default`, 400,000 boards, seed 1, the three flips of the day on together
 against `aff3d1e6`) reads IDENTICAL. The runner's `base` arm is no longer the
 off arm at HEAD; rerun from a pre-flip checkout.
+
+### The floor from the two level up: authored 2026-12-17
+
+`decision.instinct.passed_opening_double_high_floor` (`Option<u8>`, default
+`None`, byte-identical) is a companion to `passed_opening_double_floor`
+(default `Some(18)`): the HCP floor for the ladder's takeout double by an
+opener whose partner passed the one-level suit opening over LHO's pass and has
+only passed since. `Some(n)` demands `n` HCP of that double only when their
+live bid is at the two level or higher (`1♦ - - (2♣) X`,
+`1♣ - - (X) - (2♥) - - X`). The higher of the two floors applies, so a value
+below the base floor does nothing. Over a one-level bid nothing changes.
+
+In the read of A/B `passed-opening-double`, the step `d20 - d18` (opener's
+18-19 HCP, 3,462 boards of 3,276,800) lost plain at none and ew. By level of
+their live bid, barring the double scored:
+
+| Live bid level | Boards | Plain IMPs | PD IMPs |
+| --- | ---: | ---: | ---: |
+| One level | 2,035 | -1,283 | +2,793 |
+| Two level | 1,235 | +985 | +5,712 |
+| Three level | 192 | +143 | +1,031 |
+
+At 18-19 HCP the double pays over a one-level bid and not from the two level
+up. The split was chosen after that read, so the new run is its first honest
+test; no measurement yet.
+
+- Knob: `decision.instinct.passed_opening_double_high_floor: Option<u8>`,
+  default `None`.
+- CLI: `bba-gen --ns-passed-opening-double-high-floor <HCP>`.
+- Test: `passed_opening_double_high_floor_binds_from_the_two_level`.
+
+A/B `passed-opening-double-high` was queued 2026-12-17 using runner
+`scripts/ab-passed-opening-double-high.sh` (pueue label
+`passed-opening-double-high`): ladder (`american_instinct()`) vs BBA,
+1,638,400 boards per arm per cell across four vulnerability cells, arms `base`
+(the default, 18 at every level) and `h20` (the high floor at 20). Prediction:
+`h20` fires on about 0.044% of boards, about +0.0003 plain / +0.0021 PD IMPs a
+board; the plain effect is near the resolution of a cell.
+
+Pre-registered rule (agent's proposal; jdh8 may replace it before the read):
+delta 0.002 IMPs/board, plain DD is the verdict, PD the guard, worst cell per
+scorer.
+
+- `h20` wins plain 4/4: `Some(20)` proposed to jdh8 as the default; the flip
+  is his and owes `scripts/smoke-identity.sh` with `default`.
+- Plain non-inferior 4/4 without winning 4/4: knob stays `None`, PD reported,
+  lane closes as a recorded opt-in.
+- A plain loss in any cell: knob stays `None` and the worst boards are traced
+  by class.
+
+**Read owed.**

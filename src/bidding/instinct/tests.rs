@@ -6287,6 +6287,39 @@ fn passed_opening_double_floor_gates_the_openers_double() {
 }
 
 #[test]
+fn passed_opening_double_high_floor_binds_from_the_two_level() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(
+        default.decision.instinct.passed_opening_double_high_floor,
+        None
+    );
+    let mut high = Agreements::default();
+    high.decision.instinct.passed_opening_double_high_floor = Some(20);
+    // 18 HCP, a singleton heart: doubles on the base floor of 18.
+    let strong = "AQ76.7.AK5.KQ873";
+    let one_level = "1♣ P P X P 1♥ P P";
+    let two_level = "1♣ P P X P 2♥ P P";
+    for auction in [one_level, two_level] {
+        assert_eq!(
+            ladder_call(&default, none, auction, strong),
+            Call::Double,
+            "{auction}"
+        );
+    }
+    assert_eq!(ladder_call(&high, none, one_level, strong), Call::Double);
+    assert_ne!(ladder_call(&high, none, two_level, strong), Call::Double);
+    // 21 HCP clears it.
+    let huge = "AQ76.7.AKQ.KQ873";
+    assert_eq!(ladder_call(&high, none, two_level, huge), Call::Double);
+    // Partner responded: the floor does not bind.
+    assert_eq!(
+        ladder_call(&high, none, "1♣ P 1♦ 2♥", strong),
+        ladder_call(&default, none, "1♣ P 1♦ 2♥", strong)
+    );
+}
+
+#[test]
 fn responder_preference_returns_to_openers_first_suit() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(

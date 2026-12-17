@@ -721,6 +721,20 @@ pub struct InstinctProfile {
     /// for the net, losing in every HCP band.  `Some(38)` never doubles
     /// there.
     pub passed_opening_double_floor: Option<u8>,
+    /// HCP floor for the same double when their live bid is at the two level
+    /// or higher
+    ///
+    /// **Default `None`**: no separate floor, so
+    /// [`passed_opening_double_floor`][Self::passed_opening_double_floor]
+    /// binds at every level.  `Some(n)` demands `n` HCP of that double from
+    /// the two level up (`1♦ - - (2♣) X`, `1♣ - - (X) - (2♥) - - X`); the
+    /// higher of the two floors applies, so a value below the base floor
+    /// does nothing.  Chosen after the read of
+    /// `scripts/ab-passed-opening-double.sh`: at 18-19 HCP the double lost
+    /// plain over a two- or three-level bid (1,427 boards, +1,128 plain /
+    /// +6,743 PD IMPs for barring it) and won over a one-level one (2,035,
+    /// -1,283 / +2,793).  Arms: `scripts/ab-passed-opening-double-high.sh`.
+    pub passed_opening_double_high_floor: Option<u8>,
     /// HCP floor for any takeout double of their three-level bid
     ///
     /// **Default `Some(15)`** since 2026-12-09 (jdh8): it won 4/4 on plain
@@ -1573,6 +1587,7 @@ impl Default for InstinctProfile {
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
             passed_opening_double_floor: Some(18),
+            passed_opening_double_high_floor: None,
             three_level_double_floor: Some(15),
             three_level_double_minor_support: Some(3),
             three_level_double_shortness: Some(2),
@@ -1671,6 +1686,7 @@ impl InstinctProfile {
             two_level_double_floor: None,
             wide_two_level_double_floor: None,
             passed_opening_double_floor: None,
+            passed_opening_double_high_floor: None,
             three_level_double_floor: None,
             three_level_double_minor_support: None,
             three_level_double_shortness: None,
@@ -2695,7 +2711,9 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 /// The
 /// [`passed_opening_double_floor`][InstinctProfile::passed_opening_double_floor]
 /// binds beside them at any level when partner passed our one-level suit
-/// opening over LHO's pass; the higher floor applies.
+/// opening over LHO's pass; the higher floor applies.  From the two level up
+/// [`passed_opening_double_high_floor`][InstinctProfile::passed_opening_double_high_floor]
+/// joins it.
 ///
 /// The [`three_level_double_floor`][InstinctProfile::three_level_double_floor]
 /// binds on top of all of them whenever their live bid is at the three
@@ -2732,6 +2750,11 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
         let floor = floor.max(
             profile
                 .passed_opening_double_floor
+                .max(
+                    profile
+                        .passed_opening_double_high_floor
+                        .filter(|_| context.last_bid().is_some_and(|bid| bid.level.get() >= 2)),
+                )
                 .filter(|_| partner_passed_our_opening(auction)),
         );
         let three_level = context.last_bid().filter(|bid| bid.level.get() == 3);

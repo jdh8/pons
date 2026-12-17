@@ -100,6 +100,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in ladder floor for the passed-opening double from the two level up
+  (2026-12-17).** Added `decision.instinct.passed_opening_double_high_floor`
+  (`Option<u8>`, default `None`, byte-identical; no measurement yet), a
+  companion to `passed_opening_double_floor` (default `Some(18)`). `Some(n)`
+  demands `n` HCP for the ladder's takeout double by a one-level suit opener
+  whose partner passed over LHO's pass and has only passed since, only when
+  their live bid is at the two level or higher (`1♦ - - (2♣) X`,
+  `1♣ - - (X) - (2♥) - - X`); the higher floor applies and nothing changes
+  over a one-level bid. In A/B `passed-opening-double`, barring the double on
+  18-19 HCP (`d20 - d18`, 3,462 of 3,276,800 boards) scored -1,283 / +2,793
+  plain / PD IMPs at the one level (2,035 boards) vs +985 / +5,712 at the two
+  level (1,235) and +143 / +1,031 at the three level (192). CLI:
+  `bba-gen --ns-passed-opening-double-high-floor <HCP>`. Queued A/B
+  `passed-opening-double-high` (`scripts/ab-passed-opening-double-high.sh`,
+  `base` vs `h20`, 1,638,400 boards/arm/cell, four cells; read owed). User
+  impact: none until the knob is set.
 - **An opt-in ladder knob for responder's preference in a contested
   auction (2026-12-17).** `decision.instinct.responder_preference`, default
   `None` (byte-identical): under `Some(n)` responder returns to two of
