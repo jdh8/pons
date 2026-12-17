@@ -63,8 +63,9 @@ or better. A weak hand with four trumps has no call.
 on the same count, but it reads their live undoubled bid; here partner's bid
 is live.
 
-**Authored, default off.** `decision.instinct.overcall_raise_fit`, an
-`Option<u8>` on `InstinctProfile`, default `None` (byte-identical), CLI
+**Authored; default `Some(10)` since 2026-12-17** (flip below).
+`decision.instinct.overcall_raise_fit`, an
+`Option<u8>` on `InstinctProfile`, `None` the opt-out, CLI
 `bba-gen --ns-overcall-raise-fit TRUMPS`, no web toggle. Under `Some(n)`,
 when they opened at the one level (a suit or `1NT`), partner's two-level suit
 bid is our side's first action and the last bid, and RHO passed or doubled,
@@ -212,3 +213,12 @@ jdh8 decides the default flip, which owes `scripts/smoke-identity.sh` with
 (`scripts/ab-overcall-raise-fit-split.sh`, `Some(9)` on top of `Some(10)`
 against `Some(10)` alone, cells none and ew, 819,200 boards/arm/cell, a fresh
 seed; the decision rule is in the runner header). Read owed.
+
+## Flipped 2026-12-17
+
+jdh8 took the flip on the read above: `overcall_raise_fit = Some(10)` is the
+crate default and `None` the opt-out. The ladder arm moves by design;
+`american()` does not. Pueue `smoke-three-flips` (`scripts/smoke-identity.sh`,
+arm `default`, 400,000 boards, seed 1, the three flips of the day on together
+against `aff3d1e6`) reads IDENTICAL. The runner's `base` arm is no longer the
+off arm at HEAD; rerun from a pre-flip checkout.

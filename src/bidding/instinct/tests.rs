@@ -4217,8 +4217,10 @@ fn doubled_rebid_runout_prefers_the_major_or_runs() {
         assert_eq!(got, expected, "responder {hand}");
     }
 
-    // Off, the ladder passes the double out, void and all.
-    let off = doubled_rebid_runout(false);
+    // Off, the ladder passes the double out, void and all (the general
+    // `responder_preference` would return to `2♠` on the first hand).
+    let mut off = doubled_rebid_runout(false);
+    off.decision.instinct.responder_preference = None;
     for hand in ["J7.AQ9432.JT932.", "7.AQ9432.JT93.82"] {
         let (got, floor) = american_floored_with(&off, &clubs, hand);
         assert!(floor);
@@ -6103,7 +6105,7 @@ fn overcall_raise_fit_raises_partners_two_level_overcall() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(
         Agreements::default().decision.instinct.overcall_raise_fit,
-        None
+        Some(10)
     );
     let set = |fit| {
         let mut agreements = Agreements::default();
@@ -6239,7 +6241,7 @@ fn passed_opening_double_floor_gates_the_openers_double() {
             .decision
             .instinct
             .passed_opening_double_floor,
-        None
+        Some(18)
     );
     let set = |floor| {
         let mut agreements = Agreements::default();
@@ -6289,7 +6291,7 @@ fn responder_preference_returns_to_openers_first_suit() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(
         Agreements::default().decision.instinct.responder_preference,
-        None
+        Some(0)
     );
     let set = |surplus| {
         let mut agreements = Agreements::default();

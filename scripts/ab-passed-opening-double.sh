@@ -107,6 +107,9 @@
 # step d20 - d18 is a plain loss at none and ew.  By the rule
 # `passed_opening_double_floor = Some(18)` is proposed.  The flip is
 # jdh8's.  Breakdown: docs/ml-opt-out/passed-opening-double.md.
+# FLIPPED 2026-12-17 (jdh8): `Some(18)` is the crate default now, so this
+# runner's `base` arm is no longer the off arm at HEAD; rerun it from a
+# checkout before the flip.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

@@ -721,7 +721,7 @@ struct Args {
 
     /// HCP floor for the takeout double by an opener whose partner passed
     /// the opening (`InstinctProfile::passed_opening_double_floor`, crate
-    /// default off); `38` never doubles there.  The arms of
+    /// default 18); `38` never doubles there.  The arms of
     /// `scripts/ab-passed-opening-double.sh`.
     #[arg(long, value_name = "HCP")]
     ns_passed_opening_double_floor: Option<u8>,
@@ -895,7 +895,7 @@ struct Args {
 
     /// Known combined trumps for raising partner's two-level overcall to
     /// three on any strength (`InstinctProfile::overcall_raise_fit`, crate
-    /// default off).  An arm of `scripts/ab-overcall-raise-fit.sh`.
+    /// default 10).  An arm of `scripts/ab-overcall-raise-fit.sh`.
     #[arg(long, value_name = "TRUMPS")]
     ns_overcall_raise_fit: Option<u8>,
 
@@ -920,7 +920,7 @@ struct Args {
 
     /// Extra length in opener's first suit for responder's preference over
     /// opener's live two-level second suit in a contested auction
-    /// (`InstinctProfile::responder_preference`, crate default off).  An
+    /// (`InstinctProfile::responder_preference`, crate default 0).  An
     /// arm of `scripts/ab-responder-preference.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_responder_preference: Option<u8>,

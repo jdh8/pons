@@ -64,10 +64,10 @@ Two adjacent classes from the trace are left out of this rule:
 - On 22 more boards, the ladder jumps to `3NT` where the net gives the
   preference (+121 / +167): the ladder's game rule, not this one.
 
-### Authored rule (default off)
+### Authored rule (default `Some(0)` since 2026-12-17)
 
 - **Knob:** `decision.instinct.responder_preference`, an `Option<u8>` on
-  `InstinctProfile`, default `None` (byte-identical). CLI:
+  `InstinctProfile`, `None` the opt-out. CLI:
   `bba-gen --ns-responder-preference CARDS`. No web toggle.
 - **Trigger (`Some(n)`):** responder bids two of opener's first suit when:
   - partner opened it at the one level,
@@ -209,3 +209,12 @@ for us) and NI at `ns` and `both` (vulnerable for us, sitting N/S).
 **What is owed.** The knob stays `None` until the flip. The flip is jdh8's
 decision and owes `scripts/smoke-identity.sh` with `default`. User impact:
 none (default off).
+
+### Flipped 2026-12-17
+
+jdh8 took the flip on the read above: `responder_preference = Some(0)` is the
+crate default and `None` the opt-out. The ladder arm moves by design;
+`american()` does not. Pueue `smoke-three-flips` (`scripts/smoke-identity.sh`,
+arm `default`, 400,000 boards, seed 1, the three flips of the day on together
+against `aff3d1e6`) reads IDENTICAL. The runner's `base` arm is no longer the
+off arm at HEAD; rerun from a pre-flip checkout.

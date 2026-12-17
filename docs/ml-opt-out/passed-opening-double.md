@@ -93,10 +93,10 @@ at the two level, sparing the pass-out seat on purpose for a partner who is
 trapping over an overcall. A partner who passed the opening over a pass is
 not trapping.
 
-### Authored rule (default off)
+### Authored rule (default `Some(18)` since 2026-12-17)
 
 - **Knob and CLI:** `decision.instinct.passed_opening_double_floor`, an
-  `Option<u8>` on `InstinctProfile`, default `None` (byte-identical). Exposed
+  `Option<u8>` on `InstinctProfile`, `None` the opt-out. Exposed
   as `bba-gen --ns-passed-opening-double-floor HCP`, with no web toggle.
 - **Behavior:** `Some(n)` demands `n` HCP of either generic takeout double
   when we opened one of a suit, LHO and partner passed it, and partner has
@@ -268,3 +268,12 @@ cells, and `d18-d15` wins all four cells too. `d20` does not win plain at
 raising the floor to 20 only when their live bid is at the two level or
 higher, about +0.0003 plain / +0.0021 PD a board on this seed, chosen after
 the read.
+
+### Flipped 2026-12-17
+
+jdh8 took the flip on the read above: `passed_opening_double_floor = Some(18)`
+is the crate default and `None` the opt-out. The ladder arm moves by design;
+`american()` does not. Pueue `smoke-three-flips` (`scripts/smoke-identity.sh`,
+arm `default`, 400,000 boards, seed 1, the three flips of the day on together
+against `aff3d1e6`) reads IDENTICAL. The runner's `base` arm is no longer the
+off arm at HEAD; rerun from a pre-flip checkout.

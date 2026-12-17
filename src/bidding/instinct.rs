@@ -704,8 +704,10 @@ pub struct InstinctProfile {
     /// HCP floor for the takeout double by an opener whose partner passed
     /// the opening
     ///
-    /// **Default `None`**, under measurement
-    /// (`scripts/ab-passed-opening-double.sh`).  `Some(n)` demands `n` HCP
+    /// **Default `Some(18)`** since 2026-12-17 (jdh8): it won 4/4 on plain DD
+    /// and on perfect defense vs BBA (+0.0010 to +0.0021 plain IMPs/board,
+    /// `scripts/ab-passed-opening-double.sh`); a floor of 20 lost plain where
+    /// we are not vulnerable.  `None` is no floor.  `Some(n)` demands `n` HCP
     /// of either generic takeout double when we opened one of a suit, LHO
     /// and partner passed it, and partner has only passed since
     /// (`1♦ - - (1♠) X`, `1♣ - - (X) - (1♥) - - X`): partner is short of a
@@ -920,10 +922,12 @@ pub struct InstinctProfile {
     /// Known combined trumps for raising partner's two-level overcall to
     /// three
     ///
-    /// **Default `None`**, under measurement
-    /// (`scripts/ab-overcall-raise-fit.sh`): the point-count raise ladder
-    /// asks ten points for the three level, so a weak hand with the trumps
-    /// passes.  [`three_level_fit`][Self::three_level_fit] is the same bid
+    /// **Default `Some(10)`** since 2026-12-17 (jdh8): it won 4/4 on plain DD
+    /// vs BBA (+0.0014 to +0.0022 IMPs/board, perfect defense a win or
+    /// non-inferior, `scripts/ab-overcall-raise-fit.sh`); the ninth trump
+    /// loses where we are vulnerable.  `None` is the opt-out: the
+    /// point-count raise ladder asks ten points for the three level, so a
+    /// weak hand with the trumps passes.  [`three_level_fit`][Self::three_level_fit] is the same bid
     /// over their live bid; this one is made while partner's bid is live.
     /// `Some(n)` raises to three, whatever the points, when they opened at
     /// the one level, partner's two-level suit bid is our side's first
@@ -935,9 +939,7 @@ pub struct InstinctProfile {
     /// `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor `b8a0adab`
     /// the net makes this raise on nine known trumps where the ladder
     /// passes on 1,319 boards of 409,600, +2,221 plain / +319 PD IMPs; ten
-    /// known are 397 of them, +808 / +316.  Read 2026-12-17: `Some(10)` wins
-    /// plain DD in all four cells and is proposed as the default; the ninth
-    /// trump loses where we are vulnerable.
+    /// known are 397 of them, +808 / +316.
     pub overcall_raise_fit: Option<u8>,
     /// [`overcall_raise_fit`][Self::overcall_raise_fit] when we are not
     /// vulnerable
@@ -984,8 +986,9 @@ pub struct InstinctProfile {
     /// Extra length in opener's first suit for responder's preference over
     /// opener's two-level second suit in a contested auction
     ///
-    /// **Default `None`**, under measurement
-    /// (`scripts/ab-responder-preference.sh`): the ladder has no preference,
+    /// **Default `Some(0)`** since 2026-12-17 (jdh8): it won 4/4 on plain DD
+    /// and on perfect defense vs BBA (+0.0004 to +0.0007 plain IMPs/board,
+    /// `scripts/ab-responder-preference.sh`).  `None` is no preference,
     /// so responder passes opener's second suit on any hand short of a
     /// raise.  `Some(n)` returns to two of opener's first suit when partner
     /// opened it at the one level, an opponent has bid or doubled, we have
@@ -1569,7 +1572,7 @@ impl Default for InstinctProfile {
             second_double_floor: Some(18),
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
-            passed_opening_double_floor: None,
+            passed_opening_double_floor: Some(18),
             three_level_double_floor: Some(15),
             three_level_double_minor_support: Some(3),
             three_level_double_shortness: Some(2),
@@ -1583,11 +1586,11 @@ impl Default for InstinctProfile {
             high_level_double_fit_their_length: None,
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
-            overcall_raise_fit: None,
+            overcall_raise_fit: Some(10),
             overcall_raise_fit_not_vulnerable: None,
             two_level_fit: None,
             two_level_fit_doubled: None,
-            responder_preference: None,
+            responder_preference: Some(0),
             partner_notrump_stops: true,
             trusted_one_notrump_count: None,
             high_level_double: Some(19),
@@ -7281,7 +7284,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // The same bid while partner's two-level overcall is live
-        // (`overcall_raise_fit`, default off), at the same weight.
+        // (`overcall_raise_fit`, default `Some(10)`), at the same weight.
         rules = rules.rule(
             Bid::new(3, strain),
             118,
@@ -7303,7 +7306,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // Responder's preference to opener's first suit over the live
-        // second one (`responder_preference`, default off).  Below the
+        // second one (`responder_preference`, default `Some(0)`).  Below the
         // raises and the game milestones, above pass.
         rules = rules.rule(
             Bid::new(2, strain),

@@ -78,6 +78,9 @@
 # at none and ew and non-inferior at ns and both.  By the rule
 # `responder_preference = Some(0)` is proposed.  The flip is jdh8's.
 # Breakdown: docs/ml-opt-out/responder-preference.md.
+# FLIPPED 2026-12-17 (jdh8): `Some(0)` is the crate default now, so this
+# runner's `base` arm is no longer the off arm at HEAD; rerun it from a
+# checkout before the flip.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

@@ -21,6 +21,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Three `decision.instinct` ladder defaults turned on (jdh8, 2026-12-17).**
+  All three were measured on the ladder arm against BBA, 819,200 boards a
+  cell; IMPs/board are plain double dummy at none / ns / ew / both, and each
+  wins plain in all four cells.
+  - `overcall_raise_fit = Some(10)`: the advancer raises partner's two-level
+    overcall of their one-level opening to three on ten known trumps,
+    whatever the points, when the responder passed or doubled (`(1♠) 2♣ - 3♣`
+    on five clubs). +0.0019 / +0.0014 / +0.0022 / +0.0017; perfect defense
+    win at none and ew, non-inferior at ns and both.
+  - `passed_opening_double_floor = Some(18)`: when partner passed our
+    one-level suit opening and has only passed since, opener's takeout double
+    asks 18 HCP (`1♦ - - (1♠)` is now a pass on 13). +0.0010 / +0.0016 /
+    +0.0014 / +0.0021; perfect defense win in all four cells.
+  - `responder_preference = Some(0)`: in a contested auction responder
+    returns to opener's first suit over opener's lower two-level second suit
+    on equal or longer length (`1♦ (1♠) X - 2♣ - 2♦`), except after a
+    negative double when the second suit is a major. +0.0005 / +0.0007 /
+    +0.0004 / +0.0007; perfect defense win in all four cells.
+
+  User impact: `american_instinct()` makes these calls; `american()` is
+  unchanged (smoke identity IDENTICAL on 400,000 boards, seed 1, all three on
+  together). `None` restores the old behaviour of each.
 - **The ladder rebids six-card overcalls over preempt advances by default
   (2026-12-17).** `decision.instinct.preempt_advance_rebid` is `Some(2)`:
   when they open `2♦`, `2♥`, `2♠` or three of a suit, we overcall in a suit
@@ -34,7 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -69 on 325, non-inferior in every cell); the pre-registered rule chose
   `Some(2)`.
   User impact: `american_instinct()` rebids instead of passing; `american()`
-  is unchanged (smoke identity IDENTICAL on 400,000 boards, seed 1). `None` restores the old behaviour.
+  is unchanged (smoke identity IDENTICAL on 400,000 boards, seed 1). `None`
+  restores the old behaviour.
 - **bba-gen: the declared BBA book is told our own 1NT defense (jdh8,
   2026-12-16).** `european_minors_opponents` sets the declared book's Landy
   `2♣` / Multi `2♦` from what *we* play over their `1NT` (both off under
