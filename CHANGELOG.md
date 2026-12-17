@@ -109,8 +109,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (skipping `(1♥)` and `(1♠)` under Gladiator, balancing unkeyed). Motivated
   by a spec trace at anchor `d7975402` (not a measurement): 78 boards across
   40 deals of 409,600, net minus ladder +450 plain / +330 PD IMPs. Gated on
-  the `nt-overcall-stayman-doubled` A/B (read owed). User impact: none until
-  the knob is set.
+  the `nt-overcall-stayman-doubled` A/B (read owed). Smoke identity (pueue 5
+  `smoke-four-lanes`, `scripts/smoke-identity.sh`, control `60892045`,
+  candidate `a17d3d3d`, 400,000 boards, seed 1, both arms) returned IDENTICAL
+  on `american()` and `american_instinct()`. The opening `1NT` package
+  refactor and four 2026-12-17 default-off lanes
+  (`nt_overcall_stayman_doubled`, `xyz_minor_slam`,
+  `responder_minor_retreat`, `two_level_fit_jump_shortness`) move no call.
+  User impact: none until the knob is set.
 - **An opt-in responder minor retreat over opener's `1NT` rebid
   (2026-12-17).** Adds `decision.instinct.responder_minor_retreat:
   Option<u8>` on `InstinctProfile` (default `None`; CLI `bba-gen

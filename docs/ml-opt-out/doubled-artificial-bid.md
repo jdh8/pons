@@ -208,4 +208,14 @@ with its diff test and `docs/system-variants.md`, and checking
 without ladder 4/4 stays off (wash); any plain loss stays off, trace worst
 boards; else inconclusive, stays off.
 
-**Read owed.**
+**Smoke identity, read 2026-12-18.** pueue 5 `smoke-four-lanes`
+(`scripts/smoke-identity.sh`, control `60892045`, candidate `a17d3d3d`, 400,000
+boards, seed 1, both arms) returned IDENTICAL on `american()` and IDENTICAL on
+`american_instinct()`. It covers four lanes committed default-off on
+2026-12-17: doubled Stayman over our `1NT` overcall
+(`nt_overcall_stayman_doubled`, which refactored the opening `1NT` package both
+share), `xyz_minor_slam`, `responder_minor_retreat`, and bust jump to three
+(`two_level_fit_jump_shortness`). This proves the refactor and the four knobs
+at their defaults move no call.
+
+**A/B read owed.**
