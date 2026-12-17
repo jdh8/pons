@@ -85,9 +85,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no preference and passed. Anchor `b8a0adab`: the net gives this
   preference where the ladder passes on 122 of 409,600 boards, +336 plain
   / +442 PD IMPs; trace in `docs/ml-opt-out/responder-preference.md`. CLI
-  flag: `bba-gen --ns-responder-preference CARDS`. A/B queued: pueue
+  flag: `bba-gen --ns-responder-preference CARDS`. A/B
   `responder-preference` (base/p1/p0, ladder vs BBA, 819,200
-  boards/arm/cell), read owed. User impact: none until the knob is set.
+  boards/arm/cell), read 2026-12-17: `Some(0)` and `Some(1)` win plain DD
+  and PD in all four cells (`Some(0)` plain +0.0005 / +0.0007 / +0.0004 /
+  +0.0007 IMPs/board at none / ns / ew / both, +1,895 plain / +2,348 PD IMPs
+  on 740 boards), and the equal-length step between them never loses.
+  `Some(0)` is proposed as the default by the pre-registered rule; the flip
+  is jdh8's. User impact: none until the knob is set.
 - **An opt-in ladder floor for the double by an opener whose partner
   passed the opening (2026-12-17).**
   `decision.instinct.passed_opening_double_floor`, default `None`

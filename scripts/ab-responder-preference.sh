@@ -54,6 +54,31 @@
 # (double / suit / notrump), by RHO (pass / double), by HCP, and by the
 # final contract (two of the first suit, ours higher, theirs).
 #
+# MEASURED 2026-12-17 at 01d8b804 (pueue 7 `responder-preference`,
+# SEED_BASE=1797478711611869771, 819200 bd/arm/vul).  IMPs/board +- 95%.
+# Every divergent board is in the rule's shape (740 / 453 / 287 for p0 /
+# p1 / p0 - p1; +1,895 / +1,580 / +315 plain IMPs).
+#   cell  fired  plain DD          PD                verdicts
+#   p0 - base
+#   none  179    +0.0005 +-0.0002  +0.0006 +-0.0002  win / win
+#   ns    196    +0.0007 +-0.0002  +0.0009 +-0.0003  win / win
+#   ew    176    +0.0004 +-0.0002  +0.0006 +-0.0002  win / win
+#   both  189    +0.0007 +-0.0002  +0.0008 +-0.0003  win / win
+#   p1 - base
+#   none  108    +0.0003 +-0.0001  +0.0005 +-0.0002  win / win
+#   ns    123    +0.0007 +-0.0002  +0.0008 +-0.0002  win / win
+#   ew    107    +0.0003 +-0.0001  +0.0004 +-0.0002  win / win
+#   both  115    +0.0006 +-0.0002  +0.0008 +-0.0002  win / win
+#   p0 - p1
+#   none  71     +0.0001 +-0.0001  +0.0001 +-0.0001  win / win
+#   ns    73     +0.0001 +-0.0001  +0.0000 +-0.0001  non-inferior / non-inferior
+#   ew    69     +0.0001 +-0.0001  +0.0001 +-0.0001  win / win
+#   both  74     +0.0001 +-0.0001  +0.0000 +-0.0001  non-inferior / non-inferior
+# VERDICT.  p0 and p1 win plain and PD 4/4; the step p0 - p1 is a plain win
+# at none and ew and non-inferior at ns and both.  By the rule
+# `responder_preference = Some(0)` is proposed.  The flip is jdh8's.
+# Breakdown: docs/ml-opt-out/responder-preference.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-responder-preference.sh RESULTS_DIR}

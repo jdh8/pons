@@ -1,6 +1,6 @@
 # Responder's preference
 
-This file holds the trace, authoring and (later) A/B read for
+This file holds the trace, authoring and A/B read for
 `responder_preference`, part of
 [the deterministic campaign](../ml-opt-out.md); "§N" refers to that plan's
 sections.
@@ -121,7 +121,91 @@ it before the read):
 
 ### Owed
 
-- Read the A/B results.
 - The flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`:
   the node is competitive (we opened), so shipped `american()` answers with
   the net and should not consult the rule.
+
+### The A/B, read 2026-12-17
+
+**Setup.** Pueue 7 (`responder-preference`), snapshot `01d8b804`,
+`scripts/ab-responder-preference.sh`, `SEED_BASE=1797478711611869771`. The
+run tested `decision.instinct.responder_preference` on the ladder
+(`american_instinct()`) against BBA over 819,200 boards/arm/cell in 2.4
+hours. The knob returns responder to opener's first suit over opener's
+two-level second suit in a contested auction, e.g. `1♦ (1♠) X - 2♣ - 2♦`.
+Arms: `base` (`None`), `p1` (`Some(1)`, first suit longer), and `p0`
+(`Some(0)`, equal length goes back too). Plain double-dummy IMPs set the
+verdict; PD (perfect-defense IMPs) is the guard, and a PD loss is recorded
+without vetoing against BBA. NI is non-inferior at delta = 0.002 IMPs/board.
+
+**Read-first check.** All 740 `p0` boards, 453 `p1` boards, and 287 `p0-p1`
+boards part where the arm bids two of opener's first suit and `base` passes.
+
+| Pair | Cell | Fired | Plain | PD | Verdicts |
+| --- | --- | ---: | --- | --- | --- |
+| p0-base | none | 179 | +0.0005 +-0.0002 | +0.0006 +-0.0002 | win / win |
+| p0-base | ns | 196 | +0.0007 +-0.0002 | +0.0009 +-0.0003 | win / win |
+| p0-base | ew | 176 | +0.0004 +-0.0002 | +0.0006 +-0.0002 | win / win |
+| p0-base | both | 189 | +0.0007 +-0.0002 | +0.0008 +-0.0003 | win / win |
+| p1-base | none | 108 | +0.0003 +-0.0001 | +0.0005 +-0.0002 | win / win |
+| p1-base | ns | 123 | +0.0007 +-0.0002 | +0.0008 +-0.0002 | win / win |
+| p1-base | ew | 107 | +0.0003 +-0.0001 | +0.0004 +-0.0002 | win / win |
+| p1-base | both | 115 | +0.0006 +-0.0002 | +0.0008 +-0.0002 | win / win |
+| p0-p1 | none | 71 | +0.0001 +-0.0001 | +0.0001 +-0.0001 | win / win |
+| p0-p1 | ns | 73 | +0.0001 +-0.0001 | +0.0000 +-0.0001 | NI / NI |
+| p0-p1 | ew | 69 | +0.0001 +-0.0001 | +0.0001 +-0.0001 | win / win |
+| p0-p1 | both | 74 | +0.0001 +-0.0001 | +0.0000 +-0.0001 | NI / NI |
+
+**Breakdown.** Pairs below are plain / PD IMPs summed over all four cells.
+Totals are +1,895 / +2,348 for `p0`, +1,580 / +2,095 for `p1`, and
++315 / +253 for the `p0-p1` step.
+
+For `p0` against `base`:
+
+| Dimension | Bucket | Boards | Plain / PD |
+| --- | --- | ---: | ---: |
+| Extra cards in first suit | equal | 287 | +315 / +253 |
+| | one more | 281 | +764 / +921 |
+| | two | 126 | +524 / +746 |
+| | three | 42 | +268 / +386 |
+| | four | 4 | +24 / +42 |
+| Opener's suits | diamonds then clubs | 656 | +1,572 / +2,038 |
+| | hearts then diamonds | 48 | +135 / +112 |
+| | spades then hearts | 28 | +120 / +142 |
+| | others | 8 | +68 / +56 |
+| Responder's first call | double | 523 | +1,210 / +1,640 |
+| | suit | 217 | +685 / +708 |
+| RHO | pass | 627 | +1,722 / +2,212 |
+| | double | 113 | +173 / +136 |
+| Opener's true lengths | equal | 374 | +677 / +897 |
+| | first suit longer | 366 | +1,218 / +1,451 |
+| Final contract | two of the first suit | 375 | +888 / +1,414 |
+| | ours higher | 319 | +1,080 / +910 |
+| | ours doubled (either level) | 16 | -60 / -12 |
+| | theirs | 30 | -13 / +36 |
+
+Opener's second suit is never longer than the first on these boards.
+
+On the 287 equal-length boards (the `p0-p1` step):
+
+- 2-2: 170 boards, +156 / +99.
+- 3-3: 111 boards, +157 / +189.
+- 4-4: 6 boards, +2 / -35.
+- Opener's suits equal: 134 boards, flat (+0 / -60).
+- Opener's first suit longer: 153 boards, +315 / +313 (all of the step's
+  gain).
+
+**Against the prediction.** `p1` was bounded at +0.0006 / +0.0007 on 0.012%
+of boards and measured +0.0005 / +0.0006 on 0.014%. `p0` was bounded at
++0.0007 / +0.0009 on 0.02% of boards and measured +0.0006 / +0.0007 on
+0.023%. The header expected cells to read non-inferior; every `p0-base` and
+`p1-base` cell is a win instead.
+
+**Verdict.** By the pre-registered rule, `p0` wins plain and PD in all four
+cells. The `p0-p1` step is a plain win at `none` and `ew` (non-vulnerable
+for us) and NI at `ns` and `both` (vulnerable for us, sitting N/S).
+`responder_preference = Some(0)` is proposed to jdh8.
+
+**What is owed.** The knob stays `None` until the flip. The flip is jdh8's
+decision and owes `scripts/smoke-identity.sh` with `default`. User impact:
+none (default off).
