@@ -111,6 +111,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   40 deals of 409,600, net minus ladder +450 plain / +330 PD IMPs. Gated on
   the `nt-overcall-stayman-doubled` A/B (read owed). User impact: none until
   the knob is set.
+- **An opt-in XYZ minor-slam placement in `6m` (2026-12-17).** Adds
+  `Agreements.rebid.xyz_minor_slam` (`RebidKnobs::xyz_minor_slam`, default
+  `false`, off in mirror; CLI `bba-gen --ns-xyz-minor-slam`, reading flag
+  `ab-dump-sd --on-ns-xyz-minor-slam`), bidding natural `6m` (weight 100) on
+  eight undisturbed XYZ `2♦` game-force keys with 4 cards (18-20 points) or
+  5+ (16-20) and 2+ keycards. Game-level placements, fitless notrump slams,
+  and major keycard asks priced as losses or washes and were not authored.
+  Static re-pricing (not an A/B; rungs fit on same seeds): mean +575 plain
+  IMPs/seed (PD similar) on 126 nodes across seven 409,600-board anchor
+  seeds. Gated on `xyz-minor-slam` A/B (read owed). User impact: none until
+  the knob is set.
 - **An opt-in ladder floor for the passed-opening double from the two level up
   (2026-12-17).** Added `decision.instinct.passed_opening_double_high_floor`
   (`Option<u8>`, default `None`, byte-identical; no measurement yet), a

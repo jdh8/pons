@@ -127,6 +127,59 @@ Two findings on the way:
 Results in `ab-results/reverse-fourth-suit-v{1,2}` and
 `ab-results/reverse-weak-responses{,-2,-v3,-v3-2,-v4,-v4-2}`.
 
+## XYZ minor-slam placements (authored 2026-12-17)
+
+**Auction and hole.** After XYZ's `2♦` game force (opponents silent),
+responder lacked direct `6m` placements in opener's minor. Game-level
+placements, notrump slams without a fit, and major keycard asks priced on the
+same traces as losses or washes and were not authored.
+
+**Rule and structure.** Responder bids natural `6m` in opener's minor (weight
+100, no alert, no card row) with 4 cards in `m` (18-20 points) or 5+ (16-20)
+and >=2 of 5 keycards for `m`, on eight guarded partial tables
+(`- (undisturbed)`, in `KNOWN_PARTIAL_TABLES`, now 10 entries):
+- A: `1m - 1M - 1NT - 2♦ - 2NT` (4 keys).
+- B: `1♦ - 1M - 1NT - 2♦ - 2M`, exactly 4 cards in `M` (2 keys).
+- C: `1m - 1♥ - 1♠ - 2♦ - 2NT`, <=3 spades (2 keys).
+
+The guard is needed because `1m (X)` systems-on rebase hits six keys (a test
+pins refusal); on the other two (`1m - 1♠ - 1NT - 2♦ - 2NT`), the exact `3♥`
+row of `unbalanced_1nt_rebid` resolves first. `new_minor_forcing` removes A
+and B. Both `american()` and `american_instinct()` move (shared constructive
+book/floor). Pre-existing unfixed finding: at `1m (X) 1♠ - 1NT - 2♦ - 2NT -`,
+default `american()` passes the GF because the partial exact `3♥` node's
+rejection reads as Pass under rebase (`KQJ8.J2.AKJT.A43` over `1♦`;
+`KQJ3.AT2.8.KQJ63` over `1♣`).
+
+**Floor.** Other hands fall to the floor; opener passes `6m` via the floor
+(one tested hand also passes `6♦ (X)`).
+
+**Evidence (static re-pricing, not an A/B).** Seven 409,600-board anchor
+seeds: mean +575 plain IMPs/seed on 126 nodes, positive on all seven, PD
+similar. Limits: rungs were chosen on those same seeds, and DD flatters
+slams.
+
+**Knob, CLI, tests.** `Agreements.rebid.xyz_minor_slam`
+(`RebidKnobs::xyz_minor_slam`), `bool`, default `false`, off in mirror
+(`src/bidding/common.rs`). CLI: `bba-gen --ns-xyz-minor-slam`; reading flag
+`ab-dump-sd --on-ns-xyz-minor-slam`. Tests cover `1m (X)`
+rebase refusal and opener passing `6♦ (X)`.
+
+**A/B (`xyz-minor-slam`).** `BOARDS=819200 scripts/queue-ab.sh xyz-minor-slam
+scripts/ab-xyz-minor-slam.sh ab-results/xyz-minor-slam`: `none`/`both`,
+819,200 boards/arm/cell vs BBA, one seed; arms `off`/`on` (`american()`) and
+`ladder-off`/`ladder-on` (`--our-floor american-instinct`), isolation gate
+and plain+PD diffpair per pair/cell. Predicted: ~+0.0006 (`none`) / +0.0008
+(`both`) IMPs/board, 95% half-width ~0.0003. Rule: plain win in both cells on
+`american()` and ladder at least plain non-inferior (delta 0.002) in both
+proposes the flip to jdh8 (nothing ships automatically; flip owes
+`scripts/smoke-identity.sh`); else stays off, split fired boards by rung.
+Beside the verdict (outside rule): single-dummy declarer reading (`ab-dump-sd
+--sd-declarer`, `sd.*` files), using `american()`'s readings for the ladder
+pair.
+
+**Read owed.**
+
 ## Owed
 
 - The `1♥ - 1♠ - 2♣ - 2♦` tail places only at game.  Re-counted on the
@@ -138,8 +191,13 @@ Results in `ab-results/reverse-fourth-suit-v{1,2}` and
   its CI; CHANGELOG) and stays opt-in.  Untouched: the club slams (a `4NT`
   names one suit per node, so clubs need their own ask — a `4♣` set-trump
   or Kickback) and the no-fit notrump slams (a quantitative `4NT`).
-- The card row stays as it is (jdh8, 2026-12-16); owed instead: the XYZ
-  placements after the game-forcing answers.
+- The card row stays as it is (jdh8, 2026-12-16); of the XYZ
+  placements after the game-forcing answers, only the minor slam priced as a
+  gain; it is authored off (section above), read owed.
+- **Flag: a passed game force.** `1m (X) 1♠ - 1NT - 2♦ - 2NT -` passes in
+  the default `american()` (section above). Proposed default: register the
+  `3♥` row of `unbalanced_1nt_rebid` under the same `- (undisturbed)` guard;
+  it moves the default book, so it owes its own A/B.
 - **Flag — `1♠ - 2♣ - 2♦ - 4♥`:** 22 boards, responder 11–12 HCP with a
   spade void and 6–7 hearts, the floor's natural jump in the fourth suit,
   passed 22 / 22.  Proposed default: a natural `2♥` rung (BBA's reading) in

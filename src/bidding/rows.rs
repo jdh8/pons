@@ -1532,8 +1532,23 @@ const KNOWN_WEIGHT_TIES: [&str; 3] = [
 //
 // `doubled_notrump_pass`: opener passes a balanced non-maximum over the
 // natural `1M (X) 1NT`; every other hand rides the systems-on rebase.
+//
+// `xyz_minor_slam`: responder's `6m`; every other hand is the floor's.  Their
+// double stripped does land on these keys, but the guard refuses the rebased
+// auction: it wants the opponents silent throughout.
 #[cfg(test)]
-const KNOWN_PARTIAL_TABLES: [&str; 2] = ["P* 1♥ (X) 1NT -", "P* 1♠ (X) 1NT -"];
+const KNOWN_PARTIAL_TABLES: [&str; 10] = [
+    "P* 1♥ (X) 1NT -",
+    "P* 1♠ (X) 1NT -",
+    "P* 1♣ - 1♥ - 1NT - 2♦ - 2NT - (undisturbed)",
+    "P* 1♣ - 1♠ - 1NT - 2♦ - 2NT - (undisturbed)",
+    "P* 1♦ - 1♥ - 1NT - 2♦ - 2NT - (undisturbed)",
+    "P* 1♦ - 1♠ - 1NT - 2♦ - 2NT - (undisturbed)",
+    "P* 1♦ - 1♥ - 1NT - 2♦ - 2♥ - (undisturbed)",
+    "P* 1♦ - 1♠ - 1NT - 2♦ - 2♠ - (undisturbed)",
+    "P* 1♣ - 1♥ - 1♠ - 2♦ - 2NT - (undisturbed)",
+    "P* 1♦ - 1♥ - 1♠ - 2♦ - 2NT - (undisturbed)",
+];
 
 /// Every pair of rules in one table justifying the same call at the same weight
 ///

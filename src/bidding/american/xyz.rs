@@ -22,11 +22,12 @@
 //! tails (they double `2♣`) rely on alert-reading: the relay's projection
 //! carries no phantom club suit, so the floor defends sanely.
 
-use super::call;
+use super::{call, slam};
 use crate::bidding::agreements::{Agreements, RebidKnobs};
 use crate::bidding::constraint::{Cons, Constraint, balanced, len, points};
+use crate::bidding::fallback::{described_guard, guard};
 use crate::bidding::rows::{Entry, Package, Pattern, compile_into, rows_of};
-use crate::bidding::{Alert, Rules, Trie};
+use crate::bidding::{Alert, Context, Rules, Trie};
 use contract_bridge::auction::Call;
 use contract_bridge::{Bid, Strain, Suit};
 
@@ -261,6 +262,62 @@ fn xyz_gf_answers(opening: Suit, response: Suit, rebid: Strain) -> Rules {
         .rule(Bid::new(2, Strain::Notrump), 10, points(0..))
 }
 
+/// Responder's `6m` over opener's answer to the game force
+/// ([`RebidKnobs::xyz_minor_slam`])
+///
+/// Opener holds four cards in `minor` on every auction this hangs under.
+/// `major` is the suit a known eight-card fit would be in, with the most
+/// cards responder may hold there; such a fit is the floor's.
+///
+/// Deliberately partial: every other hand is the floor's.
+fn xyz_minor_slam(minor: Suit, major: Option<(Suit, usize)>) -> Rules {
+    let fit = (len(minor, 4..=4) & points(18..=20)) | (len(minor, 5..) & points(16..=20));
+    let slam = fit & slam::keycards(minor, 2..);
+    let bid = Bid::new(6, Strain::from(minor));
+    match major {
+        Some((suit, most)) => Rules::new().rule(bid, 100, slam & len(suit, ..=most)),
+        None => Rules::new().rule(bid, 100, slam),
+    }
+}
+
+/// The [`xyz_minor_slam`] rows under one `1m - 1M - 1z` prefix
+///
+/// Guarded, not an exact node: a rebase that strips their double would land
+/// on an exact key and read this partial table's rejection as a Pass of the
+/// game force.  The guard refuses every contested auction.
+fn minor_slam_rows(prefix: &str, opening: Suit, response: Suit, rebid: Strain) -> Vec<Entry> {
+    let notrump = rebid == Strain::Notrump;
+    // `2NT` denies three of responder's major; after a `1♠` rebid opener
+    // has four spades.
+    let mut answers = vec![(
+        call(2, Strain::Notrump),
+        (!notrump).then_some((Suit::Spades, 3)),
+    )];
+    // The raise shows three, so five is a known fit.  Over `1♣` the raise can
+    // hold three clubs.
+    if notrump && opening == Suit::Diamonds {
+        answers.push((call(2, Strain::from(response)), Some((response, 4))));
+    }
+    answers
+        .into_iter()
+        .flat_map(|(answer, major)| {
+            rows_of(
+                Pattern::guarded(
+                    &format!("{prefix} 2♦ - {answer}"),
+                    "-",
+                    described_guard(
+                        "- (undisturbed)",
+                        guard(|context: &Context<'_>, suffix: &[Call]| {
+                            context.undisturbed() && suffix == [Call::Pass]
+                        }),
+                    ),
+                ),
+                xyz_minor_slam(opening, major),
+            )
+        })
+        .collect()
+}
+
 /// The XYZ tree under one `1x - 1y - 1z` prefix
 fn rows_for_prefix(opening: Suit, response: Suit, rebid: Strain, knobs: &RebidKnobs) -> Vec<Entry> {
     let prefix = format!(
@@ -302,6 +359,10 @@ fn rows_for_prefix(opening: Suit, response: Suit, rebid: Strain, knobs: &RebidKn
                 len(Suit::Hearts, 4..) & len(Suit::Spades, ..=5),
             ),
         ));
+    }
+    // Responder places `6m` on a known minor fit; the floor has no call for it.
+    if knobs.xyz_minor_slam && opening != Suit::Hearts && response != Suit::Diamonds {
+        entries.extend(minor_slam_rows(&prefix, opening, response, rebid));
     }
 
     // Opener's answer to the weak 5♠4♥ `2♥`: prefer spades with three and a
@@ -460,3 +521,6 @@ pub(super) fn package() -> Package {
 pub(super) fn register(book: &mut Trie, agreements: &Agreements) {
     compile_into(book, agreements, &[package(), super::nmf::package()]);
 }
+
+#[cfg(test)]
+mod tests;
