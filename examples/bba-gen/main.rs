@@ -908,7 +908,7 @@ struct Args {
 
     /// `--ns-overcall-raise-fit` while we are not vulnerable
     /// (`InstinctProfile::overcall_raise_fit_not_vulnerable`, crate default
-    /// off).  An arm of `scripts/ab-overcall-raise-fit-split.sh`.
+    /// 9).  `--ns-overcall-raise-fit` alone leaves this threshold in place.  An arm of `scripts/ab-overcall-raise-fit-split.sh`.
     #[arg(long, value_name = "TRUMPS")]
     ns_overcall_raise_fit_not_vulnerable: Option<u8>,
 

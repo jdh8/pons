@@ -6111,6 +6111,10 @@ fn overcall_raise_fit_raises_partners_two_level_overcall() {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.overcall_raise_fit = fit;
         agreements
+            .decision
+            .instinct
+            .overcall_raise_fit_not_vulnerable = None;
+        agreements
     };
     let off = set(None);
     let nine = set(Some(9));
@@ -6160,7 +6164,7 @@ fn overcall_raise_fit_raises_partners_two_level_overcall() {
 fn overcall_raise_fit_splits_by_our_vulnerability() {
     let (white, red) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
     let default = Agreements::default().decision.instinct;
-    assert_eq!(default.overcall_raise_fit_not_vulnerable, None);
+    assert_eq!(default.overcall_raise_fit_not_vulnerable, Some(9));
     let mut split = Agreements::default();
     split.decision.instinct.overcall_raise_fit = Some(10);
     split.decision.instinct.overcall_raise_fit_not_vulnerable = Some(9);

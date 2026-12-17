@@ -60,6 +60,8 @@
 # `overcall_raise_fit = Some(10)`, the PD loss stated.  The raise of a jump
 # loses plain again, so a four-card condition is offered, not authored.
 # Breakdown: docs/ml-opt-out/overcall-raise-fit.md.
+# FLIPPED 2026-12-18 (jdh8): `Some(9)` is the default, so the `f10` arm no
+# longer turns it off; rerun from a pre-flip checkout.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

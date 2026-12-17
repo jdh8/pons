@@ -21,6 +21,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The ladder raises partner's two-level overcall on nine trumps when not
+  vulnerable (jdh8, 2026-12-18).** Crate default:
+  `decision.instinct.overcall_raise_fit_not_vulnerable = Some(9)` (A/B
+  `overcall-raise-fit-split`); `overcall_raise_fit = Some(10)` vulnerable.
+  After their one-level opening, partner's two-level overcall and RHO's
+  pass/double, advancer raises to three on nine known trumps not vulnerable,
+  any points (`(1♠) 2♣ - 3♣`, four clubs); vulnerable takes ten (five clubs).
+  Ladder vs BBA (819,200 boards/cell vs prior default): plain +0.0037/+0.0033
+  at none/ew (wins), PD -0.0040/-0.0050 (losses, recorded, no veto against
+  BBA); ns/both vulnerable, unchanged. User impact: `american_instinct()`
+  moves by design; `american()` is expected unchanged (pueue
+  `smoke-overcall-raise-nine` `default` arm, fresh anchor queued; reads owed);
+  `overcall_raise_fit_not_vulnerable = None` restores ten at both
+  vulnerabilities, while `overcall_raise_fit = None` alone leaves
+  not-vulnerable on (both `None` disables the rule).
 - **Three `decision.instinct` ladder defaults turned on (jdh8, 2026-12-17).**
   All three were measured on the ladder arm against BBA, 819,200 boards a
   cell; IMPs/board are plain double dummy at none / ns / ew / both, and each

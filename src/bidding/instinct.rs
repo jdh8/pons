@@ -961,11 +961,12 @@ pub struct InstinctProfile {
     /// [`overcall_raise_fit`][Self::overcall_raise_fit] when we are not
     /// vulnerable
     ///
-    /// **Default `None`** (one threshold at both vulnerabilities);
-    /// `Some(9)` on top of ten wins plain DD at none and ew and loses PD
-    /// (`scripts/ab-overcall-raise-fit-split.sh`, read 2026-12-18, +5,743 /
-    /// -7,418 IMPs on 8,557 boards) and is proposed as the default.
-    /// `Some(n)` replaces the
+    /// **Default `Some(9)`** since 2026-12-18 (jdh8): on top of ten it won
+    /// plain DD vs BBA in both cells where we are not vulnerable (+0.0037 /
+    /// +0.0033 IMPs/board at none / ew, perfect defense -0.0040 / -0.0050,
+    /// `scripts/ab-overcall-raise-fit-split.sh`).  `None` is one threshold
+    /// at both vulnerabilities; switching the raise off altogether takes
+    /// both fields at `None`.  `Some(n)` replaces the
     /// threshold with `n` while our side is not vulnerable, even when
     /// [`overcall_raise_fit`][Self::overcall_raise_fit] is `None`.
     /// `docs/ml-opt-out/overcall-raise-fit.md`: the ninth trump on top of
@@ -1644,7 +1645,7 @@ impl Default for InstinctProfile {
             three_level_fit: None,
             three_level_fit_not_vulnerable: None,
             overcall_raise_fit: Some(10),
-            overcall_raise_fit_not_vulnerable: None,
+            overcall_raise_fit_not_vulnerable: Some(9),
             two_level_fit: None,
             two_level_fit_doubled: None,
             two_level_fit_jump_shortness: None,
@@ -7475,7 +7476,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // The same bid while partner's two-level overcall is live
-        // (`overcall_raise_fit`, default `Some(10)`), at the same weight.
+        // (`overcall_raise_fit`, default `Some(10)`, nine when we are not
+        // vulnerable), at the same weight.
         rules = rules.rule(
             Bid::new(3, strain),
             118,

@@ -295,3 +295,21 @@ is recorded and is no veto. The knob stays `None` until jdh8 decides.
 plain summed over the two cells again (-526 on the first seed, -710 here), so
 by the same rule a four-card condition is offered with the proposal; it is not
 authored and would be measured on its own.
+
+## Nine trumps not vulnerable, flipped 2026-12-18
+
+On A/B `overcall-raise-fit-split`, jdh8 set crate default
+`decision.instinct.overcall_raise_fit_not_vulnerable = Some(9)`
+(`overcall_raise_fit = Some(10)` vulnerable). After their one-level opening,
+partner's two-level overcall and RHO's pass/double, advancer raises to three
+on nine known trumps not vulnerable, any points (`(1♠) 2♣ - 3♣`, four clubs);
+vulnerable takes ten (five clubs). Against prior default (819,200 boards/cell,
+ladder vs BBA): plain +0.0037/+0.0033 at none/ew (wins), PD -0.0040/-0.0050
+(losses, recorded, no veto against BBA); ns/both vulnerable, unchanged.
+
+`overcall_raise_fit_not_vulnerable = None` restores ten at both
+vulnerabilities; `overcall_raise_fit = None` alone leaves not-vulnerable on;
+both `None` disables the rule. `american_instinct()` moves by design;
+`american()` is expected unchanged (pueue `smoke-overcall-raise-nine` `default`
+arm, fresh anchor queued; reads owed). Rerun both A/B runners from a pre-flip
+checkout (off arm no longer default).
