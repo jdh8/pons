@@ -142,14 +142,11 @@ and >=2 of 5 keycards for `m`, on eight guarded partial tables
 - B: `1♦ - 1M - 1NT - 2♦ - 2M`, exactly 4 cards in `M` (2 keys).
 - C: `1m - 1♥ - 1♠ - 2♦ - 2NT`, <=3 spades (2 keys).
 
-The guard is needed because `1m (X)` systems-on rebase hits six keys (a test
-pins refusal); on the other two (`1m - 1♠ - 1NT - 2♦ - 2NT`), the exact `3♥`
-row of `unbalanced_1nt_rebid` resolves first. `new_minor_forcing` removes A
-and B. Both `american()` and `american_instinct()` move (shared constructive
-book/floor). Pre-existing unfixed finding: at `1m (X) 1♠ - 1NT - 2♦ - 2NT -`,
-default `american()` passes the GF because the partial exact `3♥` node's
-rejection reads as Pass under rebase (`KQJ8.J2.AKJT.A43` over `1♦`;
-`KQJ3.AT2.8.KQJ63` over `1♣`).
+The guard is needed because the `1m (X)` systems-on rebase hits all eight keys
+(a test pins refusal). On the two `1m - 1♠ - 1NT - 2♦ - 2NT` keys the `3♥` row
+of `unbalanced_1nt_rebid` shares the guard since 2026-12-18 ("Owed", below).
+`new_minor_forcing` removes A and B. Both `american()` and
+`american_instinct()` move (shared constructive book/floor).
 
 **Floor.** Other hands fall to the floor; opener passes `6m` via the floor
 (one tested hand also passes `6♦ (X)`).
@@ -194,10 +191,15 @@ pair.
 - The card row stays as it is (jdh8, 2026-12-16); of the XYZ
   placements after the game-forcing answers, only the minor slam priced as a
   gain; it is authored off (section above), read owed.
-- **Flag: a passed game force.** `1m (X) 1♠ - 1NT - 2♦ - 2NT -` passes in
-  the default `american()` (section above). Proposed default: register the
-  `3♥` row of `unbalanced_1nt_rebid` under the same `- (undisturbed)` guard;
-  it moves the default book, so it owes its own A/B.
+- **Fixed (2026-12-18): a passed game force.** At
+  `1m (X) 1♠ - 1NT - 2♦ - 2NT -`, default `american()` passed our `2♦` force:
+  the systems-on rebase stripped their double, hit `unbalanced_1nt_rebid`'s
+  exact, partial `3♥` row, and read rejection as Pass. Under
+  `xyz_minor_slam`'s `- (undisturbed)` guard, uncontested `3♥` is unchanged
+  and the floor places the contract (`KQJ8.J2.AKJT.A43` over `1♦`,
+  `KQJ3.AT2.8.KQJ63` over `1♣` bid `3NT`). No knob; no play effect expected
+  (0/~409,600 anchor boards, 0/6,001 shapely 6-9 HCP 5+ spade samples);
+  `smoke-xyz-undisturbed` queued (unread; A/B owed if either arm moves).
 - **Flag — `1♠ - 2♣ - 2♦ - 4♥`:** 22 boards, responder 11–12 HCP with a
   spade void and 6–7 hearts, the floor's natural jump in the fourth suit,
   passed 22 / 22.  Proposed default: a natural `2♥` rung (BBA's reading) in

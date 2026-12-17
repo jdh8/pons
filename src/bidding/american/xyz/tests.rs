@@ -138,7 +138,7 @@ fn xyz_minor_slam_leaves_the_rest_to_the_floor() {
         ("1♦ - 1♠ - 1NT - 2♦ - 2NT -", "AKQ5.K4.AKJ7.A93", "7NT"),
         // A diamond response.
         ("1♣ - 1♦ - 1NT - 2♦ - 2NT -", "AQ5.K4.AKJ7.AQ93", "7NT"),
-        // The exact `3♥` row of `unbalanced_1nt_rebid`.
+        // The `3♥` row of `unbalanced_1nt_rebid`.
         ("1♣ - 1♠ - 1NT - 2♦ - 2NT -", "A8652.A983..AKT4", "3♥"),
         // A known 4-4 spade fit.
         ("- 1♣ - 1♥ - 1♠ - 2♦ - 2NT -", "KJ62.QT95.A.AKJ8", "6♠"),
@@ -183,9 +183,8 @@ fn opener_passes_the_xyz_minor_slam() {
 
 /// Any call of theirs, stripped by a rebase or not, leaves the logits alone
 ///
-/// The first six ride the systems-on rebase onto a guarded key, so they fail
-/// without the guard's `undisturbed`.  The `1m (X) 1♠ - 1NT - 2♦ - 2NT` twins
-/// land on the exact `3♥` node instead.
+/// The first seven ride the systems-on rebase onto a guarded key, so they fail
+/// without the guard's `undisturbed`.
 #[test]
 fn xyz_minor_slam_refuses_a_contested_auction() {
     let rows = [
@@ -229,4 +228,28 @@ fn xyz_minor_slam_authors_eight_keys() {
         side.rebid.new_minor_forcing = true;
     }
     assert_eq!(count(&nmf[1]), count(&nmf[0]) + 2);
+}
+
+/// Their double never turns the game force into a Pass
+///
+/// The systems-on rebase strips the double, so an exact `3♥` node would read
+/// its rejection as a Pass.  No hand of ours gets here by the default book:
+/// over the double, 10+ HCP redoubles or raises, so `1♠` is never worth the
+/// force.
+#[test]
+fn the_game_force_survives_their_double() {
+    let rows = [
+        ("1♦ (X) 1♠ - 1NT - 2♦ - 2NT -", "KQJ9652.2.KJ52.2"),
+        ("1♣ (X) 1♠ - 1NT - 2♦ - 2NT -", "AQT9652.2.2.Q952"),
+        ("1♦ (X) 1♠ - 1NT - 2♦ - 2NT -", "KQJ8.J2.AKJT.A43"),
+        ("1♣ (X) 1♠ - 1NT - 2♦ - 2NT -", "KQJ3.AT2.8.KQJ63"),
+    ];
+    for (off, _) in arms() {
+        for vul in [NONE, BOTH] {
+            for (auction, hand) in rows {
+                let call = chosen(&off, vul, auction, hand);
+                assert_ne!(call, Call::Pass, "{auction} {hand}");
+            }
+        }
+    }
 }

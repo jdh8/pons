@@ -1533,7 +1533,8 @@ const KNOWN_WEIGHT_TIES: [&str; 3] = [
 // `doubled_notrump_pass`: opener passes a balanced non-maximum over the
 // natural `1M (X) 1NT`; every other hand rides the systems-on rebase.
 //
-// `xyz_minor_slam`: responder's `6m`; every other hand is the floor's.  Their
+// `xyz_minor_slam`: responder's `6m`, and the `3♥` of `unbalanced_1nt_rebid`
+// on the two `1m - 1♠` keys; every other hand is the floor's.  Their
 // double stripped does land on these keys, but the guard refuses the rebased
 // auction: it wants the opponents silent throughout.
 #[cfg(test)]

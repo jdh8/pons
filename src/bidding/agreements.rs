@@ -4830,7 +4830,8 @@ pub struct RebidKnobs {
     /// / −1,097 PD, and `2♣` against `1NT` at 995 rows, −453 / −540, per
     /// 409,600 boards; the lost 4-4 heart fit is −504 / −294 plain of it.
     /// Also on: after XYZ's `1m - 1♠ - 1NT - 2♦ - 2NT` responder shows four
-    /// hearts with `3♥` on at most five spades (the floor bids `3NT` there).
+    /// hearts with `3♥` on at most five spades (the floor bids `3NT` there),
+    /// opponents silent throughout.
     pub unbalanced_1nt_rebid: bool,
     /// Rebid a new lower suit after `1♦ - 1M`
     ///

@@ -280,11 +280,26 @@ fn xyz_minor_slam(minor: Suit, major: Option<(Suit, usize)>) -> Rules {
     }
 }
 
-/// The [`xyz_minor_slam`] rows under one `1m - 1M - 1z` prefix
+/// Responder's turn after opener's answer at `key`, opponents silent throughout
 ///
-/// Guarded, not an exact node: a rebase that strips their double would land
-/// on an exact key and read this partial table's rejection as a Pass of the
-/// game force.  The guard refuses every contested auction.
+/// For partial tables over the game force.  Guarded, not an exact node: a
+/// rebase that strips their double would land on an exact key and read the
+/// table's rejection as a Pass of the force.  The guard refuses every
+/// contested auction, so the floor places the contract there.
+fn silent_after(key: &str) -> Pattern {
+    Pattern::guarded(
+        key,
+        "-",
+        described_guard(
+            "- (undisturbed)",
+            guard(|context: &Context<'_>, suffix: &[Call]| {
+                context.undisturbed() && suffix == [Call::Pass]
+            }),
+        ),
+    )
+}
+
+/// The [`xyz_minor_slam`] rows under one `1m - 1M - 1z` prefix
 fn minor_slam_rows(prefix: &str, opening: Suit, response: Suit, rebid: Strain) -> Vec<Entry> {
     let notrump = rebid == Strain::Notrump;
     // `2NT` denies three of responder's major; after a `1♠` rebid opener
@@ -302,16 +317,7 @@ fn minor_slam_rows(prefix: &str, opening: Suit, response: Suit, rebid: Strain) -
         .into_iter()
         .flat_map(|(answer, major)| {
             rows_of(
-                Pattern::guarded(
-                    &format!("{prefix} 2♦ - {answer}"),
-                    "-",
-                    described_guard(
-                        "- (undisturbed)",
-                        guard(|context: &Context<'_>, suffix: &[Call]| {
-                            context.undisturbed() && suffix == [Call::Pass]
-                        }),
-                    ),
-                ),
+                silent_after(&format!("{prefix} 2♦ - {answer}")),
                 xyz_minor_slam(opening, major),
             )
         })
@@ -352,7 +358,7 @@ fn rows_for_prefix(opening: Suit, response: Suit, rebid: Strain, knobs: &RebidKn
         && rebid == Strain::Notrump
     {
         entries.extend(rows_of(
-            Pattern::node(&format!("{prefix} 2♦ - 2NT -")),
+            silent_after(&format!("{prefix} 2♦ - 2NT")),
             Rules::new().rule(
                 Bid::new(3, Strain::Hearts),
                 120,
