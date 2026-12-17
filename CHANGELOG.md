@@ -229,9 +229,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `decision.instinct.overcall_raise_fit_not_vulnerable`, default `None`
   (byte-identical), replaces `overcall_raise_fit` (next entry) while our
   side is not vulnerable: `(1♠) 2♣ - 3♣` on four clubs at `Some(9)`. CLI
-  flag: `bba-gen --ns-overcall-raise-fit-not-vulnerable TRUMPS`. A/B queued:
-  pueue `overcall-raise-fit-split`, read owed. User impact: none until the
-  knob is set.
+  flag: `bba-gen --ns-overcall-raise-fit-not-vulnerable TRUMPS`.
+  A/B `overcall-raise-fit-split` (f10/split, ladder vs BBA, cells none and ew,
+  819,200 boards/arm/cell), read 2026-12-18: at `d3f84346` (0 deals shared with
+  the first A/B's seed), `overcall_raise_fit_not_vulnerable = Some(9)` beside
+  `overcall_raise_fit = Some(10)` won plain and lost PD in both cells: none
+  +0.0037 +-0.0008 / -0.0040 +-0.0009 (4,240 boards), ew +0.0033 +-0.0010 /
+  -0.0050 +-0.0011 (4,317 boards); total +5,743 plain / -7,418 PD on 8,557
+  boards. Three-card jump-overcall raises lost plain again (-710 IMPs). Proposed
+  to jdh8 with a four-card condition offered; knob stays `None`. User impact:
+  none until the knob is set.
 - **An opt-in ladder knob for the raise of partner's two-level overcall
   (2026-12-16).** `decision.instinct.overcall_raise_fit`, default `None`
   (byte-identical): under `Some(n)` the advancer raises partner's two-level

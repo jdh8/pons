@@ -958,8 +958,11 @@ pub struct InstinctProfile {
     /// [`overcall_raise_fit`][Self::overcall_raise_fit] when we are not
     /// vulnerable
     ///
-    /// **Default `None`** (one threshold at both vulnerabilities; A/B owed,
-    /// `scripts/ab-overcall-raise-fit-split.sh`).  `Some(n)` replaces the
+    /// **Default `None`** (one threshold at both vulnerabilities);
+    /// `Some(9)` on top of ten wins plain DD at none and ew and loses PD
+    /// (`scripts/ab-overcall-raise-fit-split.sh`, read 2026-12-18, +5,743 /
+    /// -7,418 IMPs on 8,557 boards) and is proposed as the default.
+    /// `Some(n)` replaces the
     /// threshold with `n` while our side is not vulnerable, even when
     /// [`overcall_raise_fit`][Self::overcall_raise_fit] is `None`.
     /// `docs/ml-opt-out/overcall-raise-fit.md`: the ninth trump on top of

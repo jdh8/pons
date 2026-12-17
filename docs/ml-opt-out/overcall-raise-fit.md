@@ -212,7 +212,7 @@ jdh8 decides the default flip, which owes `scripts/smoke-identity.sh` with
 2026-12-17 as `overcall-raise-fit-split`
 (`scripts/ab-overcall-raise-fit-split.sh`, `Some(9)` on top of `Some(10)`
 against `Some(10)` alone, cells none and ew, 819,200 boards/arm/cell, a fresh
-seed; the decision rule is in the runner header). Read owed.
+seed; the decision rule is in the runner header).
 
 ## Flipped 2026-12-17
 
@@ -222,3 +222,76 @@ crate default and `None` the opt-out. The ladder arm moves by design;
 arm `default`, 400,000 boards, seed 1, the three flips of the day on together
 against `aff3d1e6`) reads IDENTICAL. The runner's `base` arm is no longer the
 off arm at HEAD; rerun from a pre-flip checkout.
+
+## The not-vulnerable split, read 2026-12-18
+
+**Setup.** Pueue 2 `overcall-raise-fit-split` (source commit `d3f84346`,
+`scripts/ab-overcall-raise-fit-split.sh`, `SEED_BASE=1797509475089999738`),
+ladder (`american_instinct()`) vs BBA, 819,200 boards/arm/cell, 51 minutes.
+Control `f10` is `overcall_raise_fit = Some(10)` (the default since
+2026-12-17). Arm `split` adds `overcall_raise_fit_not_vulnerable = Some(9)`:
+while not vulnerable, advancer raises partner's two-level overcall to three on
+nine known trumps instead of ten, whatever the points, e.g. `(1♠) 2♣ - 3♣` on
+four clubs. Cells none and ew only: at ns and both we are vulnerable and
+`split` is `f10` by construction. The deal-overlap tool finds 0 deals shared
+with the first A/B's seed.
+
+**Read-first check.** 8,545 of 8,557 divergent boards part where `split` bids
+three of partner's suit on exactly nine known trumps and `f10` passes. On the
+other 12 (+42 / +49 IMPs), `f10` advances in a new suit (`(1♦) 2♣ - 2♠`) and
+`split` raises.
+
+**Results.** `split` - `f10` verdicts are win / loss (plain / PD) in both
+cells; total +5,743 plain / -7,418 PD on 8,557 boards.
+
+| Cell | Fired | Plain (IMPs/bd) | PD (IMPs/bd) | IMPs (plain / PD) |
+| --- | ---: | --- | --- | ---: |
+| none | 4,240 | +0.0037 +-0.0008 | -0.0040 +-0.0009 | +3,012 / -3,317 |
+| ew | 4,317 | +0.0033 +-0.0010 | -0.0050 +-0.0011 | +2,731 / -4,101 |
+
+**Breakdown.** Plain / PD IMPs over both cells on the 8,545 in-shape boards:
+
+| Overcall / suit | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| Four cards facing simple overcall | 4,506 | +4,555 | -2,216 |
+| - simple minor | 2,916 | +3,979 | +639 |
+| - simple major | 1,590 | +576 | -2,855 |
+| Four cards over their `1NT` | 1,740 | +1,856 | -2,281 |
+| - over `1NT` minor | 815 | +1,744 | -64 |
+| - over `1NT` major | 925 | +112 | -2,217 |
+| Three cards facing jump overcall | 2,299 | -710 | -2,970 |
+| - jump minor | 382 | +134 | -156 |
+| - jump major | 1,917 | -844 | -2,814 |
+
+Without the jump class, the remaining 6,246 boards are +6,411 / -4,497 IMPs.
+Jump class by cell (plain): none 1,127 boards, -253 (-0.0003 +-0.0005
+IMPs/board); ew 1,172 boards, -457 (-0.0006 +-0.0006). By RHO: passed 5,116
+(+3,432 / -4,558), doubled 3,429 (+2,269 / -2,909). By overcaller: passes the
+raise 7,525 (+5,482 / -4,894), bids on 1,020 (+219 / -2,573).
+
+| Slice | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| HCP 0-3 | 706 | +0 | -703 |
+| HCP 4-5 | 1,656 | +583 | -2,106 |
+| HCP 6-7 | 2,863 | +2,414 | -2,239 |
+| HCP 8-9 | 3,320 | +2,704 | -2,419 |
+| Final: three of the suit undoubled | 3,181 | +4,563 | -4,237 |
+| Final: three of the suit doubled | 1,247 | -406 | -2,847 |
+| Final: ours higher undoubled | 737 | +784 | -1,824 |
+| Final: ours higher doubled | 229 | -497 | -745 |
+| Final: theirs undoubled | 3,122 | +1,170 | +2,053 |
+| Final: theirs doubled or redoubled | 29 | +87 | +133 |
+
+**Against the prediction.** The first seed predicted about +0.003 plain and
+-0.0045 PD; measured +0.0035 / -0.0045 averaged over the two cells.
+
+**Verdict.** The pre-registered rule is met (`split` wins plain in both cells),
+so `overcall_raise_fit_not_vulnerable = Some(9)` is proposed to jdh8 beside
+`overcall_raise_fit = Some(10)`, with the PD loss stated: against BBA a PD loss
+is recorded and is no veto. The knob stays `None` until jdh8 decides.
+
+**What is owed.** The flip is jdh8's; it owes `scripts/smoke-identity.sh` with
+`default` and a fresh anchor. The three-card raise of a jump overcall lost
+plain summed over the two cells again (-526 on the first seed, -710 here), so
+by the same rule a four-card condition is offered with the proposal; it is not
+authored and would be measured on its own.

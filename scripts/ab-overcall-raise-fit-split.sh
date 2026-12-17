@@ -44,6 +44,23 @@
 # by the overcall (simple / jump / over `1NT`), major / minor, RHO (pass /
 # double), HCP, the overcaller's next call and the final contract.
 #
+# MEASURED 2026-12-18 at d3f84346 (pueue 2 `overcall-raise-fit-split`,
+# SEED_BASE=1797509475089999738, 819200 bd/arm/vul).  IMPs/board +- 95%.
+# 8,545 of 8,557 boards are in the rule's shape; on 12 f10 advances in a new
+# suit and split raises (+42 / +49 IMPs).  No deal is shared with the first
+# seed.
+#   cell  fired  plain DD          PD                verdicts
+#   split - f10
+#   none  4240   +0.0037 +-0.0008  -0.0040 +-0.0009  win / loss
+#   ew    4317   +0.0033 +-0.0010  -0.0050 +-0.0011  win / loss
+# By class, boards, plain / PD IMPs: four cards facing a simple overcall
+# 4,506 +4,555 / -2,216, over their `1NT` 1,740 +1,856 / -2,281, three cards
+# facing a jump overcall 2,299 -710 / -2,970.
+# VERDICT.  Plain wins both cells: `Some(9)` is proposed to jdh8 beside
+# `overcall_raise_fit = Some(10)`, the PD loss stated.  The raise of a jump
+# loses plain again, so a four-card condition is offered, not authored.
+# Breakdown: docs/ml-opt-out/overcall-raise-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-raise-fit-split.sh RESULTS_DIR}
