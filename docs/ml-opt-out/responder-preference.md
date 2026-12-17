@@ -218,3 +218,54 @@ crate default and `None` the opt-out. The ladder arm moves by design;
 arm `default`, 400,000 boards, seed 1, the three flips of the day on together
 against `aff3d1e6`) reads IDENTICAL. The runner's `base` arm is no longer the
 off arm at HEAD; rerun from a pre-flip checkout.
+
+## Responder minor retreat over 1NT (authored 2026-12-17)
+
+**Auction and hole.** In competitive auctions like `1♦ (1♥) X - 1NT - 2♦ - -`,
+weak responders with 4+ minor support pass `1NT` on the ladder instead of
+retreating to `2m`.
+
+**Rule and opener's answer.** Helper `minor_retreat` (responder's seat)
+triggers when: partner's only non-pass calls are `1♣`/`1♦` and `1NT`; RHO
+passed or doubled `1NT`; an opponent acted (RHO's double counts); we acted
+without bidding `m` (passing the overcall does not retreat); and their sole
+action is not a double directly over `1m` (`1m (X) 1M - 1NT -` is the XYZ
+book). Silent in practice at `1♣ (1♦) X - 1NT -` (both-majors double table),
+unless RHO doubles `1NT`. Rule 1: responder bids `2m` (weight 110, 4+ cards
+in `m`, raw HCP <= cap; natural, no alert, no reading change). Rule 2 (same
+knob): opener passes `2m` (weight 155) over LHO pass or double.
+
+**Floor.** If LHO bids over `2m`, the existing floor decides.
+
+**Evidence (static pricing, not a measurement).** Assumes both contracts pass
+out. Anchor `d7975402`: 214 ladder passes (4+ support, <=10 HCP) give +211
+±114 plain / +306 PD IMPs (+180 on 64 where net retreats; +27 ±76 on 145
+where net also passes, unproven); 38 where net bids `2m` and ladder passes
+give +103 / +149. Three other seeds (cached only): 382 boards, +428 ±157 /
++670. 11 HCP washes; 12+ loses.
+
+**Knob, CLI, test.** `decision.instinct.responder_minor_retreat: Option<u8>`
+on `InstinctProfile` (max raw HCP; default `None` in both constructors). Off
+is bit-identical to `60892045` on 14,446 ladder and 4,995 `american()`
+not-vulnerable self-play decisions. CLI: `bba-gen
+--ns-responder-minor-retreat <HCP>`. Test:
+`responder_minor_retreat_returns_to_openers_minor`
+(`src/bidding/instinct/tests.rs`).
+
+**A/B (`responder-minor-retreat`).** `BOARDS=819200 scripts/queue-ab.sh
+responder-minor-retreat scripts/ab-responder-minor-retreat.sh
+ab-results/responder-minor-retreat`: ladder vs BBA, 819,200 boards/arm/cell,
+none/ns/ew/both; arms `base` (off), `r10` (10), `r8` (8); diffpairs
+`r10-base`, `r8-base`, `r10-r8`. Predicted: `r10` ~0.05% (~430/cell), +0.0005
+plain / +0.0007 PD IMPs/board; `r8` ~0.03%, +0.0004 / +0.0006; step ~+0.00015
+(may read non-inferior only). Rule (proposed; jdh8 confirms/replaces before
+read): delta 0.002, plain verdict, PD guard, worst cell/scorer. Propose `r10`
+on plain win (or plain non-inferior + PD win) with no `r10 - r8` plain loss;
+else test `r8` vs `base`. Non-inferior without a win keeps `None`; any plain
+loss traces worst boards first. Flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`. Read first: divergent boards part
+where arm bids `2m` vs `base` pass — split by cell, minor by responder's
+first call (`1♣` after X is weak), opener's minor length, LHO's call over
+`2m`.
+
+**Read owed.**

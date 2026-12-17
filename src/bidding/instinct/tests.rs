@@ -6379,3 +6379,80 @@ fn responder_preference_returns_to_openers_first_suit() {
         );
     }
 }
+
+#[test]
+fn responder_minor_retreat_returns_to_openers_minor() {
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.responder_minor_retreat, None);
+    let set = |cap| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.responder_minor_retreat = Some(cap);
+        agreements
+    };
+    // Bound once: the table asks each system about every row.
+    let systems = [off, set(8), set(10)]
+        .map(|agreements| crate::bidding::american::american_instinct(&agreements).bind());
+    // The calls with the knob off, at `Some(8)`, and at `Some(10)`.
+    for (auction, hand, calls) in [
+        // Responder: after the negative double, at 10 and at 8 HCP.
+        ("1♦ 1♥ X P 1NT P", "K873.632.A863.KT", ["P", "P", "2♦"]),
+        ("1♣ 1♠ X P 1NT P", "75.AT982.84.A654", ["P", "2♣", "2♣"]),
+        // After our own suit.
+        ("1♣ 1♦ 1♥ P 1NT P", "42.K9865.T9.AK64", ["P", "P", "2♣"]),
+        // RHO's double of `1NT` is the contest, alone or as the second one.
+        ("1♦ P 1♠ P 1NT X", "KJT7.8.Q9843.963", ["P", "2♦", "2♦"]),
+        ("1♦ X 1♠ P 1NT X", "KJT7.8.Q984.9632", ["P", "2♦", "2♦"]),
+        // 11 HCP, three-card support, game values.
+        ("1♦ 1♥ X P 1NT P", "Q843.J7.AJ96.KT3", ["P"; 3]),
+        ("1♦ 1♠ X P 1NT P", "Q43.KT84.865.A82", ["P"; 3]),
+        ("1♦ 1♥ X P 1NT P", "AQT8.K2.Q984.K96", ["3NT"; 3]),
+        // Responder passed the overcall: opener's `1NT` is a strong balance.
+        ("1♦ 1♥ P P 1NT P", "K8732.2.Q863.T62", ["P"; 3]),
+        // The both-majors double's second turn is authored.
+        ("1♣ 1♦ X P 1NT P", "KJT7.Q984.8.9632", ["P"; 3]),
+        // RHO bid; uncontested; the rebased XYZ book.
+        ("1♦ 1♥ X P 1NT 2♥", "K873.632.A863.KT", ["P"; 3]),
+        ("1♦ P 1♠ P 1NT P", "KJT7.8.Q984.9632", ["P"; 3]),
+        ("1♦ X 1♠ P 1NT P", "KJT7.8.Q984.9632", ["P"; 3]),
+        // Opener passes the retreat, doubled or not.
+        (
+            "1♣ 1♠ X P 1NT P 2♣ P",
+            "A753.4.AQ9.A9864",
+            ["3NT", "P", "P"],
+        ),
+        (
+            "P 1♦ 1♥ X P 1NT P 2♦ P",
+            "KJ3.A7.AT84.QT93",
+            ["3NT", "P", "P"],
+        ),
+        ("1♦ 1♥ X P 1NT P 2♦ P", "2.KJ8.AKJT64.Q87", ["3♦", "P", "P"]),
+        ("1♦ 1♥ X P 1NT P 2♦ X", "2.KJ8.AKJT64.Q87", ["3♦", "P", "P"]),
+        // LHO bid: the floor decides.
+        ("1♦ 1♥ X P 1NT P 2♦ 2♥", "2.KJ8.AKJT64.Q87", ["3♦"; 3]),
+        // Doubled XYZ relays in opener's own minor are not to play.
+        ("1♣ P 1♠ P 1NT P 2♣ X", "KJ3.A7.QT93.AT84", ["3NT"; 3]),
+        ("1♣ X 1♠ P 1NT P 2♣ X", "KJ3.A7.QT93.AT84", ["2♠"; 3]),
+        ("1♦ X 1♠ P 1NT P 2♦ X", "KJ3.A7.AT84.QT93", ["2♠"; 3]),
+    ] {
+        let hand: Hand = hand.parse().expect("valid test hand");
+        let calls_made: Vec<Call> = auction
+            .split_whitespace()
+            .map(|word| word.parse().expect("valid call"))
+            .collect();
+        for ((system, cap), expected) in systems.iter().zip([None, Some(8), Some(10)]).zip(calls) {
+            let (logits, _) = system
+                .classify_with_provenance(hand, none, &calls_made)
+                .expect("a legal auction classifies");
+            let best = (&logits.0)
+                .into_iter()
+                .max_by(|(_, a), (_, b)| a.partial_cmp(b).expect("logits are never NaN"))
+                .map(|(call, _)| call);
+            assert_eq!(
+                best,
+                Some(expected.parse().expect("valid call")),
+                "{hand} at {auction}, cap {cap:?}"
+            );
+        }
+    }
+}

@@ -932,6 +932,13 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_responder_preference: Option<u8>,
 
+    /// Most HCP for responder's retreat to two of opener's minor over
+    /// opener's `1NT` rebid in a contested auction
+    /// (`InstinctProfile::responder_minor_retreat`, crate default off).  The
+    /// arms of `scripts/ab-responder-minor-retreat.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_responder_minor_retreat: Option<u8>,
+
     /// Turn OFF the new-suit advance of partner's simple overcall
     /// (`InstinctProfile::advance_new_suit = None`).  The `base` arm of
     /// `scripts/ab-advance-new-suit.sh`.
@@ -3959,6 +3966,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_responder_preference.is_some() {
         agreements.decision.instinct.responder_preference = args.ns_responder_preference;
+    }
+    if args.ns_responder_minor_retreat.is_some() {
+        agreements.decision.instinct.responder_minor_retreat = args.ns_responder_minor_retreat;
     }
     if args.ns_passed_opening_double_floor.is_some() {
         agreements.decision.instinct.passed_opening_double_floor =

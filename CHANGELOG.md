@@ -111,6 +111,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   40 deals of 409,600, net minus ladder +450 plain / +330 PD IMPs. Gated on
   the `nt-overcall-stayman-doubled` A/B (read owed). User impact: none until
   the knob is set.
+- **An opt-in responder minor retreat over opener's `1NT` rebid
+  (2026-12-17).** Adds `decision.instinct.responder_minor_retreat:
+  Option<u8>` on `InstinctProfile` (default `None`; CLI `bba-gen
+  --ns-responder-minor-retreat <HCP>`), letting a weak responder with 4+
+  support bid `2m` (weight 110) in competitive auctions like
+  `1♦ (1♥) X - 1NT - 2♦ - -` while opener passes `2m` (weight 155) over pass
+  or double. Motivated by static double-dummy pricing (not a measurement):
+  +211 ±114 plain / +306 PD IMPs on 214 anchor `d7975402` boards (<=10 HCP)
+  and +428 ±157 / +670 on 382 cached boards across three other seeds. Gated
+  on `responder-minor-retreat` A/B (read owed). User impact: none until the
+  knob is set.
 - **An opt-in XYZ minor-slam placement in `6m` (2026-12-17).** Adds
   `Agreements.rebid.xyz_minor_slam` (`RebidKnobs::xyz_minor_slam`, default
   `false`, off in mirror; CLI `bba-gen --ns-xyz-minor-slam`, reading flag

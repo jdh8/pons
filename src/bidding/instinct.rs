@@ -1018,6 +1018,22 @@ pub struct InstinctProfile {
     /// where the ladder passes on 122 boards of 409,600, +336 plain / +442
     /// PD IMPs.
     pub responder_preference: Option<u8>,
+    /// Most raw HCP for responder's retreat to two of opener's minor over
+    /// opener's `1NT` rebid in a contested auction
+    ///
+    /// **Default `None`**: no retreat, so responder passes `1NT` on any hand
+    /// short of a raise.  `Some(n)` bids two of the minor to play on four or
+    /// more cards there and at most `n` HCP when partner opened it at the one
+    /// level and rebid `1NT`, RHO passed or doubled that, an opponent has
+    /// acted, and we have already acted without bidding the minor
+    /// (`1♦ (1♥) X - 1NT - 2♦`).  Opener then passes unless LHO bids.  Two
+    /// book nodes keep their own calls: `1m (X) 1M - 1NT -` (XYZ) and
+    /// `1♣ (1♦) X - 1NT -` (the both-majors double's second turn).  At the
+    /// anchor `d7975402` the ladder passes 214 such hands of at most 10 HCP,
+    /// and two of the minor beats `1NT` there by 211 ± 114 plain / 306 PD
+    /// IMPs, both contracts passed out; 11 HCP is a wash and 12+ loses.  Arms:
+    /// `scripts/ab-responder-minor-retreat.sh`.
+    pub responder_minor_retreat: Option<u8>,
     /// Trust partner's natural notrump for the stoppers when raising it to
     /// `3NT`
     ///
@@ -1606,6 +1622,7 @@ impl Default for InstinctProfile {
             two_level_fit: None,
             two_level_fit_doubled: None,
             responder_preference: Some(0),
+            responder_minor_retreat: None,
             partner_notrump_stops: true,
             trusted_one_notrump_count: None,
             high_level_double: Some(19),
@@ -1705,6 +1722,7 @@ impl InstinctProfile {
             two_level_fit: None,
             two_level_fit_doubled: None,
             responder_preference: None,
+            responder_minor_retreat: None,
             partner_notrump_stops: false,
             trusted_one_notrump_count: None,
             high_level_double: None,
@@ -3014,6 +3032,66 @@ fn responder_preference_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bo
         && !asked_for_it
         && hand[suit].len() >= 2
         && hand[suit].len() >= hand[second].len() + usize::from(surplus)
+}
+
+/// Opener's minor, seen from responder's seat over opener's `1NT` rebid in a
+/// contested auction: the auction half of
+/// [`responder_minor_retreat`][InstinctProfile::responder_minor_retreat]
+///
+/// `None` unless partner's calls are one of a minor, which opened, and `1NT`,
+/// RHO passed or doubled the `1NT`, an opponent has acted, and we have acted
+/// without bidding the minor.  Also `None` when the opponents' only action is
+/// a double directly over the opening: `1m (X) 1M - 1NT -` is the rebased XYZ
+/// book, where two of a minor is artificial.
+fn minor_retreat(auction: &[Call]) -> Option<Suit> {
+    let notrump = Call::Bid(Bid::new(1, Strain::Notrump));
+    let [.., rebid, Call::Pass | Call::Double] = auction else {
+        return None;
+    };
+    let (index, opening) = opening_bid(auction)?;
+    let suit = opening
+        .strain
+        .suit()
+        .filter(|suit| matches!(suit, Suit::Clubs | Suit::Diamonds))?;
+    let acted = |offset| seat_calls(auction, offset).filter(|&call| call != Call::Pass);
+    let their_actions = acted(1).chain(acted(3)).count();
+    let only_doubled_the_opening =
+        their_actions == 1 && auction.get(index + 1) == Some(&Call::Double);
+    (*rebid == notrump
+        && (auction.len() - index) % 4 == 2
+        && opening.level.get() == 1
+        && acted(2).eq([Call::Bid(opening), notrump])
+        && their_actions > 0
+        && !only_doubled_the_opening
+        && acted(0).next().is_some()
+        && acted(0).all(|call| call_suit(call) != Some(suit)))
+    .then_some(suit)
+}
+
+/// Two of `suit` is the retreat of
+/// [`responder_minor_retreat`][InstinctProfile::responder_minor_retreat]
+fn responder_minor_retreat_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    pinned(context).responder_minor_retreat.is_some_and(|cap| {
+        minor_retreat(context.auction()) == Some(suit)
+            && hand[suit].len() >= 4
+            && raw_hcp(hand) <= cap
+    })
+}
+
+/// Opener's turn after the retreat of
+/// [`responder_minor_retreat`][InstinctProfile::responder_minor_retreat],
+/// which LHO passed or doubled
+///
+/// The retreat is judged on the auction before it, so a doubled XYZ relay in
+/// an otherwise uncontested auction does not match.
+fn opener_after_minor_retreat() -> Cons<impl Constraint + Clone> {
+    pred(|_: Hand, context: &Context<'_>| {
+        let [before @ .., Call::Bid(bid), Call::Pass | Call::Double] = context.auction() else {
+            return false;
+        };
+        pinned(context).responder_minor_retreat.is_some()
+            && minor_retreat(before).is_some_and(|minor| *bid == Bid::new(2, Strain::from(minor)))
+    })
 }
 
 /// Our suit at `level` over their game or higher suit bid clears
@@ -7340,6 +7418,18 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 }),
         );
 
+        // Responder's retreat to opener's minor over the `1NT` rebid
+        // (`responder_minor_retreat`, default off), at the same weight: the
+        // two never meet, as the preference needs a suit rebid.
+        rules = rules.rule(
+            Bid::new(2, strain),
+            110,
+            min_level_is(2, strain)
+                & pred(move |hand: Hand, context: &Context<'_>| {
+                    responder_minor_retreat_now(suit, hand, context)
+                }),
+        );
+
         // Over their four-level or higher suit bid, the known fit bids on
         // (`game_level_fit`, default off): the four level on `n` combined
         // trumps, the five level on `n + 1`, whoever named the suit.
@@ -7628,6 +7718,12 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // deferred.
         rules = rules.rule(Call::Pass, 155, opener_after_doubled_rebid_runout());
     }
+
+    // Opener passes responder's retreat to the opened minor
+    // (`responder_minor_retreat`, default off): a weak hand has placed the
+    // contract.  Outranks the raise and the game milestones, which read the
+    // retreat as unlimited.
+    rules = rules.rule(Call::Pass, 155, opener_after_minor_retreat());
 
     // Runout, the values end: responder redoubles to play 1NT-XX rather than
     // run.  Outranks the escape so a values hand with a long suit still sits for
