@@ -906,11 +906,17 @@ struct Args {
     ns_overcall_raise_fit_not_vulnerable: Option<u8>,
 
     /// Known combined trumps for raising partner's one-level overcall to two
-    /// on any strength once RHO bids at the two level or doubles
+    /// on any strength once RHO bids at the two level
     /// (`InstinctProfile::two_level_fit`, crate default off).  An arm of
-    /// `scripts/ab-two-level-fit.sh`.
+    /// `scripts/ab-two-level-fit-bid.sh`.
     #[arg(long, value_name = "TRUMPS")]
     ns_two_level_fit: Option<u8>,
+
+    /// The same raise once RHO doubles
+    /// (`InstinctProfile::two_level_fit_doubled`, crate default off).  With
+    /// `--ns-two-level-fit 9`, arm `t9` of `scripts/ab-two-level-fit.sh`.
+    #[arg(long, value_name = "TRUMPS")]
+    ns_two_level_fit_doubled: Option<u8>,
 
     /// Extra length in opener's first suit for responder's preference over
     /// opener's live two-level second suit in a contested auction
@@ -3927,6 +3933,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_two_level_fit.is_some() {
         agreements.decision.instinct.two_level_fit = args.ns_two_level_fit;
+    }
+    if args.ns_two_level_fit_doubled.is_some() {
+        agreements.decision.instinct.two_level_fit_doubled = args.ns_two_level_fit_doubled;
     }
     if args.ns_responder_preference.is_some() {
         agreements.decision.instinct.responder_preference = args.ns_responder_preference;

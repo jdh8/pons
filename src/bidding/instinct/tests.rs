@@ -6176,7 +6176,9 @@ fn overcall_raise_fit_splits_by_our_vulnerability() {
 #[test]
 fn two_level_fit_raises_partners_one_level_overcall() {
     let none = RelativeVulnerability::NONE;
-    assert_eq!(Agreements::default().decision.instinct.two_level_fit, None);
+    let default = Agreements::default().decision.instinct;
+    assert_eq!(default.two_level_fit, None);
+    assert_eq!(default.two_level_fit_doubled, None);
     let set = |fit| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.two_level_fit = fit;
@@ -6189,9 +6191,14 @@ fn two_level_fit_raises_partners_one_level_overcall() {
     let four = "T543.876.64.A852";
     assert_eq!(ladder_call(&off, none, "1♥ 1♠ 2♥", four), Call::Pass);
     assert_eq!(ladder_call(&nine, none, "1♥ 1♠ 2♥", four), two_spades);
-    // Over RHO's new suit and double too, and as a passed hand.
+    // Over RHO's new suit too, and as a passed hand.
     assert_eq!(ladder_call(&nine, none, "1♣ 1♠ 2♦", four), two_spades);
-    assert_eq!(ladder_call(&nine, none, "1♥ 1♠ X", four), two_spades);
+    // RHO's double has a threshold of its own, which is not the bid's.
+    let mut doubled = Agreements::default();
+    doubled.decision.instinct.two_level_fit_doubled = Some(9);
+    assert_eq!(ladder_call(&nine, none, "1♥ 1♠ X", four), Call::Pass);
+    assert_eq!(ladder_call(&doubled, none, "1♥ 1♠ X", four), two_spades);
+    assert_eq!(ladder_call(&doubled, none, "1♥ 1♠ 2♥", four), Call::Pass);
     assert_eq!(ladder_call(&nine, none, "P 1♥ 1♠ 2♥", four), two_spades);
     // Three cards are eight.
     let three = "T54.8763.64.A852";

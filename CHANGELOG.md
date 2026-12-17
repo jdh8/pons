@@ -111,6 +111,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to `Some(20)` loses plain where we are not vulnerable, and never doubling
   on 20+ HCP loses plain everywhere. `Some(18)` is proposed as the default
   by the pre-registered rule; the flip is jdh8's. User impact: none until the knob is set.
+- **`two_level_fit` is split by RHO's action (2026-12-17).**
+  `decision.instinct.two_level_fit` (next entry) now covers RHO's two-level
+  bid alone, and the raise over RHO's double is
+  `decision.instinct.two_level_fit_doubled`; both default `None`
+  (byte-identical). CLI flag: `bba-gen --ns-two-level-fit-doubled TRUMPS`.
+  A/B of the bid half queued: pueue `two-level-fit-bid` (1,638,400
+  boards/arm/cell), read owed. User impact: none until a knob is set; a
+  caller that set `two_level_fit` for both cases sets both fields.
 - **An opt-in ladder knob for the bust raise of partner's one-level
   overcall (2026-12-17).** `decision.instinct.two_level_fit`, default `None`
   (byte-identical): under `Some(n)` the advancer raises partner's one-level

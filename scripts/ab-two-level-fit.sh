@@ -71,6 +71,9 @@
 # the knob stays `None`.  The gain is one class (RHO's bid), so the rule is
 # split and the bid half re-measured on a fresh seed.  Breakdown:
 # docs/ml-opt-out/two-level-fit.md.
+# SPLIT 2026-12-17: the raise over RHO's double moved to
+# `two_level_fit_doubled`, so the arm as measured is both flags at 9 and the
+# runner below passes both.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -84,7 +87,8 @@ log "=== two-level-fit A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PE
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
     arm base "$vul" --our-floor american-instinct
-    arm t9 "$vul" --our-floor american-instinct --ns-two-level-fit 9
+    arm t9 "$vul" --our-floor american-instinct --ns-two-level-fit 9 \
+        --ns-two-level-fit-doubled 9
     diffpair t9 base "$vul"
 done
 log "=== two-level-fit A/B done"

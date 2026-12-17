@@ -204,3 +204,18 @@ on 0.07% of boards, with about half expected. The run measured
 accounts for 84% of the plain IMPs on 51% of the boards. The follow-up
 splits the rule and measures the raise over RHO's two-level bid alone on a
 fresh seed. The raise over the double keeps its own opt-in knob.
+
+### Split by RHO's action (2026-12-17)
+
+`two_level_fit` now covers RHO's two-level bid alone. The raise over RHO's
+double is `decision.instinct.two_level_fit_doubled` (CLI `bba-gen
+--ns-two-level-fit-doubled TRUMPS`), default `None`, measured flat above and
+not queued again. The arm `t9` above is both knobs at 9, and its runner
+passes both.
+
+The A/B of the bid half is queued 2026-12-17 as `two-level-fit-bid`
+(`scripts/ab-two-level-fit-bid.sh`): ladder vs BBA, arms `base` and `b9`
+(`two_level_fit` at 9), 1,638,400 boards/arm/cell, four cells, a fresh seed.
+The boards are doubled because the bid half missed a plain win at ns by a
+hair (+0.00032 +-0.00032). The decision rule is in the runner header. Read
+owed.
