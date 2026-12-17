@@ -6234,6 +6234,133 @@ fn two_level_fit_raises_partners_one_level_overcall() {
 }
 
 #[test]
+fn two_level_fit_jump_bids_three_on_shortness() {
+    let (none, both) = (RelativeVulnerability::NONE, RelativeVulnerability::ALL);
+    for profile in [InstinctProfile::default(), InstinctProfile::nondefault()] {
+        assert_eq!(profile.two_level_fit_jump_shortness, None);
+    }
+    let off = Agreements::default();
+    let mut on = Agreements::default();
+    on.decision.instinct.two_level_fit_jump_shortness = Some(1);
+    let mut with_two = on;
+    with_two.decision.instinct.two_level_fit = Some(9);
+    let three = |strain| call(3, strain);
+    let (two_spades, four_spades) = (call(2, Strain::Spades), call(4, Strain::Spades));
+    let bust = "T543.8.6432.A852";
+
+    // Advancer: off / on / on beside `two_level_fit`.
+    for (vul, auction, hand, expected) in [
+        (
+            none,
+            "1♥ 1♠ 2♥",
+            bust,
+            [Call::Pass, three(Strain::Spades), three(Strain::Spades)],
+        ),
+        (
+            none,
+            "1♣ 1♠ 2♦",
+            "T543.8.96432.852",
+            [Call::Pass, three(Strain::Spades), three(Strain::Spades)],
+        ),
+        (
+            none,
+            "1♣ 1♥ 2♣",
+            "5432.T543.8.8652",
+            [Call::Pass, three(Strain::Hearts), three(Strain::Hearts)],
+        ),
+        (
+            none,
+            "1♣ 1♦ 2♣",
+            "5432.8.T543.8652",
+            [Call::Pass, three(Strain::Diamonds), three(Strain::Diamonds)],
+        ),
+        (
+            both,
+            "P 1♥ 1♠ 2♥",
+            "T843.3.96432.K85",
+            [Call::Pass, three(Strain::Spades), three(Strain::Spades)],
+        ),
+        // No singleton, RHO's double, and RHO's 2NT.
+        (
+            none,
+            "1♥ 1♠ 2♥",
+            "T543.876.64.A852",
+            [Call::Pass, Call::Pass, two_spades],
+        ),
+        (none, "1♥ 1♠ X", bust, [Call::Pass; 3]),
+        (none, "1♥ 1♠ 2NT", bust, [Call::Pass; 3]),
+        // Five trumps and the hand with the values keep their calls.
+        (none, "1♥ 1♠ 2♥", "T6543.8.6432.A85", [four_spades; 3]),
+        (none, "1♥ 1♠ 2♥", "K543.8.6432.A852", [Call::Double; 3]),
+    ] {
+        assert_eq!(
+            [&off, &on, &with_two].map(|set| ladder_call(set, vul, auction, hand)),
+            expected,
+            "{hand} at {auction}"
+        );
+    }
+    // RHO's pass and one-level bid, and three trumps.
+    for (auction, hand) in [
+        ("1♥ 1♠ P", bust),
+        ("1♣ 1♥ 1♠", "5432.T543.8.8652"),
+        ("1♥ 1♠ 2♥", "T54.8.96432.A852"),
+    ] {
+        assert_eq!(
+            ladder_call(&on, none, auction, hand),
+            ladder_call(&off, none, auction, hand),
+            "{hand} at {auction}"
+        );
+    }
+
+    // Overcaller: 13 points no longer raise the jump to game; 17 points, the
+    // evaluator rung and `game_level_fit` still do.
+    for (auction, hand, expected) in [
+        ("1♥ 1♠ 2♥ 3♠ P", "AQ875.K4.A93.J62", Call::Pass),
+        ("1♥ 1♠ 2♥ 3♠ X", "AQ875.K4.A93.J62", Call::Pass),
+        ("1♥ 1♠ 2♥ 3♠ 4♥", "KQJ75.A4.A93.762", Call::Pass),
+        ("1♥ 1♠ 2♥ 3♠ P", "AKJ75.K4.K93.J62", Call::Pass),
+        ("1♥ 1♠ 2♥ 3♠ P", "AQ875.K4.AQ3.K62", four_spades),
+        ("1♥ 1♠ 2♥ 3♠ P", "AQT842.AQ8.A74.9", four_spades),
+        ("1♥ 1♠ 2♥ 3♠ 4♥", "AQ8754.4.A93.J62", four_spades),
+        ("1♥ 1♠ P 3♠ P", "AQ875.K4.A93.J62", four_spades),
+        // Our own opening.
+        ("1♠ 2♥ 3♠ P", "AQ875.K4.A93.J62", four_spades),
+    ] {
+        assert_eq!(
+            [&off, &on].map(|set| ladder_call(set, none, auction, hand)),
+            [four_spades, expected],
+            "{hand} at {auction}"
+        );
+    }
+}
+
+#[test]
+fn two_level_fit_jump_is_inert_under_the_net_floor() {
+    // They opened, so both nodes are defensive: the shipped system's net
+    // answers and never consults the rules.
+    let off = Agreements::default();
+    let mut on = Agreements::default();
+    on.decision.instinct.two_level_fit_jump_shortness = Some(1);
+    let answer = [
+        call(1, Strain::Hearts),
+        call(1, Strain::Spades),
+        call(2, Strain::Hearts),
+        call(3, Strain::Spades),
+        Call::Pass,
+    ];
+    for (auction, hand) in [
+        (&answer[..3], "T543.8.6432.A852"),
+        (&answer[..], "AQ875.K4.A93.J62"),
+    ] {
+        assert_eq!(
+            system_call(&on, auction, hand).1,
+            system_call(&off, auction, hand).1,
+            "{hand} at {auction:?}",
+        );
+    }
+}
+
+#[test]
 fn passed_opening_double_floor_gates_the_openers_double() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(

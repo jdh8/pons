@@ -925,6 +925,13 @@ struct Args {
     #[arg(long, value_name = "TRUMPS")]
     ns_two_level_fit_doubled: Option<u8>,
 
+    /// Longest short side suit for the jump to three of partner's one-level
+    /// overcall suit on nine known trumps once RHO bids a suit at the two
+    /// level (`InstinctProfile::two_level_fit_jump_shortness`, crate default
+    /// off).  An arm of `scripts/ab-two-level-fit-jump.sh`.
+    #[arg(long, value_name = "LENGTH")]
+    ns_two_level_fit_jump_shortness: Option<u8>,
+
     /// Extra length in opener's first suit for responder's preference over
     /// opener's live two-level second suit in a contested auction
     /// (`InstinctProfile::responder_preference`, crate default 0).  An
@@ -3963,6 +3970,10 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_two_level_fit_doubled.is_some() {
         agreements.decision.instinct.two_level_fit_doubled = args.ns_two_level_fit_doubled;
+    }
+    if args.ns_two_level_fit_jump_shortness.is_some() {
+        agreements.decision.instinct.two_level_fit_jump_shortness =
+            args.ns_two_level_fit_jump_shortness;
     }
     if args.ns_responder_preference.is_some() {
         agreements.decision.instinct.responder_preference = args.ns_responder_preference;

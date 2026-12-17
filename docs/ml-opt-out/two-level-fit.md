@@ -219,3 +219,52 @@ The A/B of the bid half is queued 2026-12-17 as `two-level-fit-bid`
 The boards are doubled because the bid half missed a plain win at ns by a
 hair (+0.00032 +-0.00032). The decision rule is in the runner header. Read
 owed.
+
+### Shortness jump to three after a one-level overcall (authored 2026-12-17)
+
+**Auction and hole.** In auctions like `(1♥) 1♠ (2♥) 3♠`
+(`T543.8.6432.A852`), the ladder lacks a preemptive jump to three of
+partner's overcalled suit on a 9+ fit with shortness.
+
+**Rule and overcaller's answer.** Advancer bids 3 of partner's suit at weight
+119 (above `two_level_fit` 118; below point-count raises 120 and five-trump
+jump to four 130), natural, no alert, all suits, both vulnerabilities.
+Trigger (all): they opened at the 1-level; partner's 1-level overcall is our
+only action and they have not bid the suit; RHO's last call is a 2-level suit
+bid with 2 of our suit available; our length + partner's shown min >= 9
+(constant, independent of `two_level_fit`); a side suit has <=`n` cards. With
+`two_level_fit = Some(9)`, bids 3 on singleton/void, else 2; alone, 3 or
+pass. Opposite this jump, overcaller's 4-level raise rung (120) asks 17
+points instead of 13 regardless of LHO's call (`AQ875.K4.A93.J62` now passes
+`(1♥) 1♠ (2♥) 3♠ -`; an opener raised via `1♠ (2♥) 3♠ -` still bids `4♠`).
+No reading change (3+ trumps, 0..37 HCP).
+
+**Floor.** Evaluator rung (150) and `game_level_fit` (125) are unchanged.
+`american()` is expected identical (a unit test finds identical logits at one hand per node, not vulnerable).
+
+**Evidence (trace, not a measurement).** Anchor `d7975402` (409,600 boards,
+none + both, net minus ladder, 95% CIs clustered by deal): 75 boards / 39
+deals, +202 ±181 plain / +140 ±171 PD IMPs. Limit: prices three against pass;
+three is not shown to beat two.
+
+**Knob, CLI, tests.** `decision.instinct.two_level_fit_jump_shortness:
+Option<u8>` on `InstinctProfile` (default `None` in both constructors; tested
+`Some(1)`). CLI: `bba-gen --ns-two-level-fit-jump-shortness LENGTH`. Tests:
+`two_level_fit_jump_bids_three_on_shortness`,
+`two_level_fit_jump_is_inert_under_the_net_floor`.
+
+**A/B (`two-level-fit-jump`).** `scripts/ab-two-level-fit-jump.sh`, results
+`ab-results/two-level-fit-jump`: ladder vs BBA, four cells, fresh seed,
+1,638,400 boards/arm/cell; arms `b9` (`--ns-two-level-fit 9`) vs `j9` (`b9` +
+`--ns-two-level-fit-jump-shortness 1`). Predicted: ~0.026% fire (~420/cell);
+`j9 - b9` likely <+0.0001, <=+0.0002 plain IMPs/board vs pooled 95%
+half-width ~±0.00013 (wash likeliest). Pre-registered rule (proposed; jdh8
+may replace before read): pooled plain `j9 - b9` over four cells clustered by
+deal (computed from `diff.j9.vs.b9.<vul>.jsonl`; diffpair reports are per
+cell). Propose `Some(1)` only on pooled plain win, every cell plain
+non-inferior (delta 0.002), and no pooled PD loss; else `None`, no second
+seed. Flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`.
+
+**Held, not queued.** Held until `two-level-fit-bid` is read and
+`two_level_fit` becomes default; otherwise it never runs and stays an
+unmeasured opt-in.

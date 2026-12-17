@@ -122,6 +122,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and +428 ±157 / +670 on 382 cached boards across three other seeds. Gated
   on `responder-minor-retreat` A/B (read owed). User impact: none until the
   knob is set.
+- **An opt-in bust jump to three of partner's overcall on shortness
+  (2026-12-17).**
+  Adds `decision.instinct.two_level_fit_jump_shortness: Option<u8>` on
+  `InstinctProfile` (default `None`; CLI `bba-gen
+  --ns-two-level-fit-jump-shortness LENGTH`), bidding three of partner's
+  one-level overcall over RHO's two-level suit bid (weight 119), on nine known
+  trumps and a side suit of at most `n` cards; opposite it the overcaller's
+  game raise asks 17 points instead of 13. Motivated
+  by a trace at anchor `d7975402` (not a measurement, and pricing three vs
+  pass rather than vs two): 75 boards / 39 deals, +202 ±181 plain / +140 ±171
+  PD IMPs. A/B `two-level-fit-jump` is held until `two-level-fit-bid` is read
+  and `two_level_fit` becomes default. User impact: none until the knob is
+  set.
 - **An opt-in XYZ minor-slam placement in `6m` (2026-12-17).** Adds
   `Agreements.rebid.xyz_minor_slam` (`RebidKnobs::xyz_minor_slam`, default
   `false`, off in mirror; CLI `bba-gen --ns-xyz-minor-slam`, reading flag

@@ -997,6 +997,23 @@ pub struct InstinctProfile {
     /// cell).  `Some(n)` is the same raise on `n` known trumps after
     /// `(1♦) 1♥ (X) 2♥`.
     pub two_level_fit_doubled: Option<u8>,
+    /// Longest short side suit for jumping to three of partner's one-level
+    /// overcall suit on four trumps, once RHO bids a suit at the two level
+    ///
+    /// **Default `None`**, unmeasured (`scripts/ab-two-level-fit-jump.sh`,
+    /// held until [`two_level_fit`][Self::two_level_fit] is the default).
+    /// `Some(n)` carries two parts.  Advancer, too weak for the point-count
+    /// raise, jumps on nine known trumps when some side suit has at most `n`
+    /// cards and two is still the cheapest level (`(1♥) 1♠ (2♥) 3♠`); it
+    /// does not need `two_level_fit` and outranks it when both are on.  The
+    /// overcaller then raises to four on 17 points instead of 13.  Natural,
+    /// with no reading of its own: partner still reads three trumps and any
+    /// strength.  `docs/ml-opt-out/two-level-fit.md`: at the anchor
+    /// `d7975402` the net jumps there with a singleton or void where the
+    /// ladder passes on 75 boards of 409,600 (39 deals), +202 +-181 plain /
+    /// +140 +-171 PD IMPs.  That prices three against passing, not against
+    /// two.
+    pub two_level_fit_jump_shortness: Option<u8>,
     /// Extra length in opener's first suit for responder's preference over
     /// opener's two-level second suit in a contested auction
     ///
@@ -1621,6 +1638,7 @@ impl Default for InstinctProfile {
             overcall_raise_fit_not_vulnerable: None,
             two_level_fit: None,
             two_level_fit_doubled: None,
+            two_level_fit_jump_shortness: None,
             responder_preference: Some(0),
             responder_minor_retreat: None,
             partner_notrump_stops: true,
@@ -1721,6 +1739,7 @@ impl InstinctProfile {
             overcall_raise_fit_not_vulnerable: None,
             two_level_fit: None,
             two_level_fit_doubled: None,
+            two_level_fit_jump_shortness: None,
             responder_preference: None,
             responder_minor_retreat: None,
             partner_notrump_stops: false,
@@ -2958,6 +2977,34 @@ fn overcall_raise_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool
         && hand[suit].len() + usize::from(shown) >= usize::from(fit)
 }
 
+/// RHO's call over partner's one-level overcall in `suit`
+///
+/// `None` unless they opened at the one level, partner's one-level bid of
+/// `suit` is our side's only action, and they have not bid `suit`.
+fn rho_over_partners_one_level_overcall(suit: Suit, context: &Context<'_>) -> Option<Call> {
+    let auction = context.auction();
+    let &[.., Call::Bid(overcall), rho] = auction else {
+        return None;
+    };
+    let strain = Strain::from(suit);
+    (they_opened_at_one(auction)
+        && overcall == Bid::new(1, strain)
+        && !context.they_bid(strain)
+        && seat_calls(auction, 0).all(|call| call == Call::Pass)
+        && seat_calls(auction, 2)
+            .filter(|&call| call != Call::Pass)
+            .count()
+            == 1)
+        .then_some(rho)
+}
+
+/// The opponents opened this auction with a one-level bid
+fn they_opened_at_one(auction: &[Call]) -> bool {
+    opening_bid(auction).is_some_and(|(index, opening)| {
+        opening.level.get() == 1 && !(auction.len() - index).is_multiple_of(2)
+    })
+}
+
 /// Two of partner's one-level overcall suit clears
 /// [`two_level_fit`][InstinctProfile::two_level_fit]
 ///
@@ -2967,33 +3014,65 @@ fn overcall_raise_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool
 /// [`two_level_fit_doubled`][InstinctProfile::two_level_fit_doubled] is the
 /// threshold.
 fn two_level_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
-    let auction = context.auction();
-    let [.., Call::Bid(overcall), rho] = auction else {
-        return false;
-    };
-    let threshold = match rho {
-        Call::Double => pinned(context).two_level_fit_doubled,
-        Call::Bid(bid) if bid.level.get() == 2 => pinned(context).two_level_fit,
+    let threshold = match rho_over_partners_one_level_overcall(suit, context) {
+        Some(Call::Double) => pinned(context).two_level_fit_doubled,
+        Some(Call::Bid(bid)) if bid.level.get() == 2 => pinned(context).two_level_fit,
         _ => None,
     };
-    let Some(fit) = threshold else {
+    let shown = context.inferences().partner().length(suit).min;
+    threshold.is_some_and(|fit| hand[suit].len() + usize::from(shown) >= usize::from(fit))
+}
+
+/// Three of partner's one-level overcall suit is the jump of
+/// [`two_level_fit_jump_shortness`][InstinctProfile::two_level_fit_jump_shortness]
+///
+/// False while the knob is `None`, unless partner's one-level overcall is
+/// our side's only action, RHO bid a suit at the two level, we have nine
+/// known trumps, and a side suit is short enough.  The nine is a constant,
+/// not [`two_level_fit`][InstinctProfile::two_level_fit].
+fn two_level_fit_jump_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(most) = pinned(context).two_level_fit_jump_shortness else {
         return false;
     };
-    let strain = Strain::from(suit);
-    let they_opened_at_one = opening_bid(auction).is_some_and(|(index, opening)| {
-        opening.level.get() == 1 && !(auction.len() - index).is_multiple_of(2)
-    });
+    let rho_bid_a_suit = matches!(
+        rho_over_partners_one_level_overcall(suit, context),
+        Some(Call::Bid(bid)) if bid.level.get() == 2 && bid.strain.suit().is_some()
+    );
     let shown = context.inferences().partner().length(suit).min;
-    they_opened_at_one
-        && overcall.level.get() == 1
-        && overcall.strain == strain
-        && !context.they_bid(strain)
-        && seat_calls(auction, 0).all(|call| call == Call::Pass)
-        && seat_calls(auction, 2)
+    rho_bid_a_suit
+        && hand[suit].len() + usize::from(shown) >= 9
+        && Suit::ASC
+            .into_iter()
+            .any(|side| side != suit && hand[side].len() <= usize::from(most))
+}
+
+/// Partner's three of `suit`, our one-level overcall, is the bust jump of
+/// [`two_level_fit_jump_shortness`][InstinctProfile::two_level_fit_jump_shortness]
+///
+/// False while the knob is `None`, unless the overcall and the jump are our
+/// side's only actions and the jump was made directly over a two-level suit
+/// bid that left two of `suit` available.
+fn partner_jumped_on_a_bust(suit: Suit, context: &Context<'_>) -> bool {
+    if pinned(context).two_level_fit_jump_shortness.is_none() {
+        return false;
+    }
+    let auction = context.auction();
+    let strain = Strain::from(suit);
+    let only_action = |seat, bid| {
+        seat_calls(auction, seat)
             .filter(|&call| call != Call::Pass)
-            .count()
-            == 1
-        && hand[suit].len() + usize::from(shown) >= usize::from(fit)
+            .eq([Call::Bid(bid)])
+    };
+    let jump = Bid::new(3, strain);
+    they_opened_at_one(auction)
+        && only_action(0, Bid::new(1, strain))
+        && only_action(2, jump)
+        && auction.windows(2).any(|pair| {
+            matches!(pair, &[Call::Bid(theirs), Call::Bid(ours)]
+                if ours == jump
+                    && theirs.level.get() == 2
+                    && theirs.strain.suit().is_some_and(|their| (their as u8) < (suit as u8)))
+        })
 }
 
 /// Two of `suit`, opener's first suit, is the preference of
@@ -7347,7 +7426,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // again needs the trumps for the level.
         //
         // The four-level rung is the game raise of a major; in a minor it
-        // answers to `four_level_minor_raise` (default off).
+        // answers to `four_level_minor_raise` (default off).  Facing the bust
+        // jump of `two_level_fit_jump_shortness` (default off) it asks 17.
         let minor = matches!(suit, Suit::Clubs | Suit::Diamonds);
         for (level, threshold) in [(2u8, 6u8), (3, 10), (4, 13)] {
             let raise = partner_suit_is(suit)
@@ -7363,6 +7443,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 let minimum_may_raise = pred(move |hand: Hand, context: &Context<'_>| {
                     !(reined && partner_advanced_our_double_now(context))
                         && (level != 3 || reraise_fit_ok(suit, hand, context))
+                        && !(level == 4 && partner_jumped_on_a_bust(suit, context))
                 });
                 rules.rule(
                     Bid::new(level, strain),
@@ -7403,6 +7484,18 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             min_level_is(2, strain)
                 & pred(move |hand: Hand, context: &Context<'_>| {
                     two_level_fit_now(suit, hand, context)
+                }),
+        );
+
+        // The same hand with a short side suit jumps to three over RHO's
+        // two-level suit bid (`two_level_fit_jump_shortness`, default off).
+        // Above the raise to two, below the point-count raises.
+        rules = rules.rule(
+            Bid::new(3, strain),
+            119,
+            min_level_is(2, strain)
+                & pred(move |hand: Hand, context: &Context<'_>| {
+                    two_level_fit_jump_now(suit, hand, context)
                 }),
         );
 
