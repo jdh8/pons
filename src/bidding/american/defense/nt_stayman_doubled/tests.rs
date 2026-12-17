@@ -25,16 +25,19 @@ const OVER_CLUB: [Call; 5] = [C1, NT, P, C2, X];
 const OVER_DIAMOND: [Call; 5] = [D1, NT, P, C2, X];
 
 fn on() -> Agreements {
+    Agreements::default()
+}
+
+fn off() -> Agreements {
     let mut agreements = Agreements::default();
-    agreements.defense.nt_overcall_stayman_doubled = true;
+    agreements.defense.nt_overcall_stayman_doubled = false;
     agreements
 }
 
 // Built once: binding a system costs far more than a classification.
 static AMERICAN_ON: LazyLock<Partnership> = LazyLock::new(|| american(&on()).bind());
 static LADDER_ON: LazyLock<Partnership> = LazyLock::new(|| american_instinct(&on()).bind());
-static LADDER_OFF: LazyLock<Partnership> =
-    LazyLock::new(|| american_instinct(&Agreements::default()).bind());
+static LADDER_OFF: LazyLock<Partnership> = LazyLock::new(|| american_instinct(&off()).bind());
 
 /// The auction continued by `tail`
 fn with(auction: &[Call], tail: &[Call]) -> Vec<Call> {
@@ -163,7 +166,7 @@ fn the_answers_read_as_stayman() {
         let answer = |agreements: &Agreements, made: Call| {
             *read(system(agreements), &with(&OVER_CLUB, &[made, P])).announced(Relative::Partner)
         };
-        let off = answer(&Agreements::default(), D2);
+        let off = answer(&off(), D2);
         assert!(off.length(Suit::Diamonds).min >= 4, "off, 2♦ is natural");
 
         let denial = answer(&on(), D2);
@@ -198,7 +201,7 @@ fn their_answer_to_our_double_keeps_the_floor_reading() {
         let auction = with(&OVER_CLUB, tail);
         assert_eq!(
             read(american(&on()), &auction),
-            read(american(&Agreements::default()), &auction),
+            read(american(&off()), &auction),
             "{tail:?}",
         );
     }
@@ -218,7 +221,7 @@ fn entries(agreements: &Agreements, theirs: Suit) -> usize {
 fn the_gate_follows_the_systems_on_graft() {
     // Off: the double belongs to the floor.
     for theirs in Suit::ASC {
-        assert_eq!(entries(&Agreements::default(), theirs), 0, "{theirs:?}");
+        assert_eq!(entries(&off(), theirs), 0, "{theirs:?}");
         assert!(entries(&on(), theirs) > 0, "{theirs:?}");
     }
 

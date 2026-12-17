@@ -18,14 +18,14 @@ comp:lebensohl-transfer 72
 comp:negative-double 96
 comp:smolen 8
 comp:stayman 8
-comp:stayman-redouble 4
+comp:stayman-redouble 20
 comp:support-double 40
 comp:uvu-cue 8
 comp:uvu-major-fourth 8
 comp:uvu-major-raise 16
 comp:uvu-splinter 8
 comp:value-redouble 16
-completion 680
+completion 728
 drury 4
 drury-relay 4
 drury-splinter 12
@@ -86,7 +86,7 @@ comp:lebensohl-transfer 72 -> 68
 comp:multi-penalty 0 -> 24
 comp:multi-takeout 0 -> 12
 comp:stayman 8 -> 4
-completion 680 -> 676
+completion 728 -> 724
 rkcb 37756 -> 38584
 smolen 112 -> 104
 texas 80 -> 88
@@ -106,6 +106,6 @@ comp:multi-penalty 16 -> 24
 comp:multi-takeout 8 -> 12
 comp:multi-values 4 -> 0
 comp:stayman 8 -> 4
-completion 680 -> 676
+completion 728 -> 724
 rkcb 38292 -> 38584
 smolen 112 -> 104

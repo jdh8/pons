@@ -2087,7 +2087,11 @@ fn fallback_rules_read_what_they_gate() {
         // the fourth trie now carries the Multi `2♦` overlay, whose rebase
         // fallbacks the old default-off Dutch walk never compiled.  Knob-on
         // stays 0.
-        ("length", 10, 0),
+        // 10 → 11 when `defense.nt_overcall_stayman_doubled` shipped
+        // (2026-12-18): the Stayman bidder's `XX` re-ask on `4+ ♥ | 4+ ♠`,
+        // the twin of the one over our own `1NT`, in the american defensive
+        // try.  Knob-on stays 0.
+        ("length", 11, 0),
         ("points", 0, 0),
         ("suit HCP", 2, 0),
         ("support", 0, 0),

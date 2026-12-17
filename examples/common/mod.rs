@@ -1675,6 +1675,10 @@ pub fn european_minors_opponents(ours: Partnership, agreements: &Agreements) -> 
     // (`probe-bba-book --prefix="1NT 2♦"`, 2026-12-16), where the transfer
     // tables read its `3♥` as five spades.
     theirs.competition.lebensohl_style = pons::bidding::american::LebensohlStyle::Plain;
+    // And systems on after the doubled Stayman of a `1NT` overcall: EPBot's
+    // answers keep the floor's reading, as both arms of
+    // `scripts/ab-nt-overcall-stayman-doubled.sh` ran (2026-12-18).
+    theirs.defense.nt_overcall_stayman_doubled = false;
     ours.with_opponents(&pons::american(&theirs).bind())
 }
 

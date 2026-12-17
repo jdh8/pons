@@ -21,6 +21,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Systems on after they double the Stayman of our `1NT` overcall (jdh8,
+  2026-12-18).** `defense.nt_overcall_stayman_doubled` now defaults to `true`
+  for `(1t) 1NT - 2♣ (X)` and `(1t) 1NT - 2♣ - 2♦/2♥/2♠ (X)`. Over the double,
+  overcaller bids a four-card major or `2♦` with a club stopper, redoubles on
+  five good clubs, or passes without a stopper (previously the floor acted and
+  the ladder passed out `2♣` doubled). A/B `nt-overcall-stayman-doubled` vs
+  BBA: ladder plain +0.0009 / +0.0012 / +0.0009 / +0.0011 IMPs/board at
+  none / ns / ew / both (win 4/4); `american()` plain +0.0001 / +0.0002 /
+  +0.0001 / +0.0002 (non-inferior 4/4). `Agreements::bws()` inherits it;
+  `strawberry()` shares the defensive book (unmeasured); `Agreements::basic()`
+  and `european_minors_opponents` pin it off. `bba-gen` flips
+  `--ns-nt-overcall-stayman-doubled` to `--no-ns-nt-overcall-stayman-doubled`.
 - **The ladder raises partner's two-level overcall on nine trumps when not
   vulnerable (jdh8, 2026-12-18).** Crate default:
   `decision.instinct.overcall_raise_fit_not_vulnerable = Some(9)` (A/B
@@ -117,7 +129,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **An opt-in doubled-Stayman defense after our `1NT` overcall
   (2026-12-17).** Adds `defense.nt_overcall_stayman_doubled: bool` on
-  `DefenseKnobs` (default `false`; CLI `bba-gen
+  `DefenseKnobs` (authored default `false`; CLI `bba-gen
   --ns-nt-overcall-stayman-doubled`), reusing the opening `1NT`
   doubled-Stayman entries for `(1t) 1NT - 2♣ (X)` and
   `(1t) 1NT - 2♣ - 2♦/2♥/2♠ (X)` while `nt_overcall_systems_on` is on
@@ -128,7 +140,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   2026-12-18: on the ladder plain won all four cells (+0.0009 / +0.0012 /
   +0.0009 / +0.0011 IMPs/board at none / ns / ew / both; PD won 4/4), and
   `american()` was non-inferior in all four (plain +0.0001 / +0.0002 /
-  +0.0001 / +0.0002). Default-on is proposed, not made. Smoke identity (pueue 5
+  +0.0001 / +0.0002). Default-on since 2026-12-18 (see Changed). Smoke identity (pueue 5
   `smoke-four-lanes`, `scripts/smoke-identity.sh`, control `60892045`,
   candidate `a17d3d3d`, 400,000 boards, seed 1, both arms) returned IDENTICAL
   on `american()` and `american_instinct()`. The opening `1NT` package

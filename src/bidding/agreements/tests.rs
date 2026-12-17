@@ -148,6 +148,7 @@ fn basic_differs_from_default_only_on_the_listed_fields() {
             "Agreements.defense.advance_sohl_style",
             "Agreements.defense.leaping_michaels_enabled",
             "Agreements.defense.longest_first_advance_enabled",
+            "Agreements.defense.nt_overcall_stayman_doubled",
             "Agreements.defense.responsive_overcall_enabled",
             "Agreements.defense.responsive_takeout_enabled",
             "Agreements.defense.rich_advance_double_enabled",

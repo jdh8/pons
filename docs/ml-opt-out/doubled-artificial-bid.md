@@ -275,3 +275,17 @@ his and owes re-blessing `tests/fixtures/alert-sites.txt`, the `basic()` value
 with its diff test and `docs/system-variants.md`, and a check of
 `european_minors_opponents` in `examples/common/mod.rs`. Until then the knob
 stays off.
+
+**Flipped (2026-12-18, jdh8).** `defense.nt_overcall_stayman_doubled` now
+defaults to `true`. Because it is a book node, both the ladder and
+`american()` move; the A/B above is the evidence for both, and no smoke
+identity applies. `bba-gen` flips `--ns-nt-overcall-stayman-doubled` to
+`--no-ns-nt-overcall-stayman-doubled`, and the runner's `off` arms now pass
+it. `Agreements::basic()` pins it off, like
+`competition.competition_over_stayman`, its twin over our own `1NT` opening
+(agent's default, reversible: one line in `basic()`). `Agreements::bws()`
+inherits the new default; `strawberry()` shares the defensive book and moves
+too, unmeasured there. The undeclared mirror book already pinned it off, and
+`european_minors_opponents` in `examples/common/mod.rs` now does too, so BBA's
+calls keep the reading both A/B arms ran with. The queued BBA re-anchor
+(pueue 11) is of a pre-flip snapshot, so it does not include this flip.

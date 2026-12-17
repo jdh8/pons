@@ -3003,12 +3003,12 @@ struct Args {
     #[arg(long, default_value_t = false)]
     no_ns_nt_doubled_runout: bool,
 
-    /// Play systems on after BBA doubles the Stayman of our 1NT overcall, or
-    /// the answer to it (`defense.nt_overcall_stayman_doubled`, crate default
-    /// off).  A book package, so it moves `american()` as well as the ladder.
-    /// The `on` arms of `scripts/ab-nt-overcall-stayman-doubled.sh`.
+    /// Turn OFF systems on after BBA doubles the Stayman of our 1NT overcall,
+    /// or the answer to it (`defense.nt_overcall_stayman_doubled`, crate
+    /// default on).  A book package, so it moves `american()` as well as the
+    /// ladder.  The `off` arms of `scripts/ab-nt-overcall-stayman-doubled.sh`.
     #[arg(long, default_value_t = false)]
-    ns_nt_overcall_stayman_doubled: bool,
+    no_ns_nt_overcall_stayman_doubled: bool,
 
     /// Which mutually-exclusive defense our side plays over BBA's 1NT (default
     /// `natural`).
@@ -4333,7 +4333,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.defense.xx_dont_runout = !args.no_ns_xx_dont_runout;
     agreements.defense.xx_dont_major_first = args.ns_xx_dont_major_first.into();
     agreements.defense.nt_overcall_doubled_runout = !args.no_ns_nt_doubled_runout;
-    agreements.defense.nt_overcall_stayman_doubled = args.ns_nt_overcall_stayman_doubled;
+    agreements.defense.nt_overcall_stayman_doubled = !args.no_ns_nt_overcall_stayman_doubled;
     agreements.defense.stayman_defense_enabled = !args.no_ns_defense_to_their_stayman;
     agreements.defense.rich_advance_double_enabled = !args.no_ns_rich_advance;
     agreements.defense.advance_rubens_enabled = args.ns_advance_rubens;

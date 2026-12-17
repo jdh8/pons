@@ -1,7 +1,7 @@
 #!/bin/sh
 # ab-nt-overcall-stayman-doubled.sh — systems on after they double the
 # Stayman of our 1NT overcall, or the answer to it
-# (`defense.nt_overcall_stayman_doubled`, default off), vs BBA, four cells,
+# (`defense.nt_overcall_stayman_doubled`, default on since 2026-12-18), vs BBA, four cells,
 # plain DD + perfect defense from one solve.  Four arms a cell, sequential,
 # on one persistent fresh seed: the node is a book node, so it moves
 # `american()` as well as the ladder.
@@ -9,10 +9,12 @@
 #   BOARDS=819200 scripts/queue-ab.sh nt-overcall-stayman-doubled \
 #       scripts/ab-nt-overcall-stayman-doubled.sh ab-results/nt-overcall-stayman-doubled
 #
-#   ladder-off  --our-floor american-instinct
-#   ladder-on   … --ns-nt-overcall-stayman-doubled
-#   net-off     the shipped default, american()
-#   net-on      … --ns-nt-overcall-stayman-doubled
+#   ladder-off  --our-floor american-instinct --no-ns-nt-overcall-stayman-doubled
+#   ladder-on   --our-floor american-instinct
+#   net-off     american() with --no-ns-nt-overcall-stayman-doubled
+#   net-on      the shipped default, american()
+# (As measured the knob was off and the on arms passed
+# `--ns-nt-overcall-stayman-doubled`; the arms are the same systems.)
 #
 # Why.  The graft under our `1NT` overcall authors only uncontested keys, so
 # `(1t) 1NT - 2♣ (X)` is the floor's.  The ladder reads `2♣` as no suit at
@@ -59,8 +61,8 @@
 # The gain is `2♣` doubled no longer passed out (311 ladder boards, +2,877
 # plain / +2,909 PD IMPs).  Neither feared loser lost.  The stopperless pass
 # and its `XX` re-ask never fired: unpriced.
-# VERDICT.  First branch: default-on is proposed to jdh8; the knob stays off
-# until he flips it.  Breakdown: docs/ml-opt-out/doubled-artificial-bid.md.
+# VERDICT.  First branch: default-on was proposed to jdh8, who flipped it
+# the same day.  Breakdown: docs/ml-opt-out/doubled-artificial-bid.md.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -75,12 +77,12 @@ SEED_BASE=$(seed_for)
 log "=== nt-overcall-stayman-doubled A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm ladder-off "$vul" --our-floor american-instinct
-    arm ladder-on "$vul" --our-floor american-instinct --ns-nt-overcall-stayman-doubled
+    arm ladder-off "$vul" --our-floor american-instinct --no-ns-nt-overcall-stayman-doubled
+    arm ladder-on "$vul" --our-floor american-instinct
     gatepair ladder-on ladder-off "$vul" theirs
     diffpair ladder-on ladder-off "$vul"
-    arm net-off "$vul"
-    arm net-on "$vul" --ns-nt-overcall-stayman-doubled
+    arm net-off "$vul" --no-ns-nt-overcall-stayman-doubled
+    arm net-on "$vul"
     gatepair net-on net-off "$vul" theirs
     diffpair net-on net-off "$vul"
 done

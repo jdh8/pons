@@ -2840,13 +2840,13 @@ pub struct DefenseKnobs {
     /// without a stopper; the Stayman bidder then re-asks with `XX` or plays
     /// the uncontested tree.
     ///
-    /// **Default off**: no rows compile and every node belongs to the floor.
-    /// Why: the ladder reads `2♣` as no suit at all and passes, so we play
+    /// **Default on** (jdh8, 2026-12-18); off, no rows compile and every node
+    /// belongs to the floor.  Why: the ladder reads `2♣` as no suit at all and passes, so we play
     /// `2♣` doubled.  The trace found 78 such boards of 409,600, net minus
     /// ladder +450 plain / +330 PD IMPs.  Read 2026-12-18 against BBA
     /// (`scripts/ab-nt-overcall-stayman-doubled.sh`): the ladder wins plain
     /// 4/4 (+0.0009 to +0.0012 IMPs/board) and `american()` is non-inferior
-    /// 4/4, so default-on is proposed.
+    /// 4/4.
     ///
     /// Ours alone: an undeclared opponent's answer keeps the floor's reading.
     /// Inert unless
@@ -2855,7 +2855,7 @@ pub struct DefenseKnobs {
     /// [`nt_overcall_gladiator`][field@crate::bidding::ReadingProfile::nt_overcall_gladiator]
     /// is on, where `2♣` is a relay.  Reading-active.  A book node, so it
     /// moves `american()` as well as the ladder arm.  An A/B knob (`bba-gen
-    /// --ns-nt-overcall-stayman-doubled`).
+    /// --no-ns-nt-overcall-stayman-doubled`).
     pub nt_overcall_stayman_doubled: bool,
     // --- defense/leaping_michaels.rs
     /// Author Leaping Michaels over their weak two
@@ -3569,7 +3569,7 @@ impl Default for DefenseKnobs {
             xx_dont_runout: true,
             xx_dont_major_first: XxMajorFirst::Longer,
             nt_overcall_doubled_runout: true,
-            nt_overcall_stayman_doubled: false,
+            nt_overcall_stayman_doubled: true,
             leaping_michaels_enabled: true,
             weak_two_pass_gate: false,
             weak_two_notrump_shape: false,
@@ -6341,6 +6341,9 @@ impl Agreements {
         // The DONT-style rescue after `(1NT) X (XX)` (shipped 2026-10-21):
         // a gadget, so basic keeps the floor's runouts there, as before.
         a.defense.xx_dont_runout = false;
+        // The doubled Stayman after our `1NT` overcall follows its opening
+        // twin, `competition_over_stayman`.
+        a.defense.nt_overcall_stayman_doubled = false;
         // Passed-hand gadgets.  Opener's jump shift over the forcing 1NT
         // stays natural and strong (`forcing_nt_jump_shifts` on, Meckstroth
         // off is already the default).

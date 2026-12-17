@@ -191,6 +191,7 @@ Lebensohl `Plain` (kept only because `Off` is a hole, see §2),
 | `notrump_defense` (Natural) | `Natural` | a beginner's defense to 1NT is natural overcalls; nothing to flip |
 | `response.drury`, `drury_splinters` (on) | off | not first-course |
 | `defense.xx_dont_runout` (on since 2026-10-21) | off | a rescue gadget; basic keeps the floor's runouts at `(1NT) X (XX)`, as before the ship (unmeasured on basic; jdh8's call) |
+| `defense.nt_overcall_stayman_doubled` (on since 2026-12-18) | off | follows `competition_over_stayman`, its twin over our own `1NT`; the floor answers the doubled Stayman, as before the flip (agent's default; jdh8's call) |
 | `response.forcing_nt_jump_shifts` (on), `rebid.meckstroth_adjunct` (off) | both off | opener's jump shift is natural and strong |
 | `opening.weak_two_eval` | unchanged | a gate, not an agreement |
 
