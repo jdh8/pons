@@ -34,8 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -69 on 325, non-inferior in every cell); the pre-registered rule chose
   `Some(2)`.
   User impact: `american_instinct()` rebids instead of passing; `american()`
-  is expected unchanged (smoke identity `smoke-preempt-advance-rebid` queued,
-  read owed). `None` restores the old behaviour.
+  is unchanged (smoke identity IDENTICAL on 400,000 boards, seed 1). `None` restores the old behaviour.
 - **bba-gen: the declared BBA book is told our own 1NT defense (jdh8,
   2026-12-16).** `european_minors_opponents` sets the declared book's Landy
   `2♣` / Multi `2♦` from what *we* play over their `1NT` (both off under

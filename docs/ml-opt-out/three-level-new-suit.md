@@ -447,9 +447,9 @@ giving it back where it is a four-level minor; `Some(1)` carries the same
 IMPs on 40% of the boards. A split by level (the doubleton at the three
 level only) is worth about +0.00003 plain IMPs a board and is not authored.
 
-**Flipped 2026-12-17; guard owed.** jdh8 took the flip on the read above;
-`preempt_advance_rebid = Some(2)` is the crate default, `None` the opt-out.
-The ladder arm moves by design; `american()`'s smoke-identity guard is still
-queued: pueue `smoke-preempt-advance-rebid` (`scripts/smoke-identity.sh`,
-arm `default`, 400,000 boards against `09d26d1f`), read owed. The runner's
+**Flipped 2026-12-17; guard read the same day.** jdh8 took the flip on the
+read above; `preempt_advance_rebid = Some(2)` is the crate default, `None`
+the opt-out. The ladder arm moves by design; `american()` does not: pueue 4
+`smoke-preempt-advance-rebid` (`scripts/smoke-identity.sh`, arm `default`,
+400,000 boards, seed 1, against `09d26d1f`) reads IDENTICAL. The runner's
 `base` arm is no longer the off arm at HEAD; rerun from a pre-flip checkout.
