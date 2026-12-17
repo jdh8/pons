@@ -625,3 +625,57 @@ content. This snapshot predates `preempt_advance_rebid = Some(2)` (flipped
 whose A/Bs were read the same day. The next anchor measures whatever of those
 is flipped. The three-level bids against a pass remain the largest plain
 worth; `X` vs pass stays PD-negative.
+
+## The eleventh worklist (`0a893d26`, read 2026-12-18)
+
+Snapshot `ab-results/anchor/2026-12-17-0a893d26/` ran via `scripts/anchor.sh`
+as pueue 3 (`anchor-0a893d26`) on seed 1783375064: 409,600 boards per arm
+(cells none and both, 204,800 each), 100.00% replay, 0 mismatches, 37 minutes,
+and 1 new DD table. Since the tenth anchor `d7975402`, four ladder defaults
+flipped: `preempt_advance_rebid = Some(2)`, `overcall_raise_fit = Some(10)`,
+`passed_opening_double_floor = Some(18)`, and `responder_preference = Some(0)`.
+In the paired window against `2026-12-16-d7975402` (`window.sh`, 95% CI,
+none / both), instinct (`american_instinct()`) gained +0.0038 +-0.0012 /
++0.0045 +-0.0016 plain on 553 / 532 boards (+776 / +926 IMPs) and
++0.0031 +-0.0013 / +0.0027 +-0.0016 PD (+630 / +547 IMPs), a win in all four.
+The four knobs' own A/Bs sum to +0.0037 / +0.0046 plain in those cells.
+Shipping (`american()`) moved on 0 / 0 boards, byte-identical.
+
+The learned net floor's paired worth over the ladder is +0.163 / +0.161 plain
+/ PD (unrounded +0.1631 / +0.1612), down from +0.167 / +0.164 (+0.1672 /
++0.1640), on 85,791 divergent boards (was 86,208). By none / both cell, plain
+is +0.1827 +-0.0116 at 22.11% fired and +0.1434 +-0.0142 at 19.78%, and PD is
++0.1348 +-0.0129 / +0.1876 +-0.0161. Against the `bc64fc7a` baseline (+0.389 /
++0.466), 58% / 65% is closed (was 57% / 65%). In `lanes.floor.txt` (net minus
+ladder, plain / PD IMPs), "net acts, ladder passes" is 38,574 boards at
++48,446 / +3,601 (+0.1183 plain per board, 73% of the plain worth; was 38,893,
++50,003 / +4,872), "net passes, ladder acts" is 25,852 boards at +7,226 /
++48,890 (was 25,885), and "net bids, ladder doubles" is 3,865 boards at +6,161
+/ +5,815 (was 3,985, +6,290 / +5,796). By phase in plain IMPs per board,
+defensive is +0.0962 (was +0.0980) and competitive is +0.0669 (was +0.0693).
+The largest plain pairs for net call vs ladder pass (boards, plain / PD) are
+`X` (6,532, +7,320 / -1,068), `3♥` (4,740, +5,210 / -1,290), `3♠` (2,929,
++4,603 / -33), `4♠` (1,553, +4,340 / +3,073), `2♠` (2,799, +3,935 / +1,132),
+`3♦` (3,420, +3,800 / +402), and `3♣` (2,520, +2,834 / +706); "net passes,
+ladder doubles" is 5,007 boards at +3,427 / +12,189. The four three-level bids
+against a pass sum to +16,447 plain (was +17,270). Where the ladder wins plain
+most (net minus ladder): ladder `3NT` vs net pass (1,172, -1,018 / +2,552),
+ladder `4♠` vs net pass (2,023, -765 / +1,778), ladder `4♥` vs net `3♥` (927,
+-558 / +232), ladder `6♠` vs net pass (74, -496 / -481), ladder `4♠` vs net
+`2♠` (558, -494 / +252), and ladder `2♥` vs net `1NT` (259, -471 / -633).
+
+Against BBA, pooled scores (plain / PD) are -0.389 / -0.296 for instinct (was
+-0.399 / -0.303) and -0.086 / +0.015 for shipping (unchanged). In the
+BBA-facing instinct buckets, the top order is unchanged in net plain IMPs:
+#1 Constructive / book / opening at -26,030 (was -26,491), #2 Defensive /
+book / round-1 at -19,149 (was -19,993), and #3 Competitive / book / round-1
+at -18,100 (was -18,408). Shipping's own top three are unchanged at -9,937,
+-8,055 and -7,987. Rule numbers in bucket names shifted again (`floor#90` is
+now `floor#96`) because new ladder rules were inserted; compare buckets by
+content.
+
+The four three-level bids against a pass remain the largest plain worth over
+the ladder, while `X` against a pass stays PD-negative. This snapshot predates
+the default-off lanes authored 2026-12-17; a flip of
+`overcall_raise_fit_not_vulnerable` (proposed to jdh8 2026-12-18) would owe
+another anchor.

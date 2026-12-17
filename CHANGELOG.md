@@ -362,6 +362,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   catch-all proper, three clubs and no other suit, is 20 boards (+96). The
   field's doc said "A/B pending" and now carries the read. User impact:
   none (default off, byte-identical).
+- **Recorded the eleventh anchor worklist at `0a893d26` in
+  `docs/ml-opt-out/worklists.md` (2026-12-18).** Snapshot
+  `ab-results/anchor/2026-12-17-0a893d26/` (409,600 boards per arm across none
+  and both, 100.00% replay, 0 mismatches) records four ladder defaults flipped
+  since `d7975402` (`preempt_advance_rebid = Some(2)`,
+  `overcall_raise_fit = Some(10)`, `passed_opening_double_floor = Some(18)`,
+  `responder_preference = Some(0)`). In the paired window (`window.sh`, none /
+  both), `american_instinct()` gained +0.0038 +-0.0012 / +0.0045 +-0.0016 plain
+  and +0.0031 +-0.0013 / +0.0027 +-0.0016 PD, while `american()` stayed
+  byte-identical. Paired net-over-ladder worth fell to +0.163 / +0.161 plain /
+  PD (58% / 65% closed since `bc64fc7a`), and pooled BBA scores are -0.389 /
+  -0.296 for instinct and -0.086 / +0.015 for shipping. User impact: none (a
+  measurement record).
 - **Recorded the tenth anchor worklist at `d7975402` in
   `docs/ml-opt-out/worklists.md` (2026-12-17).** Snapshot
   `ab-results/anchor/2026-12-16-d7975402/` (409,600 boards/arm, 100.00%
