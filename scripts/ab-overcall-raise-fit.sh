@@ -60,6 +60,33 @@
 # major / minor, and by the final contract (three of the suit, the
 # overcaller's game, theirs, doubled).
 #
+# MEASURED 2026-12-17 at 07b4b94f (pueue 2 `overcall-raise-fit`,
+# SEED_BASE=1797446117196957247, 819200 bd/arm/vul).  IMPs/board +- 95%.
+# Every f10 board is in the rule's shape; f9 raises over base's new-suit
+# advance on 22 boards (-9 / +5 IMPs).
+#   cell  fired  plain DD          PD                verdicts
+#   f10 - base
+#   none  938    +0.0019 +-0.0004  +0.0011 +-0.0004  win / win
+#   ns    975    +0.0014 +-0.0005  +0.0000 +-0.0005  win / non-inferior
+#   ew    931    +0.0022 +-0.0005  +0.0013 +-0.0005  win / win
+#   both  969    +0.0017 +-0.0006  +0.0002 +-0.0006  win / non-inferior
+#   f9 - base
+#   none  5146   +0.0051 +-0.0009  -0.0032 +-0.0010  win / loss
+#   ns    5361   +0.0001 +-0.0011  -0.0121 +-0.0012  non-inferior / loss
+#   ew    5177   +0.0054 +-0.0011  -0.0037 +-0.0012  win / loss
+#   both  5357   -0.0000 +-0.0012  -0.0125 +-0.0014  non-inferior / loss
+#   f9 - f10
+#   none  4208   +0.0032 +-0.0008  -0.0042 +-0.0009  win / loss
+#   ns    4386   -0.0014 +-0.0010  -0.0121 +-0.0011  loss / loss
+#   ew    4246   +0.0031 +-0.0010  -0.0050 +-0.0011  win / loss
+#   both  4388   -0.0017 +-0.0011  -0.0127 +-0.0013  loss / loss
+# VERDICT.  f10 wins plain 4/4 (+5,950 plain / +2,178 PD IMPs on 3,813
+# boards); f9 does not, and the step f9 - f10 is a plain loss only where we
+# are vulnerable (our raise doubled, and the majors).  By the rule
+# `overcall_raise_fit = Some(10)` is proposed and a not-vulnerable split of
+# nine is the follow-up.  The flip is jdh8's.  Breakdown:
+# docs/ml-opt-out/overcall-raise-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-raise-fit.sh RESULTS_DIR}

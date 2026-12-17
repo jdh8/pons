@@ -123,9 +123,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   nine known trumps where the ladder passes on 1,319 of 409,600 boards,
   +2,221 plain / +319 PD IMPs; trace in
   `docs/ml-opt-out/overcall-raise-fit.md`. CLI flag: `bba-gen
-  --ns-overcall-raise-fit TRUMPS`. A/B queued: pueue `overcall-raise-fit`
-  (base/f10/f9, ladder vs BBA, 819,200 boards/arm/cell), read owed. User
-  impact: none until the knob is set.
+  --ns-overcall-raise-fit TRUMPS`. A/B `overcall-raise-fit` (base/f10/f9,
+  ladder vs BBA, 819,200 boards/arm/cell), read 2026-12-17: `Some(10)` wins
+  plain DD in all four cells (+0.0019 / +0.0014 / +0.0022 / +0.0017
+  IMPs/board at none / ns / ew / both, +5,950 plain / +2,178 PD IMPs on
+  3,813 boards); the step to `Some(9)` wins plain where we are not
+  vulnerable (+0.0032 / +0.0031), loses where we are (-0.0014 / -0.0017) and
+  loses PD everywhere. `Some(10)` is proposed as the default by the
+  pre-registered rule, with a not-vulnerable split of nine to follow; the
+  flip is jdh8's. User impact: none until the knob is set.
 - **An opt-in ladder knob for the overcaller's answer to the preempt
   advance (2026-12-16).** `decision.instinct.preempt_advance_rebid`, default
   `None` (byte-identical): under `Some(n)` the overcaller returns to a

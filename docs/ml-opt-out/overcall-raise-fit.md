@@ -1,6 +1,6 @@
 # The raise of partner's two-level overcall
 
-This file holds the trace, authoring and (later) A/B read for
+This file holds the trace, authoring and A/B read for
 `overcall_raise_fit`, part of [the deterministic campaign](../ml-opt-out.md);
 "§N" refers to that plan's sections.
 
@@ -99,4 +99,109 @@ as the follow-up; no arm winning plain 4/4 leaves the knob `None`, and a
 plain loss in any cell owes a trace of the worst boards first. The flip is
 jdh8's and owes `scripts/smoke-identity.sh` with `default`; if `american()`
 moves there, the `american()` pair decides the default and a ladder-only win
-goes on the flip ledger (§6). Read owed.
+goes on the flip ledger (§6).
+
+## The A/B, read 2026-12-17
+
+**Setup.** Knob `decision.instinct.overcall_raise_fit` raises partner's
+two-level overcall to three on `n` known trumps whatever the points, e.g.
+`(1♠) 2♣ - 3♣`. Pueue 2 `overcall-raise-fit`, snapshot `07b4b94f`,
+`scripts/ab-overcall-raise-fit.sh`, `SEED_BASE=1797446117196957247`, ladder
+(`american_instinct()`) vs BBA, 819,200 boards/arm/cell, two and a half
+hours. Arms: `base` (`None`), `f10` (`Some(10)`), and `f9` (`Some(9)`). We
+sit N/S, so we are vulnerable in `ns` and `both`. Verdicts use plain
+double-dummy IMPs; PD is the guard (a PD loss is recorded and is no veto
+against BBA); NI is non-inferior with delta 0.002 IMPs/board. Breakdown
+pairs are plain / PD in IMPs summed over four cells.
+
+**Read-first check.** All 3,813 `f10` boards part where the arm bids three
+of the overcall suit and `base` passes. On `f9`, 21,019 of 21,041 boards do.
+On the other 22 boards (-9 / +5 IMPs), `base` advances in a new suit
+(`(1♦) 2♣ - 2♠`) and `f9` raises instead, because the raise (weight 118)
+outranks that advance. That is a small overreach of the rule at nine trumps.
+
+**Results.** Totals over four cells: `f10` +5,950 plain / +2,178 PD on 3,813
+boards; `f9` +8,591 / -25,755 on 21,041; step `f9-f10` +2,641 / -27,933 on
+17,228.
+
+| Pair | Cell | Fired | Plain | PD | Verdicts |
+| --- | --- | ---: | --- | --- | --- |
+| f10-base | none | 938 | +0.0019 +-0.0004 | +0.0011 +-0.0004 | win / win |
+| f10-base | ns | 975 | +0.0014 +-0.0005 | +0.0000 +-0.0005 | win / NI |
+| f10-base | ew | 931 | +0.0022 +-0.0005 | +0.0013 +-0.0005 | win / win |
+| f10-base | both | 969 | +0.0017 +-0.0006 | +0.0002 +-0.0006 | win / NI |
+| f9-base | none | 5146 | +0.0051 +-0.0009 | -0.0032 +-0.0010 | win / loss |
+| f9-base | ns | 5361 | +0.0001 +-0.0011 | -0.0121 +-0.0012 | NI / loss |
+| f9-base | ew | 5177 | +0.0054 +-0.0011 | -0.0037 +-0.0012 | win / loss |
+| f9-base | both | 5357 | -0.0000 +-0.0012 | -0.0125 +-0.0014 | NI / loss |
+| f9-f10 | none | 4208 | +0.0032 +-0.0008 | -0.0042 +-0.0009 | win / loss |
+| f9-f10 | ns | 4386 | -0.0014 +-0.0010 | -0.0121 +-0.0011 | loss / loss |
+| f9-f10 | ew | 4246 | +0.0031 +-0.0010 | -0.0050 +-0.0011 | win / loss |
+| f9-f10 | both | 4388 | -0.0017 +-0.0011 | -0.0127 +-0.0013 | loss / loss |
+
+**Breakdown of `f10`.** Every overcall type, RHO action, and suit gains
+plain, and 4-9 HCP all gain plain. Both 0-3 HCP and our higher doubled
+contracts lose plain.
+
+| Slice | Boards | Plain / PD |
+| --- | ---: | ---: |
+| Simple overcall | 1,372 | +2,815 / +1,552 |
+| Jump overcall | 2,127 | +2,536 / +770 |
+| Over their `1NT` | 314 | +599 / -144 |
+| RHO passed | 2,477 | +4,702 / +2,191 |
+| RHO doubled | 1,336 | +1,248 / -13 |
+| Spades | 1,233 | +1,124 / -283 |
+| Hearts | 1,118 | +1,558 / +362 |
+| Diamonds | 774 | +2,045 / +1,323 |
+| Clubs | 688 | +1,223 / +776 |
+| HCP 0-3 | 96 | -294 / -324 |
+| HCP 4-9 (all gain plain) | 3,717 | +6,244 / +2,502 |
+| Final: three of the suit | 1,251 | +3,886 / +1,196 |
+| Final: three of the suit doubled | 428 | +745 / -297 |
+| Final: ours higher undoubled | 240 | +856 / +138 |
+| Final: ours higher doubled | 198 | -562 / -637 |
+| Final: theirs undoubled | 1,675 | +1,119 / +1,846 |
+
+**Breakdown of `f9-f10`.** Where we are vulnerable (`ns` and `both`, 8,760
+in-shape boards, -2,553 / -20,323), the plain loss comes from the doubled
+raise and from the majors.
+
+| Vulnerable (`ns`, `both`) | Boards | Plain / PD |
+| --- | ---: | ---: |
+| Three of the suit doubled | 1,236 | -3,396 / -6,520 |
+| Our higher contract doubled | 241 | -1,156 / -1,356 |
+| Undoubled three of the suit | 3,699 | +904 / -10,848 |
+| Overcaller bids on over raise | 1,140 | -1,294 / -4,710 |
+| Three cards facing jump, major | 2,125 | -2,413 / -5,981 |
+| Three cards facing jump, minor | 397 | -162 / -588 |
+| Four cards facing simple, major | 1,486 | -1,076 / -4,853 |
+| Four cards facing simple, minor | 2,931 | +1,340 / -3,159 |
+| Over `1NT`, major | 1,043 | -1,107 / -4,334 |
+| Over `1NT`, minor | 778 | +865 / -1,408 |
+
+Where we are not vulnerable (`none` and `ew`, 8,446 boards, +5,203 /
+-7,615), simple overcalls and raises over `1NT` gain plain, while the
+three-card raise of a jump loses plain at both vulnerabilities.
+
+| Not vulnerable (`none`, `ew`) | Boards | Plain / PD |
+| --- | ---: | ---: |
+| Simple overcall | 4,220 | +3,657 / -2,209 |
+| Over `1NT` | 1,791 | +2,072 / -2,525 |
+| Three cards facing jump | 2,435 | -526 / -2,881 |
+
+**Against the prediction.** `f10` was bounded at +0.0020 / +0.0008 per board
+on 0.10% of boards and measured +0.0018 / +0.0007 on 0.12%, nearly the whole
+bound. `f9` was bounded at +0.0054 / +0.0008 on 0.32% and measured +0.0026 /
+-0.0079 on 0.64%, half the bound on twice the boards. The trace did not see
+the raises where the net passes too, and those carry the PD loss.
+
+**Verdict.** By the pre-registered rule, `f9` does not win plain 4/4 and its
+step from `f10` loses plain only where we are vulnerable. The proposal to
+jdh8 is `overcall_raise_fit = Some(10)`. A not-vulnerable split of nine is
+the follow-up, as `three_level_fit_not_vulnerable` was. Dropping the
+three-card raise of a jump from that split is a recorded proposal, not
+authored.
+
+**What is owed.** `decision.instinct.overcall_raise_fit` stays `None` until
+jdh8 decides the default flip, which owes `scripts/smoke-identity.sh` with
+`default`. The not-vulnerable split of nine is queued next.
