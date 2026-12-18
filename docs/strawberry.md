@@ -2172,7 +2172,9 @@ invitations through the negative `1♦!`).
 - **KR1 guard.** The code is confined to `src/bidding/strawberry/` with
   `CLUB_INVITE` unchanged, so it owes only the smoke identity. Queued as pueue
   `smoke-club-led` via `scripts/smoke-identity.sh 3b7459de` (control: main
-  before round 19), 400,000 boards per arm; the read is owed with the round.
+  before round 19), 400,000 boards per arm. Read 2026-12-18 (pueue 15, queue snapshot `fbc3ec58`,
+  the tree of `c5dba350`, seed 1): IDENTICAL on `american()` and on
+  `american_instinct()`, so round 19's code owes KR1 nothing more.
 
 **Round 19, read 2026-12-18: `clubled` wins plain IMPs against the page at both
 vulnerable (+0.00037 ± 0.00032) and is non-inferior at none (+0.00024 ±
