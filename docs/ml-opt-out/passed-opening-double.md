@@ -408,3 +408,68 @@ doubles of our failing contracts that BBA did not make.
 the same floor only while we are vulnerable (ns and both win plain), and
 barring the double on length in their suit (four or more cards) instead of
 on strength. Both were read off this seed, so either needs a fresh seed.
+
+### Two follow-ups to the high floor: authored 2026-12-18
+
+The read of `passed-opening-double-high` above left two ideas, both read off
+that seed and so owing a fresh one. Both are now knobs on `InstinctProfile`,
+default `None` and byte-identical while off.
+
+`decision.instinct.passed_opening_double_high_length: Option<u8>` sets the
+most cards in the suit of their live bid for the passed-opening double when
+that bid is at the two level or higher and partner has stayed silent.
+`Some(3)` bars the double on four or more cards at any strength
+(`1♦ - - (2♣) X` with four clubs passes). Evidence is the 3,784 boards the
+high floor barred (opener's 18-19 HCP, four cells of 1,638,400), split by
+opener's length in their last suit (IMPs for barring):
+
+| Opener's length in their suit | Boards | Plain IMPs | PD IMPs |
+| --- | ---: | ---: | ---: |
+| Void | 110 | -128 | +22 |
+| Singleton | 823 | -1,373 | +534 |
+| Doubleton | 1,259 | +21 | +4,193 |
+| Three | 895 | +136 | +3,501 |
+| Four or more | 697 | +2,205 | +5,787 |
+
+The knob also bars the 20+ HCP double on four cards, which that run never
+moved.
+
+`decision.instinct.passed_opening_double_high_floor_vulnerable: Option<u8>`
+replaces `passed_opening_double_high_floor` while our side is vulnerable,
+even when that knob is `None`. `Some(20)` is the earlier `h20` arm in the two
+cells where it won plain (ns +0.0003 +-0.0002, both +0.0007 +-0.0003). In
+that run, barring gained +1,631 plain / +8,352 PD IMPs on 1,820 vulnerable
+boards and scored -770 plain / +5,685 PD IMPs on 1,964 not-vulnerable boards.
+
+- CLI: `bba-gen --ns-passed-opening-double-high-length <CARDS>` and
+  `bba-gen --ns-passed-opening-double-high-floor-vulnerable <HCP>`.
+- Tests: `passed_opening_double_high_length_bars_length_in_their_suit` and
+  `passed_opening_double_high_floor_splits_by_our_vulnerability`.
+
+#### A/B `passed-opening-double-length` (queued 2026-12-18)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-passed-opening-double-length.sh`; verdict is owed and is read
+with `/pueue`. Ladder vs BBA (`--our-floor american-instinct` on both arms),
+one fresh seed, 1,638,400 boards per arm per cell. Arms: `base` and `l3`
+(`passed_opening_double_high_length = Some(3)`) in all four cells; `v20`
+(`passed_opening_double_high_floor_vulnerable = Some(20)`) in ns and both
+only, since it cannot move the other two. The two are not nested; each is
+read against `base`. Plain DD is the verdict and PD is the guard, delta 0.002
+IMPs/board, a scorer's verdict is its worst cell; against BBA a PD loss is
+recorded and is no veto.
+
+Predictions from the prior seed: `l3` fires on about 0.011% of boards (about
+175 a cell), +0.0003 plain / +0.0009 PD; `v20` fires on about 0.056% of
+boards, +0.0003 plain / +0.0023 PD at ns and +0.0007 plain / +0.0028 PD at
+both.
+
+Pre-registered decision rule, per arm, the high floor's own (agent's
+proposal; jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- Wins plain in every cell it runs: its value is proposed as the default (if
+  both win, both are proposed and their joint effect is not measured here).
+- Plain non-inferior everywhere without winning every cell: stays `None`, PD
+  reported, a recorded opt-in.
+- A plain loss in any cell: stays `None`, worst boards traced by class.

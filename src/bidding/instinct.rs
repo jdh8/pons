@@ -663,6 +663,22 @@ pub struct InstinctProfile {
     /// HCP three-level slice is 1,683 boards of 409,600 and +5,372 plain IMPs
     /// for the net, which passes.  `Some(38)` never doubles there.
     pub second_double_floor: Option<u8>,
+    /// HCP floor for opener's reopening double of their three-level
+    /// overcall
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-reopening-double.sh`): the
+    /// [`second_double_floor`][Self::second_double_floor] binds, as on any
+    /// three-level double by a hand that has already acted.  `Some(n)`
+    /// replaces it with `n` when we opened one of a suit, LHO overcalled a
+    /// suit at the three level and partner and RHO passed
+    /// (`1♦ (3♠) - - X`): partner may hold a penalty pass or values short
+    /// of a free bid.  The
+    /// [`three_level_double_floor`][Self::three_level_double_floor] and the
+    /// two shape gates still bind, so a value under 15 acts as 15 today.
+    /// `docs/ml-opt-out/ladder-doubles.md`: at the anchor `3b7459de` the
+    /// net doubles there where the ladder passes on 132 boards of 409,600,
+    /// +498 plain / +5 PD IMPs; 15-17 HCP are 96 of them, +417 / +89.
+    pub reopening_double_floor: Option<u8>,
     /// HCP floor for a two-level bidder's takeout double of their two-level
     /// bid, facing a silent partner
     ///
@@ -738,6 +754,33 @@ pub struct InstinctProfile {
     /// where we are vulnerable, loses it at none, and wins PD 4/4, so the
     /// knob stays off.
     pub passed_opening_double_high_floor: Option<u8>,
+    /// [`passed_opening_double_high_floor`][Self::passed_opening_double_high_floor]
+    /// while we are vulnerable
+    ///
+    /// **Default `None`** (A/B owed,
+    /// `scripts/ab-passed-opening-double-length.sh`): one high floor at both
+    /// vulnerabilities.  `Some(n)` replaces the high floor with `n` while
+    /// our side is vulnerable, even when
+    /// [`passed_opening_double_high_floor`][Self::passed_opening_double_high_floor]
+    /// is `None`.  `docs/ml-opt-out/passed-opening-double.md`: `Some(20)`
+    /// at both vulnerabilities won plain DD where we are vulnerable
+    /// (+0.0003 / +0.0007 IMPs/board at ns / both) and lost it at none.
+    /// That split was read off the run, so it owes a fresh seed.
+    pub passed_opening_double_high_floor_vulnerable: Option<u8>,
+    /// Most cards in their last suit for the same double when their live
+    /// bid is at the two level or higher
+    ///
+    /// **Default `None`** (A/B owed,
+    /// `scripts/ab-passed-opening-double-length.sh`): any length doubles.
+    /// `Some(n)` bars that double, whatever the strength, on more than `n`
+    /// cards in the suit of their live bid while partner has stayed silent
+    /// (`1♦ - - (2♣) X` with four clubs passes at `Some(3)`).
+    /// `docs/ml-opt-out/passed-opening-double.md`: the 18-19 HCP doubles
+    /// the high floor barred lost plain on a singleton (823 boards, -1,373
+    /// plain / +534 PD IMPs for barring them) and gained on four or more
+    /// cards (697, +2,205 / +5,787), over four cells of 1,638,400 boards.
+    /// Read off that run, so it owes a fresh seed.
+    pub passed_opening_double_high_length: Option<u8>,
     /// HCP floor for any takeout double of their three-level bid
     ///
     /// **Default `Some(15)`** since 2026-12-09 (jdh8): it won 4/4 on plain
@@ -973,6 +1016,19 @@ pub struct InstinctProfile {
     /// ten gained +0.0032 / +0.0031 plain IMPs/board in the two cells where
     /// we are not vulnerable and lost in the other two.
     pub overcall_raise_fit_not_vulnerable: Option<u8>,
+    /// Cards of our own that [`overcall_raise_fit`][Self::overcall_raise_fit]
+    /// asks for beside the combined count
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-overcall-raise-support.sh`):
+    /// the combined count alone, so three cards raise a weak jump overcall
+    /// on nine.  `Some(n)` also asks `n` cards in partner's suit
+    /// (`(1♦) 2♠ - 3♠` on three spades passes at `Some(4)`).
+    /// `docs/ml-opt-out/overcall-raise-fit.md`: the three-card raise of a
+    /// jump overcall lost plain on both seeds that ran the nine (-526 IMPs,
+    /// then -710 / -2,970 PD on 2,299 boards of 1,638,400).  Ten trumps
+    /// never met three cards on 3,276,800 boards, so only the cells where
+    /// we are not vulnerable move.
+    pub overcall_raise_fit_support: Option<u8>,
     /// Known combined trumps for raising partner's one-level overcall to
     /// two once RHO acts
     ///
@@ -1173,6 +1229,33 @@ pub struct InstinctProfile {
     /// or five with at most a singleton in partner's suit, are 1,202 of
     /// them, +1,833 / +350.
     pub advance_new_suit: Option<u8>,
+    /// The same advance at the one level, over partner's one-level overcall
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-advance-one-level.sh`):
+    /// [`advance_new_suit`][Self::advance_new_suit] bids at the two and
+    /// three levels only, so a major that still fits under partner's
+    /// one-level overcall has no call (`(1♦) 1♥ -` with five spades
+    /// passes).  `Some(n)` bids a suit neither side has named at the one
+    /// level on 6 HCP and `n` cards, with at most
+    /// [`advance_one_level_support`][Self::advance_one_level_support] cards
+    /// in partner's suit, when partner made a simple one-level overcall of
+    /// their one-level suit opening and RHO passed (`P* (1♣) 1♦ - 1♥`,
+    /// `P* (1♦) 1♥ - 1♠`).  Five cards outrank four, four hearts outrank
+    /// four spades, five spades outrank five hearts.  Natural and not
+    /// forcing; the reader claims four cards and no points for it, as for
+    /// the two-level advance.  `docs/ml-opt-out/advance-new-suit.md`: at the
+    /// anchor `3b7459de` the net bids such a suit where the ladder passes
+    /// on 963 boards of 409,600, +1,082 plain / +221 PD IMPs; five cards or
+    /// more are 534 of them, +566 / +89.
+    pub advance_one_level: Option<u8>,
+    /// Most cards in partner's suit for
+    /// [`advance_one_level`][Self::advance_one_level]
+    ///
+    /// **Default `2`**: three cards raise instead.  `1` keeps the advance
+    /// to a misfit.  In the same trace at most a singleton in partner's
+    /// suit is 427 boards, +760 plain / +377 PD IMPs, and a doubleton 536,
+    /// +322 / -156.  Read only while the advance is on.
+    pub advance_one_level_support: u8,
     /// Advance partner's overcall of their preempt in a new suit of our own
     ///
     /// **Default `Some(9)`** (flipped 2026-12-16: ladder vs BBA, plain win in
@@ -1247,6 +1330,47 @@ pub struct InstinctProfile {
     /// plain +0.0044 / +0.0021 / +0.0068 / +0.0042 IMPs a board at none /
     /// ns / ew / both, PD +0.0027 / +0.0003 / +0.0041 / +0.0018.
     pub four_level_overcall: Option<u8>,
+    /// HCP for a simple three-level overcall on six cards over RHO's
+    /// two-level response
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-three-level-overcall.sh`):
+    /// the overcall rule asks 13 points at the three level.  `Some(n)` bids
+    /// a six-card suit they have not bid on `n` HCP, up to 16 points, when
+    /// three is the cheapest level, they opened at the one level, RHO
+    /// responded in a suit at the two level and our side has only passed
+    /// (`P* (1♠) - (2♠) 3♦`, `P* (1♥) - (2♦) 3♣`).
+    /// `docs/ml-opt-out/fourth-seat-overcalls.md`: at the anchor `3b7459de`
+    /// the net makes a simple three-level overcall over RHO's two-level bid
+    /// where the ladder passes on 209 boards of 409,600, +330 plain / +324
+    /// PD IMPs; six cards or more on 9-12 HCP are 130 of them, +224 / +211.
+    pub three_level_overcall_six: Option<u8>,
+    /// Cards for a weak jump overcall to three over RHO's two-level
+    /// response
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-three-level-overcall.sh`):
+    /// no jump; the hand short of the two-level overcall's 10 points
+    /// passes.  `Some(n)` jumps to three of a suit of `n` cards they have
+    /// not bid on fewer than 10 points, in the same seat
+    /// (`P* (1♦) - (2♣) 3♥`, `P* (1NT) - (2♣) 3♠`).  Preemptive.  In the
+    /// same trace the net jumps to three where the ladder passes on 146
+    /// boards, +282 plain / +249 PD IMPs: seven cards or more 101, +157 /
+    /// +141, six cards 44, +139 / +123.
+    pub three_level_jump_overcall: Option<u8>,
+    /// No point ceiling for the two-level overcall over RHO's `1NT`
+    /// response
+    ///
+    /// **Default `false`** (A/B owed,
+    /// `scripts/ab-strong-overcall-over-notrump.sh`): the overcall rule
+    /// stops at 16 points because stronger hands double first, but the
+    /// takeout double needs their live bid in a suit, so over `(1x) - (1NT)`
+    /// the strong hand has no call.  `true` overcalls a five-card suit at
+    /// the two level on 17 points or more when they opened one of a suit,
+    /// RHO responded `1NT` and our side has only passed
+    /// (`P* (1♠) - (1NT) 2♦`).  `docs/ml-opt-out/fourth-seat-overcalls.md`:
+    /// at the anchor `3b7459de` the net bids a suit there on 15 HCP or more
+    /// where the ladder passes on 77 boards of 409,600, +331 plain / +291
+    /// PD IMPs, and doubles on 70 more, +139 / +232.
+    pub strong_overcall_over_notrump: bool,
     /// Let [`four_level_overcall`][Self::four_level_overcall] bid a
     /// five-card major
     ///
@@ -1627,10 +1751,13 @@ impl Default for InstinctProfile {
             rein_advance_raise: true,
             redoubled_takeout_runout: true,
             second_double_floor: Some(18),
+            reopening_double_floor: None,
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
             passed_opening_double_floor: Some(18),
             passed_opening_double_high_floor: None,
+            passed_opening_double_high_floor_vulnerable: None,
+            passed_opening_double_high_length: None,
             three_level_double_floor: Some(15),
             three_level_double_minor_support: Some(3),
             three_level_double_shortness: Some(2),
@@ -1646,6 +1773,7 @@ impl Default for InstinctProfile {
             three_level_fit_not_vulnerable: None,
             overcall_raise_fit: Some(10),
             overcall_raise_fit_not_vulnerable: Some(9),
+            overcall_raise_fit_support: None,
             two_level_fit: None,
             two_level_fit_doubled: None,
             two_level_fit_jump_shortness: None,
@@ -1658,10 +1786,15 @@ impl Default for InstinctProfile {
             balancing_double: Some(8),
             free_advance: None,
             advance_new_suit: Some(0),
+            advance_one_level: None,
+            advance_one_level_support: 2,
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
             preempt_advance_rebid: Some(2),
             four_level_overcall: Some(10),
+            three_level_overcall_six: None,
+            three_level_jump_overcall: None,
+            strong_overcall_over_notrump: false,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
@@ -1728,10 +1861,13 @@ impl InstinctProfile {
             rein_advance_raise: false,
             redoubled_takeout_runout: false,
             second_double_floor: None,
+            reopening_double_floor: None,
             two_level_double_floor: None,
             wide_two_level_double_floor: None,
             passed_opening_double_floor: None,
             passed_opening_double_high_floor: None,
+            passed_opening_double_high_floor_vulnerable: None,
+            passed_opening_double_high_length: None,
             three_level_double_floor: None,
             three_level_double_minor_support: None,
             three_level_double_shortness: None,
@@ -1747,6 +1883,7 @@ impl InstinctProfile {
             three_level_fit_not_vulnerable: None,
             overcall_raise_fit: None,
             overcall_raise_fit_not_vulnerable: None,
+            overcall_raise_fit_support: None,
             two_level_fit: None,
             two_level_fit_doubled: None,
             two_level_fit_jump_shortness: None,
@@ -1759,10 +1896,15 @@ impl InstinctProfile {
             balancing_double: None,
             free_advance: None,
             advance_new_suit: None,
+            advance_one_level: None,
+            advance_one_level_support: 2,
             preempt_advance_new_suit: None,
             doubler_new_suit: None,
             preempt_advance_rebid: None,
             four_level_overcall: None,
+            three_level_overcall_six: None,
+            three_level_jump_overcall: None,
+            strong_overcall_over_notrump: false,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: true,
@@ -2744,7 +2886,10 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 /// [`second_double_floor`][InstinctProfile::second_double_floor]
 ///
 /// The floor binds only when we have already made a non-pass call, partner
-/// has only passed, and their live bid is at the three level.
+/// has only passed, and their live bid is at the three level.  In opener's
+/// reopening seat over LHO's three-level overcall the
+/// [`reopening_double_floor`][InstinctProfile::reopening_double_floor]
+/// replaces it.
 ///
 /// The [`two_level_double_floor`][InstinctProfile::two_level_double_floor]
 /// binds instead when their live bid is at the two level and our first
@@ -2760,7 +2905,11 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 /// binds beside them at any level when partner passed our one-level suit
 /// opening over LHO's pass; the higher floor applies.  From the two level up
 /// [`passed_opening_double_high_floor`][InstinctProfile::passed_opening_double_high_floor]
-/// joins it.
+/// joins it
+/// ([`passed_opening_double_high_floor_vulnerable`][InstinctProfile::passed_opening_double_high_floor_vulnerable]
+/// in its place while we are vulnerable), and
+/// [`passed_opening_double_high_length`][InstinctProfile::passed_opening_double_high_length]
+/// caps the length in their suit.
 ///
 /// The [`three_level_double_floor`][InstinctProfile::three_level_double_floor]
 /// binds on top of all of them whenever their live bid is at the three
@@ -2776,7 +2925,10 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
         let two_level_suit = |bid: Bid| bid.level.get() == 2 && bid.strain.suit().is_some();
         let one_notrump = Call::Bid(Bid::new(1, Strain::Notrump));
         let floor = match context.last_bid().map(|bid| bid.level.get()) {
-            Some(3) if first.is_some() => profile.second_double_floor,
+            Some(3) if first.is_some() => profile
+                .reopening_double_floor
+                .filter(|_| auction.last() == Some(&Call::Pass) && opener_reopening_now(context))
+                .or(profile.second_double_floor),
             Some(2) if matches!(first, Some(Call::Bid(bid)) if two_level_suit(bid)) => {
                 profile.two_level_double_floor
             }
@@ -2794,16 +2946,25 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
             }
             _ => None,
         };
+        let high = context.last_bid().filter(|bid| bid.level.get() >= 2);
+        let passed_opening = partner_passed_our_opening(auction);
+        let high_floor = profile
+            .passed_opening_double_high_floor_vulnerable
+            .filter(|_| context.vul().contains(RelativeVulnerability::WE))
+            .or(profile.passed_opening_double_high_floor);
         let floor = floor.max(
             profile
                 .passed_opening_double_floor
-                .max(
-                    profile
-                        .passed_opening_double_high_floor
-                        .filter(|_| context.last_bid().is_some_and(|bid| bid.level.get() >= 2)),
-                )
-                .filter(|_| partner_passed_our_opening(auction)),
+                .max(high_floor.filter(|_| high.is_some()))
+                .filter(|_| passed_opening),
         );
+        let too_long = passed_opening
+            && seat_calls(auction, 2).all(|call| call == Call::Pass)
+            && high.and_then(|bid| bid.strain.suit()).is_some_and(|suit| {
+                profile
+                    .passed_opening_double_high_length
+                    .is_some_and(|most| hand[suit].len() > usize::from(most))
+            });
         let three_level = context.last_bid().filter(|bid| bid.level.get() == 3);
         let supports_partner_minor = |support: u8| {
             let inferences = context.inferences();
@@ -2814,22 +2975,24 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
                     && hand[suit].len() >= usize::from(support)
             })
         };
-        floor.is_none_or(|floor| {
-            raw_hcp(hand) >= floor || seat_calls(auction, 2).any(|call| call != Call::Pass)
-        }) && three_level.is_none_or(|theirs| {
-            profile
-                .three_level_double_floor
-                .is_none_or(|floor| raw_hcp(hand) >= floor)
-                && profile
-                    .three_level_double_minor_support
-                    .is_none_or(|support| !supports_partner_minor(support))
-                && profile.three_level_double_shortness.is_none_or(|most| {
-                    theirs
-                        .strain
-                        .suit()
-                        .is_none_or(|suit| hand[suit].len() <= usize::from(most))
-                })
-        })
+        !too_long
+            && floor.is_none_or(|floor| {
+                raw_hcp(hand) >= floor || seat_calls(auction, 2).any(|call| call != Call::Pass)
+            })
+            && three_level.is_none_or(|theirs| {
+                profile
+                    .three_level_double_floor
+                    .is_none_or(|floor| raw_hcp(hand) >= floor)
+                    && profile
+                        .three_level_double_minor_support
+                        .is_none_or(|support| !supports_partner_minor(support))
+                    && profile.three_level_double_shortness.is_none_or(|most| {
+                        theirs
+                            .strain
+                            .suit()
+                            .is_none_or(|suit| hand[suit].len() <= usize::from(most))
+                    })
+            })
     })
 }
 
@@ -2956,6 +3119,8 @@ fn three_level_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
 /// last bid, and RHO passed or doubled.  Not vulnerable,
 /// [`overcall_raise_fit_not_vulnerable`][InstinctProfile::overcall_raise_fit_not_vulnerable]
 /// replaces the threshold.
+/// [`overcall_raise_fit_support`][InstinctProfile::overcall_raise_fit_support]
+/// adds a floor on our own length.
 fn overcall_raise_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
     let profile = pinned(context);
     let not_vulnerable = !context.vul().contains(RelativeVulnerability::WE);
@@ -2985,6 +3150,9 @@ fn overcall_raise_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool
             .count()
             == 1
         && hand[suit].len() + usize::from(shown) >= usize::from(fit)
+        && profile
+            .overcall_raise_fit_support
+            .is_none_or(|support| hand[suit].len() >= usize::from(support))
 }
 
 /// RHO's call over partner's one-level overcall in `suit`
@@ -3452,6 +3620,27 @@ fn advance_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
     })
 }
 
+/// The one-level new-suit advance of partner's one-level overcall in `suit`
+/// ([`advance_one_level`][InstinctProfile::advance_one_level])
+///
+/// False while the knob is `None`.  The rule adds the length the call
+/// reads as, the level, the order among our suits and that they have not
+/// bid the suit.
+fn advance_one_level(suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let profile = pinned(context);
+        profile.advance_one_level.is_some_and(|cards| {
+            advance_of_overcall(context).is_some_and(|(_, y, level)| {
+                level == 1
+                    && suit != y
+                    && raw_hcp(hand) >= 6
+                    && hand[suit].len() >= usize::from(cards)
+                    && hand[y].len() <= usize::from(profile.advance_one_level_support)
+            })
+        })
+    })
+}
+
 /// The new-suit advance of partner's overcall of their preempt in `suit`
 /// ([`preempt_advance_new_suit`][InstinctProfile::preempt_advance_new_suit])
 ///
@@ -3560,6 +3749,71 @@ fn doubler_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
             && takeout
             && advance.strain.suit().is_some_and(|p| p != suit)
             && raw_hcp(hand) >= floor
+    })
+}
+
+/// RHO's response to LHO's one-level opening while our side has only
+/// passed: `P* (1x) - (y)`
+fn rho_response(auction: &[Call]) -> Option<Bid> {
+    let &[
+        ref before @ ..,
+        Call::Bid(opening),
+        Call::Pass,
+        Call::Bid(response),
+    ] = auction
+    else {
+        return None;
+    };
+    (opening.level.get() == 1 && before.iter().all(|&call| call == Call::Pass)).then_some(response)
+}
+
+/// RHO's response is a suit at the two level
+fn over_two_level_response(context: &Context<'_>) -> bool {
+    rho_response(context.auction())
+        .is_some_and(|bid| bid.level.get() == 2 && bid.strain.suit().is_some())
+}
+
+/// The simple three-level overcall on six cards
+/// ([`three_level_overcall_six`][InstinctProfile::three_level_overcall_six])
+///
+/// False while the knob is `None`.  The rule adds the six cards the call
+/// reads as, the cheapest level, the point ceiling and that they have not
+/// bid the suit.
+fn three_level_overcall_six(suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        pinned(context)
+            .three_level_overcall_six
+            .is_some_and(|floor| {
+                over_two_level_response(context) && hand[suit].len() >= 6 && raw_hcp(hand) >= floor
+            })
+    })
+}
+
+/// The weak jump overcall to three
+/// ([`three_level_jump_overcall`][InstinctProfile::three_level_jump_overcall])
+///
+/// False while the knob is `None`.  The rule adds the six cards the call
+/// reads as at least, the jump, the point ceiling and that they have not
+/// bid the suit.
+fn three_level_jump_overcall(suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        pinned(context)
+            .three_level_jump_overcall
+            .is_some_and(|cards| {
+                over_two_level_response(context) && hand[suit].len() >= usize::from(cards)
+            })
+    })
+}
+
+/// The strong two-level overcall over RHO's `1NT` response to their suit
+/// opening
+/// ([`strong_overcall_over_notrump`][InstinctProfile::strong_overcall_over_notrump])
+fn strong_overcall_over_notrump() -> Cons<impl Constraint + Clone> {
+    pred(|_: Hand, context: &Context<'_>| {
+        let auction = context.auction();
+        pinned(context).strong_overcall_over_notrump
+            && rho_response(auction) == Some(Bid::new(1, Strain::Notrump))
+            && opening_bid(auction).is_some_and(|(_, opening)| opening.strain.suit().is_some())
     })
 }
 
@@ -7593,6 +7847,42 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             );
         }
 
+        // Over RHO's two-level response, a six-card suit at the three level
+        // short of that rule's 13 points (`three_level_overcall_six`,
+        // default off), and the weak jump to three on a hand short of the
+        // two-level overcall (`three_level_jump_overcall`, default off).
+        // Over RHO's `1NT` response, the hand above the 16-point ceiling
+        // (`strong_overcall_over_notrump`, default off).  All at the
+        // overcall rule's weight.
+        rules = rules
+            .rule(
+                Bid::new(3, strain),
+                100 + major_bonus,
+                three_level_overcall_six(suit)
+                    & len(suit, 6..)
+                    & min_level_is(3, strain)
+                    & points(..=16)
+                    & !they_bid(strain),
+            )
+            .rule(
+                Bid::new(3, strain),
+                100 + major_bonus,
+                three_level_jump_overcall(suit)
+                    & len(suit, 6..)
+                    & min_level_is(2, strain)
+                    & points(..10)
+                    & !they_bid(strain),
+            )
+            .rule(
+                Bid::new(2, strain),
+                100 + major_bonus,
+                strong_overcall_over_notrump()
+                    & min_level_is(2, strain)
+                    & len(suit, 5..)
+                    & points(17..)
+                    & !they_bid(strain),
+            );
+
         // Free advance of partner's takeout double (`free_advance`, default
         // off): RHO's one-level bid lifts the force, not the request.  At
         // the forced advance's five-card weight, above the overcall rule.
@@ -7613,6 +7903,24 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 advance_new_suit(suit)
                     & len(suit, 5..)
                     & min_level_is(level, strain)
+                    & !they_bid(strain),
+            );
+        }
+
+        // The same advance at the one level (`advance_one_level`, default
+        // off).  Four cards up the line, five cards first and the higher of
+        // two five-card suits: below every raise (120).
+        let spades = suit == Suit::Spades;
+        for (length, weight) in [
+            (4..=4usize, if spades { 115 } else { 116 }),
+            (5..=13, if spades { 118 } else { 117 }),
+        ] {
+            rules = rules.rule(
+                Bid::new(1, strain),
+                weight,
+                advance_one_level(suit)
+                    & len(suit, length)
+                    & min_level_is(1, strain)
                     & !they_bid(strain),
             );
         }

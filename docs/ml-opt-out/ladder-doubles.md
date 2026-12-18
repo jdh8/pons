@@ -205,3 +205,87 @@ doubled there on a further 856 (+8,339, +9.74 a board).
    shipped system). The re-anchor at `9285a501` is read below ("The second
    worklist") and in §10.
 3. Classes C and D only if 1 and 2 hold: no single shape stands out there.
+
+## Opener's reopening double at the three level: traced and authored (2026-12-18)
+
+`second_double_floor` (default `Some(18)`) asks 18 HCP of any three-level
+takeout double by a hand that has already acted while partner has only
+passed. It was traced on doubles of a raised or rebid suit. Opener's
+reopening seat over LHO's jump overcall, `1♦ (3♠) - - ?`, falls under it too,
+though partner's pass there says less: a penalty pass, or values short of a
+free bid at the three level. `.AT73.AKT54.KJ43` (15 HCP, a spade void)
+passes.
+
+### Anchor trace (`3b7459de`)
+
+Snapshot `ab-results/anchor/2026-12-18-170bb741/` (409,600 boards, cells none
+and both) lists boards where the learned floor ("net") parts from the ladder
+(`american_instinct()`), in net minus ladder IMPs. A trace counts the net's
+choices and its own continuations, so its totals are upper bounds for a rule,
+not a measurement; boards where both floors pass are absent.
+
+In opener's three-level reopening seat, the net doubles where the ladder
+passes on 132 boards, +498 plain / +5 PD IMPs.
+
+By opener's HCP:
+
+| HCP | Boards | Plain IMPs | PD IMPs |
+| --- | ---: | ---: | ---: |
+| 12-14 | 20 | +55 | -10 |
+| 15-17 | 96 | +417 | +89 |
+| 18 or more | 16 | +26 | -74 |
+
+By opener's length in their suit:
+
+| Length in their suit | Boards | Plain IMPs | PD IMPs |
+| --- | ---: | ---: | ---: |
+| Void | 18 | +133 | +106 |
+| Singleton | 94 | +338 | -16 |
+| Doubleton | 4 | +1 | -11 |
+| Three | 16 | +26 | -74 |
+
+For comparison, the same reopening seat at lower levels (not authored): one
+level 155 boards, +319 plain / +201 PD IMPs; two level 297 boards, +166
+plain / +134 PD IMPs.
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.reopening_double_floor: Option<u8>`, default `None` and
+byte-identical while off. `Some(n)` replaces `second_double_floor` with `n`
+when we opened one of a suit, LHO overcalled a suit at the three level and
+partner and RHO passed. `three_level_double_floor` (`Some(15)`) and the two
+shape gates (`three_level_double_minor_support`,
+`three_level_double_shortness = Some(2)`) still bind, so any value under 15
+acts as 15 and a hand with three cards in their suit still passes. RHO's
+raise to three (`1♦ (1♠) - (3♠)`) is not this seat and is unchanged. Partner
+answers with the forced-advance rules of any takeout double, or passes for
+penalty on a trump stack.
+
+- CLI: `bba-gen --ns-reopening-double-floor <HCP>`.
+- Test: `reopening_double_floor_frees_openers_three_level_double`.
+
+### A/B `reopening-double` (queued 2026-12-18)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-reopening-double.sh`; verdict is owed and is read with `/pueue`.
+Ladder vs BBA (`--our-floor american-instinct` on both arms), one fresh seed,
+819,200 boards per arm per cell, four cells, arms `base` and `r15`
+(`Some(15)`). Plain DD is the verdict and PD is the guard, delta 0.002
+IMPs/board, a scorer's verdict is its worst cell; against BBA a PD loss is
+recorded and is no veto.
+
+Upper-bound prediction from the trace: fires on about 0.03% of boards (about
+250 a cell), +0.0010 plain / +0.0002 PD.
+
+Pre-registered decision rule (agent's proposal; jdh8 may replace it before
+the read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`):
+
+- The knob adds doubles, so plain DD arbitrates and PD is a double-blind
+  column (`measurement.md`, domain addendum).
+- `r15` wins plain in all four cells: `Some(15)` proposed.
+- Plain non-inferior everywhere without winning every cell: stays `None`, a
+  recorded opt-in.
+- A plain loss in any cell: stays `None`, worst boards traced by class
+  (partner's forced advance on a bust vs the doubles he leaves in).

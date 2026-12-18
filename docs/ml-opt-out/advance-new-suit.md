@@ -169,3 +169,100 @@ without consulting the rule): pueue `smoke-advance-new-suit`
 (`scripts/smoke-identity.sh`, `default`) read `IDENTICAL` over 400,000
 boards (seed 1) vs `9a266ca3` on 2026-12-14, so the flip owes no
 `american()` pair.
+
+## The one-level advance: traced and authored (2026-12-18)
+
+`advance_new_suit` (default `Some(0)`) bids at the two and three levels only.
+A major that still fits under partner's one-level overcall (`(1♣) 1♦ - 1♥`,
+`(1♦) 1♥ - 1♠`) has no rule, and the advancer passes whatever the hand:
+`KT754.T9.AQ8.T94` after `(1♦) 1♥ -`, and the 15-count `KT86.K.K976.AQ43` in
+the same seat, both pass.
+
+### Anchor trace (`3b7459de`)
+
+Snapshot `ab-results/anchor/2026-12-18-170bb741/` (409,600 boards, cells none
+and both) records boards where the learned floor ("net") parts from the
+deterministic rule floor ("ladder", `american_instinct()`), reported as net
+minus ladder IMPs. A trace counts the net's choices and its own
+continuations, so its totals are upper bounds for a rule, not a measurement;
+boards where both floors pass are absent.
+
+In this seat (partner's one-level overcall, RHO's pass, advancer's first
+turn), the net bids one of a major where the ladder passes on 963 boards,
++1,082 plain / +221 PD IMPs. By vulnerability: none 476 boards, +553 plain /
++175 PD IMPs; both 487 boards, +529 plain / +46 PD IMPs. Three or more cards
+in partner's suit do not appear: both floors raise.
+
+By length in the suit bid:
+
+| Suit length | Boards | Plain IMPs | PD IMPs |
+| --- | ---: | ---: | ---: |
+| Four cards | 429 | +516 | +132 |
+| Five cards | 443 | +398 | -22 |
+| Six or more | 91 | +168 | +111 |
+
+By length in partner's suit:
+
+| Partner's suit | Boards | Plain IMPs | PD IMPs |
+| --- | ---: | ---: | ---: |
+| Void | 72 | +218 | +232 |
+| Singleton | 355 | +542 | +145 |
+| Doubleton | 536 | +322 | -156 |
+
+### Knobs authored
+
+Added to `InstinctProfile` (default off and byte-identical while off):
+
+- `decision.instinct.advance_one_level: Option<u8>`, default `None`.
+- `decision.instinct.advance_one_level_support: u8`, default `2`, read only
+  while `advance_one_level` is on.
+
+`Some(n)` bids a suit neither side has named at the one level on 6 HCP and
+`n` cards, with at most `advance_one_level_support` cards in partner's suit,
+when partner made a simple one-level overcall of their one-level suit opening
+and RHO passed. Weights sit below every raise (120): four spades 115, four
+hearts 116, five or more hearts 117, five or more spades 118, so four-card
+suits go up the line, the longer major first, spades with five of each. The
+call is natural, not forcing, with no alert. Fixed, not knobs: the 6 HCP
+floor and no upper limit.
+
+The reader already claims four cards and no points for the call, as for the
+two-level advance, and the overcaller answers with the existing raise ladder
+on his own points (raises on three cards, jumps to game on 13 points). That raise on three cards facing a four-card suit is the named risk
+of the four-card arms. Out of scope: RHO's bid or double, jump overcalls, a
+ceiling.
+
+- CLI: `bba-gen --ns-advance-one-level <CARDS>` and
+  `bba-gen --ns-advance-one-level-support <CARDS>`.
+- Test: `advance_one_level_bids_a_major_under_partners_overcall`.
+
+### A/B `advance-one-level` (queued 2026-12-18)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-advance-one-level.sh`; verdict is owed and is read with `/pueue`.
+Ladder vs BBA (`--our-floor american-instinct` on both arms), one fresh seed,
+819,200 boards per arm per cell, four cells, five arms: `base`; `o5s1` (five
+cards, at most a singleton in partner's suit); `o5` (five cards, at most a
+doubleton); `o4s1` (four cards, singleton); `o4` (four cards, doubleton).
+Steps diffed: `o5 - o5s1`, `o4s1 - o5s1`, `o4 - o5`, `o4 - o4s1`. Plain DD is
+the verdict and PD is the guard, delta 0.002 IMPs/board, a scorer's verdict
+is its worst cell; against BBA a PD loss is recorded and is no veto.
+
+Upper-bound predictions from the trace: `o4` about 0.24% of boards, +0.0026
+plain / +0.0005 PD; `o5` about 0.13%, +0.0014 plain / +0.0002 PD; `o4s1`
+about 0.10%, +0.0019 plain / +0.0009 PD.
+
+Pre-registered decision rule (agent's proposal; jdh8 may replace it before
+the read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`):
+
+- An arm is eligible when it wins plain in all four cells against `base`.
+- `o4` is proposed if eligible and neither step `o4 - o5` nor `o4 - o4s1` is
+  a plain loss in any cell.
+- Else `o5` or `o4s1`, whichever is eligible with its step from `o5s1` not a
+  plain loss in any cell; if both, `o5` (the five-card advance is the natural
+  treatment).
+- Else `o5s1` if eligible.
+- Else the knob stays `None`.
+- A plain loss in any cell of any arm owes a trace of the worst boards by
+  class.

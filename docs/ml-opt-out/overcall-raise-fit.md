@@ -317,3 +317,52 @@ flip stands. The anchor at `3b7459de` (the twelfth worklist,
 [worklists.md](worklists.md)) reads the flip at none as +0.0057 +-0.0017
 plain (win) / -0.0017 +-0.0018 PD (inconclusive) on 1,050 boards. Rerun both A/B runners from a pre-flip
 checkout (off arm no longer default).
+
+## Four cards of our own: authored 2026-12-18
+
+Nine known trumps at the three level occur in two shapes: four cards facing a
+simple two-level overcall or three cards facing a weak jump overcall. The
+three-card raise of the jump lost plain IMPs on both seeds that ran the
+nine-trump threshold: -526 IMPs on the first (`overcall-raise-fit`), then
+-710 plain / -2,970 PD IMPs on 2,299 boards of 1,638,400 in
+`overcall-raise-fit-split` (-253 at none, -457 at ew). The earlier section
+offered this condition with the flip.
+
+Knob authored on `InstinctProfile`:
+`decision.instinct.overcall_raise_fit_support: Option<u8>`, default `None`
+and byte-identical while off. `Some(n)` makes the raise of partner's
+two-level overcall to three on known trumps (`overcall_raise_fit`,
+`overcall_raise_fit_not_vulnerable`) also ask `n` cards in partner's suit. At
+`Some(4)`, `(1♦) 2♠ - 3♠` on three spades passes, while four cards facing a
+simple overcall (`(1♠) 2♣ - 3♣`) still raise.
+
+- CLI: `bba-gen --ns-overcall-raise-fit-support <CARDS>`.
+- Test: `overcall_raise_fit_support_asks_cards_of_our_own`.
+
+Vulnerable, the threshold is ten trumps, and ten trumps never met three cards
+in A/B `overcall-raise-fit` (3,813 raises over 3,276,800 boards, four or more
+cards on every one). Cells ns and both do not move, so the run covers none
+and ew only.
+
+### A/B `overcall-raise-support` (queued 2026-12-18)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-overcall-raise-support.sh`; verdict is owed and is read with
+`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on both arms), one
+fresh seed, 1,638,400 boards per arm per cell, cells none and ew, arms `base`
+(default) and `s4` (`Some(4)`). Plain DD is the verdict and PD is the guard,
+delta 0.002 IMPs/board, a scorer's verdict is its worst cell; against BBA a
+PD loss is recorded and is no veto.
+
+Prediction from the split run: `s4` fires on about 0.14% of boards (about
+2,300 a cell), +0.0003 plain at none and +0.0006 plain at ew, +0.0018 PD.
+
+Pre-registered decision rule (agent's proposal; jdh8 may replace it before
+the read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`):
+
+- `s4` a plain win in both cells, or plain non-inferior in both with a PD win
+  in both: `Some(4)` proposed as the default.
+- Plain non-inferior without the PD win: stays `None`, a recorded opt-in.
+- A plain loss in either cell: stays `None`, worst boards traced by class
+  (major jump vs minor jump).

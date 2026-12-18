@@ -6180,6 +6180,27 @@ fn overcall_raise_fit_splits_by_our_vulnerability() {
 }
 
 #[test]
+fn overcall_raise_fit_support_asks_cards_of_our_own() {
+    let white = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.overcall_raise_fit_support, None);
+    let mut four = Agreements::default();
+    four.decision.instinct.overcall_raise_fit_support = Some(4);
+    // `(1♦) 2♠ - ?`: three spades facing a weak jump are nine trumps.
+    let three = "Q84.8732.J93.K74";
+    assert_eq!(
+        ladder_call(&default, white, "1♦ 2♠ P", three),
+        call(3, Strain::Spades)
+    );
+    assert_eq!(ladder_call(&four, white, "1♦ 2♠ P", three), Call::Pass);
+    // Four cards facing a simple overcall still raise.
+    assert_eq!(
+        ladder_call(&four, white, "1♠ 2♣ P", "83.Q842.J93.K742"),
+        call(3, Strain::Clubs)
+    );
+}
+
+#[test]
 fn two_level_fit_raises_partners_one_level_overcall() {
     let none = RelativeVulnerability::NONE;
     let default = Agreements::default().decision.instinct;
@@ -6451,6 +6472,73 @@ fn passed_opening_double_high_floor_binds_from_the_two_level() {
 }
 
 #[test]
+fn passed_opening_double_high_floor_splits_by_our_vulnerability() {
+    let (white, red) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
+    let default = Agreements::default();
+    assert_eq!(
+        default
+            .decision
+            .instinct
+            .passed_opening_double_high_floor_vulnerable,
+        None
+    );
+    let mut split = Agreements::default();
+    split
+        .decision
+        .instinct
+        .passed_opening_double_high_floor_vulnerable = Some(20);
+    // 18 HCP, a singleton heart.
+    let strong = "AQ76.7.AK5.KQ873";
+    let one_level = "1♣ P P X P 1♥ P P";
+    let two_level = "1♣ P P X P 2♥ P P";
+    assert_eq!(ladder_call(&split, white, two_level, strong), Call::Double);
+    assert_ne!(ladder_call(&split, red, two_level, strong), Call::Double);
+    assert_eq!(ladder_call(&split, red, one_level, strong), Call::Double);
+    assert_eq!(ladder_call(&default, red, two_level, strong), Call::Double);
+    // 21 HCP clears it.
+    assert_eq!(
+        ladder_call(&split, red, two_level, "AQ76.7.AKQ.KQ873"),
+        Call::Double
+    );
+}
+
+#[test]
+fn passed_opening_double_high_length_bars_length_in_their_suit() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(
+        default.decision.instinct.passed_opening_double_high_length,
+        None
+    );
+    let mut capped = Agreements::default();
+    capped.decision.instinct.passed_opening_double_high_length = Some(3);
+    // 19 HCP with four hearts.
+    let long = "AQ7.KJ76.AK5.Q87";
+    let one_level = "1♣ P P X P 1♥ P P";
+    let two_level = "1♣ P P X P 2♥ P P";
+    assert_eq!(ladder_call(&default, none, two_level, long), Call::Double);
+    assert_ne!(ladder_call(&capped, none, two_level, long), Call::Double);
+    assert_eq!(
+        ladder_call(&capped, none, one_level, long),
+        ladder_call(&default, none, one_level, long)
+    );
+    // Three hearts or fewer still double.
+    assert_eq!(
+        ladder_call(&capped, none, two_level, "AQ76.7.AK5.KQ873"),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&capped, none, two_level, "AQ7.KJ7.AK5.Q876"),
+        Call::Double
+    );
+    // Partner responded: the cap does not bind.
+    assert_eq!(
+        ladder_call(&capped, none, "1♣ P 1♦ 2♥", long),
+        ladder_call(&default, none, "1♣ P 1♦ 2♥", long)
+    );
+}
+
+#[test]
 fn responder_preference_returns_to_openers_first_suit() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(
@@ -6586,4 +6674,159 @@ fn responder_minor_retreat_returns_to_openers_minor() {
             );
         }
     }
+}
+
+#[test]
+fn advance_one_level_bids_a_major_under_partners_overcall() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.advance_one_level, None);
+    assert_eq!(default.decision.instinct.advance_one_level_support, 2);
+    let set = |cards, support| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.advance_one_level = Some(cards);
+        agreements.decision.instinct.advance_one_level_support = support;
+        agreements
+    };
+    let (one_heart, one_spade) = (call(1, Strain::Hearts), call(1, Strain::Spades));
+    // `(1♦) 1♥ - ?`: five spades, a doubleton heart and 9 HCP.
+    let five = "KT754.T9.AQ8.T94";
+    assert_eq!(ladder_call(&default, none, "1♦ 1♥ P", five), Call::Pass);
+    assert_eq!(ladder_call(&set(5, 2), none, "1♦ 1♥ P", five), one_spade);
+    assert_eq!(ladder_call(&set(5, 2), none, "P 1♦ 1♥ P", five), one_spade);
+    assert_eq!(ladder_call(&set(5, 1), none, "1♦ 1♥ P", five), Call::Pass);
+    // Four cards take the lower setting; with both majors, hearts first.
+    let four = "KT86.KJ92.K9.943";
+    assert_eq!(ladder_call(&set(5, 2), none, "1♣ 1♦ P", four), Call::Pass);
+    assert_eq!(ladder_call(&set(4, 2), none, "1♣ 1♦ P", four), one_heart);
+    // The longer major first, spades with five of each.
+    assert_eq!(
+        ladder_call(&set(4, 2), none, "1♣ 1♦ P", "KT865.KJ92.K9.43"),
+        one_spade
+    );
+    assert_eq!(
+        ladder_call(&set(4, 2), none, "1♣ 1♦ P", "KT86.KJ952.K9.43"),
+        one_heart
+    );
+    assert_eq!(
+        ladder_call(&set(4, 2), none, "1♣ 1♦ P", "KT865.KJ952.K9.3"),
+        one_spade
+    );
+    // Three-card support raises, 5 HCP pass, and RHO's bid is another lane.
+    assert_eq!(
+        ladder_call(&set(4, 2), none, "1♦ 1♥ P", "KT754.T92.AQ8.T9"),
+        call(2, Strain::Hearts)
+    );
+    assert_eq!(
+        ladder_call(&set(4, 2), none, "1♦ 1♥ P", "KT754.T9.Q83.T94"),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&set(4, 2), none, "1♣ 1♦ 1♥", five),
+        ladder_call(&default, none, "1♣ 1♦ 1♥", five)
+    );
+}
+
+#[test]
+fn reopening_double_floor_frees_openers_three_level_double() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.reopening_double_floor, None);
+    let mut light = Agreements::default();
+    light.decision.instinct.reopening_double_floor = Some(15);
+    // `1♦ (3♠) - - ?`: 15 HCP and a spade void.
+    let short = ".AT73.AKT54.KJ43";
+    assert_eq!(ladder_call(&default, none, "1♦ 3♠ P P", short), Call::Pass);
+    assert_eq!(ladder_call(&light, none, "1♦ 3♠ P P", short), Call::Double);
+    // The three-level floor of 15 and its shortness gate still bind.
+    assert_eq!(
+        ladder_call(&light, none, "1♦ 3♠ P P", ".AT73.AJT54.KJ43"),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&light, none, "1♦ 3♠ P P", "T73.A7.AKT54.KJ4"),
+        Call::Pass
+    );
+    // RHO's raise is not the reopening seat.
+    assert_eq!(
+        ladder_call(&light, none, "1♦ 1♠ P 3♠", short),
+        ladder_call(&default, none, "1♦ 1♠ P 3♠", short)
+    );
+}
+
+#[test]
+fn three_level_overcalls_over_rhos_two_level_response() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.three_level_overcall_six, None);
+    assert_eq!(default.decision.instinct.three_level_jump_overcall, None);
+    let mut six = Agreements::default();
+    six.decision.instinct.three_level_overcall_six = Some(9);
+    let mut jump = Agreements::default();
+    jump.decision.instinct.three_level_jump_overcall = Some(7);
+    let three_diamonds = call(3, Strain::Diamonds);
+    let three_hearts = call(3, Strain::Hearts);
+    // `(1♠) - (2♠) ?`: six diamonds and 11 HCP.
+    let simple = "A752.QT.KQ8765.7";
+    assert_eq!(ladder_call(&default, none, "1♠ P 2♠", simple), Call::Pass);
+    assert_eq!(ladder_call(&six, none, "1♠ P 2♠", simple), three_diamonds);
+    assert_eq!(ladder_call(&six, none, "P 1♠ P 2♠", simple), three_diamonds);
+    assert_eq!(ladder_call(&jump, none, "1♠ P 2♠", simple), Call::Pass);
+    // 8 HCP is short of it, and so are five cards.
+    assert_eq!(
+        ladder_call(&six, none, "1♠ P 2♠", "A752.T9.KJ8765.7"),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&six, none, "1♠ P 2♠", "A752.QT3.KQ876.7"),
+        Call::Pass
+    );
+    // `(1♦) - (2♣) ?`: seven hearts and 7 HCP jump.
+    let weak = "842.AK98764.43.9";
+    assert_eq!(ladder_call(&default, none, "1♦ P 2♣", weak), Call::Pass);
+    assert_eq!(ladder_call(&jump, none, "1♦ P 2♣", weak), three_hearts);
+    assert_eq!(ladder_call(&six, none, "1♦ P 2♣", weak), Call::Pass);
+    // Over Stayman too; six cards wait for `Some(6)`.
+    assert_eq!(
+        ladder_call(&jump, none, "1NT P 2♣", "T.AJ76542.6.J964"),
+        three_hearts
+    );
+    assert_eq!(
+        ladder_call(&jump, none, "1♦ P 2♣", "842.AK9876.43.92"),
+        Call::Pass
+    );
+    // Not in the direct seat over a weak two.
+    assert_eq!(
+        ladder_call(&six, none, "2♠", simple),
+        ladder_call(&default, none, "2♠", simple)
+    );
+}
+
+#[test]
+fn strong_overcall_over_notrump_bids_above_the_ceiling() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert!(!default.decision.instinct.strong_overcall_over_notrump);
+    let mut on = Agreements::default();
+    on.decision.instinct.strong_overcall_over_notrump = true;
+    // `(1♠) - (1NT) ?`: 17 HCP and five diamonds.
+    let strong = "Q94.AKQJ.AJ974.8";
+    assert_eq!(ladder_call(&default, none, "1♠ P 1NT", strong), Call::Pass);
+    assert_eq!(
+        ladder_call(&on, none, "1♠ P 1NT", strong),
+        call(2, Strain::Diamonds)
+    );
+    assert_eq!(
+        ladder_call(&on, none, "1♥ P 1NT", "AKQ76.Q62.A7.QJ2"),
+        call(2, Strain::Spades)
+    );
+    // No five-card suit, and their `1NT` opening, are other lanes.
+    assert_eq!(
+        ladder_call(&on, none, "1♠ P 1NT", "Q94.AKQJ.AJ97.83"),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on, none, "1NT", strong),
+        ladder_call(&default, none, "1NT", strong)
+    );
 }

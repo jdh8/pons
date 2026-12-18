@@ -149,6 +149,79 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in ladder one-level major advance over partner's one-level
+  overcall (2026-12-18).** Added `decision.instinct.advance_one_level`
+  (`Option<u8>`, default `None`, byte-identical) and
+  `decision.instinct.advance_one_level_support` (`u8`, default `2`, read only
+  while the first is on). `Some(n)` bids an unbid major at the one level on 6
+  HCP and `n` cards with at most `advance_one_level_support` cards in
+  partner's suit after partner's simple overcall and RHO's pass
+  (`(1♦) 1♥ - 1♠`). Anchor trace (`3b7459de`): 963 boards, +1,082 plain /
+  +221 PD IMPs. CLI: `bba-gen --ns-advance-one-level <CARDS>` and
+  `--ns-advance-one-level-support <CARDS>`. Queued A/B `advance-one-level`
+  (`base`, `o5s1`, `o5`, `o4s1`, `o4`, 819,200 boards a cell, four cells).
+  User impact: none, the knob stays off until its A/B is read.
+- **Opt-in ladder three-level overcalls over RHO's two-level suit response
+  (2026-12-18).** Added `decision.instinct.three_level_overcall_six` and
+  `decision.instinct.three_level_jump_overcall` (both `Option<u8>`, default
+  `None`, byte-identical). With our side silent over their one-level opening
+  and RHO's two-level response, `three_level_overcall_six = Some(n)` bids an
+  unbid six-card suit at three on `n` HCP up to 16 points when three is
+  cheapest (`(1♠) - (2♠) 3♦`), and `three_level_jump_overcall = Some(n)`
+  jumps to three of an unbid `n`-card suit under 10 points (`(1♦) - (2♣) 3♥`).
+  Anchor trace (`3b7459de`): 355 boards, +612 plain / +573 PD IMPs (209
+  simple, 146 jumps). CLI: `bba-gen --ns-three-level-overcall-six <HCP>` and
+  `--ns-three-level-jump-overcall <CARDS>`. Queued A/B `three-level-overcall`
+  (`base`, `s9`, `j7`, `j6`, 1,638,400 boards a cell, four cells). User impact:
+  none, the knobs stay off until their A/B is read.
+- **An opt-in ladder strong overcall over their 1NT response (2026-12-18).**
+  Added `decision.instinct.strong_overcall_over_notrump` (`bool`, default
+  `false`, byte-identical). `true` overcalls an unbid five-card suit at the
+  two level on 17 points or more when they opened one of a suit, RHO
+  responded `1NT` and our side has only passed (`(1♠) - (1NT) 2♦`). Anchor
+  trace (`3b7459de`): 77 boards on 15+ HCP where the net bids a two-level
+  suit and the ladder passes, +331 plain / +291 PD IMPs. CLI:
+  `bba-gen --ns-strong-overcall-over-notrump`. Queued A/B
+  `strong-overcall-over-notrump` (`base`, `on`, 819,200 boards a cell, four
+  cells). User impact: none, the knob stays off until its A/B is read.
+- **An opt-in ladder floor for opener's three-level reopening double
+  (2026-12-18).** Added `decision.instinct.reopening_double_floor`
+  (`Option<u8>`, default `None`, byte-identical). `Some(n)` replaces
+  `second_double_floor` (18 HCP) with `n` when we opened one of a suit, LHO
+  overcalled a suit at three and partner and RHO passed (`1♦ (3♠) - - X`),
+  with `three_level_double_floor` (15 HCP) and the shape gates still binding.
+  Anchor trace (`3b7459de`): 132 boards, +498 plain / +5 PD IMPs (96 at 15-17
+  HCP, +417 plain / +89 PD IMPs). CLI:
+  `bba-gen --ns-reopening-double-floor <HCP>`. Queued A/B `reopening-double`
+  (`base`, `r15`, 819,200 boards a cell, four cells). User impact: none, the
+  knob stays off until its A/B is read.
+- **Two opt-in follow-ups to the passed-opening double's high floor
+  (2026-12-18).** Added `decision.instinct.passed_opening_double_high_length`
+  and `decision.instinct.passed_opening_double_high_floor_vulnerable` (both
+  `Option<u8>`, default `None`, byte-identical). `high_length = Some(n)` caps
+  opener's cards in their live two-level-or-higher suit (`1♦ - - (2♣) X`
+  passes on four clubs at `Some(3)`), and `high_floor_vulnerable = Some(n)`
+  replaces `passed_opening_double_high_floor` when our side is vulnerable. In
+  `passed-opening-double-high` (3,784 barred boards), barring gained +2,205
+  plain / +5,787 PD IMPs on four or more cards (697 boards) and +1,631 plain
+  / +8,352 PD IMPs vulnerable (1,820 boards). CLI:
+  `bba-gen --ns-passed-opening-double-high-length <CARDS>` and
+  `--ns-passed-opening-double-high-floor-vulnerable <HCP>`. Queued A/B
+  `passed-opening-double-length` (`base`, `l3` four cells, `v20` ns and both,
+  1,638,400 boards a cell). User impact: none, the knobs stay off until their
+  A/B is read.
+- **An opt-in ladder support floor for raising partner's two-level overcall
+  on known trumps (2026-12-18).** Added
+  `decision.instinct.overcall_raise_fit_support` (`Option<u8>`, default
+  `None`, byte-identical). `Some(n)` makes the raise of partner's two-level
+  overcall to three on known trumps also ask `n` cards in partner's suit
+  (`(1♦) 2♠ - 3♠` passes on three spades at `Some(4)`, while `(1♠) 2♣ - 3♣`
+  on four clubs still raises). Prior runs lost plain on the three-card raise
+  of a jump: -526 IMPs in `overcall-raise-fit`, then -710 plain / -2,970 PD
+  IMPs on 2,299 boards in `overcall-raise-fit-split`. CLI:
+  `bba-gen --ns-overcall-raise-fit-support <CARDS>`. Queued A/B
+  `overcall-raise-support` (`base`, `s4`, 1,638,400 boards a cell, cells none
+  and ew). User impact: none, the knob stays off until its A/B is read.
 - **An opt-in doubled-Stayman defense after our `1NT` overcall
   (2026-12-17).** Adds `defense.nt_overcall_stayman_doubled: bool` on
   `DefenseKnobs` (authored default `false`; CLI `bba-gen

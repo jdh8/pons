@@ -1,0 +1,84 @@
+#!/bin/sh
+# ab-passed-opening-double-length.sh — two follow-ups to the passed-opening
+# double's high floor, each against the default, on the ladder arm, vs BBA,
+# plain DD + perfect defense from one solve:
+# `decision.instinct.passed_opening_double_high_length` (a cap on the length
+# in their suit, four cells) and
+# `decision.instinct.passed_opening_double_high_floor_vulnerable` (the high
+# floor while we are vulnerable, the two cells where we are).  Both default
+# off.  Arms are sequential and share one persistent fresh seed.
+#
+#   BOARDS=1638400 scripts/queue-ab.sh passed-opening-double-length \
+#       scripts/ab-passed-opening-double-length.sh ab-results/passed-opening-double-length
+#
+#   base  … (the default: `passed_opening_double_floor = Some(18)` at every level)
+#   l3    … --ns-passed-opening-double-high-length 3
+#   v20   … --ns-passed-opening-double-high-floor-vulnerable 20   (ns and both only)
+#
+# Why.  `scripts/ab-passed-opening-double-high.sh` (read 2026-12-18) raised
+# the floor to 20 from the two level up and lost plain at none.  Its 3,784
+# divergent boards (opener's 18-19 HCP, four cells of 1,638,400) split two
+# ways, and each split is one arm here.
+#   By opener's length in their last suit: void 110 boards -128 plain / +22
+#   PD IMPs for barring the double, singleton 823 -1,373 / +534, doubleton
+#   1,259 +21 / +4,193, three 895 +136 / +3,501, four or more 697 +2,205 /
+#   +5,787.  `l3` bars the double on four or more cards, at any strength,
+#   while partner has stayed silent.
+#   By our vulnerability: vulnerable (ns, both) 1,820 boards +1,631 /
+#   +8,352, not vulnerable (none, ew) 1,964 -770 / +5,685.  `v20` is that
+#   run's `h20` while we are vulnerable only, so none and ew cannot move and
+#   are not run for it.
+# Both splits were chosen after that read, so this run is their first
+# honest test.  The two are not nested: each is read against base.
+#
+# Prediction.  l3 fires on about 0.011% of boards (about 175 a cell),
+# +0.0003 plain / +0.0009 PD IMPs a board; it also bars the 20+ HCP double
+# on four cards, which that run never moved.  v20 fires on about 0.056%,
+# +0.0003 / +0.0023 at ns and +0.0007 / +0.0028 at both.
+#
+# PRE-REGISTERED (2026-12-18, before any number is read; the agent's
+# proposal, jdh8 may replace it before the read).  delta = 0.002 IMPs/board;
+# plain DD is the verdict, PD the guard (docs/measurement.md); against BBA a
+# PD loss is recorded and is no veto.  A scorer's verdict is its worst cell.
+# The rule is the high floor's, per arm:
+#   - The arm wins plain in every cell it runs (l3 four, v20 two) -> its
+#     value is proposed to jdh8 as the default.  The flip is his and owes
+#     `scripts/smoke-identity.sh … default`.  If both win, both are
+#     proposed, and their joint effect is not measured here.
+#   - Plain non-inferior in every cell without winning them all -> the knob
+#     stays `None`; the PD column is reported and the lane closes as a
+#     recorded opt-in.
+#   - A plain loss in any cell -> the knob stays `None`, and the worst
+#     boards are traced by class first.
+# Read first, l3: fired per cell, and that every divergent board parts
+# where base doubles and l3 does not, at the opener's turn after `1x - -`
+# with partner silent, their live bid at the two level or higher, opener on
+# four or more cards in that suit.  Break down by cell, by opener's HCP
+# (18-19 / 20+), by length (four / five or more), by their level, and by
+# how base's auction ended (their contract doubled or not, ours).
+# Read first, v20: the same check as `h20` (base doubles, v20 does not,
+# opener on 18-19 HCP), and the fired rate against that run's 906 / 914.
+#
+# Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
+# Iron rule: do NOT rebuild binaries while this runs.
+R=${1:?usage: ab-passed-opening-double-length.sh RESULTS_DIR}
+SHOW=${SHOW:-50}
+VULS=${VULS:-none ns ew both}
+. "$(dirname "$0")/ab-lib.sh"
+SEED_BASE=$(seed_for)
+
+log "=== passed-opening-double-length A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
+DIFF_JSONL=${DIFF_JSONL-1}
+for vul in $VULS; do
+    arm base "$vul" --our-floor american-instinct
+    arm l3 "$vul" --our-floor american-instinct --ns-passed-opening-double-high-length 3
+    diffpair l3 base "$vul"
+    case $vul in
+        ns | both)
+            arm v20 "$vul" --our-floor american-instinct \
+                --ns-passed-opening-double-high-floor-vulnerable 20
+            diffpair v20 base "$vul"
+            ;;
+    esac
+done
+log "=== passed-opening-double-length A/B done"

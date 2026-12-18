@@ -703,6 +703,13 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_second_double_floor: Option<u8>,
 
+    /// HCP floor for opener's reopening double of LHO's three-level
+    /// overcall (`InstinctProfile::reopening_double_floor`, crate default
+    /// off, where the second-double floor binds).  An arm of
+    /// `scripts/ab-reopening-double.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_reopening_double_floor: Option<u8>,
+
     /// HCP floor for a two-level bidder's takeout double of their two-level
     /// bid, facing a silent partner
     /// (`InstinctProfile::two_level_double_floor`, crate default 15); `0` is
@@ -732,6 +739,20 @@ struct Args {
     /// `scripts/ab-passed-opening-double-high.sh`.
     #[arg(long, value_name = "HCP")]
     ns_passed_opening_double_high_floor: Option<u8>,
+
+    /// `--ns-passed-opening-double-high-floor` while we are vulnerable
+    /// (`InstinctProfile::passed_opening_double_high_floor_vulnerable`,
+    /// crate default off).  An arm of
+    /// `scripts/ab-passed-opening-double-length.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_passed_opening_double_high_floor_vulnerable: Option<u8>,
+
+    /// Most cards in their last suit for that double when their live bid is
+    /// at the two level or higher
+    /// (`InstinctProfile::passed_opening_double_high_length`, crate default
+    /// off).  An arm of `scripts/ab-passed-opening-double-length.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_passed_opening_double_high_length: Option<u8>,
 
     /// Spare a `1NT` overcaller in the pass-out seat the wide two-level
     /// double floor below this many HCP
@@ -912,6 +933,12 @@ struct Args {
     #[arg(long, value_name = "TRUMPS")]
     ns_overcall_raise_fit_not_vulnerable: Option<u8>,
 
+    /// Cards of our own that raise also asks for
+    /// (`InstinctProfile::overcall_raise_fit_support`, crate default off).
+    /// An arm of `scripts/ab-overcall-raise-support.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_overcall_raise_fit_support: Option<u8>,
+
     /// Known combined trumps for raising partner's one-level overcall to two
     /// on any strength once RHO bids at the two level
     /// (`InstinctProfile::two_level_fit`, crate default off).  An arm of
@@ -952,11 +979,40 @@ struct Args {
     #[arg(long, conflicts_with = "ns_advance_new_suit")]
     ns_no_advance_new_suit: bool,
 
+    /// Advance partner's one-level overcall in a new suit at the one level
+    /// on 6 HCP and this many cards (`InstinctProfile::advance_one_level`,
+    /// crate default off).  The arms of `scripts/ab-advance-one-level.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_advance_one_level: Option<u8>,
+
+    /// Most cards in partner's suit for that advance
+    /// (`InstinctProfile::advance_one_level_support`, crate default 2).
+    #[arg(long, value_name = "CARDS")]
+    ns_advance_one_level_support: Option<u8>,
+
     /// Points for a six-card `4♥`/`4♠` overcall of their four-level suit
     /// bid (`InstinctProfile::four_level_overcall`, crate default 10).
     /// An arm of `scripts/ab-four-level-overcall.sh`.
     #[arg(long, value_name = "POINTS")]
     ns_four_level_overcall: Option<u8>,
+
+    /// HCP for a simple three-level overcall on six cards over RHO's
+    /// two-level response (`InstinctProfile::three_level_overcall_six`,
+    /// crate default off).  An arm of `scripts/ab-three-level-overcall.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_three_level_overcall_six: Option<u8>,
+
+    /// Cards for a weak jump overcall to three over RHO's two-level response
+    /// (`InstinctProfile::three_level_jump_overcall`, crate default off).
+    /// The arms of `scripts/ab-three-level-overcall.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_three_level_jump_overcall: Option<u8>,
+
+    /// Overcall at the two level above 16 points over RHO's `1NT` response
+    /// (`InstinctProfile::strong_overcall_over_notrump`, crate default
+    /// off).  An arm of `scripts/ab-strong-overcall-over-notrump.sh`.
+    #[arg(long, default_value_t = false)]
+    ns_strong_overcall_over_notrump: bool,
 
     /// Turn OFF the four-level overcall
     /// (`InstinctProfile::four_level_overcall = None`).  The `base` arm of
@@ -3965,6 +4021,10 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .instinct
             .overcall_raise_fit_not_vulnerable = args.ns_overcall_raise_fit_not_vulnerable;
     }
+    if args.ns_overcall_raise_fit_support.is_some() {
+        agreements.decision.instinct.overcall_raise_fit_support =
+            args.ns_overcall_raise_fit_support;
+    }
     if args.ns_two_level_fit.is_some() {
         agreements.decision.instinct.two_level_fit = args.ns_two_level_fit;
     }
@@ -3991,8 +4051,42 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .instinct
             .passed_opening_double_high_floor = args.ns_passed_opening_double_high_floor;
     }
+    if args
+        .ns_passed_opening_double_high_floor_vulnerable
+        .is_some()
+    {
+        agreements
+            .decision
+            .instinct
+            .passed_opening_double_high_floor_vulnerable =
+            args.ns_passed_opening_double_high_floor_vulnerable;
+    }
+    if args.ns_passed_opening_double_high_length.is_some() {
+        agreements
+            .decision
+            .instinct
+            .passed_opening_double_high_length = args.ns_passed_opening_double_high_length;
+    }
     if args.ns_no_advance_new_suit {
         agreements.decision.instinct.advance_new_suit = None;
+    }
+    if args.ns_advance_one_level.is_some() {
+        agreements.decision.instinct.advance_one_level = args.ns_advance_one_level;
+    }
+    if let Some(support) = args.ns_advance_one_level_support {
+        agreements.decision.instinct.advance_one_level_support = support;
+    }
+    if args.ns_reopening_double_floor.is_some() {
+        agreements.decision.instinct.reopening_double_floor = args.ns_reopening_double_floor;
+    }
+    if args.ns_three_level_overcall_six.is_some() {
+        agreements.decision.instinct.three_level_overcall_six = args.ns_three_level_overcall_six;
+    }
+    if args.ns_three_level_jump_overcall.is_some() {
+        agreements.decision.instinct.three_level_jump_overcall = args.ns_three_level_jump_overcall;
+    }
+    if args.ns_strong_overcall_over_notrump {
+        agreements.decision.instinct.strong_overcall_over_notrump = true;
     }
     if args.ns_four_level_overcall.is_some() {
         agreements.decision.instinct.four_level_overcall = args.ns_four_level_overcall;
