@@ -268,4 +268,98 @@ where arm bids `2m` vs `base` pass — split by cell, minor by responder's
 first call (`1♣` after X is weak), opener's minor length, LHO's call over
 `2m`.
 
-**Read owed.**
+### The A/B, read 2026-12-18
+
+**Setup.** Pueue 7 (`responder-minor-retreat`), snapshot `0872a9f3`,
+`scripts/ab-responder-minor-retreat.sh`, `SEED_BASE=1797541658218710879`,
+ladder (`american_instinct()`) vs BBA, 819,200 boards/arm/cell across four
+cells (2.6 hours). Knob `decision.instinct.responder_minor_retreat`, arms
+`base` (`None`), `r10` (`Some(10)`), and `r8` (`Some(8)`). Plain DD is the
+verdict and PD (perfect defense) is the guard; a scorer's verdict is its worst
+cell (NI = non-inferior at delta = 0.002 IMPs/board). Table entries below are
+IMPs/board +- 95%.
+
+**Read-first check.** Every divergent board (641 for `r10`, 261 for `r8`,
+summed over the four cells) parts at responder's turn over opener's `1NT`
+rebid, where the arm bids two of opener's minor and `base` passes. Responder
+holds exactly four cards in the minor on every one of them.
+
+| Pair | Cell | Fired | Plain | PD | Verdicts |
+| --- | --- | ---: | ---: | ---: | --- |
+| `r10-base` | none | 140 | +0.0000 +-0.0001 | +0.0001 +-0.0002 | NI / NI |
+| `r10-base` | ns | 190 | +0.0001 +-0.0001 | +0.0003 +-0.0002 | NI / win |
+| `r10-base` | ew | 136 | +0.0001 +-0.0001 | +0.0002 +-0.0002 | NI / NI |
+| `r10-base` | both | 175 | +0.0001 +-0.0001 | +0.0003 +-0.0002 | NI / win |
+| `r8-base` | none | 57 | +0.0000 +-0.0001 | +0.0001 +-0.0001 | NI / NI |
+| `r8-base` | ns | 79 | +0.0001 +-0.0001 | +0.0003 +-0.0002 | win / win |
+| `r8-base` | ew | 56 | +0.0000 +-0.0001 | +0.0001 +-0.0001 | NI / NI |
+| `r8-base` | both | 69 | +0.0001 +-0.0001 | +0.0002 +-0.0002 | win / win |
+| `r10-r8` | none | 83 | -0.0000 +-0.0001 | +0.0000 +-0.0001 | NI / NI |
+| `r10-r8` | ns | 111 | -0.0000 +-0.0001 | +0.0001 +-0.0001 | NI / NI |
+| `r10-r8` | ew | 80 | +0.0000 +-0.0001 | +0.0000 +-0.0001 | NI / NI |
+| `r10-r8` | both | 106 | +0.0000 +-0.0001 | +0.0001 +-0.0001 | NI / NI |
+
+**Breakdown.** Plain / PD IMPs summed over all four cells (the four cells are
+the same deals, so this is one deal set read four ways). Totals: `r10` +243 /
++811 on 641 boards; `r8` +244 / +605 on 261 boards. The 9-10 HCP step adds
+nothing on plain. All tables below are `r10` against `base`.
+
+| Opener's minor and true length | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| clubs 3 | 71 | -147 | -235 |
+| clubs 4 | 102 | +7 | +77 |
+| clubs 5 | 100 | +107 | +316 |
+| clubs 6+ | 26 | +73 | +103 |
+| diamonds 4 | 209 | +251 | +482 |
+| diamonds 5 | 103 | -62 | +50 |
+| diamonds 6 | 30 | +14 | +18 |
+| All clubs | 299 | +40 | +261 |
+| All diamonds | 342 | +203 | +550 |
+
+On the same split for `r8` against `base`: clubs 3 is 31 boards at -87 / -149,
+diamonds 4 is 98 boards at +216 / +384, and diamonds 5 is 46 boards at -55 /
+-8.
+
+| Start of the auction | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| `1♣ (1♠) X` | 149 | -95 | -118 |
+| `1♣ (1♥) X` | 112 | +78 | +250 |
+| `1♦ (1♠) X` | 143 | +51 | +176 |
+| `1♦ (1♥) X` | 137 | +94 | +241 |
+| `1♦ (1♥) 1♠` | 48 | +58 | +119 |
+| `1♣ (1♥) 1♠` | 18 | +6 | +40 |
+| Others | 34 | +51 | +103 |
+
+| RHO over `1NT` | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| Pass | 590 | +162 | +695 |
+| Double | 51 | +81 | +116 |
+
+| After the retreat | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| Passed out | 372 | +206 | +264 |
+| LHO passes and it is reopened | 209 | +23 | +551 |
+| LHO bids or doubles at once | 60 | +14 | -4 |
+
+The one clear loser is the retreat to `2♣` facing a three-card club suit (a 4-3
+fit one level higher), which is most of `1♣ (1♠) X`; the four-card diamond suit
+carries the gain. Responder cannot see opener's length, but a `1♦` opener never
+has three there on these boards.
+
+**Against the prediction.** Static pricing predicted `r10` on about 0.05% of
+boards (about 430 a cell) at +0.0005 plain / +0.0007 PD, and `r8` on 0.03% at
++0.0004 / +0.0006. Measured: `r10` on 0.02% (136 to 190 a cell) at +0.0000 to
++0.0001 plain / +0.0001 to +0.0003 PD, and `r8` on 0.01% (56 to 79 a cell) at
++0.0000 to +0.0001 plain / +0.0001 to +0.0003 PD. That is a third of the
+predicted reach and under a fifth of the predicted plain gain. The static table
+assumed both contracts pass out; 42% of the retreats do not.
+
+**Verdict.** The pre-registered rule's third branch. Both arms are plain
+non-inferior in every cell and never negative, but neither has a worst-cell win
+on either scorer (`r8` wins plain only at ns and both; `r10` wins PD only at ns
+and both). The knob stays `None`. There is no plain loss, so no trace is owed.
+
+**What is owed.** Nothing. An idea, not authored and not queued, for jdh8 to
+pick: a diamonds-only retreat (or one that needs a known four-card minor),
+measured on a fresh seed; it is a post-hoc slice of this run, so this run is
+not evidence for it.

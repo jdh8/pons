@@ -156,9 +156,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `1♦ (1♥) X - 1NT - 2♦ - -` while opener passes `2m` (weight 155) over pass
   or double. Motivated by static double-dummy pricing (not a measurement):
   +211 ±114 plain / +306 PD IMPs on 214 anchor `d7975402` boards (<=10 HCP)
-  and +428 ±157 / +670 on 382 cached boards across three other seeds. Gated
-  on `responder-minor-retreat` A/B (read owed). User impact: none until the
-  knob is set.
+  and +428 ±157 / +670 on 382 cached boards across three other seeds. The
+  `responder-minor-retreat` A/B was read 2026-12-18 on the ladder vs BBA:
+  `r10` scored +0.0000 / +0.0001 / +0.0001 / +0.0001 plain IMPs/board at none /
+  ns / ew / both (non-inferior in all four cells with no worst-cell win, at a
+  third of the predicted reach), so the knob stays `None`. User impact: none
+  until the knob is set.
 - **An opt-in bust jump to three of partner's overcall on shortness
   (2026-12-17).**
   Adds `decision.instinct.two_level_fit_jump_shortness: Option<u8>` on
