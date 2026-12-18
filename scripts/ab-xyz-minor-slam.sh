@@ -39,6 +39,20 @@
 # (`ab-dump-sd --sd-declarer`, the sd.* files), because DD never misguesses
 # and so flatters the arm bidding more slams.  It is the lower bound.
 #
+# MEASURED 2026-12-18 at b7637df0 (pueue 8 `xyz-minor-slam`,
+# SEED_BASE=1797550925132991734, 819200 bd/arm/vul).  on - off, IMPs/board
+# +- 95%.  Isolation gate passed 4/4, 0 foreign.  The ladder pair is the
+# same boards and auctions as the american() pair (byte-identical diffs).
+#   cell  fired  plain DD          PD                verdicts   SD declarer
+#   none  131    +0.0005 +-0.0003  +0.0005 +-0.0003  win / win  +0.0002 +-0.0003
+#   both  141    +0.0007 +-0.0003  +0.0007 +-0.0003  win / win  +0.0005 +-0.0003
+# By rung, plain IMPs none / both: A +238 / +331 (66 / 69 boards), B -36 /
+# -28 (23 / 27), C +227 / +271 (42 / 45).  B does not replicate its static
+# share and sits inside its interval.  `6m` against `6NT` is flat; the gain
+# is slams the off arm stopped in `3NT`.
+# VERDICT.  First branch: a plain win in both cells on both arms, so
+# default-on is proposed to jdh8.  Breakdown: docs/fourth-suit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-xyz-minor-slam.sh RESULTS_DIR}

@@ -185,8 +185,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and major keycard asks priced as losses or washes and were not authored.
   Static re-pricing (not an A/B; rungs fit on same seeds): mean +575 plain
   IMPs/seed (PD similar) on 126 nodes across seven 409,600-board anchor
-  seeds. Gated on `xyz-minor-slam` A/B (read owed). User impact: none until
-  the knob is set.
+  seeds. The `xyz-minor-slam` A/B was read 2026-12-18 vs BBA (819,200
+  boards/cell): +0.0005 +-0.0003 at none and +0.0007 +-0.0003 at both
+  (plain), a win in both cells on both `american()` and
+  `american_instinct()`. The single-dummy declarer lower bound is +0.0002
+  +-0.0003 (non-inferior) at none and +0.0005 +-0.0003 (win) at both, and
+  default-on is proposed to jdh8. User impact: none until the knob is set.
 - **An opt-in ladder floor for the passed-opening double from the two level up
   (2026-12-17).** Added `decision.instinct.passed_opening_double_high_floor`
   (`Option<u8>`, default `None`, byte-identical), a

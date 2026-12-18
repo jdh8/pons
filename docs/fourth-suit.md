@@ -175,7 +175,71 @@ Beside the verdict (outside rule): single-dummy declarer reading (`ab-dump-sd
 --sd-declarer`, `sd.*` files), using `american()`'s readings for the ladder
 pair.
 
-**Read owed.**
+### The A/B, read 2026-12-18
+
+**Setup.** pueue 8 (`xyz-minor-slam`), snapshot `b7637df0`,
+`scripts/ab-xyz-minor-slam.sh`, `SEED_BASE=1797550925132991734`, vs BBA,
+819,200 boards/arm/cell, cells `none` and `both`, 1.8 hours. Knob
+`rebid.xyz_minor_slam` (responder's natural `6m` on a known fit in opener's
+minor after XYZ's `2♦` game force). Pairs: `on - off` on `american()` (the
+verdict) and `ladder-on - ladder-off` on `american_instinct()`. Plain DD is the
+verdict, PD (perfect defense) the guard, delta = 0.002 IMPs/board.
+
+**Read-first check.** The isolation gate passed 4/4 with 0 foreign boards
+(every divergent board is opened by us, we differ first, game is reached in
+both arms, and declarer never changes sides). Every divergent board parts at
+one of rungs A, B, or C with `6m` in the on arm and opponents silent. The two
+pairs are the same boards with the same auctions (diff files are
+byte-identical), as expected of a constructive-book node under a shared floor.
+
+Per-cell results (IMPs/board +- 95%):
+
+| Pair | Cell | Fired | Plain | PD | Verdicts |
+| --- | --- | ---: | --- | --- | --- |
+| `on - off` (`american()`) | none | 131 | +0.0005 +-0.0003 | +0.0005 +-0.0003 | win / win |
+| `on - off` (`american()`) | both | 141 | +0.0007 +-0.0003 | +0.0007 +-0.0003 | win / win |
+| `ladder-on - ladder-off` (`american_instinct()`) | none | 131 | +0.0005 +-0.0003 | +0.0005 +-0.0003 | win / win |
+| `ladder-on - ladder-off` (`american_instinct()`) | both | 141 | +0.0007 +-0.0003 | +0.0007 +-0.0003 | win / win |
+
+IMP sums: none +429 plain / +416 PD; both +574 plain / +563 PD. Per fired
+board: +3.3 (none) and +4.1 (both) plain.
+
+**By rung.** Boards and plain / PD IMP sums (+- is 95% on the plain sum):
+
+| Rung | Sequence | None boards | None plain / PD IMPs | Both boards | Both plain / PD IMPs |
+| --- | --- | ---: | --- | ---: | --- |
+| A | `1m - 1M - 1NT - 2♦ - 2NT` | 66 | +238 +-144 / +230 | 69 | +331 +-178 / +323 |
+| B | `1♦ - 1M - 1NT - 2♦ - 2M` | 23 | -36 +-82 / -38 | 27 | -28 +-106 / -30 |
+| C | `1m - 1♥ - 1♠ - 2♦ - 2NT` | 42 | +227 +-121 / +224 | 45 | +271 +-147 / +270 |
+
+The off arm mostly bid `3NT` (none: 90 boards, +356 plain; both: 98, +484),
+then `6NT` (none: 31, +12; both: 33, +17), then a major game (none: 10, +61;
+both: 10, +73). The gain comes from slams the off arm stopped short of; `6m`
+against `6NT` is flat. Rung B is slightly negative in both cells and inside its
+interval, so unproven either way: against `3NT`, none 17 boards (-26) and both
+20 boards (-16); against `6NT`, none 6 boards (-10) and both 7 boards (-12).
+
+**Single-dummy declarer (beside the verdict).** `ab-dump-sd --sd-declarer`
+(lead 16 x line 16, disclosed readings), the lower bound because DD never
+misguesses a slam, identical on both pairs: none plain +0.0002 +-0.0003
+(non-inferior), SD-PD +0.0002 +-0.0003 (non-inferior), +172 / +150 IMPs; both
+plain +0.0005 +-0.0003 (win), SD-PD +0.0004 +-0.0003 (win), +370 / +343 IMPs.
+About 40% (none) to 64% (both) of the DD gain survives.
+
+**Against the prediction.** Predicted about 0.015% fired, +0.0006 (none) /
++0.0008 (both), half-width about 0.0003; measured 0.016% (none) and 0.017%
+(both) fired, +0.0005 / +0.0007 +-0.0003. Static shares were A +319, B +124, C
++131 of +575 a seed (seven 409,600-board seeds, both tables); here A and C hold
+and B does not replicate.
+
+**Verdict.** The pre-registered rule's first branch: `on` is a plain win in
+both cells on `american()`, and the ladder pair is a plain win too (so at least
+non-inferior). The flip to default-on is proposed to jdh8; the knob stays off
+until he takes it.
+
+**What is owed.** The flip is jdh8's and owes `scripts/smoke-identity.sh` (both
+arms are expected to move, by design). Open for his call with the flip: keep or
+drop rung B (it can be dropped alone; this run neither convicts nor clears it).
 
 ## Owed
 
@@ -190,7 +254,8 @@ pair.
   or Kickback) and the no-fit notrump slams (a quantitative `4NT`).
 - The card row stays as it is (jdh8, 2026-12-16); of the XYZ
   placements after the game-forcing answers, only the minor slam priced as a
-  gain; it is authored off (section above), read owed.
+  gain; it is authored off (section above), read 2026-12-18 as a win,
+  flip proposed.
 - **Fixed (2026-12-18): a passed game force.** At
   `1m (X) 1♠ - 1NT - 2♦ - 2NT -`, default `american()` passed our `2♦` force:
   the systems-on rebase stripped their double, hit `unbalanced_1nt_rebid`'s
