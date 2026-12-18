@@ -43,8 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Ladder vs BBA (819,200 boards/cell vs prior default): plain +0.0037/+0.0033
   at none/ew (wins), PD -0.0040/-0.0050 (losses, recorded, no veto against
   BBA); ns/both vulnerable, unchanged. User impact: `american_instinct()`
-  moves by design; `american()` is expected unchanged (pueue
-  `smoke-overcall-raise-nine` `default` arm, fresh anchor queued; reads owed);
+  moves by design; `american()` is unchanged (pueue 10
+  `smoke-overcall-raise-nine`, `default` arm, 400,000 boards, seed 1, control
+  `ec9b4684`: IDENTICAL, read 2026-12-18; fresh anchor queued, read owed);
   `overcall_raise_fit_not_vulnerable = None` restores ten at both
   vulnerabilities, while `overcall_raise_fit = None` alone leaves
   not-vulnerable on (both `None` disables the rule).

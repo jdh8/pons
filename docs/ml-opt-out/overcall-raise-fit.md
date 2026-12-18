@@ -310,6 +310,8 @@ ladder vs BBA): plain +0.0037/+0.0033 at none/ew (wins), PD -0.0040/-0.0050
 `overcall_raise_fit_not_vulnerable = None` restores ten at both
 vulnerabilities; `overcall_raise_fit = None` alone leaves not-vulnerable on;
 both `None` disables the rule. `american_instinct()` moves by design;
-`american()` is expected unchanged (pueue `smoke-overcall-raise-nine` `default`
-arm, fresh anchor queued; reads owed). Rerun both A/B runners from a pre-flip
+`american()` is unchanged: pueue 10 `smoke-overcall-raise-nine`
+(`scripts/smoke-identity.sh`, `default` arm, candidate `3b7459de`, control
+`ec9b4684`, 400,000 boards, seed 1), read 2026-12-18, is IDENTICAL, so the
+flip stands. A fresh anchor is queued (read owed). Rerun both A/B runners from a pre-flip
 checkout (off arm no longer default).
