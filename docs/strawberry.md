@@ -2268,6 +2268,43 @@ cell, and this round's estimate is +0.0002 to +0.0004; a fresh-seed replication
 of `clubled` vs `base`, pooled with this round, is the cheap next step and is
 jdh8's call. The smoke identity is read separately.
 
+**Round 19b, queued 2026-12-18** (does round 19's `clubled vs base` replicate
+on a fresh seed and clear book-lab B4 when pooled with round 19?)
+
+- **Why.** Requested by jdh8 on 2026-12-18 after round 19's read (plain
+  +0.00024 +-0.00026 at none, +0.00037 +-0.00032 at both: a win at both only,
+  book-lab B4 not met). Replicates round 19's `clubled vs base` on a fresh seed
+  to pool with round 19.
+- **Arms.** `base` is the queue checkout (the page, `CLUB_INVITE = Direct`);
+  `clubled` is a snapshot of the same checkout with only `CLUB_INVITE =
+  ClubLed`, pinned as `refs/ab/strawberry-club-led-2-clubled`. No `minors` arm.
+  Runner `scripts/ab-strawberry-outlets.sh`, pueue label
+  `strawberry-club-led-2`, results `ab-results/strawberry-club-led-2`,
+  `--our-floor strawberry` vs BBA, cells none and both, 1,638,400 boards per
+  cell, one fresh seed, `DIFF_JSONL=1`. Both arms sit on main after
+  `rebid.xyz_minor_slam` turned on (2026-12-18), which moves Strawberry's
+  borrowed `1♦` chapter in both arms alike; round 19's arms sat before it, and
+  the `1♣` lane under test does not touch that chapter.
+- **Reading rule.** Agent's proposal at queue time; jdh8 may replace it before
+  the read. (1) Report round 19b alone, per cell, plain and PD. (2) The page:
+  pool round 19 and 19b by board (3,276,800 boards per cell; first confirm with
+  `deal-overlap` that the two seeds share no deals) and read book-lab B4 on the
+  pool: propose a book change only on a plain win in both cells of the pooled
+  `clubled vs base`; PD is recorded, no veto against BBA; otherwise the page
+  stays and the configuration stays unproven. (3) Caveat to print beside any
+  pooled win: the replication was ordered after seeing round 19, so the pooled
+  interval is optimistic (optional stopping); whether a pooled win suffices is
+  jdh8's call. (4) Repeat and pool round 19's class split, descriptive only.
+- **Power.** If the true effect is round 19's estimate (+0.0002 to +0.0004
+  IMPs/board), the pooled half-widths are about +-0.00019 (none) and +-0.00023
+  (both), so a pooled win in both cells is plausible but not likely at the low
+  end.
+- **Limits.** As round 19 (obstruction priced only through BBA's calls; the
+  cells share deals; one opponent; BBA's reading of `2♠!` unchecked; no `3♦!`
+  ask).
+- **KR1 guard.** No code changes on main, so no smoke identity is owed; round
+  19's `smoke-club-led` read IDENTICAL on both arms.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The

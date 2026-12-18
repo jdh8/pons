@@ -411,6 +411,14 @@
 # change", the configuration is unproven.  No class is separated from zero;
 # the six-diamond route is flat on plain, the club classes carry the gain.
 #
+# Round 19b replicates `clubled vs base` alone on a fresh seed, to pool with
+# round 19 (docs/strawberry.md §6; the rule is the agent's proposal, jdh8
+# may replace it before the read).
+#
+#   ARMS="clubled:SHA" DIFF_JSONL=1 BOARDS=1638400 scripts/queue-ab.sh \
+#       strawberry-club-led-2 \
+#       scripts/ab-strawberry-outlets.sh ab-results/strawberry-club-led-2
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
