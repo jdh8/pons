@@ -2174,6 +2174,98 @@ invitations through the negative `1♦!`).
   `smoke-club-led` via `scripts/smoke-identity.sh 3b7459de` (control: main
   before round 19), 400,000 boards per arm; the read is owed with the round.
 
+**Round 19, read 2026-12-18: `clubled` wins plain IMPs against the page at both
+vulnerable (+0.00037 ± 0.00032) and is non-inferior at none (+0.00024 ±
+0.00026), so B4 is not met, the page is unchanged, and the configuration is
+unproven.**
+
+**Run:** pueue 14, label `strawberry-club-led`, runner
+`scripts/ab-strawberry-outlets.sh`, queue snapshot `87357997`, arms `clubled`
+(`ClubInvite::ClubLed`, `bc9a75ed`) and `minors` (`BothMinors`, ungated, round
+18's `any` arm, `571be301`) against `base` (the page),
+`SEED_BASE=1797560096261334325`, `--our-floor strawberry` vs BBA 2/1, 1,638,400
+boards per cell (none and both), delta 0.002 IMPs/board. The reading rule was
+pre-registered (confirmed by jdh8 2026-12-18 before the read) and is unchanged.
+Limits are unchanged from the queue note: DD prices the constructive jump's
+obstruction only through BBA's calls, the two cells share deals, BBA is the
+only opponent, BBA's reading of our `2♠!` is unchecked, and no `3♦!` game ask
+is authored.
+
+| Pair | Vul | Div | Plain | PD | Total |
+| --- | --- | ---: | --- | --- | --- |
+| `clubled` vs `base` | none | 1,991 | +0.00024 ± 0.00026 (NI) | +0.00018 ± 0.00030 (NI) | +390 / +294 |
+| `clubled` vs `base` | both | 2,057 | +0.00037 ± 0.00032 (win) | +0.00031 ± 0.00038 (NI) | +610 / +506 |
+| `clubled` vs `minors` | none | 1,180 | -0.00001 ± 0.00020 (NI) | +0.00004 ± 0.00024 (NI) | -13 / +61 |
+| `clubled` vs `minors` | both | 1,217 | +0.00011 ± 0.00026 (NI) | +0.00015 ± 0.00030 (NI) | +180 / +239 |
+| `minors` vs `base` | none | 2,791 | +0.00027 ± 0.00030 (NI) | +0.00016 ± 0.00035 (NI) | +436 / +258 |
+| `minors` vs `base` | both | 2,869 | +0.00029 ± 0.00038 (NI) | +0.00019 ± 0.00044 (NI) | +467 / +315 |
+
+**Read first: passes.** In class (a) (the six-club invitation, `2♠!` in
+`clubled` vs `3♣` in `base`; 340 and 209 call-divergent boards at none in the
+two seats, of which only 37 change contract in each cell), every uncontested
+contract is the same in both arms except for who declares: `4♠` is declared by
+responder after `2♠!` and by opener after `3♣` (21 deals at none, 24 at both),
+and the `3♣` decline is opener's after `2♠! - 3♣`. The other contract changes
+are all contested: BBA cannot overcall `3♠` over `2♠!` the way it does over
+`3♣`, and bids `3♥`/`3♦` or doubles instead; our calls there are the floor's,
+as the limits said. One deal is worth naming: after `1♣ - 2♠! (3♥)`, opener's
+natural `4♠` on five spades was passed by responder holding a singleton (-6 /
+-8 plain IMPs, one deal).
+
+**Rule 1, the page (B4).** `clubled` wins plain at both vulnerable only; at
+none it is positive (+0.00024 ± 0.00026) but its interval includes zero.
+Because B4 requires a plain win in both vulnerability cells, the page is
+unchanged and the configuration is unproven, not refuted. This is the best
+single-round result of the series and the first arm to win a cell.
+
+**Rule 2, against the both-minors treatment.** Estimate, not a verdict:
+`clubled` vs `minors` is flat at none (-0.00001 ± 0.00020) and +0.00011 ±
+0.00026 at both. The two treatments are not separated.
+
+**Rule 3, the replication.** `minors` vs `base` replicates a third time. Pooled
+with round 18's `any` vs `base` (+348 / +265 plain IMPs; different deals, 0
+shared divergent deals) at 3,276,800 boards per cell: plain +0.00024 ± 0.00021
+at none (the interval excludes zero) and +0.00022 ± 0.00026 at both (it does
+not); PD +0.00016 ± 0.00024 at none and +0.00010 ± 0.00031 at both. This
+pooling was pre-registered as a report, not as a verdict.
+
+**Rule 4, the class split.** Descriptive split of `clubled` vs `base`
+(contract-divergent deals, total plain / PD IMPs, mean plain IMPs per deal ±
+95%):
+
+| Class | Vul | Div | Plain / PD total | Mean plain/deal |
+| --- | --- | ---: | --- | --- |
+| (a) Six-club invitation (`2♠!` vs `3♣`) | none | 37 | +32 / -8 | +0.86 ± 1.56 |
+| (a) Six-club invitation (`2♠!` vs `3♣`) | both | 37 | +27 / +9 | +0.73 ± 1.34 |
+| (b1) Constructive `3♣` where `base` bids `1♦!` (7-8) | none | 365 | +179 / -50 | +0.49 ± 0.56 |
+| (b1) Constructive `3♣` where `base` bids `1♦!` (7-8) | both | 368 | +131 / -148 | +0.36 ± 0.70 |
+| (b2) `3♣` in both; opener passes constructive vs `3NT` over invite (9-10, poor suit) | none | 38 | +62 / +147 | +1.63 ± 1.73 |
+| (b2) `3♣` in both; opener passes constructive vs `3NT` over invite (9-10, poor suit) | both | 41 | +76 / +175 | +1.85 ± 2.34 |
+| (c) Five clubs and a short suit (`2♠!` vs `1♦!`) | none | 424 | +96 / -86 | +0.23 ± 0.48 |
+| (c) Five clubs and a short suit (`2♠!` vs `1♦!`) | both | 445 | +160 / -74 | +0.36 ± 0.60 |
+| (d) Six-diamond invitation (`1♦!` then `3♦` vs `2♠!`) | none | 998 | -43 / +194 | -0.04 ± 0.28 |
+| (d) Six-diamond invitation (`1♦!` then `3♦` vs `2♠!`) | both | 1,021 | +113 / +394 | +0.11 ± 0.32 |
+| (e) Diamond-led two-suiter jumping to `3♣!` (`base` rebids `2♦`) | none | 113 | +58 / +71 | +0.51 ± 0.82 |
+| (e) Diamond-led two-suiter jumping to `3♣!` (`base` rebids `2♦`) | both | 130 | +76 / +112 | +0.58 ± 0.96 |
+| Rest | none | 16 | +6 / +16 | |
+| Rest | both | 15 | +27 / +38 | |
+
+No class is separated from zero on plain; every class but (d) at none is
+positive. The largest class, (d), half the divergent deals, is flat on plain
+and positive on PD. The plain gain is spread over the club classes (b1), (c),
+and (b2), with (b1) and (c) giving some back on PD (three-level contracts on
+7-8 points or on a 5-card suit are fragile against perfect defence, as round 15
+hinted). The club invitation moved to `2♠!`, the component that measured
+negative when routed through `1♦!` in round 17, is now mildly positive on few
+deals.
+
+**What is owed.** The book note in `research/1c-3c-swedish-club.md` is written
+with this read. The page is told "no change" and `CLUB_INVITE` stays `Direct`.
+The queue note put a decisive B4 read at +0.0002 near 13 million boards per
+cell, and this round's estimate is +0.0002 to +0.0004; a fresh-seed replication
+of `clubled` vs `base`, pooled with this round, is the cheap next step and is
+jdh8's call. The smoke identity is read separately.
+
 ## 7. Decisions owed to jdh8
 
 Every choice the first cut made that the book does not make for it. The

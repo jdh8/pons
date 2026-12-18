@@ -396,6 +396,21 @@
 #       BOARDS=1638400 scripts/queue-ab.sh strawberry-club-led \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-club-led
 #
+# MEASURED 2026-12-18 (pueue 14 `strawberry-club-led`, snapshot 87357997;
+# clubled bc9a75ed, minors 571be301; seed 1797560096261334325; 1,638,400
+# bd/cell).  IMPs/board none / both, +- 95%:
+#
+#   clubled vs base    plain +0.00024 +-0.00026 / +0.00037 +-0.00032
+#                      (non-inferior / win)   PD +0.00018 / +0.00031
+#   clubled vs minors  plain -0.00001 +-0.00020 / +0.00011 +-0.00026
+#   minors vs base     plain +0.00027 +-0.00030 / +0.00029 +-0.00038
+#                      pooled with round 18: +0.00024 +-0.00021 /
+#                      +0.00022 +-0.00026
+#
+# B4 needs a plain win in both cells: not met, the page is told "no
+# change", the configuration is unproven.  No class is separated from zero;
+# the six-diamond route is flat on plain, the club classes carry the gain.
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}

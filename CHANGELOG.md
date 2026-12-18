@@ -528,7 +528,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   configuration of 2026-12-18 (`research/1c-3c-swedish-club.md` in the book
   repo). Queued as pueue `strawberry-club-led` (1,638,400 boards per cell,
   none and both, vs BBA): `clubled` and round 18's ungated `minors` against
-  the page. User impact: none; `strawberry()` bids as before.
+  the page. Read 2026-12-18: `clubled` vs the page scored plain +0.0002 ±
+  0.0003 at none (non-inferior) and +0.0004 ± 0.0003 at both (win). B4 needs
+  both cells, so the page is told "no change", the configuration is unproven,
+  and `CLUB_INVITE` stays `Direct`. User impact: none; `strawberry()` bids as
+  before.
 - **Strawberry round 17 read: the club-invitation proposal is withdrawn
   (2026-12-16).** Pueue `strawberry-club-floor` (1,638,400 boards per cell,
   none and both, vs BBA; seed `1797347132278792545`). Over `ACCEPT = 24` no
