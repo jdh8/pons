@@ -313,5 +313,7 @@ both `None` disables the rule. `american_instinct()` moves by design;
 `american()` is unchanged: pueue 10 `smoke-overcall-raise-nine`
 (`scripts/smoke-identity.sh`, `default` arm, candidate `3b7459de`, control
 `ec9b4684`, 400,000 boards, seed 1), read 2026-12-18, is IDENTICAL, so the
-flip stands. A fresh anchor is queued (read owed). Rerun both A/B runners from a pre-flip
+flip stands. The anchor at `3b7459de` (the twelfth worklist,
+[worklists.md](worklists.md)) reads the flip at none as +0.0057 +-0.0017
+plain (win) / -0.0017 +-0.0018 PD (inconclusive) on 1,050 boards. Rerun both A/B runners from a pre-flip
 checkout (off arm no longer default).

@@ -45,7 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   BBA); ns/both vulnerable, unchanged. User impact: `american_instinct()`
   moves by design; `american()` is unchanged (pueue 10
   `smoke-overcall-raise-nine`, `default` arm, 400,000 boards, seed 1, control
-  `ec9b4684`: IDENTICAL, read 2026-12-18; fresh anchor queued, read owed);
+  `ec9b4684`: IDENTICAL, read 2026-12-18; the anchor at `3b7459de` reads it
+  +0.0057 plain / -0.0017 PD at none, the twelfth worklist);
   `overcall_raise_fit_not_vulnerable = None` restores ten at both
   vulnerabilities, while `overcall_raise_fit = None` alone leaves
   not-vulnerable on (both `None` disables the rule).
@@ -412,6 +413,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   catch-all proper, three clubs and no other suit, is 20 boards (+96). The
   field's doc said "A/B pending" and now carries the read. User impact:
   none (default off, byte-identical).
+- **Recorded the twelfth anchor worklist at `3b7459de` in
+  `docs/ml-opt-out/worklists.md` (2026-12-18).** Snapshot
+  `ab-results/anchor/2026-12-18-170bb741/` (409,600 boards per arm across cells
+  none and both on seed 1783375064; directory and pueue label `anchor-170bb741`
+  carry `170bb741`, the unsigned twin of `3b7459de`) records one ladder default
+  flipped since `0a893d26`, `overcall_raise_fit_not_vulnerable = Some(9)`, plus
+  the no-knob XYZ fix `1508e2e5` and four default-off lanes. In the paired
+  window against `2026-12-17-0a893d26`, `american_instinct()` moved on 1,050
+  boards (0.51%) at none for +0.0057 +-0.0017 plain (win) and -0.0017 +-0.0018
+  PD (inconclusive), with 0 boards at both (+0.0028 plain / -0.0008 PD pooled),
+  while `american()` stayed byte-identical (0 / 0 boards). Paired
+  net-over-ladder worth moved to +0.160 / +0.162 plain / PD from +0.163 /
+  +0.161 on 85,731 divergent boards (59% / 65% closed since `bc64fc7a`), and
+  pooled BBA scores are -0.385 / -0.298 for `american_instinct()` and -0.086 /
+  +0.015 for `american()`. User impact: none (a measurement record).
 - **Recorded the eleventh anchor worklist at `0a893d26` in
   `docs/ml-opt-out/worklists.md` (2026-12-18).** Snapshot
   `ab-results/anchor/2026-12-17-0a893d26/` (409,600 boards per arm across none

@@ -679,3 +679,69 @@ the ladder, while `X` against a pass stays PD-negative. This snapshot predates
 the default-off lanes authored 2026-12-17; a flip of
 `overcall_raise_fit_not_vulnerable` (proposed to jdh8 2026-12-18) would owe
 another anchor.
+
+## The twelfth worklist (`3b7459de`, read 2026-12-18)
+
+Snapshot `ab-results/anchor/2026-12-18-170bb741/` (the directory and pueue
+label carry `170bb741`, the unsigned twin of `3b7459de` on the same tree) ran
+via `scripts/anchor.sh` as pueue 11 (`anchor-170bb741`) on seed 1783375064:
+409,600 boards per arm (cells none and both, 204,800 each), 100.00% replay, 0
+mismatches, 38 minutes, and 20 new DD tables. Since the eleventh anchor
+`0a893d26`, one ladder default flipped: `overcall_raise_fit_not_vulnerable =
+Some(9)` (advancer raises partner's two-level overcall to three on nine known
+trumps when not vulnerable), alongside the no-knob fix `1508e2e5` (the passed
+XYZ game force at `1m (X) 1♠ - 1NT - 2♦ - 2NT -`) and the four default-off
+lanes authored 2026-12-17. In the paired window against `2026-12-17-0a893d26`
+(`window.sh`, 95% CI), instinct at none moved on 1,050 boards (0.51%) for
++0.0057 +-0.0017 plain (+1,159 IMPs, a win) and -0.0017 +-0.0018 PD (-342 IMPs,
+inconclusive), and on 0 boards at both (the split is not-vulnerable only);
+pooled over the two cells the window is +0.0028 plain / -0.0008 PD. Shipping
+moved on 0 / 0 boards, byte-identical, confirming that the XYZ fix and the off
+lanes moved nothing on this seed in either arm. The knob's own A/B
+(`overcall-raise-fit-split`, 819,200 boards on another seed) read +0.0037
++-0.0008 plain / -0.0040 +-0.0009 PD at none on 0.52% of boards: same reach,
+with this seed kinder on both scorers by about two standard errors.
+
+The net floor's paired worth over the ladder is +0.160 / +0.162 plain / PD
+(unrounded +0.1603 / +0.1621), from +0.163 / +0.161 (+0.1631 / +0.1612), on
+85,731 divergent boards (was 85,791). By cell none / both, plain is +0.1771
++-0.0116 at 22.08% fired (was +0.1827 at 22.11%) and +0.1434 +-0.0142 at 19.78%
+(unchanged); PD is +0.1366 +-0.0129 (was +0.1348) and +0.1876 +-0.0161
+(unchanged). Against the `bc64fc7a` baseline (+0.389 / +0.466), 59% / 65% is
+closed (was 58% / 65%). Plain worth fell and PD worth rose by the window's
+amounts: the nine-trump raise buys plain and gives a little back on PD.
+
+In `lanes.floor.txt` (net minus ladder, plain / PD IMPs), "net acts, ladder
+passes" is 38,087 boards at +47,514 / +3,267 (+0.1160 plain per board, 72% of
+the plain worth; was 38,574 at +48,446 / +3,601), "net passes, ladder acts" is
+26,268 at +7,085 / +49,635 (was 25,852 at +7,226 / +48,890), and "net bids,
+ladder doubles" is 3,865 at +6,161 / +5,815 (unchanged). By phase, plain per
+board is defensive +0.0934 (was +0.0962) and competitive +0.0669 (unchanged).
+The largest net-call-vs-ladder-pass pairs (boards, plain / PD) are `X` (6,536,
++7,326 / -1,078), `3♥` (4,637, +5,035 / -1,332), `3♠` (2,866, +4,493 / -17),
+`4♠` (1,554, +4,332 / +3,064), `2♠` (2,777, +3,870 / +1,122), `3♦` (3,268,
++3,419 / +244), and `3♣` (2,354, +2,611 / +590), alongside "net passes, ladder
+doubles" (5,008 at +3,425 / +12,189). The four three-level bids against a pass
+sum to +15,558 plain (was +16,447; +17,270 before that). The mirror image grew:
+net pass against the ladder's three-level bid is now `3♠` on 1,943 boards at
++925 / +4,369 (was 1,806 at +941 / +4,164), `3♥` on 1,318 at +946 / +2,953 (was
+1,208 at +993 / +2,950), `3♦` on 985 at +528 / +1,905 (was 942 at +580 /
++1,940), and `3♣` on 833 at +409 / +1,922. Where the ladder wins plain most
+(net minus ladder): ladder `3NT` vs net pass (1,174, -1,018 / +2,557), ladder
+`4♠` vs net pass (2,050, -728 / +1,862), ladder `4♥` vs net `3♥` (927, -558 /
++232), ladder `6♠` vs net pass (74, -496 / -481), ladder `4♠` vs net `2♠` (558,
+-494 / +252), and ladder `2♥` vs net `1NT` (259, -471 / -633).
+
+Against BBA, pooled plain / PD scores are instinct -0.385 / -0.298 (was -0.389
+/ -0.296) and shipping -0.086 / +0.015 (unchanged). By cell none / both,
+instinct is plain -0.4200 / -0.3495 and PD -0.2299 / -0.3662; shipping is plain
+-0.0932 / -0.0794 and PD +0.0231 / +0.0078. The BBA-facing instinct buckets
+keep their top order in net plain IMPs: #1 Constructive / book / opening
+-25,614 (was -26,030), #2 Defensive / book / round-1 -18,549 (was -19,149), and
+#3 Competitive / book / round-1 -17,973 (was -18,100). Shipping's top three are
+unchanged at -9,937, -8,055, and -7,987.
+
+The worklist order does not change: the three-level bids against a pass remain
+the largest plain worth over the ladder, and `X` against a pass remains
+PD-negative. This snapshot predates `nt_overcall_stayman_doubled` turning on
+(`3cb0b912`, 2026-12-18), which moves both arms, so the next anchor carries it.
