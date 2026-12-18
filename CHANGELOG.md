@@ -3084,8 +3084,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the contract (`KQJ8.J2.AKJT.A43` over `1♦`, `KQJ3.AT2.8.KQJ63` over `1♣` now
   bid `3NT`). No knob; no play effect expected (10+ HCP redoubles or raises
   instead of `1♠`; 0/~409,600 anchor boards, 0/6,001 shapely 6-9 HCP 5+ spade
-  samples). `smoke-xyz-undisturbed` is queued on both arms (unread; A/B owed
-  if either moves).
+  samples). Smoke identity (pueue 9 `smoke-xyz-undisturbed`, read
+  2026-12-18; candidate `1508e2e5`, control `a17d3d3d`, 400,000 boards, seed
+  1): IDENTICAL on `american()` and on `american_instinct()`, so no A/B is
+  owed. User impact: none on those boards; the passed force is gone.
 - **Four-level major overcall prefers a longer unbid major (2026-12-15).**
   In `four_level_overcall` (`src/bidding/instinct.rs`), the rule for a major
   now stands aside when the other major is strictly longer and opponents have

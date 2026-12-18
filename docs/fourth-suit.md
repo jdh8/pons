@@ -264,7 +264,9 @@ drop rung B (it can be dropped alone; this run neither convicts nor clears it).
   and the floor places the contract (`KQJ8.J2.AKJT.A43` over `1♦`,
   `KQJ3.AT2.8.KQJ63` over `1♣` bid `3NT`). No knob; no play effect expected
   (0/~409,600 anchor boards, 0/6,001 shapely 6-9 HCP 5+ spade samples);
-  `smoke-xyz-undisturbed` queued (unread; A/B owed if either arm moves).
+  `smoke-xyz-undisturbed` (pueue 9, read 2026-12-18; candidate `1508e2e5`,
+  control `a17d3d3d`, 400,000 boards, seed 1) is IDENTICAL on `american()`
+  and on `american_instinct()`, so no A/B is owed.
 - **Flag — `1♠ - 2♣ - 2♦ - 4♥`:** 22 boards, responder 11–12 HCP with a
   spade void and 6–7 hearts, the floor's natural jump in the fourth suit,
   passed 22 / 22.  Proposed default: a natural `2♥` rung (BBA's reading) in
