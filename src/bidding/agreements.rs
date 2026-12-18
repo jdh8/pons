@@ -5184,8 +5184,8 @@ pub struct RebidKnobs {
     pub xyz_notrump_accept: u8,
     /// After XYZ's `2♦` game force, responder places `6m` in opener's minor
     ///
-    /// **Default off**, unmeasured; arms in `scripts/ab-xyz-minor-slam.sh`
-    /// (`bba-gen --ns-xyz-minor-slam`).  Off, the placement is the floor's,
+    /// Arms in `scripts/ab-xyz-minor-slam.sh` (`bba-gen
+    /// --no-ns-xyz-minor-slam` turns it off).  Off, the placement is the floor's,
     /// which has no call for a fit in opener's minor: `4NT` is barred over
     /// partner's notrump bid and its direct sixes need a major fit, so 16-20
     /// points bid `3NT` (or `6NT` at the top).
@@ -5200,11 +5200,12 @@ pub struct RebidKnobs {
     ///   4-4 fit).
     ///
     /// Opponents silent throughout.  Opener holds four of the minor on all
-    /// three.  Estimate, not an A/B: replacing the floor's call on seven
-    /// anchor seeds (409,600 boards each, vs BBA) gained a mean +575 plain
-    /// IMPs on 126 nodes a seed, positive on every seed, PD about the same;
-    /// the rungs were chosen on those seeds.  The keycard test and the 20-point
-    /// cap price neutral and stay for their bridge reasons.  The table yields
+    /// three.  **Default on** (jdh8, 2026-12-18): A/B `xyz-minor-slam` vs BBA,
+    /// 819,200 boards a cell, read +0.0005 / +0.0007 plain IMPs/board at
+    /// none / both on `american()` and on the ladder alike (a win in both
+    /// cells, PD the same; `docs/fourth-suit.md`).  The keycard test and the
+    /// 20-point cap price neutral and stay for their bridge reasons.  CLI:
+    /// `bba-gen --no-ns-xyz-minor-slam`.  The table yields
     /// the `1m - 1M - 1NT` slots to
     /// [`new_minor_forcing`][Self::new_minor_forcing] with the rest of XYZ.
     pub xyz_minor_slam: bool,
@@ -5945,7 +5946,7 @@ impl Default for RebidKnobs {
             xyz_weak_spade_preference: true,
             xyz_notrump_invite_floor: 11,
             xyz_notrump_accept: 13,
-            xyz_minor_slam: false,
+            xyz_minor_slam: true,
             new_minor_forcing: false,
             strong_two_positive: true,
             strong_two_grand: true,

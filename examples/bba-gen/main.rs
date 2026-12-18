@@ -2333,11 +2333,11 @@ struct Args {
     #[arg(long, default_value_t = 13)]
     ns_xyz_notrump_accept: u8,
 
-    /// Responder places `6m` on a known fit in opener's minor after XYZ's `2♦`
-    /// game force (`rebid.xyz_minor_slam`, default off;
-    /// `scripts/ab-xyz-minor-slam.sh`)
+    /// Turn OFF responder's `6m` on a known fit in opener's minor after XYZ's
+    /// `2♦` game force (`rebid.xyz_minor_slam`, crate default on).  The `off`
+    /// arms of `scripts/ab-xyz-minor-slam.sh`.
     #[arg(long, default_value_t = false)]
-    ns_xyz_minor_slam: bool,
+    no_ns_xyz_minor_slam: bool,
 
     /// Withhold responder's invitational `3♥` after `1♠ - 1NT`
     /// (`rebid.forcing_notrump_suit_invite`, **shipped default-on
@@ -4501,7 +4501,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.rebid.xyz_weak_spade_preference = !args.no_ns_xyz_weak_spade_preference;
     agreements.rebid.xyz_notrump_invite_floor = args.ns_xyz_notrump_invite_floor;
     agreements.rebid.xyz_notrump_accept = args.ns_xyz_notrump_accept;
-    agreements.rebid.xyz_minor_slam = args.ns_xyz_minor_slam;
+    agreements.rebid.xyz_minor_slam = !args.no_ns_xyz_minor_slam;
     agreements.response.major_game_tries = !args.no_ns_major_game_tries;
     agreements.response.major_raise_slam_try = !args.no_ns_major_raise_slam_try;
     agreements.response.limit_raise_acceptance = !args.no_ns_limit_raise_acceptance;

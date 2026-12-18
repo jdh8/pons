@@ -401,10 +401,10 @@ struct Args {
     /// Read the OFF arm with this acceptance floor for XYZ's `2NT` invite.
     #[arg(long, default_value_t = 13)]
     off_ns_xyz_notrump_accept: u8,
-    /// Read the ON arm's auctions with responder's `6m` after XYZ's game force
-    /// (`rebid.xyz_minor_slam`)
+    /// Read the OFF arm's auctions without responder's `6m` after XYZ's game
+    /// force (`rebid.xyz_minor_slam`, crate default on)
     #[arg(long, default_value_t = false)]
-    on_ns_xyz_minor_slam: bool,
+    off_no_ns_xyz_minor_slam: bool,
     /// Read the ON arm with the Woolsey unusual `2NT` uncapped
     /// (`defense.woolsey_wide_unusual_2nt`; `bba-gen --ns-woolsey-wide-2nt`)
     #[arg(long, default_value_t = false)]
@@ -573,7 +573,6 @@ fn main() {
     on_arm.rebid.spade_jump_rebid_invite = !args.on_no_ns_spade_jump_rebid_invite;
     on_arm.response.choice_of_games_keycard = off_or_points(&args.on_ns_choice_of_games_keycard);
     on_arm.rebid.xyz_notrump_accept = args.on_ns_xyz_notrump_accept;
-    on_arm.rebid.xyz_minor_slam = args.on_ns_xyz_minor_slam;
     on_arm.defense.woolsey_wide_unusual_2nt = args.on_ns_woolsey_wide_2nt;
     on_arm.decision.instinct.penalize_escape_stack = args.on_ns_penalize_escape_stack;
     on_arm.decision.instinct.penalize_escape_values = args.on_ns_penalize_escape_values;
@@ -634,6 +633,7 @@ fn main() {
     off_arm.rebid.forcing_nt_six_four_hearts = !args.off_no_ns_forcing_nt_six_four_hearts;
     off_arm.rebid.two_over_one_six_four_hearts = !args.off_no_ns_two_over_one_six_four_hearts;
     off_arm.rebid.two_over_one_quantitative = !args.off_no_ns_two_over_one_quantitative;
+    off_arm.rebid.xyz_minor_slam = !args.off_no_ns_xyz_minor_slam;
     off_arm.rebid.two_over_one_opener_invite = !args.off_no_ns_two_over_one_opener_invite;
     off_arm.rebid.two_over_one_reverse_quantitative =
         !args.off_no_ns_two_over_one_reverse_quantitative;

@@ -241,6 +241,32 @@ until he takes it.
 arms are expected to move, by design). Open for his call with the flip: keep or
 drop rung B (it can be dropped alone; this run neither convicts nor clears it).
 
+**Flipped (2026-12-18, jdh8).** `rebid.xyz_minor_slam` now defaults to `true`,
+keeping all three rungs (`1m - 1M - 1NT - 2♦ - 2NT`, `1♦ - 1M - 1NT - 2♦ - 2M`
+with exactly four in M, and `1m - 1♥ - 1♠ - 2♦ - 2NT` with at most three
+spades); rung B (`1♦ - 1M - 1NT - 2♦ - 2M`) read slightly negative inside its
+interval and stays in, with dropping it alone still possible. After XYZ's `2♦`
+game force with the opponents silent, responder bids a natural `6m` in opener's
+minor on four cards in the minor and 18-20 points, or five and 16-20, with two
+keycards, where the floor previously bid `3NT` or `6NT`. Evidence: A/B
+`xyz-minor-slam` vs BBA at 819,200 boards a cell scored plain +0.0005 +-0.0003
+at none and +0.0007 +-0.0003 at both (PD the same), a win in both cells on
+`american()` and identically on `american_instinct()`, with single-dummy
+declarer +0.0002 +-0.0003 / +0.0005 +-0.0003; this is a constructive-book node,
+so both arms move, the A/B is the evidence for both, and no smoke identity
+applies. `Agreements::basic()` and `Agreements::bws()` inherit the new default
+(the call is natural and XYZ is on in both; agent's default, reversible by one
+line), and `strawberry()` borrows the house `1♦` chapter and moves too,
+unmeasured there. The undeclared mirror book already pinned it off,
+`european_minors_opponents` in `examples/common/mod.rs` now pins it off so
+BBA's calls keep the reading both A/B arms ran with, and `new_minor_forcing`
+still removes the two `1NT`-rebid rungs. CLI: `bba-gen --ns-xyz-minor-slam` is
+replaced by `--no-ns-xyz-minor-slam`, `ab-dump-sd --on-ns-xyz-minor-slam` is
+replaced by `--off-no-ns-xyz-minor-slam`, and `scripts/ab-xyz-minor-slam.sh`
+now passes the off flag to its `off` arms. A fresh BBA anchor is queued (pueue
+label `anchor-xyz-minor-slam`), which also carries the
+`nt_overcall_stayman_doubled` flip; read owed.
+
 ## Owed
 
 - The `1♥ - 1♠ - 2♣ - 2♦` tail places only at game.  Re-counted on the
@@ -254,8 +280,8 @@ drop rung B (it can be dropped alone; this run neither convicts nor clears it).
   or Kickback) and the no-fit notrump slams (a quantitative `4NT`).
 - The card row stays as it is (jdh8, 2026-12-16); of the XYZ
   placements after the game-forcing answers, only the minor slam priced as a
-  gain; it is authored off (section above), read 2026-12-18 as a win,
-  flip proposed.
+  gain; it is authored off (section above), read 2026-12-18 as a win
+  and flipped on the same day.
 - **Fixed (2026-12-18): a passed game force.** At
   `1m (X) 1♠ - 1NT - 2♦ - 2NT -`, default `american()` passed our `2♦` force:
   the systems-on rebase stripped their double, hit `unbalanced_1nt_rebid`'s

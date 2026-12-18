@@ -1679,6 +1679,10 @@ pub fn european_minors_opponents(ours: Partnership, agreements: &Agreements) -> 
     // answers keep the floor's reading, as both arms of
     // `scripts/ab-nt-overcall-stayman-doubled.sh` ran (2026-12-18).
     theirs.defense.nt_overcall_stayman_doubled = false;
+    // And responder's `6m` after XYZ's game force: EPBot's calls keep the
+    // reading both arms of `scripts/ab-xyz-minor-slam.sh` ran with
+    // (2026-12-18).
+    theirs.rebid.xyz_minor_slam = false;
     ours.with_opponents(&pons::american(&theirs).bind())
 }
 

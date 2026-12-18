@@ -1,14 +1,17 @@
 #!/bin/sh
 # ab-xyz-minor-slam.sh — responder's `6m` on a known fit in opener's minor
-# after XYZ's `2♦` game force (`rebid.xyz_minor_slam`, default off), vs BBA,
+# after XYZ's `2♦` game force (`rebid.xyz_minor_slam`, default on since
+# 2026-12-18), vs BBA,
 # on both arms of the system, cells none and both, plain DD + perfect
 # defense from one solve.  Arms are sequential and share one fresh seed.
 #
 #   BOARDS=819200 scripts/queue-ab.sh xyz-minor-slam \
 #       scripts/ab-xyz-minor-slam.sh ab-results/xyz-minor-slam
 #
-#   off / on                 american() without / with --ns-xyz-minor-slam
+#   off / on                 american() with --no-ns-xyz-minor-slam / the default
 #   ladder-off / ladder-on   the same pair under --our-floor american-instinct
+# (As measured the knob was off and the on arms passed `--ns-xyz-minor-slam`;
+# the arms are the same systems.)
 #
 # What is being tested.  Off, the placement is the instinct floor's, which
 # has no call for a fit in opener's minor: 16-20 points bid `3NT`, or `6NT`
@@ -50,8 +53,8 @@
 # -28 (23 / 27), C +227 / +271 (42 / 45).  B does not replicate its static
 # share and sits inside its interval.  `6m` against `6NT` is flat; the gain
 # is slams the off arm stopped in `3NT`.
-# VERDICT.  First branch: a plain win in both cells on both arms, so
-# default-on is proposed to jdh8.  Breakdown: docs/fourth-suit.md.
+# VERDICT.  First branch: a plain win in both cells on both arms; default-on
+# was proposed to jdh8, who flipped it the same day, rung B kept.  Breakdown: docs/fourth-suit.md.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
@@ -65,17 +68,17 @@ SEED_BASE=$(seed_for)
 log "=== xyz-minor-slam A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm off "$vul"
-    arm on "$vul" --ns-xyz-minor-slam
+    arm off "$vul" --no-ns-xyz-minor-slam
+    arm on "$vul"
     gatepair on off "$vul"
     diffpair on off "$vul"
-    arm ladder-off "$vul" --our-floor american-instinct
-    arm ladder-on "$vul" --our-floor american-instinct --ns-xyz-minor-slam
+    arm ladder-off "$vul" --our-floor american-instinct --no-ns-xyz-minor-slam
+    arm ladder-on "$vul" --our-floor american-instinct
     gatepair ladder-on ladder-off "$vul"
     diffpair ladder-on ladder-off "$vul"
 done
 for vul in $VULS; do
-    sddiff on off "$vul" --sd-declarer --on-ns-xyz-minor-slam
-    sddiff ladder-on ladder-off "$vul" --sd-declarer --on-ns-xyz-minor-slam
+    sddiff on off "$vul" --sd-declarer --off-no-ns-xyz-minor-slam
+    sddiff ladder-on ladder-off "$vul" --sd-declarer --off-no-ns-xyz-minor-slam
 done
 log "=== xyz-minor-slam A/B done"

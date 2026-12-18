@@ -52,7 +52,7 @@ fn arms() -> [(Partnership, Partnership); 2] {
 
 #[test]
 fn xyz_minor_slam_places_the_slam() {
-    assert!(!Agreements::default().rebid.xyz_minor_slam);
+    assert!(Agreements::default().rebid.xyz_minor_slam);
     let rows = [
         // A: `2NT` over the `1NT` rebid.
         (

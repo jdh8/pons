@@ -21,6 +21,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Responder places `6m` in opener's minor after XYZ's game force (jdh8,
+  2026-12-18).** `rebid.xyz_minor_slam` now defaults to `true` across all three
+  rungs. After XYZ's `2♦` game force with the opponents silent, responder bids
+  a natural `6m` in opener's minor on four cards in the minor and 18-20 points,
+  or five and 16-20, with two keycards at `1m - 1M - 1NT - 2♦ - 2NT`, `1♦ - 1M
+  - 1NT - 2♦ - 2M` (exactly four in M), and `1m - 1♥ - 1♠ - 2♦ - 2NT` (at most
+  three spades), where the floor previously bid `3NT` or `6NT`
+  (`new_minor_forcing` still removes the two `1NT`-rebid rungs). In A/B
+  `xyz-minor-slam` vs BBA (819,200 boards a cell), plain scored +0.0005
+  +-0.0003 at none and +0.0007 +-0.0003 at both (PD the same), a win in both
+  cells on `american()` and identically on `american_instinct()`, with
+  single-dummy declarer +0.0002 +-0.0003 / +0.0005 +-0.0003. Presets moving
+  with the default: `american()`, `american_instinct()`, `Agreements::basic()`,
+  `Agreements::bws()`, and `strawberry()` (via the borrowed house `1♦` chapter,
+  unmeasured there); the undeclared mirror book and `european_minors_opponents`
+  in `examples/common/mod.rs` pin it off. CLI: `bba-gen --ns-xyz-minor-slam` is
+  replaced by `--no-ns-xyz-minor-slam`, `ab-dump-sd --on-ns-xyz-minor-slam` is
+  replaced by `--off-no-ns-xyz-minor-slam`, and `scripts/ab-xyz-minor-slam.sh`
+  now passes the off flag to its `off` arms. Set `rebid.xyz_minor_slam = false`
+  to turn it off.
 - **Systems on after they double the Stayman of our `1NT` overcall (jdh8,
   2026-12-18).** `defense.nt_overcall_stayman_doubled` now defaults to `true`
   for `(1t) 1NT - 2♣ (X)` and `(1t) 1NT - 2♣ - 2♦/2♥/2♠ (X)`. Over the double,
@@ -192,7 +212,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (plain), a win in both cells on both `american()` and
   `american_instinct()`. The single-dummy declarer lower bound is +0.0002
   +-0.0003 (non-inferior) at none and +0.0005 +-0.0003 (win) at both, and
-  default-on is proposed to jdh8. User impact: none until the knob is set.
+  default-on was proposed to jdh8, who flipped it the same day (see Changed).
 - **An opt-in ladder floor for the passed-opening double from the two level up
   (2026-12-17).** Added `decision.instinct.passed_opening_double_high_floor`
   (`Option<u8>`, default `None`, byte-identical), a
