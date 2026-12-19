@@ -2249,7 +2249,7 @@ pooling was pre-registered as a report, not as a verdict.
 | (d) Six-diamond invitation (`1♦!` then `3♦` vs `2♠!`) | both | 1,021 | +113 / +394 | +0.11 ± 0.32 |
 | (e) Diamond-led two-suiter jumping to `3♣!` (`base` rebids `2♦`) | none | 113 | +58 / +71 | +0.51 ± 0.82 |
 | (e) Diamond-led two-suiter jumping to `3♣!` (`base` rebids `2♦`) | both | 130 | +76 / +112 | +0.58 ± 0.96 |
-| Rest | none | 16 | +6 / +16 | |
+| Rest | none | 16 | +6 / +26 | |
 | Rest | both | 15 | +27 / +38 | |
 
 No class is separated from zero on plain; every class but (d) at none is
@@ -2304,6 +2304,106 @@ on a fresh seed and clear book-lab B4 when pooled with round 19?)
   ask).
 - **KR1 guard.** No code changes on main, so no smoke identity is owed; round
   19's `smoke-club-led` read IDENTICAL on both arms.
+
+**Round 19b, read 2026-12-19: `clubled` is a wash against the page in both
+cells (+0.00000 ± 0.00025 at none, +0.00002 ± 0.00031 at both) and the pool
+with round 19 is non-inferior in both (+0.00012 ± 0.00018 at none, +0.00020 ±
+0.00022 at both), so round 19's win at both does not replicate, B4 is not met,
+the page is unchanged, and the configuration stays unproven.**
+
+**Run:** pueue 1, label `strawberry-club-led-2`, runner
+`scripts/ab-strawberry-outlets.sh`, queue snapshot `0965d3b0` (the unsigned
+twin of `3eea7fdd`), arm `clubled` (`ClubInvite::ClubLed`, `939692ac`) against
+`base` (the page), `SEED_BASE=1797586523890253573`, `--our-floor strawberry` vs
+BBA 2/1, 1,638,400 boards per cell (none and both), delta 0.002 IMPs/board;
+results in `ab-results/strawberry-club-led-2`. The reading rule was
+pre-registered (agent's proposal, not replaced). Limits are unchanged from
+round 19.
+
+| Round | Vul | Div | Plain | PD | Total |
+| --- | --- | ---: | --- | --- | --- |
+| 19 | none | 1,991 | +0.00024 ± 0.00026 (NI) | +0.00018 ± 0.00030 (NI) | +390 / +294 |
+| 19 | both | 2,057 | +0.00037 ± 0.00032 (win) | +0.00031 ± 0.00038 (NI) | +610 / +506 |
+| 19b | none | 1,852 | +0.00000 ± 0.00025 (NI) | -0.00004 ± 0.00029 (NI) | +7 / -66 |
+| 19b | both | 1,910 | +0.00002 ± 0.00031 (NI) | -0.00002 ± 0.00036 (NI) | +34 / -26 |
+| pooled | none | 3,843 | +0.00012 ± 0.00018 (NI) | +0.00007 ± 0.00021 (NI) | +397 / +228 |
+| pooled | both | 3,967 | +0.00020 ± 0.00022 (NI) | +0.00015 ± 0.00026 (NI) | +644 / +480 |
+
+**Read first: passes.** In class (a), the six-club invitation, there are 47
+contract-divergent deals at none and 48 at both. Of those, 30 at none and 31 at
+both are uncontested, and every one of those is `4♠` in both arms with only the
+declarer different; the other 17 at none and 17 at both are contested auctions.
+
+**Rule 1, round 19b alone.** `clubled` vs `base` is a wash in both cells on
+both scorers: plain +0.00000 ± 0.00025 (NI) and PD -0.00004 ± 0.00029 (NI) at
+none (+7 / -66 across 1,852 divergent deals); plain +0.00002 ± 0.00031 (NI) and
+PD -0.00002 ± 0.00036 (NI) at both (+34 / -26 across 1,910 divergent deals).
+Round 19's win at both vulnerable did not replicate; 19b's estimate at both
+(+0.00002) lies about 1.5 standard errors below round 19's (+0.00037).
+
+**Rule 2, the page (B4) on the pool.** `deal-overlap` confirms the seeds share
+no deals:
+
+`0 shared (0.00% of 1638400, 0.00% of 1638400): ab-results/strawberry-club-led/base-none ∩ ab-results/strawberry-club-led-2/base-none`
+
+Pooled by board at 3,276,800 boards per cell, plain is +0.00012 ± 0.00018 (NI)
+at none (+397 / +228 across 3,843 divergent deals) and +0.00020 ± 0.00022 (NI)
+at both (+644 / +480 across 3,967 divergent deals); PD is +0.00007 ± 0.00021
+(NI) at none and +0.00015 ± 0.00026 (NI) at both. The pool has no plain win in
+either cell (both intervals include zero), so B4 is not met, the page is
+unchanged, `CLUB_INVITE` stays `Direct`, and the configuration stays unproven
+(not refuted: every pooled point estimate is positive).
+
+**Rule 3, the caveat.** Since there is no pooled win, the optional-stopping
+caveat has nothing to qualify, but it still applies to reading the pool as an
+estimate: the replication was ordered after seeing round 19, so round 19's half
+of the pool is selected upward. Round 19b alone is the unbiased estimate, and
+it is zero. The pooled effect, +0.0001 to +0.0002 IMPs/board, is the same size
+the both-minors treatment showed over rounds 17-19.
+
+**Rule 4, the class split.** Descriptive split of `clubled` vs `base` for round
+19b and pooled rounds 19 + 19b (contract-divergent deals, total plain / PD
+IMPs, mean plain IMPs per divergent deal ± 95%):
+
+| Class | Vul | 19b div | 19b plain / PD | 19b mean plain/deal | Pooled div | Pooled plain / PD | Pooled mean plain/deal |
+| --- | --- | ---: | --- | --- | ---: | --- | --- |
+| (a) Six-club invitation (`2♠!` vs `3♣`) | none | 47 | -3 / +17 | -0.06 ± 0.84 | 84 | +29 / +9 | +0.35 ± 0.83 |
+| (a) Six-club invitation (`2♠!` vs `3♣`) | both | 48 | -12 / -15 | -0.25 ± 1.19 | 85 | +15 / -6 | +0.18 ± 0.89 |
+| (b1) Constructive `3♣` where `base` bids `1♦!` (7-8) | none | 309 | +66 / -186 | +0.21 ± 0.68 | 674 | +245 / -236 | +0.36 ± 0.43 |
+| (b1) Constructive `3♣` where `base` bids `1♦!` (7-8) | both | 322 | -23 / -348 | -0.07 ± 0.79 | 690 | +108 / -496 | +0.16 ± 0.52 |
+| (b2) `3♣` in both; opener passes constructive vs `3NT` over invite (9-10, poor suit) | none | 42 | +28 / +102 | +0.67 ± 1.79 | 80 | +90 / +249 | +1.12 ± 1.25 |
+| (b2) `3♣` in both; opener passes constructive vs `3NT` over invite (9-10, poor suit) | both | 42 | +14 / +101 | +0.33 ± 2.58 | 83 | +90 / +276 | +1.08 ± 1.74 |
+| (c) Five clubs and a short suit (`2♠!` vs `1♦!`) | none | 366 | +137 / -32 | +0.37 ± 0.49 | 790 | +233 / -118 | +0.29 ± 0.35 |
+| (c) Five clubs and a short suit (`2♠!` vs `1♦!`) | both | 389 | +35 / -137 | +0.09 ± 0.59 | 834 | +195 / -211 | +0.23 ± 0.42 |
+| (d) Six-diamond invitation (`1♦!` then `3♦` vs `2♠!`) | none | 962 | -172 / +84 | -0.18 ± 0.28 | 1,960 | -215 / +278 | -0.11 ± 0.20 |
+| (d) Six-diamond invitation (`1♦!` then `3♦` vs `2♠!`) | both | 979 | +110 / +468 | +0.11 ± 0.33 | 2,000 | +223 / +862 | +0.11 ± 0.23 |
+| (e) Diamond-led two-suiter jumping to `3♣!` (`base` rebids `2♦`) | none | 112 | -41 / -56 | -0.37 ± 0.72 | 225 | +17 / +15 | +0.08 ± 0.55 |
+| (e) Diamond-led two-suiter jumping to `3♣!` (`base` rebids `2♦`) | both | 121 | -72 / -87 | -0.60 ± 0.81 | 251 | +4 / +25 | +0.02 ± 0.63 |
+| Rest | none | 14 | -8 / +5 | | 30 | -2 / +31 | |
+| Rest | both | 9 | -18 / -8 | | 24 | +9 / +30 | |
+
+Descriptive only; no class verdict moves the page. No class is separated from
+zero on plain in 19b or in the pool. What repeated across both rounds: (c) five
+clubs and a short suit is positive on plain in all four round-cells and gives
+some back on PD in all four; (b2) is positive on plain and more so on PD in all
+four; (b1) the constructive `3♣` on 7-8 loses PD in all four round-cells
+(pooled -236 / -496 PD), with plain positive in three of four. What did not
+repeat: (e) the diamond-led two-suiter's jump to `3♣!` was +58 / +76 plain in
+round 19 and -41 / -72 in 19b, flat pooled; (a) the six-club invitation was
+mildly positive and is now flat. (d), half the divergent deals, is flat on
+plain and positive on PD again at both, and negative on plain at none in both
+rounds (-43, -172; pooled -0.11 ± 0.20 per deal).
+
+Correction to round 19's record: round 19's class table printed the Rest row at
+none as `+6 / +16`; the PD figure is `+26` (with `+16` the PD column sums to
+`+284` against the cell total of `+294`; re-derived from the same jsonl, the
+class sums now match the totals). Corrected in place with this read.
+
+**What is owed.** The book note in `research/1c-3c-swedish-club.md` is written
+with this read. The page is told "no change" and `CLUB_INVITE` stays `Direct`.
+A decisive B4 read at +0.0001 to +0.0002 IMPs/board needs on the order of 13
+million boards per cell (round 18's estimate); whether to spend that on a
+larger replication is jdh8's call and is not proposed.
 
 ## 7. Decisions owed to jdh8
 

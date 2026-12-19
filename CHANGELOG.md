@@ -634,7 +634,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `1♣ - 2♠!` (2026-12-18).** jdh8 asked for it on round 19's read. Pueue
   `strawberry-club-led-2` (1,638,400 boards per cell, none and both, vs BBA):
   `clubled` against the page, to be pooled with round 19 (rule in
-  `docs/strawberry.md` §6). User impact: none; `strawberry()` bids as before.
+  `docs/strawberry.md` §6).
+  Read 2026-12-19: round 19b alone is a wash (plain +0.0000 ±0.0002 /
+  +0.0000 ±0.0003, none / both), so round 19's win at both vulnerable did
+  not replicate. Pooled with round 19 (3,276,800 boards/cell, 0 shared
+  deals), plain is +0.0001 ±0.0002 / +0.0002 ±0.0002 (none / both;
+  non-inferior in both cells), so B4 is not met, `CLUB_INVITE` stays
+  `Direct`, and the page is unchanged. User impact: none; `strawberry()`
+  bids as before.
 - **Queue Strawberry round 19: the club-led `1♣ - 2♠!` (2026-12-18).** New
   treatment `ClubInvite::ClubLed` in `src/bidding/strawberry/one_club.rs`
   (`CLUB_INVITE` stays `Direct` on main): `1♣ - 3♣` constructive 7-10,

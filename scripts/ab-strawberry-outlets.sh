@@ -419,6 +419,21 @@
 #       strawberry-club-led-2 \
 #       scripts/ab-strawberry-outlets.sh ab-results/strawberry-club-led-2
 #
+# MEASURED 2026-12-19 (pueue 1 `strawberry-club-led-2`, snapshot 0965d3b0;
+# clubled 939692ac; seed 1797586523890253573; 1,638,400 bd/cell).
+# IMPs/board none / both, +- 95%:
+#
+#   clubled vs base    plain +0.00000 +-0.00025 / +0.00002 +-0.00031
+#                      (non-inferior / non-inferior)
+#                      PD -0.00004 / -0.00002
+#   pooled with round 19 (3,276,800 bd/cell, 0 shared deals):
+#                      plain +0.00012 +-0.00018 / +0.00020 +-0.00022
+#                      PD +0.00007 / +0.00015
+#
+# Round 19's win at both did not replicate; the pool wins in neither cell,
+# so B4 is not met, the page is told "no change", the configuration is
+# unproven.
+#
 # Resumable; SEED_BASE persists in $R/seed.  Iron rule: do NOT rebuild
 # binaries while this runs.
 R=${1:?usage: ab-strawberry-outlets.sh RESULTS_DIR}
