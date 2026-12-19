@@ -231,7 +231,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   after their one-level suit opening, partner's simple one-level overcall and
   RHO's pass (`(1♦) 1♥ - 1♠`, `(1♣) 1♦ - 1♥`). Weights 108/109 (hearts over
   spades) sit below the two-level `advance_new_suit` (110), so the rule bids
-  only where the ladder passed; `advance_one_level = Some(4)` is unchanged.
+  only where the ladder passed; the five-card `advance_one_level = Some(5)` is unchanged.
   Motivated by A/B `advance-one-level` (shortness class: 1,438 boards, +1,698
   plain / +40 PD IMPs; `o4s1 - o5s1` win 4/4 plain, non-inferior 4/4 PD). CLI:
   `bba-gen --ns-advance-one-level-four-support <CARDS>`. Read A/B
