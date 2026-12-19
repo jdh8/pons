@@ -54,6 +54,49 @@
 # the overcaller's answer (pass / raise / own suit / notrump) and by the
 # final contract (ours in the new suit, in partner's suit, theirs).
 #
+# MEASURED 2026-12-19 at d5ac9016 (pueue 3 `advance-one-level`,
+# SEED_BASE=1797594050069058414, 819200 bd/arm/vul).  IMPs/board +- 95%.
+#   cell  fired  plain DD          PD                verdicts
+#   o5s1 - base
+#   none   548   +0.0012 +-0.0003  +0.0007 +-0.0003  win / win
+#   ns     531   +0.0014 +-0.0004  +0.0007 +-0.0004  win / win
+#   ew     570   +0.0011 +-0.0003  +0.0005 +-0.0004  win / win
+#   both   533   +0.0013 +-0.0004  +0.0007 +-0.0005  win / win
+#   o5 - base
+#   none  1232   +0.0023 +-0.0004  +0.0013 +-0.0005  win / win
+#   ns    1242   +0.0027 +-0.0005  +0.0011 +-0.0006  win / win
+#   ew    1252   +0.0022 +-0.0005  +0.0008 +-0.0006  win / win
+#   both  1237   +0.0025 +-0.0006  +0.0009 +-0.0007  win / win
+#   o4s1 - base
+#   none   905   +0.0017 +-0.0003  +0.0007 +-0.0004  win / win
+#   ns     888   +0.0020 +-0.0005  +0.0009 +-0.0005  win / win
+#   ew     936   +0.0015 +-0.0004  +0.0003 +-0.0005  win / non-inferior
+#   both   891   +0.0019 +-0.0005  +0.0007 +-0.0006  win / win
+#   o4 - base
+#   none  2343   +0.0029 +-0.0005  +0.0000 +-0.0007  win / non-inferior
+#   ns    2373   +0.0030 +-0.0007  -0.0007 +-0.0009  win / non-inferior
+#   ew    2382   +0.0024 +-0.0006  -0.0009 +-0.0008  win / loss
+#   both  2374   +0.0025 +-0.0007  -0.0013 +-0.0009  win / loss
+#   o4 - o5 (the four-card suit)
+#   none  1111   +0.0006 +-0.0003  -0.0012 +-0.0005  win / loss
+#   ns    1131   +0.0003 +-0.0004  -0.0018 +-0.0006  non-inferior / loss
+#   ew    1130   +0.0003 +-0.0004  -0.0018 +-0.0005  non-inferior / loss
+#   both  1137   -0.0000 +-0.0005  -0.0022 +-0.0006  non-inferior / loss
+#   o4 - o4s1 wins plain 4/4 (+0.0012 / +0.0009 / +0.0010 / +0.0006) and
+#   loses PD 4/4; o5 - o5s1 wins plain 4/4, PD win / 3 non-inferior;
+#   o4s1 - o5s1 wins plain 4/4, PD non-inferior 4/4.
+# READ FIRST, corrected: base does not always pass.  On 262 of o4's 9,472
+# divergent boards (81 of o5's 4,963) base bids a two-level new suit and the
+# arm's 1S outranks it (+272 / +384 IMPs for o4, +339 / +419 for o5).
+# By class for o4, boards, plain / PD IMPs: four cards with a doubleton in
+# partner's suit 3,071 -800 / -5,777; four with at most a singleton 1,438
+# +1,698 / +40; five or more 4,963 +7,896 / +3,427.
+# VERDICT.  Every arm is eligible and neither o4 step loses plain in any
+# cell: by the rule `Some(4)` is proposed to jdh8, the PD losses stated.
+# `Some(5)` wins both scorers 4/4.  A support cap that depends on the
+# length (a doubleton only with five cards) is offered, not authored.
+# Breakdown: docs/ml-opt-out/advance-new-suit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-advance-one-level.sh RESULTS_DIR}

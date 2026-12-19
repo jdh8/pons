@@ -178,6 +178,10 @@ A major that still fits under partner's one-level overcall (`(1♣) 1♦ - 1♥`
 `KT754.T9.AQ8.T94` after `(1♦) 1♥ -`, and the 15-count `KT86.K.K976.AQ43` in
 the same seat, both pass.
 
+Corrected 2026-12-19: not whatever the hand. With a suit it can bid at the
+two level the advancer already bids it (`(1♦) 1♥ - 2♣`), and the one-level
+rule outranks that call; the read below counts those boards.
+
 ### Anchor trace (`3b7459de`)
 
 Snapshot `ab-results/anchor/2026-12-18-170bb741/` (409,600 boards, cells none
@@ -266,3 +270,148 @@ the read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with
 - Else the knob stays `None`.
 - A plain loss in any cell of any arm owes a trace of the worst boards by
   class.
+
+### Read (2026-12-19): all four arms win plain 4/4; the rule proposes `Some(4)`
+
+All four arms win plain in all four cells against `base`, and no arm loses
+plain in any cell (no loss trace is owed). Under the pre-registered rule
+(agent's proposal of 2026-12-18, not replaced), `o4` is eligible and neither
+step `o4 - o5` (win / non-inferior / non-inferior / non-inferior) nor
+`o4 - o4s1` (win 4/4) is a plain loss in any cell, so the rule proposes
+`advance_one_level = Some(4)` (support 2) to jdh8. PD is recorded: `o4` loses
+PD at ew and both, and both `o4` steps lose PD 4/4, whereas `o5` wins both
+scorers 4/4. Run: pueue 3 `advance-one-level`, runner
+`scripts/ab-advance-one-level.sh`, `american_instinct()` (the ladder arm)
+against BBA, cells none / ns / ew / both, 819,200 boards per arm per cell,
+`SEED_BASE=1797594050069058414`, snapshot `d5ac9016` (unsigned at run time),
+delta 0.002 IMPs/board. Arms: `base` (off), `o5s1` (five cards, at most a
+singleton in partner's suit), `o5` (five cards, at most a doubleton), `o4s1`
+(four cards, singleton), `o4` (four cards, doubleton).
+
+| Arm | Cell | Fired | Plain | PD |
+| --- | --- | --- | --- | --- |
+| `o5s1` | none | 548 (0.07%) | +0.0012 +-0.0003 (win) +992 | +0.0007 +-0.0003 (win) +566 |
+| `o5s1` | ns | 531 (0.06%) | +0.0014 +-0.0004 (win) +1129 | +0.0007 +-0.0004 (win) +611 |
+| `o5s1` | ew | 570 (0.07%) | +0.0011 +-0.0003 (win) +888 | +0.0005 +-0.0004 (win) +382 |
+| `o5s1` | both | 533 (0.07%) | +0.0013 +-0.0004 (win) +1050 | +0.0007 +-0.0005 (win) +534 |
+| `o5s1` | pooled | 2,182 | +4,059 IMPs | +2,093 IMPs |
+| `o5` | none | 1232 (0.15%) | +0.0023 +-0.0004 (win) +1881 | +0.0013 +-0.0005 (win) +1039 |
+| `o5` | ns | 1242 (0.15%) | +0.0027 +-0.0005 (win) +2178 | +0.0011 +-0.0006 (win) +925 |
+| `o5` | ew | 1252 (0.15%) | +0.0022 +-0.0005 (win) +1795 | +0.0008 +-0.0006 (win) +694 |
+| `o5` | both | 1237 (0.15%) | +0.0025 +-0.0006 (win) +2042 | +0.0009 +-0.0007 (win) +769 |
+| `o5` | pooled | 4,963 | +7,896 IMPs | +3,427 IMPs |
+| `o4s1` | none | 905 (0.11%) | +0.0017 +-0.0003 (win) +1379 | +0.0007 +-0.0004 (win) +571 |
+| `o4s1` | ns | 888 (0.11%) | +0.0020 +-0.0005 (win) +1652 | +0.0009 +-0.0005 (win) +713 |
+| `o4s1` | ew | 936 (0.11%) | +0.0015 +-0.0004 (win) +1210 | +0.0003 +-0.0005 (non-inferior) +277 |
+| `o4s1` | both | 891 (0.11%) | +0.0019 +-0.0005 (win) +1516 | +0.0007 +-0.0006 (win) +572 |
+| `o4s1` | pooled | 3,620 | +5,757 IMPs | +2,133 IMPs |
+| `o4` | none | 2343 (0.29%) | +0.0029 +-0.0005 (win) +2335 | +0.0000 +-0.0007 (non-inferior) +33 |
+| `o4` | ns | 2373 (0.29%) | +0.0030 +-0.0007 (win) +2422 | -0.0007 +-0.0009 (non-inferior) -543 |
+| `o4` | ew | 2382 (0.29%) | +0.0024 +-0.0006 (win) +2001 | -0.0009 +-0.0008 (loss) -772 |
+| `o4` | both | 2374 (0.29%) | +0.0025 +-0.0007 (win) +2036 | -0.0013 +-0.0009 (loss) -1028 |
+| `o4` | pooled | 9,472 | +8,794 IMPs | -2,310 IMPs |
+
+| Step | Cell | Boards | Plain | PD |
+| --- | --- | --- | --- | --- |
+| `o5 - o5s1` (five cards, the doubleton) | none | 684 | +0.0011 +-0.0003 (win) | +0.0006 +-0.0004 (win) |
+| `o5 - o5s1` | ns | 711 | +0.0013 +-0.0004 (win) | +0.0004 +-0.0004 (non-inferior) |
+| `o5 - o5s1` | ew | 682 | +0.0011 +-0.0003 (win) | +0.0004 +-0.0004 (non-inferior) |
+| `o5 - o5s1` | both | 704 | +0.0012 +-0.0004 (win) | +0.0003 +-0.0005 (non-inferior) |
+| `o5 - o5s1` | pooled | 2,781 | +3,837 IMPs | +1,334 IMPs |
+| `o4s1 - o5s1` (four cards, at most a singleton) | none | 357 | +0.0005 +-0.0002 (win) | +0.0000 +-0.0003 (non-inferior) |
+| `o4s1 - o5s1` | ns | 357 | +0.0006 +-0.0003 (win) | +0.0001 +-0.0003 (non-inferior) |
+| `o4s1 - o5s1` | ew | 366 | +0.0004 +-0.0002 (win) | -0.0001 +-0.0003 (non-inferior) |
+| `o4s1 - o5s1` | both | 358 | +0.0006 +-0.0003 (win) | +0.0000 +-0.0004 (non-inferior) |
+| `o4s1 - o5s1` | pooled | 1,438 | +1,698 IMPs | +40 IMPs |
+| `o4 - o5` (the four-card suit) | none | 1111 | +0.0006 +-0.0003 (win) | -0.0012 +-0.0005 (loss) |
+| `o4 - o5` | ns | 1131 | +0.0003 +-0.0004 (non-inferior) | -0.0018 +-0.0006 (loss) |
+| `o4 - o5` | ew | 1130 | +0.0003 +-0.0004 (non-inferior) | -0.0018 +-0.0005 (loss) |
+| `o4 - o5` | both | 1137 | -0.0000 +-0.0005 (non-inferior) | -0.0022 +-0.0006 (loss) |
+| `o4 - o5` | pooled | 4,509 | +898 IMPs | -5,737 IMPs |
+| `o4 - o4s1` (the doubleton, four cards or more) | none | 1438 | +0.0012 +-0.0004 (win) | -0.0007 +-0.0005 (loss) |
+| `o4 - o4s1` | ns | 1485 | +0.0009 +-0.0005 (win) | -0.0015 +-0.0007 (loss) |
+| `o4 - o4s1` | ew | 1446 | +0.0010 +-0.0005 (win) | -0.0013 +-0.0006 (loss) |
+| `o4 - o4s1` | both | 1483 | +0.0006 +-0.0006 (win) | -0.0020 +-0.0007 (loss) |
+| `o4 - o4s1` | pooled | 5,852 | +3,037 IMPs | -4,443 IMPs |
+
+**Prediction vs measured.** Anchor-trace predictions were framed as upper
+bounds. `o4` predicted 0.24% of boards, +0.0026 plain / +0.0005 PD; measured
+0.29%, +0.0024 to +0.0030 plain, +0.0000 to -0.0013 PD. `o5` predicted 0.13%,
++0.0014 / +0.0002; measured 0.15%, +0.0022 to +0.0027 plain, +0.0008 to
++0.0013 PD (above the "upper bound" on both). `o4s1` predicted 0.10%, +0.0019
+/ +0.0009; measured 0.11%, +0.0015 to +0.0020 plain, +0.0003 to +0.0009 PD.
+
+**Read-first check.** Every divergent board parts at advancer's first turn
+after their one-level opening, partner's one-level overcall, and RHO's pass,
+with the arm bidding 1♥ or 1♠. Discrepancy: `base` does not always pass. On
+262 of `o4`'s 9,472 divergent boards (81 of `o5`'s 4,963; 181 of `o4s1`'s; 75
+of `o5s1`'s), `base` bids a two-level new suit (`advance_new_suit`, e.g.
+`(1♦) 1♥ - 2♣`) and the arm's `1♠` outranks it, contradicting the lane note
+and the runner header, which say the rule acts where the ladder passes. Those
+boards (plain / PD): `o4` 262, +272 / +384; `o5` 81, +339 / +419. Inside
+`o4`'s 262: a four-card spade suit ahead of a six-card or longer minor is 147
+boards, -145 / -201; a five-card or longer major ahead of the minor is 81
+boards, +339 / +419; a four-card spade ahead of a five-card minor is 34,
++78 / +166.
+
+**Breakdown.** Pooled over the four cells against `base`: boards; plain / PD
+total IMPs (mean plain IMPs per divergent board +-95% where reported).
+
+| Class | `o4` vs `base` (9,472) | `o5` vs `base` (4,963) |
+| --- | --- | --- |
+| Suit: 1♠ | 7,551; +6,681 / -1,982 (+0.88 +-0.12) | 4,027; +6,475 / +3,085 (+1.61 +-0.18) |
+| Suit: 1♥ | 1,921; +2,113 / -328 (+1.10 +-0.25) | 936; +1,421 / +342 (+1.52 +-0.36) |
+| Suit length: 4 | 4,509; +898 / -5,737 (+0.20 +-0.15) | |
+| Suit length: 5 | 3,924; +5,818 / +2,613 (+1.48 +-0.18) | |
+| Suit length: 6+ | 1,039; +2,078 / +814 (+2.00 +-0.35) | |
+| Partner's suit: doubleton | 5,852; +3,037 / -4,443 (+0.52 +-0.14) | |
+| Partner's suit: singleton | 3,117; +4,625 / +1,508 (+1.48 +-0.20) | |
+| Partner's suit: void | 503; +1,132 / +625 (+2.25 +-0.53) | |
+| Length x support: 4, doubleton | 3,071; -800 / -5,777 (-0.26 +-0.18) | |
+| Length x support: 4, singleton | 1,308; +1,473 / -160 (+1.13 +-0.28) | |
+| Length x support: 4, void | 130; +225 / +200 | |
+| Length x support: 5+, doubleton | 2,781; +3,837 / +1,334 (+1.38 +-0.21) | |
+| Length x support: 5+, singleton | 1,809; +3,152 / +1,668 (+1.74 +-0.27) | |
+| Length x support: 5+, void | 373; +907 / +425 | |
+| HCP: 6-8 | 3,689; +3,325 / -1,230 (+0.90 +-0.19) | 2,007; +2,901 / +1,348 (+1.45 +-0.26) |
+| HCP: 9-11 | 4,595; +4,530 / -448 (+0.99 +-0.15) | 2,396; +4,333 / +2,435 (+1.81 +-0.22) |
+| HCP: 12+ | 1,188; +939 / -632 (+0.79 +-0.30) | 560; +662 / -356 (+1.18 +-0.50) |
+| Answer (RHO silent): raise | 2,694; +4,039 / +1,207 (+1.50 +-0.20) | 937; +2,871 / +2,380 (+3.06 +-0.36) |
+| Answer (RHO silent): pass | 2,646; -1,363 / -4,893 (-0.52 +-0.16) | 1,620; +253 / -1,173 (+0.16 +-0.21) |
+| Answer (RHO silent): notrump | 270; -313 / -879 (-1.16 +-0.94) | 170; -275 / -666 (-1.62 +-1.23) |
+| Answer (RHO silent): own suit | 158; +110 / +85 | 78; +96 / +9 |
+| Answer (RHO acts): raise | 2,403; +4,501 / +1,665 (+1.87 +-0.24) | 1,244; +3,588 / +2,350 (+2.88 +-0.34) |
+| Answer (RHO acts): pass | 866; +1,182 / +495 (+1.36 +-0.36) | 644; +975 / +434 (+1.51 +-0.42) |
+| Answer (RHO acts): own suit | 340; +286 / -121 | 210; +178 / +1 |
+| Answer (RHO acts): notrump | 54; +155 / +15 | |
+| Answer (RHO acts): other | 41 | |
+| Final contract: ours in new suit | 6,471; +4,454 / -7,758 (+0.69 +-0.13) | 3,182; +5,334 / +189 (+1.68 +-0.19) |
+| Final contract: theirs | 2,129; +3,999 / +6,626 (+1.88 +-0.23) | 1,293; +2,560 / +4,118 (+1.98 +-0.30) |
+| Final contract: ours in partner's suit | 482; +282 / -454 | 279; +105 / -333 |
+| Final contract: ours elsewhere | 390; +59 / -724 | 209; -103 / -547 |
+
+**What the split shows (reading).** The four-card step is two classes with
+opposite signs. A four-card suit with a doubleton in partner's suit loses
+plain by itself (3,071 boards, -800 / -5,777, -0.26 +-0.18 a board; a post-hoc
+class, though nearly the whole PD loss of `o4`), and it is where the named
+risk lands: the overcaller passes `1M` (a 4-3 or 4-2 fit at the one level
+instead of his own five-card suit) or raises on three. A four-card suit with
+at most a singleton wins plain and is flat on PD, and that class has a
+pre-registered step of its own, `o4s1 - o5s1` (plain win 4/4, PD non-inferior
+4/4). Adding that step to `o5` (disjoint hands on the same deals; an
+arithmetic estimate, not an arm) gives plain +0.0028 / +0.0033 / +0.0026 /
++0.0031 and PD +0.0013 / +0.0012 / +0.0007 / +0.0009, pooled +9,594 / +3,467
+against `o4`'s +8,794 / -2,310 and `o5`'s +7,896 / +3,427. The two knobs
+cannot express it (the support cap would have to depend on length); offered,
+not authored. The overcaller's `1NT` answer loses in both arms on few boards;
+a lead, not a finding.
+
+**Left to jdh8.** (1) The flip (owes `scripts/smoke-identity.sh ... default`):
+`Some(4)` by the rule; `Some(5)` is the both-scorer-clean alternative and
+gives up +0.0006 / +0.0003 / +0.0003 / -0.0000 plain; or wait for a
+length-dependent support cap, which needs authoring and a fresh-seed A/B.
+(2) The 262-board discrepancy with `advance_new_suit`: reversible default is
+to leave precedence as authored (the five-card cases gain, and the four-card
+spade ahead of a long minor is a small loss that the support-cap idea does not
+address) and correct the note's and runner header's "where the ladder passes"
+wording in this commit.

@@ -174,7 +174,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +221 PD IMPs. CLI: `bba-gen --ns-advance-one-level <CARDS>` and
   `--ns-advance-one-level-support <CARDS>`. Queued A/B `advance-one-level`
   (`base`, `o5s1`, `o5`, `o4s1`, `o4`, 819,200 boards a cell, four cells).
-  User impact: none, the knob stays off until its A/B is read.
+  Read 2026-12-19 (pueue 3): all four arms win plain 4/4 vs `base`. `o4` plain
+  +0.0029 +-0.0005 / +0.0030 +-0.0007 / +0.0024 +-0.0006 / +0.0025 +-0.0007
+  (PD losses at ew -0.0009 +-0.0008 and both -0.0013 +-0.0009); `o5` plain
+  +0.0023 +-0.0004 / +0.0027 +-0.0005 / +0.0022 +-0.0005 / +0.0025 +-0.0006
+  (wins PD 4/4). Step `o4 - o5` is plain +0.0006 +-0.0003 (win) /
+  +0.0003 +-0.0004 (non-inferior) / +0.0003 +-0.0004 (non-inferior) /
+  -0.0000 +-0.0005 (non-inferior), PD -0.0012 +-0.0005 / -0.0018 +-0.0006 /
+  -0.0018 +-0.0005 / -0.0022 +-0.0006 (loss 4/4). The pre-registered rule
+  proposes `Some(4)`; the flip is jdh8's. User impact: none, the knob stays
+  `None` until jdh8 decides.
 - **Opt-in ladder three-level overcalls over RHO's two-level suit response
   (2026-12-18).** Added `decision.instinct.three_level_overcall_six` and
   `decision.instinct.three_level_jump_overcall` (both `Option<u8>`, default
