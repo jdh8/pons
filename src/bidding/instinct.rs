@@ -1263,6 +1263,21 @@ pub struct InstinctProfile {
     /// suit is 427 boards, +760 plain / +377 PD IMPs, and a doubleton 536,
     /// +322 / -156.  Read only while the advance is on.
     pub advance_one_level_support: u8,
+    /// Most cards in partner's suit for a four-card
+    /// [`advance_one_level`][Self::advance_one_level]
+    ///
+    /// **Default `None`** (A/B owed,
+    /// `scripts/ab-advance-one-level-four.sh`): only the length
+    /// `advance_one_level` asks advances.  `Some(n)` also bids a four-card
+    /// major at the one level in the same seat, on the same 6 HCP, with at
+    /// most `n` cards in partner's suit; four hearts outrank four spades.
+    /// It sits below the two-level
+    /// [`advance_new_suit`][Self::advance_new_suit], so it bids only where
+    /// the ladder passed.  Read only while the advance is on.
+    /// `docs/ml-opt-out/advance-new-suit.md`: in A/B `advance-one-level`
+    /// four cards with at most a singleton were 1,438 boards, +1,698 plain
+    /// / +40 PD IMPs, and four with a doubleton 3,071, -800 / -5,777.
+    pub advance_one_level_four_support: Option<u8>,
     /// Advance partner's overcall of their preempt in a new suit of our own
     ///
     /// **Default `Some(9)`** (flipped 2026-12-16: ladder vs BBA, plain win in
@@ -1801,6 +1816,7 @@ impl Default for InstinctProfile {
             advance_new_suit: Some(0),
             advance_one_level: Some(5),
             advance_one_level_support: 2,
+            advance_one_level_four_support: None,
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
             preempt_advance_rebid: Some(2),
@@ -1911,6 +1927,7 @@ impl InstinctProfile {
             advance_new_suit: None,
             advance_one_level: None,
             advance_one_level_support: 2,
+            advance_one_level_four_support: Some(1),
             preempt_advance_new_suit: None,
             doubler_new_suit: None,
             preempt_advance_rebid: None,
@@ -3651,6 +3668,28 @@ fn advance_one_level(suit: Suit) -> Cons<impl Constraint + Clone> {
                     && hand[y].len() <= usize::from(profile.advance_one_level_support)
             })
         })
+    })
+}
+
+/// A four-card major at the one level with shortness in partner's suit
+/// ([`advance_one_level_four_support`][InstinctProfile::advance_one_level_four_support])
+///
+/// False while either knob is `None`.  The rule adds the four cards the
+/// call reads as, the level and that they have not bid the suit.
+fn advance_one_level_four(suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let profile = pinned(context);
+        profile.advance_one_level.is_some()
+            && profile
+                .advance_one_level_four_support
+                .is_some_and(|support| {
+                    advance_of_overcall(context).is_some_and(|(_, y, level)| {
+                        level == 1
+                            && suit != y
+                            && raw_hcp(hand) >= 6
+                            && hand[y].len() <= usize::from(support)
+                    })
+                })
     })
 }
 
@@ -7938,6 +7977,18 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     & !they_bid(strain),
             );
         }
+
+        // A four-card major with shortness in partner's suit
+        // (`advance_one_level_four_support`, default off): below the
+        // two-level advance (110), so it bids only where the ladder passed.
+        rules = rules.rule(
+            Bid::new(1, strain),
+            if spades { 108 } else { 109 },
+            advance_one_level_four(suit)
+                & len(suit, 4..=4)
+                & min_level_is(1, strain)
+                & !they_bid(strain),
+        );
 
         // New-suit advance of partner's overcall of their preempt
         // (`preempt_advance_new_suit`, default off) and the takeout

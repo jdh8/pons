@@ -176,6 +176,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in ladder four-card one-level advance with shortness (2026-12-19).**
+  Added `decision.instinct.advance_one_level_four_support` (`Option<u8>`,
+  default `None`, byte-identical while off, read only while
+  `advance_one_level` is on). `Some(n)` bids a four-card major at the one level
+  on 6 HCP with at most `n` cards in partner's suit at advancer's first turn
+  after their one-level suit opening, partner's simple one-level overcall and
+  RHO's pass (`(1♦) 1♥ - 1♠`, `(1♣) 1♦ - 1♥`). Weights 108/109 (hearts over
+  spades) sit below the two-level `advance_new_suit` (110), so the rule bids
+  only where the ladder passed; `advance_one_level = Some(4)` is unchanged.
+  Motivated by A/B `advance-one-level` (shortness class: 1,438 boards, +1,698
+  plain / +40 PD IMPs; `o4s1 - o5s1` win 4/4 plain, non-inferior 4/4 PD). CLI:
+  `bba-gen --ns-advance-one-level-four-support <CARDS>`. Queued A/B
+  `advance-one-level-four` (`base`, `f1`, 819,200 boards a cell, four cells).
+  User impact: none, the knob stays off until its A/B is read.
 - **The nine 2026-12-18 opt-in ladder knobs pass smoke identity (2026-12-19).**
   Smoke identity (pueue 2 `smoke-ladder-knobs`, `scripts/smoke-identity.sh`,
   control `3eea7fdd`, candidate `d5ac9016`, 400,000 boards, seed 1, both arms;

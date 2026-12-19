@@ -439,3 +439,64 @@ the new default and builds its off arm explicitly. `american_instinct()` and
 `smoke-four-flips` (`scripts/smoke-identity.sh`, `default`, 400,000 boards,
 seed 1, control `6baeaae8`) is queued (read owed), and the next BBA anchor is
 held until pueue 7 and 8 are read.
+
+## The four-card advance with shortness: authored (2026-12-19)
+
+### Why
+
+A/B `advance-one-level` (read 2026-12-19, seed 1797594050069058414, 819,200
+boards a cell) split the step from five cards to four (`o4 - o5`, 4,509
+boards, +898 plain / -5,737 PD IMPs) into two classes of opposite sign:
+
+| Four-card suit, partner's suit | Boards | Plain IMPs | PD IMPs |
+| --- | ---: | ---: | ---: |
+| Doubleton | 3,071 | -800 | -5,777 |
+| At most a singleton | 1,438 | +1,698 | +40 |
+
+The doubleton class was -0.26 +-0.18 plain IMPs a board; the shortness class
+had its own pre-registered step, `o4s1 - o5s1` (none / ns / ew / both): plain
++0.0005 +-0.0002 / +0.0006 +-0.0003 / +0.0004 +-0.0002 / +0.0006 +-0.0003
+(win 4/4), PD +0.0000 / +0.0001 / -0.0001 / +0.0000 (non-inferior 4/4). jdh8
+flipped `advance_one_level = Some(5)` and asked for the good half as its own
+knob (2026-12-19), because the two existing knobs cannot say "four cards only
+with shortness": the support cap is one number for every length.
+
+### Knob authored
+
+`decision.instinct.advance_one_level_four_support: Option<u8>` (default
+`None`, byte-identical while off, read only while `advance_one_level` is on).
+`Some(n)` also bids a four-card major at the one level at advancer's first
+turn after their one-level suit opening, partner's simple one-level overcall
+and RHO's pass (`(1♦) 1♥ - 1♠`, `(1♣) 1♦ - 1♥`) on the same 6 HCP with at
+most `n` cards in partner's suit. Weights 108 (four spades) and 109 (four
+hearts) put hearts over spades; both sit below two-level `advance_new_suit`
+(110): unlike `o4s1` (115/116), this rule bids only where the ladder passed
+(jdh8's decision). In `o4s1`, four spades ahead of a six-card or longer minor
+was 72 boards at -181 plain IMPs and ahead of a five-card minor 34 boards at
++78. The five-card rule keeps its weights (117/118) and precedence; the
+existing `advance_one_level = Some(4)` (four cards under the general cap)
+stays an unchanged opt-in. The reader claims four cards and no points for
+the call, as before; the overcaller answers with the existing raise ladder.
+
+- CLI: `bba-gen --ns-advance-one-level-four-support <CARDS>`.
+- Test: `advance_one_level_bids_a_major_under_partners_overcall` (extended:
+  the singleton bids, the doubleton and 5 HCP pass, hearts first, a six-card
+  minor still bids `2♣`, and the knob is off without the advance).
+
+### A/B `advance-one-level-four` (queued 2026-12-19)
+
+Queued through `scripts/queue-ab.sh`, `scripts/ab-advance-one-level-four.sh`,
+results `ab-results/advance-one-level-four`, pueue label
+`advance-one-level-four`. Ladder vs BBA (`--our-floor american-instinct` on
+both arms), one fresh seed, 819,200 boards/arm/cell, four cells: `base` (the
+defaults after the 2026-12-19 flips) and `f1` (`Some(1)`). Prediction: about
+0.04% of boards, about 330 a cell, +0.0005 plain / +0.0000 PD IMPs a board
+(the step's read, plus about +100 IMPs in all from yielding to the two-level
+advance), replicating a pre-registered step so little regression is expected.
+
+Pre-registered rule (agreed with jdh8 2026-12-19): `f1` wins plain in all
+four cells -> `Some(1)` is proposed, the flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`; anything else -> the knob stays
+`None`; a plain loss in any cell owes a trace by class. Read first: that
+`base` passes on every divergent board (the last read found the rule
+outranking a call the note said it did not).

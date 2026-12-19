@@ -990,6 +990,12 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_advance_one_level_support: Option<u8>,
 
+    /// Most cards in partner's suit for a four-card major in that advance
+    /// (`InstinctProfile::advance_one_level_four_support`, crate default
+    /// off).  The arm of `scripts/ab-advance-one-level-four.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_advance_one_level_four_support: Option<u8>,
+
     /// Points for a six-card `4♥`/`4♠` overcall of their four-level suit
     /// bid (`InstinctProfile::four_level_overcall`, crate default 10).
     /// An arm of `scripts/ab-four-level-overcall.sh`.
@@ -4075,6 +4081,10 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if let Some(support) = args.ns_advance_one_level_support {
         agreements.decision.instinct.advance_one_level_support = support;
+    }
+    if args.ns_advance_one_level_four_support.is_some() {
+        agreements.decision.instinct.advance_one_level_four_support =
+            args.ns_advance_one_level_four_support;
     }
     if args.ns_reopening_double_floor.is_some() {
         agreements.decision.instinct.reopening_double_floor = args.ns_reopening_double_floor;

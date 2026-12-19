@@ -6728,6 +6728,42 @@ fn advance_one_level_bids_a_major_under_partners_overcall() {
         ladder_call(&set(4, 2), none, "1♣ 1♦ 1♥", five),
         ladder_call(&default, none, "1♣ 1♦ 1♥", five)
     );
+
+    // `advance_one_level_four_support`: a four-card major too, with
+    // shortness in partner's suit.
+    assert_eq!(
+        default.decision.instinct.advance_one_level_four_support,
+        None
+    );
+    let mut short = Agreements::default();
+    short.decision.instinct.advance_one_level_four_support = Some(1);
+    // `(1♦) 1♥ - ?`: four spades, a singleton heart and 8 HCP.
+    let misfit = "KT86.9.K976.Q943";
+    assert_eq!(ladder_call(&default, none, "1♦ 1♥ P", misfit), Call::Pass);
+    assert_eq!(ladder_call(&short, none, "1♦ 1♥ P", misfit), one_spade);
+    // A doubleton in partner's suit stays out, and so does 5 HCP.
+    for hand in ["KT86.T9.K97.Q943", "KT86.9.J976.J943"] {
+        assert_eq!(ladder_call(&short, none, "1♦ 1♥ P", hand), Call::Pass);
+    }
+    // Hearts before spades with four of each.
+    assert_eq!(
+        ladder_call(&short, none, "1♣ 1♦ P", "KT86.KJ92.9.9432"),
+        one_heart
+    );
+    // It sits below the two-level advance: a six-card minor bids as before.
+    let minor = "KT86.9.K9.Q98432";
+    assert_eq!(
+        ladder_call(&default, none, "1♦ 1♥ P", minor),
+        call(2, Strain::Clubs)
+    );
+    assert_eq!(
+        ladder_call(&short, none, "1♦ 1♥ P", minor),
+        call(2, Strain::Clubs)
+    );
+    // Off with the advance itself.
+    let mut alone = short;
+    alone.decision.instinct.advance_one_level = None;
+    assert_eq!(ladder_call(&alone, none, "1♦ 1♥ P", misfit), Call::Pass);
 }
 
 #[test]
