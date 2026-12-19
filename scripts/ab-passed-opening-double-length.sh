@@ -81,6 +81,10 @@
 # `Some(20)` are both proposed to jdh8.  Their joint effect is unmeasured,
 # and the overlap says a joint A/B is owed before v20 flips beside l3.
 # Breakdown: docs/ml-opt-out/passed-opening-double.md.
+# FLIPPED 2026-12-19 (jdh8): `passed_opening_double_high_length = Some(3)`
+# is the crate default, so this runner's `base` and `v20` arms carry the
+# cap at HEAD; rerun it from a checkout before the flip.  The vulnerable
+# floor stays `None`, held for `scripts/ab-passed-opening-double-joint.sh`.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

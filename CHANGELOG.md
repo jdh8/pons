@@ -21,6 +21,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Two more `decision.instinct` ladder defaults turned on
+  (jdh8, 2026-12-19).** Both were measured on the ladder arm against BBA, one
+  fresh seed each, 1,638,400 boards a cell.
+  - `passed_opening_double_high_length = Some(3)`: opener passes
+    `1♦ - - (2♣)` instead of doubling on four or more clubs, at any strength,
+    once partner has passed the opening. Plain
+    +0.0003 / +0.0005 / +0.0006 / +0.0008 at none / ns / ew / both, PD
+    +0.0011 / +0.0013 / +0.0013 / +0.0015; win in all four cells on both.
+    Three quarters of the boards are the takeout double of their natural bid
+    in our opened minor (`1♣ - - (X) - (2♣) - - X`).
+  - `overcall_raise_fit_support = Some(4)`: `(1♦) 2♠ - 3♠` on three spades
+    passes; cells none and ew only, since vulnerable it cannot move. Plain
+    +0.0001 / +0.0001 (non-inferior), PD +0.0015 / +0.0016 (win). The plain
+    gain is not established; the flip is taken on the PD guard and three seeds
+    of the same sign, a recorded trade-off.
+
+  `passed_opening_double_high_floor_vulnerable` stays `None`, held for the
+  queued joint A/B `passed-opening-double-joint`.
+
+  User impact: `american_instinct()` and `strawberry_instinct()` move by
+  design; `american()` is expected unchanged (defensive and contested
+  positions where the net floor answers without consulting the rules), with
+  identity run `smoke-two-flips` (`scripts/smoke-identity.sh`, `default`,
+  400,000 boards, seed 1, control `3e957552`) queued (read owed). `None`
+  restores each.
 - **The ladder's six-card jump overcall to three excepts their `1NT` opening
   (2026-12-19).** `decision.instinct.three_level_jump_overcall` now requires
   the larger of its value and seven cards over their `1NT` opening (fourth

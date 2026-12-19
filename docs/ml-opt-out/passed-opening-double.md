@@ -629,3 +629,28 @@ passes, opener on 18-19 HCP, partner silent, and at the two level opener on
 three or fewer cards of their suit. Breakdowns owed: by cell, by opener's
 length in their suit (the singleton lost plain on both earlier seeds), by
 their level, by opener's earlier action, by how `l3`'s auction ended.
+
+### The length cap, flipped 2026-12-19
+
+jdh8 took the agent's recommendation on the read above:
+`passed_opening_double_high_length = Some(3)` is the crate default and `None`
+the opt-out. After `1x - -`, with partner silent and their live bid at the two
+level or higher, opener does not make the takeout double on four or more cards
+of their suit, at any strength. It won plain and PD in all four cells: plain
++0.0003 / +0.0005 / +0.0006 / +0.0008 at none / ns / ew / both, PD
++0.0011 / +0.0013 / +0.0013 / +0.0015 (A/B `passed-opening-double-length`,
+1,638,400 boards a cell, ladder vs BBA).
+
+`passed_opening_double_high_floor_vulnerable` stays `None`: most of its plain
+gain was the cap's, so it is held for A/B `passed-opening-double-joint`, whose
+control (`l3`) is now the default. The ladder arms (`american_instinct()`,
+`strawberry_instinct()`) move by design; `american()` should not. Identity run
+`smoke-two-flips` (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards,
+seed 1, this flip and the overcall raise's four-card floor on together,
+control `3e957552`) is queued, read owed; the next BBA anchor is queued behind
+it.
+
+The `passed-opening-double-length` runner's `base` and `v20` arms carry the
+cap at HEAD; rerun from a pre-flip checkout. The joint runner passes the cap
+explicitly on both arms and is unaffected. Still recorded, not authored:
+reading opener's double of their natural `2m` in our opened minor as penalty.

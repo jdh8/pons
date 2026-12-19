@@ -750,7 +750,7 @@ struct Args {
     /// Most cards in their last suit for that double when their live bid is
     /// at the two level or higher
     /// (`InstinctProfile::passed_opening_double_high_length`, crate default
-    /// off).  An arm of `scripts/ab-passed-opening-double-length.sh`.
+    /// 3).  An arm of `scripts/ab-passed-opening-double-length.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_passed_opening_double_high_length: Option<u8>,
 
@@ -934,7 +934,7 @@ struct Args {
     ns_overcall_raise_fit_not_vulnerable: Option<u8>,
 
     /// Cards of our own that raise also asks for
-    /// (`InstinctProfile::overcall_raise_fit_support`, crate default off).
+    /// (`InstinctProfile::overcall_raise_fit_support`, crate default 4).
     /// An arm of `scripts/ab-overcall-raise-support.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_overcall_raise_fit_support: Option<u8>,

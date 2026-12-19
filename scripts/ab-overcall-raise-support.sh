@@ -64,6 +64,9 @@
 # rule's second route: `Some(4)` is proposed to jdh8.  The plain gain is a
 # third of the prediction and not established.  Breakdown:
 # docs/ml-opt-out/overcall-raise-fit.md.
+# FLIPPED 2026-12-19 (jdh8): `Some(4)` is the crate default, so this
+# runner's `base` arm is no longer the off arm at HEAD; rerun it from a
+# checkout before the flip.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

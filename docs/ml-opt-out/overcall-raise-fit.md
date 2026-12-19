@@ -447,3 +447,28 @@ for the flip is the PD guard and the three same-sign seeds. The knob stays
 so each would need a fresh one: the gain is the spade jump alone (+825 plain
 of +400), so a major-only or spade-only condition is the sharper form; the
 minor jump prefers the raise on both seeds that isolate it.
+
+## Four cards of our own, flipped 2026-12-19
+
+jdh8 took the rule's proposal on the read above:
+`overcall_raise_fit_support = Some(4)` is the crate default and `None` the
+opt-out. `(1♦) 2♠ - 3♠` on three spades now passes; four cards facing a simple
+overcall (`(1♠) 2♣ - 3♣`) still raise.
+
+The case (A/B `overcall-raise-support`, 1,638,400 boards a cell, ladder vs
+BBA): plain non-inferior in both cells where we are not vulnerable
+(+0.0001 +-0.0003 at none, +0.0001 +-0.0004 at ew), PD win in both
+(+0.0015 / +0.0016), and the three-card raise losing plain on three seeds.
+The plain gain is not established: a recorded trade-off, taken on the PD
+guard. Vulnerable cells cannot move: ten trumps never met three cards.
+
+The ladder arms move by design; `american()` should not. Identity run
+`smoke-two-flips` (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards,
+seed 1, this flip and the passed-opening double's length cap on together,
+control `3e957552`) is queued, read owed.
+
+The `overcall-raise-support` runner's `base` arm is no longer the off arm at
+HEAD; rerun from a pre-flip checkout. The unit test
+`overcall_raise_fit_raises_partners_two_level_overcall` now switches the floor
+off to test the combined count alone. Still recorded, not authored: a
+spade-only or major-only form (the gain was the spade jump).

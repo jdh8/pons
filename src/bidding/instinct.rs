@@ -768,21 +768,26 @@ pub struct InstinctProfile {
     /// is `None`.  `docs/ml-opt-out/passed-opening-double.md`: `Some(20)`
     /// at both vulnerabilities won plain DD where we are vulnerable
     /// (+0.0003 / +0.0007 IMPs/board at ns / both) and lost it at none.
-    /// That split was read off the run, so it owes a fresh seed.
+    /// On a fresh seed `Some(20)` won plain at ns and both (+0.0005 /
+    /// +0.0008), mostly on boards
+    /// [`passed_opening_double_high_length`][Self::passed_opening_double_high_length]
+    /// already bars, so it waits on a joint A/B
+    /// (`scripts/ab-passed-opening-double-joint.sh`).
     pub passed_opening_double_high_floor_vulnerable: Option<u8>,
     /// Most cards in their last suit for the same double when their live
     /// bid is at the two level or higher
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-passed-opening-double-length.sh`): any length doubles.
+    /// **Default `Some(3)`** since 2026-12-19 (jdh8): it won 4/4 on plain
+    /// DD and on perfect defense vs BBA (+0.0003 to +0.0008 plain
+    /// IMPs/board, `scripts/ab-passed-opening-double-length.sh`).  `None`
+    /// is the opt-out: any length doubles.
     /// `Some(n)` bars that double, whatever the strength, on more than `n`
     /// cards in the suit of their live bid while partner has stayed silent
     /// (`1♦ - - (2♣) X` with four clubs passes at `Some(3)`).
-    /// `docs/ml-opt-out/passed-opening-double.md`: the 18-19 HCP doubles
-    /// the high floor barred lost plain on a singleton (823 boards, -1,373
-    /// plain / +534 PD IMPs for barring them) and gained on four or more
-    /// cards (697, +2,205 / +5,787), over four cells of 1,638,400 boards.
-    /// Read off that run, so it owes a fresh seed.
+    /// `docs/ml-opt-out/passed-opening-double.md`: three quarters of the
+    /// boards it moved (704 of 934) were a takeout double of their natural
+    /// bid in the suit we opened, `1♣ - - (X) - (2♣) - - X`, which partner
+    /// pulled.
     pub passed_opening_double_high_length: Option<u8>,
     /// HCP floor for any takeout double of their three-level bid
     ///
@@ -1022,13 +1027,18 @@ pub struct InstinctProfile {
     /// Cards of our own that [`overcall_raise_fit`][Self::overcall_raise_fit]
     /// asks for beside the combined count
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-overcall-raise-support.sh`):
-    /// the combined count alone, so three cards raise a weak jump overcall
-    /// on nine.  `Some(n)` also asks `n` cards in partner's suit
+    /// **Default `Some(4)`** since 2026-12-19 (jdh8): non-inferior on plain
+    /// DD vs BBA in both cells where we are not vulnerable (+0.0001
+    /// IMPs/board) with a perfect-defense win in both (+0.0015 / +0.0016,
+    /// `scripts/ab-overcall-raise-support.sh`); the plain gain is not
+    /// established.  `None` is the combined count alone, so three cards
+    /// raise a weak jump overcall on nine.  `Some(n)` also asks `n` cards
+    /// in partner's suit
     /// (`(1♦) 2♠ - 3♠` on three spades passes at `Some(4)`).
     /// `docs/ml-opt-out/overcall-raise-fit.md`: the three-card raise of a
-    /// jump overcall lost plain on both seeds that ran the nine (-526 IMPs,
-    /// then -710 / -2,970 PD on 2,299 boards of 1,638,400).  Ten trumps
+    /// jump overcall lost plain on all three seeds that ran the nine (-526
+    /// IMPs, then -710 / -2,970 PD on 2,299 boards of 1,638,400, then -400
+    /// / -5,142 on 4,909 of 3,276,800).  Ten trumps
     /// never met three cards on 3,276,800 boards, so only the cells where
     /// we are not vulnerable move.
     pub overcall_raise_fit_support: Option<u8>,
@@ -1789,7 +1799,7 @@ impl Default for InstinctProfile {
             passed_opening_double_floor: Some(18),
             passed_opening_double_high_floor: None,
             passed_opening_double_high_floor_vulnerable: None,
-            passed_opening_double_high_length: None,
+            passed_opening_double_high_length: Some(3),
             three_level_double_floor: Some(15),
             three_level_double_minor_support: Some(3),
             three_level_double_shortness: Some(2),
@@ -1805,7 +1815,7 @@ impl Default for InstinctProfile {
             three_level_fit_not_vulnerable: None,
             overcall_raise_fit: Some(10),
             overcall_raise_fit_not_vulnerable: Some(9),
-            overcall_raise_fit_support: None,
+            overcall_raise_fit_support: Some(4),
             two_level_fit: None,
             two_level_fit_doubled: None,
             two_level_fit_jump_shortness: None,

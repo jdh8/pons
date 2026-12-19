@@ -6114,6 +6114,9 @@ fn overcall_raise_fit_raises_partners_two_level_overcall() {
             .decision
             .instinct
             .overcall_raise_fit_not_vulnerable = None;
+        // The combined count alone: the floor on our own length has its
+        // own test.
+        agreements.decision.instinct.overcall_raise_fit_support = None;
         agreements
     };
     let off = set(None);
@@ -6182,10 +6185,10 @@ fn overcall_raise_fit_splits_by_our_vulnerability() {
 #[test]
 fn overcall_raise_fit_support_asks_cards_of_our_own() {
     let white = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.overcall_raise_fit_support, None);
-    let mut four = Agreements::default();
-    four.decision.instinct.overcall_raise_fit_support = Some(4);
+    let four = Agreements::default();
+    assert_eq!(four.decision.instinct.overcall_raise_fit_support, Some(4));
+    let mut default = Agreements::default();
+    default.decision.instinct.overcall_raise_fit_support = None;
     // `(1♦) 2♠ - ?`: three spades facing a weak jump are nine trumps.
     let three = "Q84.8732.J93.K74";
     assert_eq!(
@@ -6505,13 +6508,13 @@ fn passed_opening_double_high_floor_splits_by_our_vulnerability() {
 #[test]
 fn passed_opening_double_high_length_bars_length_in_their_suit() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
+    let capped = Agreements::default();
     assert_eq!(
-        default.decision.instinct.passed_opening_double_high_length,
-        None
+        capped.decision.instinct.passed_opening_double_high_length,
+        Some(3)
     );
-    let mut capped = Agreements::default();
-    capped.decision.instinct.passed_opening_double_high_length = Some(3);
+    let mut default = Agreements::default();
+    default.decision.instinct.passed_opening_double_high_length = None;
     // 19 HCP with four hearts.
     let long = "AQ7.KJ76.AK5.Q87";
     let one_level = "1♣ P P X P 1♥ P P";
