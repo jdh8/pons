@@ -307,10 +307,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plain / +5,787 PD IMPs on four or more cards (697 boards) and +1,631 plain
   / +8,352 PD IMPs vulnerable (1,820 boards). CLI:
   `bba-gen --ns-passed-opening-double-high-length <CARDS>` and
-  `--ns-passed-opening-double-high-floor-vulnerable <HCP>`. Queued A/B
-  `passed-opening-double-length` (`base`, `l3` four cells, `v20` ns and both,
-  1,638,400 boards a cell). User impact: none, the knobs stay off until their
-  A/B is read.
+  `--ns-passed-opening-double-high-floor-vulnerable <HCP>`.
+  Read 2026-12-19 (`passed-opening-double-length`, 1,638,400 boards a cell,
+  ladder vs BBA): `l3` wins plain and PD in all four cells (plain +0.0003 /
+  +0.0005 / +0.0006 / +0.0008 IMPs/board at none / ns / ew / both) and `v20`
+  wins plain and PD at ns and both (plain +0.0005 / +0.0008); both values are
+  proposed as defaults under the pre-registered rule. Most of `v20`'s plain
+  gain (+1,729 of +2,195 IMPs) lies on boards `l3` already bars, so a joint
+  A/B is owed before `v20` flips beside `l3`. Three quarters of `l3`'s boards
+  (704 of 934) are opener's takeout double of their natural bid in our opened
+  minor, `1m - - (X) - (2m) - - X`. User impact: none yet, both knobs stay
+  `None` until jdh8 decides the flips.
 - **An opt-in ladder support floor for raising partner's two-level overcall
   on known trumps (2026-12-18).** Added
   `decision.instinct.overcall_raise_fit_support` (`Option<u8>`, default

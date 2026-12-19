@@ -449,8 +449,8 @@ boards and scored -770 plain / +5,685 PD IMPs on 1,964 not-vulnerable boards.
 #### A/B `passed-opening-double-length` (queued 2026-12-18)
 
 Queued through `scripts/queue-ab.sh` with runner
-`scripts/ab-passed-opening-double-length.sh`; verdict is owed and is read
-with `/pueue`. Ladder vs BBA (`--our-floor american-instinct` on both arms),
+`scripts/ab-passed-opening-double-length.sh`; read 2026-12-19, below.
+Ladder vs BBA (`--our-floor american-instinct` on both arms),
 one fresh seed, 1,638,400 boards per arm per cell. Arms: `base` and `l3`
 (`passed_opening_double_high_length = Some(3)`) in all four cells; `v20`
 (`passed_opening_double_high_floor_vulnerable = Some(20)`) in ns and both
@@ -473,3 +473,126 @@ proposal; jdh8 may replace it before the read; a flip is jdh8's and owes
 - Plain non-inferior everywhere without winning every cell: stays `None`, PD
   reported, a recorded opt-in.
 - A plain loss in any cell: stays `None`, worst boards traced by class.
+
+### The two follow-ups, read 2026-12-19
+
+**Setup.** Pueue 7 `passed-opening-double-length` (commit `d5ac9016`, whose
+unsigned twin `89e43eb0` is the SHA in the logs; runner
+`scripts/ab-passed-opening-double-length.sh`;
+`SEED_BASE=1797643167933994463`), ladder (`american_instinct()`, we sit N/S)
+vs BBA, 1,638,400 boards/arm/cell, 4.0 hours. `base` is the default; `l3`
+sets `passed_opening_double_high_length = Some(3)` in all four cells; `v20`
+sets `passed_opening_double_high_floor_vulnerable = Some(20)` at ns and both
+only. Each arm is read against `base`. The deal-overlap tool finds 0 deals
+shared with `passed-opening-double-high` (checked at ns and both), so this is
+the fresh seed both ideas owed.
+
+**Read-first check.** "Fired" counts boards whose result differs. For `l3`,
+all 934 such boards part where `base` doubles and `l3` passes, at opener's
+turn after `1x - -`, partner silent, their live bid at the two level, opener
+holding four or more cards in that suit; no three-level board appears because
+`three_level_double_shortness` already bars that double in `base`. For `v20`,
+all 1,927 boards part where `base` doubles and `v20` passes, opener on 18-19
+HCP, partner silent, their live bid at the two level (1,698 boards) or three
+level (229); fired 959 / 968 at ns / both, against 906 / 914 for `h20` on the
+earlier seed.
+
+**Results.** `l3` minus `base` by cell:
+
+| cell | fired | plain | PD | verdict | IMPs plain/PD |
+| --- | ---: | ---: | ---: | --- | ---: |
+| none | 228 | +0.0003 +-0.0001 | +0.0011 +-0.0002 | win/win | +495/+1,746 |
+| ns | 237 | +0.0005 +-0.0001 | +0.0013 +-0.0002 | win/win | +793/+2,126 |
+| ew | 228 | +0.0006 +-0.0001 | +0.0013 +-0.0002 | win/win | +917/+2,083 |
+| both | 241 | +0.0008 +-0.0002 | +0.0015 +-0.0002 | win/win | +1,255/+2,480 |
+
+Total +3,460 plain / +8,435 PD on 934 boards.
+
+`v20` minus `base` by cell:
+
+| cell | fired | plain | PD | verdict | IMPs plain/PD |
+| --- | ---: | ---: | ---: | --- | ---: |
+| ns | 959 | +0.0005 +-0.0002 | +0.0027 +-0.0003 | win/win | +836/+4,378 |
+| both | 968 | +0.0008 +-0.0003 | +0.0031 +-0.0003 | win/win | +1,359/+5,043 |
+
+Total +2,195 plain / +9,421 PD on 1,927 boards.
+
+**Trace of `l3`.** All four cells pooled (boards, IMPs plain / PD):
+
+- By opener's HCP: 18-19 on 788 (+2,891 / +6,996); 20+ on 146
+  (+569 / +1,439). The 20+ class is the part the earlier run never moved,
+  and it gains too.
+- By length in their suit: four on 628 (+1,819 / +5,018); five on 252
+  (+1,287 / +2,721); six or more on 54 (+354 / +696).
+- By opener's earlier action: the barred double was opener's first action
+  since the opening on 848 (+3,287 / +8,007); opener had doubled before on
+  86 (+173 / +428).
+
+By how `base`'s auction ended:
+
+| `base` outcome | boards | IMPs plain/PD |
+| --- | ---: | ---: |
+| our partscore undoubled | 678 | +3,387/+7,301 |
+| their partscore doubled | 118 | -322/+354 |
+| our game undoubled | 40 | +104/+342 |
+| our partscore doubled | 34 | +177/+300 |
+| their partscore undoubled | 29 | -57/-108 |
+| our game doubled | 28 | +158/+256 |
+| their game undoubled | 6 | +4/+0 |
+| their game doubled | 1 | +9/-10 |
+
+Under `l3`, 928 of the 934 boards end in their undoubled partscore.
+
+The finding the authoring note did not anticipate: on 704 of the 934 boards
+(+2,780 / +6,728) their live bid is in the suit we opened (opening `1♣` 376
+boards, `1♦` 325, a major 3). 696 of those (+2,782 / +6,715) are one shape,
+their balancing double advanced in our minor and passed there:
+`1♣ - - (X) - (2♣) - - X` and the same in diamonds. BBA's `2m` there is
+natural, to play (the advancer holds four or more of the suit on all 696
+boards, the doubler three or fewer), and `base` makes a takeout double of it
+holding four or more of the suit; partner takes it out into our undoubled
+partscore. The other 230 boards,
+their suit not ours, also gain: +680 / +1,707, positive in every cell (plain
++101 / +135 / +204 / +240 at none / ns / ew / both).
+
+The one losing class is the same as in the earlier read: doubles partner
+leaves in (their partscore doubled, 118 boards, -322 plain).
+
+**`v20` net of `l3`.** The two arms overlap: 408 of `v20`'s 1,927 boards are
+also `l3`'s (opener has four or more of their suit), and they carry +1,729 of
+its +2,195 plain IMPs. `v20` overall and on boards `l3` does not move (net):
+
+| cell | `v20` plain | net plain | `v20` PD | net PD | net boards | net IMPs plain/PD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ns | +0.0005 +-0.0002 | +0.0001 +-0.0002 | +0.0027 +-0.0003 | +0.0016 +-0.0003 | 757 | +161/+2,623 |
+| both | +0.0008 +-0.0003 | +0.0002 +-0.0002 | +0.0031 +-0.0003 | +0.0018 +-0.0003 | 762 | +305/+2,961 |
+
+On top of `l3`, `v20` is plain non-inferior without a win in either cell on
+this seed; this split was chosen after the read and is not a verdict. `v20`
+by opener's length in their suit (boards, IMPs plain / PD): void 50
+(+3 / +2), singleton 328 (-421 / +337), doubleton 671 (+173 / +2,581), three
+458 (+722 / +2,637), four or more 420 (+1,718 / +3,864). The singleton loses
+plain again, as on the earlier seed (-1,373 on 823 boards there).
+
+**Against the prediction.** `l3` predicted 0.011% fired (about 175 a cell),
++0.0003 plain / +0.0009 PD; measured 0.014% (about 234 a cell, of which 197
+on 18-19 HCP and 37 on 20+), +0.0005 / +0.0013 averaged over the four cells.
+`v20` predicted 0.056% fired, +0.0003 / +0.0023 at ns and +0.0007 / +0.0028
+at both; measured 0.059%, +0.0005 / +0.0027 and +0.0008 / +0.0031.
+
+**Verdict.** Under the pre-registered rule, each arm wins plain in every cell
+it ran (`l3` four, `v20` two), with PD winning beside it, so
+`passed_opening_double_high_length = Some(3)` and
+`passed_opening_double_high_floor_vulnerable = Some(20)` are both proposed to
+jdh8 as defaults. The flips are his and owe `scripts/smoke-identity.sh` with
+`default`. The rule did not measure their joint effect, and the overlap says
+most of `v20`'s plain win is `l3`'s; the agent's recommendation is to flip
+`l3` and hold `v20` until a joint A/B reads.
+
+**What is owed.** (1) jdh8's decision on the two flips. (2) A joint A/B, `l3`
+as control against `l3` plus `v20`, at ns and both, on a fresh seed: the
+confirmation `v20` needs beside `l3`. (3) Recorded for
+jdh8, not authored: in `1m - - (X) - (2m) - - ?` their `2m` is natural, so
+opener's double could be read as penalty and left in by partner instead of
+barred; that needs the reading and partner's pass authored together, and a
+trace first of how often their `2m` fails.

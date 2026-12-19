@@ -59,6 +59,29 @@
 # Read first, v20: the same check as `h20` (base doubles, v20 does not,
 # opener on 18-19 HCP), and the fired rate against that run's 906 / 914.
 #
+# MEASURED 2026-12-19 at d5ac9016 (unsigned twin 89e43eb0 in the logs; pueue 7
+# `passed-opening-double-length`, SEED_BASE=1797643167933994463, 1638400
+# bd/arm/vul).  IMPs/board +- 95%.  Every board whose result differs is in
+# its arm's shape; no deal is shared with `passed-opening-double-high`.
+#   cell  fired  plain DD          PD                verdicts
+#   l3 - base    (934 boards, +3,460 plain / +8,435 PD IMPs)
+#   none  228    +0.0003 +-0.0001  +0.0011 +-0.0002  win / win
+#   ns    237    +0.0005 +-0.0001  +0.0013 +-0.0002  win / win
+#   ew    228    +0.0006 +-0.0001  +0.0013 +-0.0002  win / win
+#   both  241    +0.0008 +-0.0002  +0.0015 +-0.0002  win / win
+#   v20 - base   (1,927 boards, +2,195 / +9,421)
+#   ns    959    +0.0005 +-0.0002  +0.0027 +-0.0003  win / win
+#   both  968    +0.0008 +-0.0003  +0.0031 +-0.0003  win / win
+# Trace.  704 of l3's 934 boards (+2,780 / +6,728) are their bid in the
+# suit we opened, 696 of them `1m - - (X) - (2m) - - X`, a takeout double
+# of their natural 2m.  408 of v20's boards are l3's and carry +1,729 of
+# its +2,195 plain IMPs; net of them v20 is +0.0001 +-0.0002 at ns and
+# +0.0002 +-0.0002 at both.
+# VERDICT.  Both arms win plain in every cell they ran: `Some(3)` and
+# `Some(20)` are both proposed to jdh8.  Their joint effect is unmeasured,
+# and the overlap says a joint A/B is owed before v20 flips beside l3.
+# Breakdown: docs/ml-opt-out/passed-opening-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-passed-opening-double-length.sh RESULTS_DIR}
