@@ -1379,7 +1379,11 @@ pub struct InstinctProfile {
     /// jump: the hand short of the two-level overcall's 10 points passes.
     /// `Some(n)` jumps to three of a suit of `n` cards they have
     /// not bid on fewer than 10 points, in the same seat
-    /// (`P* (1♦) - (2♣) 3♥`, `P* (1NT) - (2♣) 3♠`).  Preemptive.  In the
+    /// (`P* (1♦) - (2♣) 3♥`, `P* (1NT) - (2♣) 3♠`).  Over their `1NT`
+    /// opening it takes the larger of `n` and seven cards: the six-card
+    /// jump lost there (1,765 boards, -2,639 plain / -4,190 PD IMPs) and
+    /// gained over a suit opening (4,421, +2,740 / +806), which
+    /// `scripts/ab-three-level-jump-six.sh` measures alone.  Preemptive.  In the
     /// same trace the net jumps to three where the ladder passes on 146
     /// boards, +282 plain / +249 PD IMPs: seven cards or more 101, +157 /
     /// +141, six cards 44, +139 / +123.
@@ -3852,6 +3856,14 @@ fn three_level_jump_overcall(suit: Suit) -> Cons<impl Constraint + Clone> {
         pinned(context)
             .three_level_jump_overcall
             .is_some_and(|cards| {
+                // Their `1NT` opening holds the balance of strength: there
+                // the jump takes seven cards whatever the knob says.
+                let notrump = matches!(
+                    context.auction(),
+                    [.., Call::Bid(opening), Call::Pass, Call::Bid(_)]
+                        if opening.strain == Strain::Notrump
+                );
+                let cards = if notrump { cards.max(7) } else { cards };
                 over_two_level_response(context) && hand[suit].len() >= usize::from(cards)
             })
     })

@@ -6834,9 +6834,23 @@ fn three_level_overcalls_over_rhos_two_level_response() {
         ladder_call(&jump, none, "1NT P 2♣", "T.AJ76542.6.J964"),
         three_hearts
     );
+    let six_hearts = "842.AK9876.43.92";
+    assert_eq!(ladder_call(&jump, none, "1♦ P 2♣", six_hearts), Call::Pass);
+    // `Some(6)` jumps on six over a suit opening; over their `1NT` the
+    // jump still takes seven.
+    let mut jump_six = default;
+    jump_six.decision.instinct.three_level_jump_overcall = Some(6);
     assert_eq!(
-        ladder_call(&jump, none, "1♦ P 2♣", "842.AK9876.43.92"),
+        ladder_call(&jump_six, none, "1♦ P 2♣", six_hearts),
+        three_hearts
+    );
+    assert_eq!(
+        ladder_call(&jump_six, none, "1NT P 2♣", six_hearts),
         Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&jump_six, none, "1NT P 2♣", "T.AJ76542.6.J964"),
+        three_hearts
     );
     // Not in the direct seat over a weak two.
     assert_eq!(

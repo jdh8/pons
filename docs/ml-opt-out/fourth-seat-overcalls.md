@@ -267,6 +267,52 @@ rule): `smoke-four-flips` (`scripts/smoke-identity.sh`, `default`, 400,000
 boards, seed 1, control `6baeaae8`) is queued (read owed), and the next BBA
 anchor is held until pueue 7 and 8 are read.
 
+### The six-card jump, their `1NT` excepted: authored (2026-12-19)
+
+**Why.** A/B `three-level-overcall` (read 2026-12-19, seed 1797608921453741970,
+1,638,400 boards a cell) refused `Some(6)` because `j6 - j7` lost plain at ns
+(-0.0005 +-0.0004). The trace put the loss in one class. Over their `1NT`
+opening (RHO's Stayman or transfer, e.g. `(1NT) - (2♣) 3♠`), the six-card jump
+was 1,765 boards at -2,639 plain / -4,190 PD IMPs, a plain loss in every cell
+(-0.0003 / -0.0007 / -0.0001 / -0.0005), with 675 of the boards doubled for
+-3,508: the opening side holds the balance of strength there. Over a suit
+opening (e.g. `(1♦) - (2♣) 3♥`) it was 4,421 boards at +2,740 / +806, by cell
++0.0004 +-0.0003 / +0.0002 +-0.0003 / +0.0007 +-0.0004 / +0.0004 +-0.0004
+plain. The split by their opening was chosen after the read (post hoc).
+
+**The rule.** Built into the fourth-seat weak jump (under 10 points after
+their one-level opening and RHO's two-level suit response, our side silent;
+`decision.instinct.three_level_jump_overcall: Option<u8>`, default `Some(7)`
+since 2026-12-19), no new knob (jdh8, 2026-12-19: a knob that only switches
+off part of another knob is scaffolding). Over their `1NT` opening the jump
+needs the larger of the knob's value and seven cards: `Some(6)` now means six
+cards over a suit opening and seven over their `1NT`; `Some(7)` and above bid
+as before, keeping the default byte-identical to the flip measured the same
+day. The prior `Some(6)` meaning (six cards over `1NT` too) was measured and
+refused, and is not kept. `three_level_overcall_six` is untouched: its `1NT`
+half was flat on plain (881 boards, +355 / -1,388), so no plain gain to chase.
+Not sliced further (jdh8): jumps after a raise (flat: +0.0001 / -0.0001 /
++0.0001 / -0.0000 plain) and after a new-suit response (+0.0003 / +0.0003 /
++0.0006 / +0.0004) stay together. The rule still reads as six cards at least,
+so over their `1NT` the reader under-claims length by a card. Extended test:
+`three_level_overcalls_over_rhos_two_level_response` (at `Some(6)` six hearts
+jump over `(1♦) - (2♣)` and pass over `(1NT) - (2♣)`, where seven still jump).
+
+**A/B `three-level-jump-six` (queued 2026-12-19).** Queued through
+`scripts/queue-ab.sh` with runner `scripts/ab-three-level-jump-six.sh`, pueue
+label `three-level-jump-six`, results `ab-results/three-level-jump-six`.
+Ladder vs BBA (`--our-floor american-instinct` on both arms), one fresh seed,
+3,276,800 boards per arm per cell (twice the last run, because the slice is
+post hoc and its ns cell reads +0.0002), four cells; arms `base` (default
+`Some(7)`) and `j6` (`--ns-three-level-jump-overcall 6`). Prediction: about
+0.07% of boards, about 2,200 a cell, plain +0.0004 / +0.0002 / +0.0007 /
++0.0004, PD +0.0001 / -0.0001 / +0.0004 / +0.0000, less whatever regresses.
+Pre-registered rule (agreed with jdh8 2026-12-19): `j6` wins plain in all four
+cells -> `Some(6)` proposed (flip is jdh8's; owes `scripts/smoke-identity.sh`
+with `default`); anything else -> stays `Some(7)`; a plain loss in any cell
+owes a trace by class. Read first: `base` passes on every divergent board, and
+no divergent board follows their `1NT` opening.
+
 ## The strong overcall over their 1NT response: traced and authored (2026-12-18)
 
 In `(1x) - (1NT) ?` with our side silent, the overcall rule stops at 16

@@ -1009,8 +1009,10 @@ struct Args {
     ns_three_level_overcall_six: Option<u8>,
 
     /// Cards for a weak jump overcall to three over RHO's two-level response
-    /// (`InstinctProfile::three_level_jump_overcall`, crate default 7).
-    /// The arms of `scripts/ab-three-level-overcall.sh`.
+    /// (`InstinctProfile::three_level_jump_overcall`, crate default 7; at
+    /// least seven over their `1NT` opening).  The arms of
+    /// `scripts/ab-three-level-overcall.sh` and
+    /// `scripts/ab-three-level-jump-six.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_three_level_jump_overcall: Option<u8>,
 
