@@ -225,9 +225,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only where the ladder passed; `advance_one_level = Some(4)` is unchanged.
   Motivated by A/B `advance-one-level` (shortness class: 1,438 boards, +1,698
   plain / +40 PD IMPs; `o4s1 - o5s1` win 4/4 plain, non-inferior 4/4 PD). CLI:
-  `bba-gen --ns-advance-one-level-four-support <CARDS>`. Queued A/B
-  `advance-one-level-four` (`base`, `f1`, 819,200 boards a cell, four cells).
-  User impact: none, the knob stays off until its A/B is read.
+  `bba-gen --ns-advance-one-level-four-support <CARDS>`. Read A/B
+  `advance-one-level-four` (pueue 11, `bcf35aa6`, `base` vs `f1`,
+  819,200 boards/arm/cell, four cells): plain won 3/4 (+0.0004, +0.0003,
+  +0.0003; `both` +0.0001 ±0.0003, non-inferior) and PD lost 3/4 (`none`
+  −0.0002 ±0.0002, non-inferior), short of the 4/4 plain rule, keeping
+  `advance_one_level_four_support` at `None` (recorded opt-in).
+  User impact: none (default off, byte-identical).
 - **The nine 2026-12-18 opt-in ladder knobs pass smoke identity (2026-12-19).**
   Smoke identity (pueue 2 `smoke-ladder-knobs`, `scripts/smoke-identity.sh`,
   control `3eea7fdd`, candidate `d5ac9016`, 400,000 boards, seed 1, both arms;

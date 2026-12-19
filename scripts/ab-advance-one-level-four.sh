@@ -47,6 +47,17 @@
 # by HCP (6-8 / 9-11 / 12+), by the overcaller's answer (pass / raise / own
 # suit / notrump) and by the final contract.
 #
+# MEASURED 2026-12-20 at bcf35aa6 (unsigned twin of eec6c676; pueue 11
+# `advance-one-level-four`, SEED_BASE=1797698558683193080, 819200
+# bd/arm/vul).  IMPs/board +- 95%.  f1 - base:
+#   cell  fired  plain DD          PD                verdicts
+#   none   303   +0.0004 +-0.0002  -0.0002 +-0.0002  win / non-inferior
+#   ns     303   +0.0003 +-0.0002  -0.0004 +-0.0003  win / loss
+#   ew     312   +0.0003 +-0.0002  -0.0004 +-0.0003  win / loss
+#   both   301   +0.0001 +-0.0003  -0.0006 +-0.0003  non-inferior / loss
+# Read first held on all 1,219 divergent boards.  Plain 3/4 is short of the
+# rule: the knob stays None.  Breakdowns: docs/ml-opt-out/advance-new-suit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-advance-one-level-four.sh RESULTS_DIR}

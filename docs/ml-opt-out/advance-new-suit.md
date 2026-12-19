@@ -500,3 +500,57 @@ four cells -> `Some(1)` is proposed, the flip is jdh8's and owes
 `None`; a plain loss in any cell owes a trace by class. Read first: that
 `base` passes on every divergent board (the last read found the rule
 outranking a call the note said it did not).
+
+### A/B `advance-one-level-four`: read 2026-12-20
+
+Pueue 11, snapshot `bcf35aa6` (unsigned twin of `eec6c676`), `SEED_BASE`
+`1797698558683193080`, 819,200 boards/arm/cell across four cells, ladder vs
+BBA. Arms: `base` (defaults after the 2026-12-19 flips) and `f1`
+(`advance_one_level_four_support = Some(1)`: a four-card major at the one
+level on 6+ HCP with at most a singleton in partner's suit, `(1♦) 1♥ - 1♠`).
+Prediction was about 330 a cell, +0.0005 plain / +0.0000 PD.
+
+| cell | fired | plain DD ±95% | PD ±95% | verdicts (plain / PD) |
+| --- | --- | --- | --- | --- |
+| none | 303 | +0.0004 ±0.0002 | −0.0002 ±0.0002 | win / non-inferior |
+| ns | 303 | +0.0003 ±0.0002 | −0.0004 ±0.0003 | win / loss |
+| ew | 312 | +0.0003 ±0.0002 | −0.0004 ±0.0003 | win / loss |
+| both | 301 | +0.0001 ±0.0003 | −0.0006 ±0.0003 | non-inferior / loss |
+
+Pre-registered rule: plain win in all four cells proposes `Some(1)`; anything
+else keeps `None`; a plain loss would owe a trace. Verdict: plain wins 3 of 4
+(`none` +0.0004 ±0.0002; `ns` and `ew` +0.0003 ±0.0002) and is non-inferior
+at `both` (+0.0001 ±0.0003), so `advance_one_level_four_support` stays
+`None`, a recorded opt-in; no plain loss, so no trace is owed. PD is
+non-inferior at `none` (−0.0002 ±0.0002) and loses in the other three cells
+(`ns` and `ew` −0.0004 ±0.0003; `both` −0.0006 ±0.0003); against BBA a PD
+loss is recorded rather than a veto, but here it sits beside a plain result
+short of the rule. Firing ran 303 / 303 / 312 / 301 (1,219 total, under the
+~330/cell prediction); replication is weaker than `o4s1 - o5s1` in
+`advance-one-level` (+0.0005 / +0.0006 / +0.0004 / +0.0006 plain, win 4/4).
+
+Read-first check passed: on all 1,219 divergent boards `base` passes and `f1`
+bids a one-level major on exactly four cards with at most a singleton in
+partner's suit (no rule outranked another call this time).
+
+Breakdowns across all four cells (boards, plain / PD IMPs):
+
+- Suit: `1♠` 983 (+685 / −1,050); `1♥` 236 (+161 / −244).
+- Length in partner's suit: void 78 (+84 / −44); singleton 1,141
+  (+762 / −1,250).
+- HCP: 6–8 575 (+270 / −785); 9–11 464 (+461 / −243); 12+ 180 (+115 / −266).
+- Overcaller's answer: pass 331 (+24 / −684); raise 780 (+758 / −517); own
+  suit or other 70 (+84 / −31); notrump 38 (−20 / −62).
+- Final contract: 2M 541 (+88 / −1,065); 1M 256 (−146 / −876); 4M 136
+  (+328 / +160); 3NT 73 (−3 / −164); 3m 66 (+116 / +211); 2NT 29
+  (+169 / +189); the rest small.
+
+Reading: the plain gain comes from games and higher contracts found after the
+raise (4M +328, 2NT +169, 3m +116), while the PD cost sits in the one- and
+two-level major partscores (1M and 2M together: 797 boards, −58 plain /
+−1,941 PD), where the light four-card bid gets played or raised to a level
+perfect defense punishes. The 6–8 HCP band carries most of the PD loss.
+
+Possible follow-up (proposal only, not queued): a 9+ HCP floor for the
+four-card bid. It would keep 644 boards worth +576 / −509 by the bands above,
+but that is post-hoc and needs its own pre-registered A/B on a fresh seed.
