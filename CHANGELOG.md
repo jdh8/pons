@@ -214,6 +214,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in HCP floor for the ladder four-card one-level advance
+  (2026-12-20).** `decision.instinct.advance_one_level_four_hcp` (`u8`,
+  default `6`, CLI `bba-gen --ns-advance-one-level-four-hcp <HCP>`) sets the
+  fewest HCP for `advance_one_level_four_support` (`(1♦) 1♥ - 1♠`, read only
+  while that knob is on). After `advance-one-level-four` split by HCP (6–8:
+  575 boards, +270/−785; 9–11: 464, +461/−243; 12+: 180, +115/−266 plain/PD
+  IMPs), queued `scripts/ab-advance-one-level-four-hcp.sh` (fresh seed, four
+  cells, 3,276,800 boards/cell, `base` vs `h9` with `Some(1)` at 9+). User
+  impact: none (default 6, byte-identical).
 - **An opt-in ladder four-card one-level advance with shortness (2026-12-19).**
   Added `decision.instinct.advance_one_level_four_support` (`Option<u8>`,
   default `None`, byte-identical while off, read only while

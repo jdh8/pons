@@ -6763,6 +6763,15 @@ fn advance_one_level_bids_a_major_under_partners_overcall() {
         ladder_call(&short, none, "1♦ 1♥ P", minor),
         call(2, Strain::Clubs)
     );
+    // `advance_one_level_four_hcp`: 8 HCP stays out under a floor of 9.
+    assert_eq!(default.decision.instinct.advance_one_level_four_hcp, 6);
+    let mut nine = short;
+    nine.decision.instinct.advance_one_level_four_hcp = 9;
+    assert_eq!(ladder_call(&nine, none, "1♦ 1♥ P", misfit), Call::Pass);
+    assert_eq!(
+        ladder_call(&nine, none, "1♦ 1♥ P", "KJ86.9.K976.Q943"),
+        one_spade
+    );
     // Off with the advance itself.
     let mut alone = short;
     alone.decision.instinct.advance_one_level = None;

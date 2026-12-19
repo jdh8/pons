@@ -554,3 +554,30 @@ perfect defense punishes. The 6–8 HCP band carries most of the PD loss.
 Possible follow-up (proposal only, not queued): a 9+ HCP floor for the
 four-card bid. It would keep 644 boards worth +576 / −509 by the bands above,
 but that is post-hoc and needs its own pre-registered A/B on a fresh seed.
+
+## The four-card advance on 9+ HCP: authored (2026-12-20)
+
+Added `decision.instinct.advance_one_level_four_hcp` (`u8`, default `6`,
+byte-identical at `6`), CLI `bba-gen --ns-advance-one-level-four-hcp <HCP>`.
+It sets the fewest HCP for the four-card one-level advance of
+`advance_one_level_four_support` (`(1♦) 1♥ - 1♠` on four spades with at most
+`n` cards in partner's suit), and is read only while that knob is on.
+
+The HCP split of `advance-one-level-four` (read 2026-12-20) was: 6–8 HCP,
+575 boards, +270 plain / −785 PD IMPs; 9–11, 464 boards, +461 / −243; 12+,
+180 boards, +115 / −266. jdh8 asked (2026-12-20) for the 9+ floor as its own
+A/B. Because the cut was chosen after reading those numbers, the run uses a
+fresh seed and 3,276,800 boards a cell (four times the last run; the effect
+is about +0.0002 a board and the last CI was ±0.0002).
+
+Queued 2026-12-20: A/B `advance-one-level-four-hcp`, ladder vs BBA
+(`--our-floor american-instinct`), four cells, arms `base` (shipped defaults,
+four-card advance off) and `h9` (`Some(1)`, floor `9`), via
+`scripts/ab-advance-one-level-four-hcp.sh` into
+`ab-results/advance-one-level-four-hcp`. Prediction: about 640 divergent
+boards a cell, +0.0002 plain / −0.0002 PD a board, regression toward zero
+expected. Read first: `base` passes on every divergent board and `h9` bids a
+four-card major with at most a singleton on 9+ HCP. Pre-registered: `h9` plain
+win in all four cells proposes `Some(1)` with `9` as default (jdh8's flip,
+owes `scripts/smoke-identity.sh` with `default`); anything else keeps both
+defaults (`None`, `6`) and closes the lane; a plain loss owes a trace first.

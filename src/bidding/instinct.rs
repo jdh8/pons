@@ -1288,6 +1288,16 @@ pub struct InstinctProfile {
     /// four cards with at most a singleton were 1,438 boards, +1,698 plain
     /// / +40 PD IMPs, and four with a doubleton 3,071, -800 / -5,777.
     pub advance_one_level_four_support: Option<u8>,
+    /// Fewest HCP for the four-card advance of
+    /// [`advance_one_level_four_support`][Self::advance_one_level_four_support]
+    ///
+    /// **Default `6`**, the five-card advance's floor.  A/B
+    /// `advance-one-level-four` (2026-12-20) split the four-card bid by HCP:
+    /// 6–8 575 boards, +270 plain / −785 PD IMPs; 9–11 464, +461 / −243; 12+
+    /// 180, +115 / −266.  `9` keeps the upper two bands
+    /// (`scripts/ab-advance-one-level-four-hcp.sh`).  Read only while that
+    /// knob is on.
+    pub advance_one_level_four_hcp: u8,
     /// Advance partner's overcall of their preempt in a new suit of our own
     ///
     /// **Default `Some(9)`** (flipped 2026-12-16: ladder vs BBA, plain win in
@@ -1831,6 +1841,7 @@ impl Default for InstinctProfile {
             advance_one_level: Some(5),
             advance_one_level_support: 2,
             advance_one_level_four_support: None,
+            advance_one_level_four_hcp: 6,
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
             preempt_advance_rebid: Some(2),
@@ -1942,6 +1953,7 @@ impl InstinctProfile {
             advance_one_level: None,
             advance_one_level_support: 2,
             advance_one_level_four_support: Some(1),
+            advance_one_level_four_hcp: 9,
             preempt_advance_new_suit: None,
             doubler_new_suit: None,
             preempt_advance_rebid: None,
@@ -3700,7 +3712,7 @@ fn advance_one_level_four(suit: Suit) -> Cons<impl Constraint + Clone> {
                     advance_of_overcall(context).is_some_and(|(_, y, level)| {
                         level == 1
                             && suit != y
-                            && raw_hcp(hand) >= 6
+                            && raw_hcp(hand) >= profile.advance_one_level_four_hcp
                             && hand[y].len() <= usize::from(support)
                     })
                 })
