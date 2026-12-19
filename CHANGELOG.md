@@ -234,8 +234,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Anchor trace (`3b7459de`): 132 boards, +498 plain / +5 PD IMPs (96 at 15-17
   HCP, +417 plain / +89 PD IMPs). CLI:
   `bba-gen --ns-reopening-double-floor <HCP>`. Queued A/B `reopening-double`
-  (`base`, `r15`, 819,200 boards a cell, four cells). User impact: none, the
-  knob stays off until its A/B is read.
+  (`base`, `r15`, 819,200 boards a cell, four cells).
+  Read 2026-12-19 (pueue 6): `r15` wins plain 4/4 (none +0.0013 +-0.0003, ns
+  +0.0007 +-0.0003, ew +0.0014 +-0.0003, both +0.0006 +-0.0004 IMPs/board); PD
+  is non-inferior at none and ew, loss at ns and both, recorded and no veto
+  since the knob adds doubles. `Some(15)` is proposed, the flip is jdh8's, and
+  the weak spot is partner's floor `3NT` answer (vulnerable 194 boards, -636
+  plain; all of the vulnerable vs non-vulnerable gap), a follow-up on top of
+  `Some(15)`. User impact: none, the knob stays `None` until jdh8 decides.
 - **Two opt-in follow-ups to the passed-opening double's high floor
   (2026-12-18).** Added `decision.instinct.passed_opening_double_high_length`
   and `decision.instinct.passed_opening_double_high_floor_vulnerable` (both

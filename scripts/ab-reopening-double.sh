@@ -48,6 +48,23 @@
 # partner's answer (pass / suit / notrump / game) and by the final contract
 # (theirs doubled, ours undoubled, ours doubled).
 #
+# MEASURED 2026-12-19 at d5ac9016 (pueue 6 `reopening-double`,
+# SEED_BASE=1797637461575226309, 819200 bd/arm/vul).  IMPs/board +- 95%.
+#   cell  fired  plain DD          PD                verdicts
+#   r15 - base
+#   none  300    +0.0013 +-0.0003  +0.0001 +-0.0003  win / non-inferior
+#   ns    272    +0.0007 +-0.0003  -0.0006 +-0.0004  win / loss
+#   ew    302    +0.0014 +-0.0003  -0.0001 +-0.0003  win / non-inferior
+#   both  293    +0.0006 +-0.0004  -0.0010 +-0.0004  win / loss
+# All 1,167 divergent boards are in the rule's shape.  By partner's answer,
+# boards, plain / PD IMPs: he passes 195 +1,043 / +0; a suit at three 419
+# +1,635 / +558; game in a suit 125 +852 / +359; `3NT` 399 -69 / -1,947
+# (vulnerable 194 -636 / -1,803, not vulnerable 205 +567 / -144).
+# VERDICT.  Plain wins all four cells: `Some(15)` is proposed to jdh8, the
+# PD loss where we are vulnerable stated.  A floor on the advancer's `3NT`
+# answer is offered, not authored.
+# Breakdown: docs/ml-opt-out/ladder-doubles.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-reopening-double.sh RESULTS_DIR}

@@ -289,3 +289,67 @@ the read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with
   recorded opt-in.
 - A plain loss in any cell: stays `None`, worst boards traced by class
   (partner's forced advance on a bust vs the doubles he leaves in).
+
+### Read (2026-12-19): `r15` wins plain 4/4; `Some(15)` is proposed
+
+`r15` (`reopening_double_floor = Some(15)`, 15-17 HCP) wins plain 4/4, so
+under the 2026-12-18 pre-registered rule (agent's proposal, not replaced:
+plain win 4/4 -> propose `Some(15)`; plain non-inferior without winning
+every cell -> stays `None`; a plain loss in any cell -> stays `None` and
+owes a trace) `Some(15)` is proposed. Run: pueue 6 `reopening-double`,
+`scripts/ab-reopening-double.sh`, `american_instinct()` vs BBA, 819,200
+boards/arm/cell, `SEED_BASE=1797637461575226309`, snapshot `d5ac9016`
+(unsigned at run time), delta 0.002 IMPs/board. Because the knob adds
+doubles, plain DD arbitrates and PD is a double-blind column (recorded, no
+veto). Pooled: 1,167 boards, +3,373 plain / -1,325 PD IMPs.
+
+| Cell | Fired | Plain | PD |
+| --- | --- | --- | --- |
+| none | 300 (0.04%) | +0.0013 +-0.0003 (win) +1105 | +0.0001 +-0.0003 (non-inferior) +75 |
+| ns | 272 (0.03%) | +0.0007 +-0.0003 (win) +604 | -0.0006 +-0.0004 (loss) -485 |
+| ew | 302 (0.04%) | +0.0014 +-0.0003 (win) +1151 | -0.0001 +-0.0003 (non-inferior) -98 |
+| both | 293 (0.04%) | +0.0006 +-0.0004 (win) +513 | -0.0010 +-0.0004 (loss) -817 |
+
+**Prediction vs measured.** Predicted (upper bound): about 0.03% of boards,
+about 250 a cell, +0.0010 plain / +0.0002 PD. Measured: 0.03% to 0.04%, 272
+to 302 a cell, +0.0006 to +0.0014 plain, +0.0001 to -0.0010 PD. Where not
+vulnerable it beats the "upper bound"; where vulnerable, about 60% of it.
+
+**Read-first check.** Passes: all 1,167 divergent boards part where `r15`
+doubles and base passes after `1x (3y) - -`, opener's turn, 15 to 17 HCP.
+
+**Breakdown** (pooled over the four cells: boards, plain / PD IMPs, mean
+plain/board +-95%). Opener HCP: 15 (347, +1,072 / -166, +3.09 +-0.77), 16
+(387, +656 / -810, +1.70 +-0.77), 17 (433, +1,645 / -349, +3.80 +-0.71).
+Opener length in their suit: void (154, +672 / +96, +4.36 +-1.20), singleton
+(841, +2,664 / -762, +3.17 +-0.50), doubleton (172, +37 / -659, +0.22 +-1.15).
+Their suit: `3♣` (192, +776 / +119, +4.04 +-1.01), `3♦` (299, +1,485 /
++357, +4.97 +-0.75), `3♥` (313, +936 / -426, +2.99 +-0.78), `3♠` (363,
++176 / -1,375, +0.48 +-0.85). Partner's answer: pass, leaving the double
+in (195, +1,043 / +0, +5.35 +-0.75; down or flat on 179 for +1,201, makes
+on 16 for -158; four trumps on 175, five on 20), three-level suit (419,
++1,635 / +558, +3.90 +-0.65), suit game (125, +852 / +359, +6.82 +-1.26),
+four-level suit below game (29, -88 / -295), `3NT` (399, -69 / -1,947,
+-0.17 +-0.80). Final contract: theirs doubled (386, +2,077 / +921,
++5.38 +-0.70), ours undoubled (735, +1,329 / -2,267, +1.81 +-0.54), theirs
+undoubled (33, +103 / +171), ours doubled (13, -136 / -150).
+
+**Weak spot.** Partner's `3NT` answer, 399 boards (a third of the lane):
+not vulnerable 205 (+567 / -144, +2.77 +-1.01 a board), vulnerable 194
+(-636 / -1,803, -3.28 +-1.09); by cell +208 / -248 / +359 / -388 plain.
+By advancer's HCP: 0-5 (72, -282 / -589, -3.92 +-1.67), 6-7 (142, -95 /
+-696), 8-9 (126, +144 / -526), 10 or more (59, +164 / -136). It is the
+floor's answer (a stopper and nowhere to go), not authored for this seat:
+`Q9.AT92.854.9832` bids a vulnerable `3NT` over `1♦ (3♠) - - X` (-11 plain
+/ -18 PD). This is all of the gap between vulnerable and non-vulnerable
+cells: without the `3NT` answers the four cells read +897 / +852 / +792 /
++901 plain IMPs, and over `3♠` there is no three-level suit to retreat to,
+which is why spades is the flat suit. Reading (agent's, post hoc): the
+double is right; advancer's answer on a bust with a stopper is the loser
+when vulnerable. A floor on the `3NT` answer to this double (or a pass
+with length, or a four-level suit) is offered, not authored, and would be
+measured on top of `Some(15)`.
+
+**Left to jdh8.** Flip to `Some(15)` (plain win 4/4, PD loss at ns and both
+recorded); owes `scripts/smoke-identity.sh ... default`. The `3NT` answer is
+a follow-up, not a condition: the cells where it loses still win plain.
