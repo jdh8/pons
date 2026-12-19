@@ -596,3 +596,36 @@ jdh8, not authored: in `1m - - (X) - (2m) - - ?` their `2m` is natural, so
 opener's double could be read as penalty and left in by partner instead of
 barred; that needs the reading and partner's pass authored together, and a
 trace first of how often their `2m` fails.
+
+#### A/B `passed-opening-double-joint` (queued 2026-12-19)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-passed-opening-double-joint.sh`; verdict is owed and is read with
+`/pueue`. Ladder vs BBA, one fresh seed, 3,276,800 boards per arm per cell,
+cells ns and both only (the knob binds only while we are vulnerable). Arms:
+`l3` (`passed_opening_double_high_length = Some(3)`), the control, and
+`l3v20`, which adds `passed_opening_double_high_floor_vulnerable = Some(20)`.
+It measures what `v20` adds once `l3` is the default, and is moot if jdh8
+does not flip `l3`. Plain DD is the verdict and PD is the guard, delta 0.002
+IMPs/board, a scorer's verdict is its worst cell; against BBA a PD loss is
+recorded and is no veto.
+
+Prediction from the net-of-`l3` split of the read above: fires on about
+0.046% of boards (about 1,520 a cell), +0.0001 plain at ns and +0.0002 at
+both, +0.0016 / +0.0018 PD. The plain half-width at this size is about
++-0.00014, so ns is expected near the edge of a win.
+
+Pre-registered decision rule, the high floor's own (agent's proposal; jdh8
+may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- Wins plain in both cells: `Some(20)` is proposed beside `Some(3)`.
+- Plain non-inferior in both without winning both: stays `None`, PD reported,
+  a recorded opt-in.
+- A plain loss in either cell: stays `None`, worst boards traced by class.
+
+Read first: every divergent board parts where `l3` doubles and `l3v20`
+passes, opener on 18-19 HCP, partner silent, and at the two level opener on
+three or fewer cards of their suit. Breakdowns owed: by cell, by opener's
+length in their suit (the singleton lost plain on both earlier seeds), by
+their level, by opener's earlier action, by how `l3`'s auction ended.

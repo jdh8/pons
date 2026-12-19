@@ -316,8 +316,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gain (+1,729 of +2,195 IMPs) lies on boards `l3` already bars, so a joint
   A/B is owed before `v20` flips beside `l3`. Three quarters of `l3`'s boards
   (704 of 934) are opener's takeout double of their natural bid in our opened
-  minor, `1m - - (X) - (2m) - - X`. User impact: none yet, both knobs stay
-  `None` until jdh8 decides the flips.
+  minor, `1m - - (X) - (2m) - - X`.
+  The joint A/B `passed-opening-double-joint` is queued 2026-12-19 (`l3` as
+  control against `l3` plus `v20`, 3,276,800 boards a cell, cells ns and
+  both); read owed.
+  User impact: none yet, both knobs stay `None` until jdh8 decides the flips.
 - **An opt-in ladder support floor for raising partner's two-level overcall
   on known trumps (2026-12-18).** Added
   `decision.instinct.overcall_raise_fit_support` (`Option<u8>`, default
