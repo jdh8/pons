@@ -13,6 +13,9 @@ the two level and our side has only passed (`(1♠) - (2♠) ?`,
 only its overcall rule: five cards and 13-16 points at the three level,
 10-16 points at the two level, and no jump.
 
+Corrected 2026-12-19: the ladder also doubles in this seat, and the simple
+overcall outranks that double; the read below counts those boards.
+
 ### Anchor trace (`3b7459de`)
 
 Snapshot `ab-results/anchor/2026-12-18-170bb741/` (409,600 boards, cells none
@@ -107,6 +110,140 @@ owes `scripts/smoke-identity.sh` with `default`):
 - Plain non-inferior without meeting the test: knob stays `None`, a recorded
   opt-in.
 - A plain loss in any cell: stays `None`, worst boards traced by class.
+
+### Read (2026-12-19): `s9` and `j7` win plain 4/4; `Some(9)` and `Some(7)` are proposed
+
+Under the pre-registered rule (agent's proposal of 2026-12-18, not replaced;
+each knob read separately against `base` for a 4/4 plain win, with `j6` also
+gated on no plain loss in `j6 - j7`, else `j7`), both `s9` and `j7` win plain
+4/4 and `j6` is out because `j6 - j7` loses plain at ns. No arm loses plain
+against `base` in any cell; `three_level_overcall_six = Some(9)` and
+`three_level_jump_overcall = Some(7)` are proposed to jdh8. Each flip is
+jdh8's and owes `scripts/smoke-identity.sh ... default`. Run: pueue 4
+`three-level-overcall`, runner `scripts/ab-three-level-overcall.sh`,
+`american_instinct()` against BBA, cells none / ns / ew / both, 1,638,400
+boards per arm per cell, `SEED_BASE=1797608921453741970`, snapshot `d5ac9016`
+(unsigned at run time), delta 0.002 IMPs/board. Arms: `base` (both off),
+`s9` (`three_level_overcall_six = Some(9)`), `j7`
+(`three_level_jump_overcall = Some(7)`), `j6` (`Some(6)`).
+
+| Pair | Cell | Fired | Plain | PD |
+| --- | --- | --- | --- | --- |
+| `s9 - base` | none | 1098 (0.07%) | +0.0009 +-0.0002 (win) +1442 | +0.0006 +-0.0002 (win) +1021 |
+| `s9 - base` | ns | 1141 (0.07%) | +0.0008 +-0.0002 (win) +1246 | +0.0000 +-0.0003 (non-inferior) +31 |
+| `s9 - base` | ew | 1144 (0.07%) | +0.0012 +-0.0003 (win) +1889 | +0.0009 +-0.0003 (win) +1440 |
+| `s9 - base` | both | 1159 (0.07%) | +0.0008 +-0.0003 (win) +1293 | +0.0000 +-0.0003 (non-inferior) +74 |
+| `j7 - base` | none | 254 (0.02%) | +0.0002 +-0.0001 (win) +349 | +0.0002 +-0.0002 (win) +275 |
+| `j7 - base` | ns | 255 (0.02%) | +0.0002 +-0.0002 (win) +256 | +0.0001 +-0.0002 (non-inferior) +135 |
+| `j7 - base` | ew | 260 (0.02%) | +0.0003 +-0.0002 (win) +519 | +0.0003 +-0.0002 (win) +446 |
+| `j7 - base` | both | 259 (0.02%) | +0.0002 +-0.0002 (win) +401 | +0.0002 +-0.0002 (non-inferior) +286 |
+| `j6 - base` | none | 1795 (0.11%) | +0.0003 +-0.0004 (non-inferior) +474 | -0.0002 +-0.0004 (non-inferior) -326 |
+| `j6 - base` | ns | 1790 (0.11%) | -0.0003 +-0.0004 (non-inferior) -557 | -0.0010 +-0.0004 (loss) -1613 |
+| `j6 - base` | ew | 1824 (0.11%) | +0.0009 +-0.0005 (win) +1509 | +0.0004 +-0.0005 (non-inferior) +627 |
+| `j6 - base` | both | 1805 (0.11%) | +0.0001 +-0.0005 (non-inferior) +200 | -0.0006 +-0.0005 (loss) -930 |
+| `j6 - j7` | none | 1541 (0.09%) | +0.0001 +-0.0004 (non-inferior) +125 | -0.0004 +-0.0004 (non-inferior) -601 |
+| `j6 - j7` | ns | 1535 (0.09%) | -0.0005 +-0.0004 (loss) -813 | -0.0011 +-0.0004 (loss) -1748 |
+| `j6 - j7` | ew | 1564 (0.10%) | +0.0006 +-0.0004 (win) +990 | +0.0001 +-0.0004 (non-inferior) +181 |
+| `j6 - j7` | both | 1546 (0.09%) | -0.0001 +-0.0004 (non-inferior) -201 | -0.0007 +-0.0005 (loss) -1216 |
+
+Pooled totals (boards, plain / PD IMPs): `s9 - base` 4,542, +5,870 / +2,566;
+`j7 - base` 1,028, +1,525 / +1,142; `j6 - base` 7,214, +1,626 / -2,242;
+`j6 - j7` 6,186, +101 / -3,384.
+
+**Prediction vs measured.** Pre-run predictions were called upper bounds. `s9`
+was predicted at 0.03% of boards, +0.0005 plain / +0.0005 PD, and measured
+0.07%, +0.0008 to +0.0012 plain, +0.0000 to +0.0009 PD. `j7` was predicted at
+0.025%, +0.0004 / +0.0003, and measured 0.02%, +0.0002 to +0.0003 plain,
++0.0001 to +0.0003 PD. `j6` was predicted at 0.035%, +0.0007 / +0.0006, and
+measured 0.11% (three times the reach), -0.0003 to +0.0009 plain. The anchor
+trace counted the net's jumps, which are few; the six-card rule jumps on every
+six-card suit under 10 points.
+
+**Read-first check.** For `j7` and `j6`, every divergent board parts where the
+arm jumps to three of a new suit and `base` passes, in fourth seat after
+`(1x) - (2y)`. For `s9`, 4,406 of 4,542 do; on the other 136 (3.0%), `base`
+doubles and `s9`'s three-level bid outranks the double (e.g. `(1♠) - (2♠) 3♦`
+against `X`), +526 / +328 IMPs. The note and runner header say the rule acts
+where the ladder passes; that is wrong for these.
+
+**Breakdown of `s9` (4,406 in-lane boards; plain / PD IMPs).** By RHO's
+response: a raise 2,851 (+4,712 / +3,545, +1.65 +-0.21 plain per divergent
+board); a new suit 674 (+277 / +81, +0.41 +-0.67); over their `1NT` opening
+(transfers `2♦`, `2♥`, `2♠`) 881 (+355 / -1,388). By their opening, per cell
+(IMPs/board over all 1,638,400 boards, none / ns / ew / both): their suit
+opening plain +0.0007 +-0.0002 / +0.0007 +-0.0002 / +0.0010 +-0.0003 /
++0.0007 +-0.0003, PD +0.0007 / +0.0003 / +0.0010 / +0.0003; their `1NT`
+opening plain +0.0001 +-0.0001 / +0.0000 +-0.0001 / +0.0001 +-0.0001 /
++0.0000 +-0.0001, PD -0.0002 +-0.0001 / -0.0003 +-0.0001 / -0.0001 +-0.0001 /
+-0.0003 +-0.0001 (a PD loss in all four). By suit length: six 4,007 (+4,696 /
++1,880, +1.17 +-0.20); seven 330 (+501 / +333); eight 69 (+147 / +25). By HCP:
+9-10 3,359 (+4,192 / +1,780, +1.25 +-0.22); 11-12 1,047 (+1,152 / +458,
++1.10 +-0.38). Minors 3,752 (+4,307 / +1,745); majors 654 (+1,037 / +493). By
+LHO's action and partner's answer: LHO bids, partner passes 2,177 (+3,818 /
++4,579); LHO passes, partner passes 1,498 (+1,072 / -1,460); LHO doubles,
+partner passes 330 (-355 / -925); partner raises 332 (+883 / +377). By final
+contract: theirs, higher than base's 1,891 (+1,920 / +3,430); theirs, lower
+936 (+2,509 / +2,130); ours undoubled 858 (+1,450 / -1,755); ours doubled 526
+(-519 / -1,560); theirs, the same contract 195 (-16 / -7).
+
+**Breakdown of `j7` (1,028 boards, all in lane; plain / PD IMPs).** After a
+new-suit response 609 (+930 / +837); after a raise 175 (+459 / +335); over
+their `1NT` (Stayman `2♣` 198, +15 / -134; transfer `2♦` 46, +121 / +104). By
+suit length: seven cards 908 (+1,146 / +738); eight 120 (+379 / +404). By HCP:
+0-5 HCP 460 (+636 / +603); 6-8 HCP 536 (+767 / +447). Majors 827 (+1,202 /
++913); minors 201 (+323 / +229). By final contract: theirs lower 387 (+1,286 /
++1,157); theirs higher 373 (-145 / -73); ours doubled 124 (-52 / -145); ours
+undoubled 78 (+332 / +93).
+
+**Trace of the six-card jump (`j6 - j7`, 6,186 boards, all six-card suits).**
+No arm loses plain against `base` in any cell; the step's plain loss at ns
+was traced anyway. By RHO's response (plain / PD IMPs): a new suit over their
+suit opening 3,272 (+2,662 / +1,884, +0.81 +-0.31 a board); a raise 1,149
+(+78 / -1,078); over their `1NT` opening, Stayman `2♣` 1,456 (-2,599 / -3,468,
+-1.79 +-0.40 a board) and transfer `2♦` 308 (-50 / -725). By their opening x
+cell (IMPs/board over 1,638,400 boards, +-95%, total IMPs):
+
+| Opening | Cell | Boards | Plain | PD |
+| --- | --- | --- | --- | --- |
+| their `1NT` | none | 439 | -0.0003 +-0.0002 (-466) | -0.0005 +-0.0002 (-828) |
+| their `1NT` | ns | 440 | -0.0007 +-0.0002 (-1,147) | -0.0009 +-0.0002 (-1,528) |
+| their `1NT` | ew | 445 | -0.0001 +-0.0002 (-153) | -0.0003 +-0.0002 (-556) |
+| their `1NT` | both | 441 | -0.0005 +-0.0002 (-873) | -0.0008 +-0.0002 (-1,278) |
+| their suit | none | 1,102 | +0.0004 +-0.0003 (+591) | +0.0001 +-0.0003 (+227) |
+| their suit | ns | 1,095 | +0.0002 +-0.0003 (+334) | -0.0001 +-0.0003 (-220) |
+| their suit | ew | 1,119 | +0.0007 +-0.0004 (+1,143) | +0.0004 +-0.0004 (+737) |
+| their suit | both | 1,105 | +0.0004 +-0.0004 (+672) | +0.0000 +-0.0004 (+62) |
+
+Within their suit opening (none / ns / ew / both): a new-suit response plain
++0.0003 +-0.0003 / +0.0003 +-0.0003 / +0.0006 +-0.0003 / +0.0004 +-0.0003, PD
++0.0002 / +0.0002 / +0.0005 / +0.0003; a raise plain +0.0001 / -0.0001 /
++0.0001 / -0.0000, PD -0.0001 / -0.0003 / -0.0000 / -0.0002. Over their `1NT`
+by final contract: ours doubled 675 boards, -3,508 / -4,020 (-5.20 +-0.52 a
+board); theirs 839, +689 / +798; ours undoubled 251, +180 / -968. Typical
+board: `(1NT) - (2♣) 3♦ - - X` on `743.98.Q97542.T2`, -15. Overall by HCP the
+six-card jump is flat: 0-5 HCP 3,191 (-98 / -1,709); 6-8 HCP 2,797 (+405 /
+-1,243); 9-10 198 (-206 / -432). By LHO: LHO bids, partner passes 2,847
+(+3,315 / +2,968); LHO passes, partner passes 2,654 (-3,152 / -5,392); LHO
+doubles 197 (-374 / -478).
+
+Reading (agent's): the step's loss is one class, the six-card jump into their
+strong `1NT` and its Stayman or transfer, where the opening side holds the
+balance of strength and doubles; it loses plain in every cell and is a `loss`
+by its own interval in three. Over a suit opening the six-card jump is
+positive on plain in all four cells, and its new-suit-response half wins or
+ties in each. This split is post hoc. A jump restricted to their suit opening
+(and the same question for `s9`, whose `1NT` half is flat on plain and loses
+PD 4/4) is offered, not authored; it would need a fresh seed.
+
+**Left to jdh8.** (1) Flip `three_level_overcall_six = Some(9)` (plain win
+4/4, PD win at none and ew, non-inferior at ns and both). (2) Flip
+`three_level_jump_overcall = Some(7)` (plain win 4/4, PD win or non-inferior).
+(3) Whether to gate both rules off their `1NT` opening before or after the
+flips: as measured the flips include the `1NT` half (`s9`: flat plain, PD
+-0.0001 to -0.0003; `j7`: flat on 244 boards), so flipping first loses nothing
+on plain. (4) The 136-board double discrepancy for `s9`: reversible default,
+leave the precedence (the class is positive, +526 / +328) and correct the
+wording.
 
 ## The strong overcall over their 1NT response: traced and authored (2026-12-18)
 

@@ -195,8 +195,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Anchor trace (`3b7459de`): 355 boards, +612 plain / +573 PD IMPs (209
   simple, 146 jumps). CLI: `bba-gen --ns-three-level-overcall-six <HCP>` and
   `--ns-three-level-jump-overcall <CARDS>`. Queued A/B `three-level-overcall`
-  (`base`, `s9`, `j7`, `j6`, 1,638,400 boards a cell, four cells). User impact:
-  none, the knobs stay off until their A/B is read.
+  (`base`, `s9`, `j7`, `j6`, 1,638,400 boards a cell, four cells).
+  Read 2026-12-19 (pueue 4): `s9` and `j7` both win plain 4/4 against `base`.
+  `s9` scores +0.0009 +-0.0002 / +0.0008 +-0.0002 / +0.0012 +-0.0003 /
+  +0.0008 +-0.0003 plain across none / ns / ew / both, with PD a win at none
+  and ew and non-inferior at ns and both (+0.0000 to +0.0009); `j7` scores
+  +0.0002 +-0.0001 / +0.0002 +-0.0002 / +0.0003 +-0.0002 / +0.0002 +-0.0002
+  plain, with PD a win at none and ew and non-inferior at ns and both (+0.0001
+  to +0.0003). `j6` is refused because the six-card step `j6 - j7` is a plain
+  loss at ns (-0.0005 +-0.0004, driven by six-card jumps into their `1NT`
+  opening). `three_level_overcall_six = Some(9)` and
+  `three_level_jump_overcall = Some(7)` are proposed, and the flip is jdh8's.
+  User impact: none, the knobs stay `None` until jdh8 decides.
 - **An opt-in ladder strong overcall over their 1NT response (2026-12-18).**
   Added `decision.instinct.strong_overcall_over_notrump` (`bool`, default
   `false`, byte-identical). `true` overcalls an unbid five-card suit at the

@@ -56,6 +56,42 @@
 # partner's answer and by the final contract (ours undoubled / doubled,
 # theirs lower, the same or higher than base's).
 #
+# MEASURED 2026-12-19 at d5ac9016 (pueue 4 `three-level-overcall`,
+# SEED_BASE=1797608921453741970, 1638400 bd/arm/vul).  IMPs/board +- 95%.
+#   cell  fired  plain DD          PD                verdicts
+#   s9 - base
+#   none  1098   +0.0009 +-0.0002  +0.0006 +-0.0002  win / win
+#   ns    1141   +0.0008 +-0.0002  +0.0000 +-0.0003  win / non-inferior
+#   ew    1144   +0.0012 +-0.0003  +0.0009 +-0.0003  win / win
+#   both  1159   +0.0008 +-0.0003  +0.0000 +-0.0003  win / non-inferior
+#   j7 - base
+#   none   254   +0.0002 +-0.0001  +0.0002 +-0.0002  win / win
+#   ns     255   +0.0002 +-0.0002  +0.0001 +-0.0002  win / non-inferior
+#   ew     260   +0.0003 +-0.0002  +0.0003 +-0.0002  win / win
+#   both   259   +0.0002 +-0.0002  +0.0002 +-0.0002  win / non-inferior
+#   j6 - base
+#   none  1795   +0.0003 +-0.0004  -0.0002 +-0.0004  non-inferior / non-inferior
+#   ns    1790   -0.0003 +-0.0004  -0.0010 +-0.0004  non-inferior / loss
+#   ew    1824   +0.0009 +-0.0005  +0.0004 +-0.0005  win / non-inferior
+#   both  1805   +0.0001 +-0.0005  -0.0006 +-0.0005  non-inferior / loss
+#   j6 - j7 (the six-card jump)
+#   none  1541   +0.0001 +-0.0004  -0.0004 +-0.0004  non-inferior / non-inferior
+#   ns    1535   -0.0005 +-0.0004  -0.0011 +-0.0004  loss / loss
+#   ew    1564   +0.0006 +-0.0004  +0.0001 +-0.0004  win / non-inferior
+#   both  1546   -0.0001 +-0.0004  -0.0007 +-0.0005  non-inferior / loss
+# READ FIRST, corrected: on 136 of s9's 4,542 divergent boards base doubles
+# and the three-level bid outranks the double (+526 / +328 IMPs).
+# By class, boards, plain / PD IMPs.  The six-card jump (j6 - j7): over
+# their `1NT` opening 1,765 -2,639 / -4,190 (ours doubled 675 -3,508 /
+# -4,020), over a suit opening 4,421 +2,740 / +806.  s9: after a raise 2,851
+# +4,712 / +3,545, after a new suit 674 +277 / +81, over their `1NT` 881
+# +355 / -1,388.
+# VERDICT.  s9 wins plain 4/4: `three_level_overcall_six = Some(9)` is
+# proposed to jdh8.  The step j6 - j7 loses plain at ns, so j6 is out; j7
+# wins plain 4/4: `three_level_jump_overcall = Some(7)` is proposed.  A
+# jump gated off their `1NT` opening is offered, not authored.
+# Breakdown: docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-three-level-overcall.sh RESULTS_DIR}
