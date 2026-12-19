@@ -64,6 +64,9 @@
 # PD loss where we are vulnerable stated.  A floor on the advancer's `3NT`
 # answer is offered, not authored.
 # Breakdown: docs/ml-opt-out/ladder-doubles.md.
+# FLIPPED 2026-12-19 (jdh8): `Some(15)` is the crate default, so this
+# runner's `base` arm is no longer the off arm at HEAD; rerun it from a
+# checkout before the flip.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

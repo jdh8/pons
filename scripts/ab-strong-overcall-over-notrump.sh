@@ -59,6 +59,7 @@
 # stays `false`, a recorded opt-in.  The overcall's second round (no
 # re-entry double after showing the strong hand) is offered, not authored.
 # Breakdown: docs/ml-opt-out/fourth-seat-overcalls.md.
+# CLOSED 2026-12-19 (jdh8): the knob stays `false`, no follow-up.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

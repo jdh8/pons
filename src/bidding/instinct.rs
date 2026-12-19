@@ -666,8 +666,11 @@ pub struct InstinctProfile {
     /// HCP floor for opener's reopening double of their three-level
     /// overcall
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-reopening-double.sh`): the
-    /// [`second_double_floor`][Self::second_double_floor] binds, as on any
+    /// **Default `Some(15)`** since 2026-12-19 (jdh8): it won 4/4 on plain DD
+    /// vs BBA (+0.0006 to +0.0014 IMPs/board,
+    /// `scripts/ab-reopening-double.sh`); perfect defense lost where we are
+    /// vulnerable, on partner's `3NT` answer.  `None` lets the
+    /// [`second_double_floor`][Self::second_double_floor] bind, as on any
     /// three-level double by a hand that has already acted.  `Some(n)`
     /// replaces it with `n` when we opened one of a suit, LHO overcalled a
     /// suit at the three level and partner and RHO passed
@@ -1231,11 +1234,15 @@ pub struct InstinctProfile {
     pub advance_new_suit: Option<u8>,
     /// The same advance at the one level, over partner's one-level overcall
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-advance-one-level.sh`):
-    /// [`advance_new_suit`][Self::advance_new_suit] bids at the two and
-    /// three levels only, so a major that still fits under partner's
-    /// one-level overcall has no call (`(1♦) 1♥ -` with five spades
-    /// passes).  `Some(n)` bids a suit neither side has named at the one
+    /// **Default `Some(5)`** since 2026-12-19 (jdh8): it won 4/4 on plain DD
+    /// and on perfect defense vs BBA (+0.0022 to +0.0027 plain IMPs/board,
+    /// `scripts/ab-advance-one-level.sh`).  `Some(4)` also won plain 4/4,
+    /// but its four-card step lost perfect defense in every cell, on the
+    /// four-card suit with a doubleton in partner's suit.  `None` is the
+    /// opt-out: [`advance_new_suit`][Self::advance_new_suit] bids at the
+    /// two and three levels only, so a major that still fits under
+    /// partner's one-level overcall has no call (`(1♦) 1♥ -` with five
+    /// spades passes).  `Some(n)` bids a suit neither side has named at the one
     /// level on 6 HCP and `n` cards, with at most
     /// [`advance_one_level_support`][Self::advance_one_level_support] cards
     /// in partner's suit, when partner made a simple one-level overcall of
@@ -1333,8 +1340,11 @@ pub struct InstinctProfile {
     /// HCP for a simple three-level overcall on six cards over RHO's
     /// two-level response
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-three-level-overcall.sh`):
-    /// the overcall rule asks 13 points at the three level.  `Some(n)` bids
+    /// **Default `Some(9)`** since 2026-12-19 (jdh8): it won 4/4 on plain DD
+    /// vs BBA (+0.0008 to +0.0012 IMPs/board, perfect defense a win or
+    /// non-inferior, `scripts/ab-three-level-overcall.sh`).  `None` is the
+    /// opt-out: the overcall rule asks 13 points at the three level.
+    /// `Some(n)` bids
     /// a six-card suit they have not bid on `n` HCP, up to 16 points, when
     /// three is the cheapest level, they opened at the one level, RHO
     /// responded in a suit at the two level and our side has only passed
@@ -1347,9 +1357,12 @@ pub struct InstinctProfile {
     /// Cards for a weak jump overcall to three over RHO's two-level
     /// response
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-three-level-overcall.sh`):
-    /// no jump; the hand short of the two-level overcall's 10 points
-    /// passes.  `Some(n)` jumps to three of a suit of `n` cards they have
+    /// **Default `Some(7)`** since 2026-12-19 (jdh8): it won 4/4 on plain DD
+    /// vs BBA (+0.0002 to +0.0003 IMPs/board, perfect defense a win or
+    /// non-inferior, `scripts/ab-three-level-overcall.sh`); six cards lost
+    /// plain at ns, on the jump over their `1NT` opening.  `None` is no
+    /// jump: the hand short of the two-level overcall's 10 points passes.
+    /// `Some(n)` jumps to three of a suit of `n` cards they have
     /// not bid on fewer than 10 points, in the same seat
     /// (`P* (1♦) - (2♣) 3♥`, `P* (1NT) - (2♣) 3♠`).  Preemptive.  In the
     /// same trace the net jumps to three where the ladder passes on 146
@@ -1751,7 +1764,7 @@ impl Default for InstinctProfile {
             rein_advance_raise: true,
             redoubled_takeout_runout: true,
             second_double_floor: Some(18),
-            reopening_double_floor: None,
+            reopening_double_floor: Some(15),
             two_level_double_floor: Some(15),
             wide_two_level_double_floor: Some(19),
             passed_opening_double_floor: Some(18),
@@ -1786,14 +1799,14 @@ impl Default for InstinctProfile {
             balancing_double: Some(8),
             free_advance: None,
             advance_new_suit: Some(0),
-            advance_one_level: None,
+            advance_one_level: Some(5),
             advance_one_level_support: 2,
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
             preempt_advance_rebid: Some(2),
             four_level_overcall: Some(10),
-            three_level_overcall_six: None,
-            three_level_jump_overcall: None,
+            three_level_overcall_six: Some(9),
+            three_level_jump_overcall: Some(7),
             strong_overcall_over_notrump: false,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
@@ -7849,8 +7862,9 @@ pub fn instinct(agreements: &Agreements) -> Rules {
 
         // Over RHO's two-level response, a six-card suit at the three level
         // short of that rule's 13 points (`three_level_overcall_six`,
-        // default off), and the weak jump to three on a hand short of the
-        // two-level overcall (`three_level_jump_overcall`, default off).
+        // default `Some(9)`), and the weak jump to three on a hand short of
+        // the two-level overcall (`three_level_jump_overcall`, default
+        // `Some(7)`).
         // Over RHO's `1NT` response, the hand above the 16-point ceiling
         // (`strong_overcall_over_notrump`, default off).  All at the
         // overcall rule's weight.
@@ -7908,7 +7922,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         }
 
         // The same advance at the one level (`advance_one_level`, default
-        // off).  Four cards up the line, five cards first and the higher of
+        // `Some(5)`).  Four cards up the line, five cards first and the higher of
         // two five-card suits: below every raise (120).
         let spades = suit == Suit::Spades;
         for (length, weight) in [

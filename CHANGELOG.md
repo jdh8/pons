@@ -21,6 +21,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Four `decision.instinct` ladder defaults turned on (jdh8, 2026-12-19).**
+  All four were measured on the ladder arm (`american_instinct()`) against
+  BBA, one fresh seed each; IMPs/board are plain double dummy at none / ns /
+  ew / both, and each wins plain in all four cells (PD is perfect defense).
+  - `advance_one_level = Some(5)`: `(1♦) 1♥ - 1♠` on five cards and 6 HCP
+    (819,200 boards a cell). +0.0023 / +0.0027 / +0.0022 / +0.0025; PD win in
+    all four cells (jdh8 took five over the rule's four, whose extra step lost
+    PD in every cell).
+  - `three_level_overcall_six = Some(9)`: `(1♠) - (2♠) 3♦` on six cards and 9
+    HCP (1,638,400 boards a cell). +0.0009 / +0.0008 / +0.0012 / +0.0008; PD
+    win at none and ew, non-inferior at ns and both.
+  - `three_level_jump_overcall = Some(7)`: `(1♦) - (2♣) 3♥` on seven cards
+    under 10 points (1,638,400 boards a cell). +0.0002 / +0.0002 / +0.0003 /
+    +0.0002; PD win at none and ew, non-inferior at ns and both.
+  - `reopening_double_floor = Some(15)`: `1♦ (3♠) - - X` on 15 HCP (819,200
+    boards a cell). +0.0013 / +0.0007 / +0.0014 / +0.0006; PD non-inferior at
+    none and ew and a loss at ns and both, recorded (no veto against BBA).
+
+  `strong_overcall_over_notrump` stays `false`, closed as an opt-in with no
+  follow-up (jdh8).
+
+  User impact: `american_instinct()` and `strawberry_instinct()` move by
+  design; `american()` is expected unchanged (contested and defensive
+  positions where the net floor answers without consulting the rule), with
+  identity run `smoke-four-flips` (`scripts/smoke-identity.sh`, `default`,
+  400,000 boards, seed 1, control `6baeaae8`) queued (read owed). `None`
+  restores each.
 - **Responder places `6m` in opener's minor after XYZ's game force (jdh8,
   2026-12-18).** `rebid.xyz_minor_slam` now defaults to `true` across all three
   rungs. After XYZ's `2♦` game force with the opponents silent, responder bids

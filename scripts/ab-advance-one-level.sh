@@ -96,6 +96,9 @@
 # `Some(5)` wins both scorers 4/4.  A support cap that depends on the
 # length (a doubleton only with five cards) is offered, not authored.
 # Breakdown: docs/ml-opt-out/advance-new-suit.md.
+# FLIPPED 2026-12-19 (jdh8): `Some(5)` is the crate default (his override of
+# the rule's `Some(4)`), so this runner's `base` arm is no longer the off arm
+# at HEAD; rerun it from a checkout before the flip.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

@@ -705,7 +705,7 @@ struct Args {
 
     /// HCP floor for opener's reopening double of LHO's three-level
     /// overcall (`InstinctProfile::reopening_double_floor`, crate default
-    /// off, where the second-double floor binds).  An arm of
+    /// 15; `18` is the second-double floor it replaced).  An arm of
     /// `scripts/ab-reopening-double.sh`.
     #[arg(long, value_name = "HCP")]
     ns_reopening_double_floor: Option<u8>,
@@ -981,7 +981,7 @@ struct Args {
 
     /// Advance partner's one-level overcall in a new suit at the one level
     /// on 6 HCP and this many cards (`InstinctProfile::advance_one_level`,
-    /// crate default off).  The arms of `scripts/ab-advance-one-level.sh`.
+    /// crate default 5).  The arms of `scripts/ab-advance-one-level.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_advance_one_level: Option<u8>,
 
@@ -998,12 +998,12 @@ struct Args {
 
     /// HCP for a simple three-level overcall on six cards over RHO's
     /// two-level response (`InstinctProfile::three_level_overcall_six`,
-    /// crate default off).  An arm of `scripts/ab-three-level-overcall.sh`.
+    /// crate default 9).  An arm of `scripts/ab-three-level-overcall.sh`.
     #[arg(long, value_name = "HCP")]
     ns_three_level_overcall_six: Option<u8>,
 
     /// Cards for a weak jump overcall to three over RHO's two-level response
-    /// (`InstinctProfile::three_level_jump_overcall`, crate default off).
+    /// (`InstinctProfile::three_level_jump_overcall`, crate default 7).
     /// The arms of `scripts/ab-three-level-overcall.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_three_level_jump_overcall: Option<u8>,

@@ -91,6 +91,9 @@
 # wins plain 4/4: `three_level_jump_overcall = Some(7)` is proposed.  A
 # jump gated off their `1NT` opening is offered, not authored.
 # Breakdown: docs/ml-opt-out/fourth-seat-overcalls.md.
+# FLIPPED 2026-12-19 (jdh8): `Some(9)` and `Some(7)` are the crate defaults,
+# so this runner's `base` arm is no longer the off arm at HEAD; rerun it from
+# a checkout before the flip.
 #
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.

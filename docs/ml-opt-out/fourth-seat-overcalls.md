@@ -245,6 +245,28 @@ on plain. (4) The 136-board double discrepancy for `s9`: reversible default,
 leave the precedence (the class is positive, +526 / +328) and correct the
 wording.
 
+**Flipped (jdh8, 2026-12-19): the defaults are `Some(9)` and `Some(7)`.** Sets
+`three_level_overcall_six = Some(9)` and `three_level_jump_overcall = Some(7)`
+on the same-day A/B `three-level-overcall` (`american_instinct()` vs BBA, one
+fresh seed, 1,638,400 boards/cell, plain DD the verdict, PD the guard): `s9`
+scored +0.0009 / +0.0008 / +0.0012 / +0.0008 plain (win 4/4 at none / ns / ew
+/ both; PD win at none and ew, non-inferior at ns and both), and `j7` scored
++0.0002 / +0.0002 / +0.0003 / +0.0002 plain (win 4/4; PD win at none and ew,
+non-inferior at ns and both). Both ship as measured, `1NT` halves included
+(flat on plain); `s9` keeps its precedence over the double (136 boards, +526 /
++328). The six-card jump, refused for its loss over their `1NT` opening, is
+re-authored with that opening excluded and measured on top of these defaults
+(jdh8, same day; recorded below). `None` restores each. The `bba-gen` flags
+`--ns-three-level-overcall-six HCP` and `--ns-three-level-jump-overcall CARDS`
+override only when given with no `None` flag, so the runner's `base` arm is no
+longer off at HEAD (rerun from a pre-flip checkout); each knob's unit test
+asserts its default and builds its off arm explicitly. `american_instinct()`
+and `strawberry_instinct()` (same ladder) move by design; `american()` should
+not (contested/defensive positions, net floor answers without consulting the
+rule): `smoke-four-flips` (`scripts/smoke-identity.sh`, `default`, 400,000
+boards, seed 1, control `6baeaae8`) is queued (read owed), and the next BBA
+anchor is held until pueue 7 and 8 are read.
+
 ## The strong overcall over their 1NT response: traced and authored (2026-12-18)
 
 In `(1x) - (1NT) ?` with our side silent, the overcall rule stops at 16

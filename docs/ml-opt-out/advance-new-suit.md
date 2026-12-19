@@ -415,3 +415,27 @@ to leave precedence as authored (the five-card cases gain, and the four-card
 spade ahead of a long minor is a small loss that the support-cap idea does not
 address) and correct the note's and runner header's "where the ladder passes"
 wording in this commit.
+
+**Flipped (jdh8, 2026-12-19): the default is `Some(5)`, not the rule's
+`Some(4)`.** Sets `decision.instinct.advance_one_level = Some(5)` with
+`advance_one_level_support` left at 2 after same-day A/B `advance-one-level`
+(`american_instinct()` vs BBA, one fresh seed, 819,200 boards/cell): `o5` won
+all four cells on both scorers, plain +0.0023 / +0.0027 / +0.0022 / +0.0025
+and PD +0.0013 / +0.0011 / +0.0008 / +0.0009 (none / ns / ew / both). The
+pre-registered rule (the agent's proposal) picked `Some(4)` because no step
+lost plain; jdh8 overrode it: five-to-four buys +0.0006 / +0.0003 / +0.0003 /
+-0.0000 plain, loses PD every cell (-0.0012 / -0.0018 / -0.0018 / -0.0022),
+and splits into opposite-sign classes: a four-card suit with a doubleton in
+partner's suit (3,071 boards, -800 / -5,777) vs at most a singleton (1,438
+boards, +1,698 / +40). The good half is authored separately as
+`advance_one_level_four_support` and measured on top of this default (next
+section). Precedence over the two-level new-suit advance stays (81 boards,
++339 / +419). `None` restores it; `bba-gen --ns-advance-one-level CARDS`
+overrides only when given with no `None` flag, so the runner's `base` arm is
+no longer off at HEAD (rerun from a pre-flip checkout); the unit test asserts
+the new default and builds its off arm explicitly. `american_instinct()` and
+`strawberry_instinct()` (same ladder) move by design; `american()` should not
+(contested/defensive position, net floor answers without consulting the rule):
+`smoke-four-flips` (`scripts/smoke-identity.sh`, `default`, 400,000 boards,
+seed 1, control `6baeaae8`) is queued (read owed), and the next BBA anchor is
+held until pueue 7 and 8 are read.

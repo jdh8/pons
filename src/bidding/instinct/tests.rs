@@ -6680,8 +6680,10 @@ fn responder_minor_retreat_returns_to_openers_minor() {
 fn advance_one_level_bids_a_major_under_partners_overcall() {
     let none = RelativeVulnerability::NONE;
     let default = Agreements::default();
-    assert_eq!(default.decision.instinct.advance_one_level, None);
+    assert_eq!(default.decision.instinct.advance_one_level, Some(5));
     assert_eq!(default.decision.instinct.advance_one_level_support, 2);
+    let mut off = Agreements::default();
+    off.decision.instinct.advance_one_level = None;
     let set = |cards, support| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.advance_one_level = Some(cards);
@@ -6691,7 +6693,8 @@ fn advance_one_level_bids_a_major_under_partners_overcall() {
     let (one_heart, one_spade) = (call(1, Strain::Hearts), call(1, Strain::Spades));
     // `(1♦) 1♥ - ?`: five spades, a doubleton heart and 9 HCP.
     let five = "KT754.T9.AQ8.T94";
-    assert_eq!(ladder_call(&default, none, "1♦ 1♥ P", five), Call::Pass);
+    assert_eq!(ladder_call(&off, none, "1♦ 1♥ P", five), Call::Pass);
+    assert_eq!(ladder_call(&default, none, "1♦ 1♥ P", five), one_spade);
     assert_eq!(ladder_call(&set(5, 2), none, "1♦ 1♥ P", five), one_spade);
     assert_eq!(ladder_call(&set(5, 2), none, "P 1♦ 1♥ P", five), one_spade);
     assert_eq!(ladder_call(&set(5, 1), none, "1♦ 1♥ P", five), Call::Pass);
@@ -6730,10 +6733,10 @@ fn advance_one_level_bids_a_major_under_partners_overcall() {
 #[test]
 fn reopening_double_floor_frees_openers_three_level_double() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.reopening_double_floor, None);
-    let mut light = Agreements::default();
-    light.decision.instinct.reopening_double_floor = Some(15);
+    let light = Agreements::default();
+    assert_eq!(light.decision.instinct.reopening_double_floor, Some(15));
+    let mut default = Agreements::default();
+    default.decision.instinct.reopening_double_floor = None;
     // `1♦ (3♠) - - ?`: 15 HCP and a spade void.
     let short = ".AT73.AKT54.KJ43";
     assert_eq!(ladder_call(&default, none, "1♦ 3♠ P P", short), Call::Pass);
@@ -6757,12 +6760,16 @@ fn reopening_double_floor_frees_openers_three_level_double() {
 #[test]
 fn three_level_overcalls_over_rhos_two_level_response() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.three_level_overcall_six, None);
-    assert_eq!(default.decision.instinct.three_level_jump_overcall, None);
-    let mut six = Agreements::default();
+    let shipped = Agreements::default();
+    assert_eq!(shipped.decision.instinct.three_level_overcall_six, Some(9));
+    assert_eq!(shipped.decision.instinct.three_level_jump_overcall, Some(7));
+    // Each knob alone, over a control with both off.
+    let mut default = Agreements::default();
+    default.decision.instinct.three_level_overcall_six = None;
+    default.decision.instinct.three_level_jump_overcall = None;
+    let mut six = default;
     six.decision.instinct.three_level_overcall_six = Some(9);
-    let mut jump = Agreements::default();
+    let mut jump = default;
     jump.decision.instinct.three_level_jump_overcall = Some(7);
     let three_diamonds = call(3, Strain::Diamonds);
     let three_hearts = call(3, Strain::Hearts);

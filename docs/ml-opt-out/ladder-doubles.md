@@ -353,3 +353,22 @@ measured on top of `Some(15)`.
 **Left to jdh8.** Flip to `Some(15)` (plain win 4/4, PD loss at ns and both
 recorded); owes `scripts/smoke-identity.sh ... default`. The `3NT` answer is
 a follow-up, not a condition: the cells where it loses still win plain.
+
+**Flipped (jdh8, 2026-12-19): the default is `Some(15)`.** On the same-day A/B
+`reopening-double` (`american_instinct()` vs BBA, one fresh seed, 819,200
+boards/cell), `reopening_double_floor = Some(15)` scored +0.0013 / +0.0007 /
++0.0014 / +0.0006 plain (win 4/4 at none / ns / ew / both), while PD was
++0.0001 / -0.0006 / -0.0001 / -0.0010, non-inferior at none and ew and a loss
+at ns and both, a recorded trade-off (the knob adds doubles; no veto against
+BBA). The advancer's `3NT` answer (vulnerable 194 boards, -636 / -1,803) stays
+a recorded lead, not authored: jdh8 holds it until a trace prices what the
+advancer should bid instead (a pass with the stopper, or a four-level suit).
+`None` restores it; `bba-gen --ns-reopening-double-floor HCP` overrides only
+when given with no `None` flag, so the runner's `base` arm is no longer off at
+HEAD (rerun from a pre-flip checkout); the unit test asserts the new default
+and builds its off arm explicitly. `american_instinct()` and
+`strawberry_instinct()` (same ladder) move by design; `american()` should not
+(contested/defensive position, net floor answers without consulting the rule):
+`smoke-four-flips` (`scripts/smoke-identity.sh`, `default`, 400,000 boards,
+seed 1, control `6baeaae8`) is queued (read owed), and the next BBA anchor is
+held until pueue 7 and 8 are read.
