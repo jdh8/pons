@@ -370,5 +370,5 @@ and builds its off arm explicitly. `american_instinct()` and
 `strawberry_instinct()` (same ladder) move by design; `american()` should not
 (contested/defensive position, net floor answers without consulting the rule):
 `smoke-four-flips` (`scripts/smoke-identity.sh`, `default`, 400,000 boards,
-seed 1, control `6baeaae8`) is queued (read owed), and the next BBA anchor is
-held until pueue 7 and 8 are read.
+seed 1, control `6baeaae8`) read IDENTICAL on 2026-12-20, and the next BBA anchor is
+queued as `anchor-six-flips`.

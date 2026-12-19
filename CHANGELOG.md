@@ -84,8 +84,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   design; `american()` is expected unchanged (contested and defensive
   positions where the net floor answers without consulting the rule), with
   identity run `smoke-four-flips` (`scripts/smoke-identity.sh`, `default`,
-  400,000 boards, seed 1, control `6baeaae8`) queued (read owed). `None`
-  restores each.
+  400,000 boards, seed 1, control `6baeaae8`) IDENTICAL, read 2026-12-20. `None` restores
+  each.
 - **Responder places `6m` in opener's minor after XYZ's game force (jdh8,
   2026-12-18).** `rebid.xyz_minor_slam` now defaults to `true` across all three
   rungs. After XYZ's `2♦` game force with the opponents silent, responder bids
