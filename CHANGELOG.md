@@ -506,6 +506,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   catch-all proper, three clubs and no other suit, is 20 boards (+96). The
   field's doc said "A/B pending" and now carries the read. User impact:
   none (default off, byte-identical).
+- **Recorded the thirteenth anchor worklist at `3eea7fdd` in
+  `docs/ml-opt-out/worklists.md` (2026-12-19).** Snapshot
+  `ab-results/anchor/2026-12-18-0965d3b0/` (409,600 boards per arm across cells
+  none and both on seed 1783375064, pueue label `anchor-xyz-minor-slam`;
+  directory carries `0965d3b0`, the unsigned twin of `3eea7fdd`) records two
+  defaults flipped since `3b7459de` that move both arms:
+  `defense.nt_overcall_stayman_doubled = true` (`3cb0b912`) and
+  `rebid.xyz_minor_slam = true` (`92517075`), with no ladder-only default
+  flipped. In the paired window against `2026-12-18-170bb741` (cells none /
+  both), `american_instinct()` moved on 72 / 76 boards for +0.0016 +-0.0007 /
+  +0.0021 +-0.0009 plain and +0.0013 +-0.0007 / +0.0018 +-0.0009 PD (all four
+  win), and `american()` moved on 45 / 50 boards for +0.0007 +-0.0005 / +0.0008
+  +-0.0007 plain and +0.0006 +-0.0006 / +0.0008 +-0.0007 PD (all four win, the
+  first window since series break 11 in which shipping moves for a bidding
+  reason). Paired net-over-ladder worth moved to +0.159 / +0.161 plain / PD
+  from +0.160 / +0.162 on 85,663 divergent boards (59% / 65% closed since
+  `bc64fc7a`), and pooled BBA scores are -0.382 / -0.295 for
+  `american_instinct()` and -0.085 / +0.017 for `american()`. User impact: none
+  (measurement only).
 - **Recorded the twelfth anchor worklist at `3b7459de` in
   `docs/ml-opt-out/worklists.md` (2026-12-18).** Snapshot
   `ab-results/anchor/2026-12-18-170bb741/` (409,600 boards per arm across cells

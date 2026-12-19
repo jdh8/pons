@@ -745,3 +745,80 @@ The worklist order does not change: the three-level bids against a pass remain
 the largest plain worth over the ladder, and `X` against a pass remains
 PD-negative. This snapshot predates `nt_overcall_stayman_doubled` turning on
 (`3cb0b912`, 2026-12-18), which moves both arms, so the next anchor carries it.
+
+## The thirteenth worklist (`3eea7fdd`, read 2026-12-19)
+
+Snapshot `ab-results/anchor/2026-12-18-0965d3b0/` (the directory carries
+`0965d3b0`, the unsigned twin of `3eea7fdd` on the same tree) ran via
+`scripts/anchor.sh` as pueue 0 (`anchor-xyz-minor-slam`) on seed 1783375064:
+409,600 boards per arm (cells none and both, 204,800 each), 100.00% replay, 0
+mismatches, 40 minutes, and 5 new DD tables. Since the twelfth anchor
+`3b7459de`, two defaults flipped, and unlike the last several windows both move
+both arms (`american()` ships them too): `defense.nt_overcall_stayman_doubled =
+true` (`3cb0b912`, systems on after they double the Stayman of our 1NT
+overcall, `(1t) 1NT - 2♣ (X)`) and `rebid.xyz_minor_slam = true` (`92517075`,
+responder places 6m in opener's minor after XYZ's 2♦ game force). No
+ladder-only default flipped in this window. In the paired window against
+`2026-12-18-170bb741` (`window.sh`, 95% CI, cells none / both), instinct
+(`american_instinct()`) moved on 72 / 76 boards for +0.0016 +-0.0007 / +0.0021
++-0.0009 plain (+336 / +430 IMPs) and +0.0013 +-0.0007 / +0.0018 +-0.0009 PD
+(+274 / +365 IMPs), all four labeled `win` by the reader. Shipping
+(`american()`) moved on 45 / 50 boards for +0.0007 +-0.0005 / +0.0008 +-0.0007
+plain (+135 / +159 IMPs) and +0.0006 +-0.0006 / +0.0008 +-0.0007 PD (+133 /
++154 IMPs), also all four labeled `win`: the first window since series break 11
+in which shipping moves for a bidding reason. The flips' own A/Bs predicted it:
+XYZ read +0.0005 +-0.0003 / +0.0007 +-0.0003 plain on both arms (819,200 boards
+a cell, another seed), and the Stayman flip was expected to add about +0.0001
+to +0.0002 on shipping and +0.0009 to +0.0011 on instinct, summing to about
++0.0006 to +0.0009 shipping and +0.0014 to +0.0018 instinct, which the window
+matches. The window's worst boards on both arms are XYZ 6m placements that go
+down (for example `1♦ - 1♥ - 1♠ - 2♦ - 2NT - 6♦` against 3NT, -10 to -13 IMPs
+each, seven of the eight worst), i.e. the slam's ordinary variance, not a new
+leak.
+
+The net floor's paired worth over the ladder is +0.159 / +0.161 plain / PD
+(unrounded +0.1591 / +0.1612), from +0.160 / +0.162 (+0.1603 / +0.1621), on
+85,663 divergent boards (was 85,731). By cell none / both, plain is +0.1761
++-0.0116 at 22.06% fired (was +0.1771 at 22.08%) and +0.1421 +-0.0142 at 19.76%
+(was +0.1434 at 19.78%); PD is +0.1358 +-0.0129 (was +0.1366) and +0.1865
++-0.0161 (was +0.1876). Against the `bc64fc7a` baseline (+0.389 / +0.466), 59%
+/ 65% is closed (unchanged). Worth fell by about 0.001 on both scorers because
+the Stayman flip is worth more to the ladder than to the net (the ladder used
+to pass or flounder there), while XYZ is worth the same to both.
+
+In `lanes.floor.txt` (net minus ladder, plain / PD IMPs), "net acts, ladder
+passes" is 38,017 boards at +47,049 / +2,910 (+0.1149 plain per board, 72% of
+the plain worth; was 38,087 at +47,514 / +3,267), "net passes, ladder acts" is
+26,270 at +7,089 / +49,647 (was 26,268 at +7,085 / +49,635), and "net bids,
+ladder doubles" is 3,865 at +6,161 / +5,815 (unchanged). By phase, plain per
+board is defensive +0.0922 (was +0.0934) and competitive +0.0669 (unchanged).
+The largest net-call-vs-ladder-pass pairs (boards, plain / PD) are `X` (6,536,
++7,326 / -1,078, unchanged), `3♥` (4,639, +5,024 / -1,353), `3♠` (2,868, +4,494
+/ -21), `4♠` (1,554, +4,332 / +3,064), `2♠` (2,758, +3,706 / +958; was 2,777,
++3,870 / +1,122), `3♦` (3,267, +3,411 / +249), and `3♣` (2,354, +2,611 / +590),
+alongside "net passes, ladder doubles" (5,009 at +3,429 / +12,198). The four
+three-level bids against a pass sum to +15,540 plain (was +15,558). The mirror
+image (net pass against the ladder's three-level bid) is unchanged: `3♠` on
+1,943 boards at +925 / +4,369, `3♥` on 1,318 at +946 / +2,953, `3♦` on 985 at
++528 / +1,905, and `3♣` on 833 at +409 / +1,922. Where the ladder wins plain
+most (net minus ladder): ladder `3NT` vs net pass (1,174, -1,018 / +2,557),
+ladder `4♠` vs net pass (2,051, -728 / +1,865), ladder `4♥` vs net `3♥` (931,
+-589 / +211), ladder `6♠` vs net pass (74, -496 / -481), ladder `4♠` vs net
+`2♠` (558, -494 / +252), and ladder `2♥` vs net `1NT` (259, -471 / -633).
+
+Against BBA, pooled plain / PD scores are instinct -0.382 / -0.295 (was -0.385
+/ -0.298) and shipping -0.085 / +0.017 (was -0.086 / +0.015). By cell none /
+both, instinct is plain -0.4172 / -0.3460 and PD -0.2277 / -0.3632; shipping is
+plain -0.0921 / -0.0782 and PD +0.0241 / +0.0089. The BBA-facing instinct
+buckets keep their top order in net plain IMPs: #1 Constructive / book /
+opening -25,430 (was -25,614), #2 Defensive / book / round-1 -18,141 (was
+-18,549), and #3 Competitive / book / round-1 -17,921 (was -17,973). Shipping's
+top three are now -9,921 (Constructive / book / opening, was -9,937), -8,055
+(Competitive / book / round-1, unchanged), and -7,567 (Constructive / book /
+round-2, was -7,987; the XYZ placements live here).
+
+The worklist order does not change: the three-level bids against a pass remain
+the largest plain worth over the ladder, and `X` against a pass remains
+PD-negative. This snapshot predates the nine default-off ladder knobs authored
+2026-12-18 (six A/Bs queued as pueue 3-8); the next anchor carries whichever of
+them flips.

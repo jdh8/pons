@@ -263,9 +263,12 @@ BBA's calls keep the reading both A/B arms ran with, and `new_minor_forcing`
 still removes the two `1NT`-rebid rungs. CLI: `bba-gen --ns-xyz-minor-slam` is
 replaced by `--no-ns-xyz-minor-slam`, `ab-dump-sd --on-ns-xyz-minor-slam` is
 replaced by `--off-no-ns-xyz-minor-slam`, and `scripts/ab-xyz-minor-slam.sh`
-now passes the off flag to its `off` arms. A fresh BBA anchor is queued (pueue
-label `anchor-xyz-minor-slam`), which also carries the
-`nt_overcall_stayman_doubled` flip; read owed.
+now passes the off flag to its `off` arms. The BBA anchor at `3eea7fdd` (read
+2026-12-19, the thirteenth worklist in `docs/ml-opt-out/worklists.md`) carries
+this flip together with `nt_overcall_stayman_doubled`: its paired window reads
++0.0007 +-0.0005 / +0.0008 +-0.0007 plain on `american()` and +0.0016 +-0.0007
+/ +0.0021 +-0.0009 on `american_instinct()` (none / both), a win in all cells
+on both scorers.
 
 ## Owed
 
