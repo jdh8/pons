@@ -48,6 +48,23 @@
 # the suit (major / minor), by RHO's call, and by the final contract (three
 # of the suit undoubled / doubled, ours higher, theirs).
 #
+# MEASURED 2026-12-19 at d5ac9016 (unsigned twin 89e43eb0 in the logs; pueue 8
+# `overcall-raise-support`, SEED_BASE=1797657402234227560, 1638400
+# bd/arm/vul).  IMPs/board +- 95%.  Every divergent board is in the rule's
+# shape (4,909, +400 plain / +5,142 PD IMPs); no deal is shared with either
+# earlier seed.
+#   cell  fired  plain DD          PD                verdicts
+#   s4 - base
+#   none  2429   +0.0001 +-0.0003  +0.0015 +-0.0004  non-inferior / win
+#   ew    2480   +0.0001 +-0.0004  +0.0016 +-0.0005  non-inferior / win
+# By partner's jump, for barring the raise: 2♠ 2,360 boards +825 / +3,792,
+# 2♥ 1,787 -238 / +990, 2♦ 762 -187 / +360.  By RHO: passed 3,092 -225 /
+# +3,000, doubled 1,817 +625 / +2,142.
+# VERDICT.  Plain non-inferior in both cells with a PD win in both, the
+# rule's second route: `Some(4)` is proposed to jdh8.  The plain gain is a
+# third of the prediction and not established.  Breakdown:
+# docs/ml-opt-out/overcall-raise-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-raise-support.sh RESULTS_DIR}

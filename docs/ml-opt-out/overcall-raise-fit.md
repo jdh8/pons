@@ -347,8 +347,7 @@ and ew only.
 ### A/B `overcall-raise-support` (queued 2026-12-18)
 
 Queued through `scripts/queue-ab.sh` with runner
-`scripts/ab-overcall-raise-support.sh`; verdict is owed and is read with
-`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on both arms), one
+`scripts/ab-overcall-raise-support.sh`; read 2026-12-19, below. Ladder vs BBA (`--our-floor american-instinct` on both arms), one
 fresh seed, 1,638,400 boards per arm per cell, cells none and ew, arms `base`
 (default) and `s4` (`Some(4)`). Plain DD is the verdict and PD is the guard,
 delta 0.002 IMPs/board, a scorer's verdict is its worst cell; against BBA a
@@ -366,3 +365,85 @@ the read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with
 - Plain non-inferior without the PD win: stays `None`, a recorded opt-in.
 - A plain loss in either cell: stays `None`, worst boards traced by class
   (major jump vs minor jump).
+
+## Four cards of our own, read 2026-12-19
+
+**Setup.** Pueue 8 `overcall-raise-support` (commit `d5ac9016`, whose
+unsigned twin `89e43eb0` is the SHA in the logs;
+`scripts/ab-overcall-raise-support.sh`; `SEED_BASE=1797657402234227560`),
+ladder (`american_instinct()`) vs BBA, 1,638,400 boards/arm/cell, 1.9 hours.
+`base` is the default (ten known trumps, nine when we are not vulnerable);
+`s4` adds `overcall_raise_fit_support = Some(4)`, so `(1♦) 2♠ - 3♠` on three
+spades passes. Cells none and ew only; vulnerable the arm cannot move. The
+deal-overlap tool finds 0 deals shared with either earlier seed
+(`overcall-raise-fit`, `overcall-raise-fit-split`).
+
+**Read-first check.** All 4,909 divergent boards part where `base` bids three
+of partner's suit on exactly three cards and `s4` passes, at advancer's first
+turn after their one-level opening and partner's two-level jump overcall, RHO
+passing (3,092 boards) or doubling (1,817). No board has `base` making any
+other call there.
+
+**Results.** `s4` - `base` verdicts are non-inferior / win (plain / PD) in
+both cells; total +400 plain / +5,142 PD on 4,909 boards.
+
+| Cell | Fired | Plain (IMPs/bd) | PD (IMPs/bd) | IMPs (plain / PD) |
+| --- | ---: | --- | --- | ---: |
+| none | 2,429 | +0.0001 +-0.0003 | +0.0015 +-0.0004 | +233 / +2,510 |
+| ew | 2,480 | +0.0001 +-0.0004 | +0.0016 +-0.0005 | +167 / +2,632 |
+
+**Breakdown.** Plain / PD IMPs for barring the raise, both cells pooled.
+
+| Partner's jump | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| `2♠` | 2,360 | +825 | +3,792 |
+| `2♥` | 1,787 | -238 | +990 |
+| `2♦` | 762 | -187 | +360 |
+
+Majors together are 4,147 boards (+587 / +4,782). Per cell, plain IMPs/board:
+`2♠` +0.0002 +-0.0002 at none and +0.0003 +-0.0003 at ew; `2♥` -0.0000
++-0.0002 and -0.0001 +-0.0003; `2♦` -0.0000 +-0.0001 and -0.0001 +-0.0002.
+The minor jump agrees in sign with the split run, where raising it gained +134
+plain on 382 boards.
+
+By RHO: passed 3,092 (-225 / +3,000); doubled 1,817 (+625 / +2,142). Per cell
+plain: passed -0.0000 +-0.0003 at none, -0.0001 +-0.0003 at ew; doubled
++0.0002 +-0.0002 and +0.0002 +-0.0003. By advancer's HCP: 0-2 109 (-79 / -29);
+3-5 885 (+636 / +1,019); 6-8 2,790 (-120 / +2,719); 9-11 1,125 (-37 / +1,433).
+
+| `base`'s final contract | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| Three of the suit undoubled | 1,234 | -1,342 | +2,420 |
+| Three of the suit doubled | 1,167 | +1,694 | +3,442 |
+| Ours at the four level | 115 | -228 | +72 |
+| Their game | 1,354 | +2,085 | +1,348 |
+| Their partscore | 1,039 | -1,809 | -2,140 |
+
+Under `s4` the same boards end: partner's two-level overcall plays on 589
+(+1,527 / +1,679), their partscore on 2,792 (+1,052 / +4,034), their game on
+1,517 (-2,189 / -551), ours at the four level on 11 (+10 / -20). The raise
+moves their level both ways: on 632 boards `base` ends in their game and `s4`
+in their partscore (+1,729 / +1,177 for barring), and on 295 boards the
+reverse (-1,248 / -1,046). The plain total is the small difference of those
+large classes.
+
+**Against the prediction.** Predicted from the split run: about 0.14% fired
+(about 2,300 a cell), +0.0003 plain at none and +0.0006 at ew, +0.0018 PD.
+Measured 0.15% (2,429 and 2,480), +0.0001 plain in both cells, +0.0015 /
++0.0016 PD. The three-card raise of the jump has now lost plain on three seeds
+(-526, -710, -400 IMPs for raising), but this run, the only one sized for it,
+puts the plain effect at a third of the prediction and inside the interval.
+
+**Verdict.** The pre-registered rule has two routes to a proposal: a plain win
+in both cells, or plain non-inferior in both with a PD win in both. `s4` takes
+the second: plain non-inferior (lower bounds -0.0002 and -0.0003, far above
+-0.002), PD win in both cells. `overcall_raise_fit_support = Some(4)` is
+proposed to jdh8 as the default. The plain gain is not established; the case
+for the flip is the PD guard and the three same-sign seeds. The knob stays
+`None` until jdh8 decides.
+
+**What is owed.** The flip is jdh8's; it owes `scripts/smoke-identity.sh` with
+`default`. Nothing is queued. Recorded, not authored, and read off this seed
+so each would need a fresh one: the gain is the spade jump alone (+825 plain
+of +400), so a major-only or spade-only condition is the sharper form; the
+minor jump prefers the raise on both seeds that isolate it.

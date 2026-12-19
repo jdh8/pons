@@ -327,9 +327,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on four clubs still raises). Prior runs lost plain on the three-card raise
   of a jump: -526 IMPs in `overcall-raise-fit`, then -710 plain / -2,970 PD
   IMPs on 2,299 boards in `overcall-raise-fit-split`. CLI:
-  `bba-gen --ns-overcall-raise-fit-support <CARDS>`. Queued A/B
-  `overcall-raise-support` (`base`, `s4`, 1,638,400 boards a cell, cells none
-  and ew). User impact: none, the knob stays off until its A/B is read.
+  `bba-gen --ns-overcall-raise-fit-support <CARDS>`.
+  Read 2026-12-19 (`overcall-raise-support`, 1,638,400 boards a cell, cells
+  none and ew, ladder vs BBA): `s4` is plain non-inferior in both cells
+  (+0.0001 +-0.0003 at none, +0.0001 +-0.0004 at ew IMPs/board) with a PD win
+  in both (+0.0015, +0.0016), so `Some(4)` is proposed as the default under
+  the pre-registered rule's second route. The plain gain is not established,
+  a third of the prediction; all of it is the spade jump (+825 plain IMPs on
+  2,360 boards, against -238 on 1,787 for `2♥` and -187 on 762 for `2♦`).
+  User impact: none yet, the knob stays `None` until jdh8 decides the flip.
 - **An opt-in doubled-Stayman defense after our `1NT` overcall
   (2026-12-17).** Adds `defense.nt_overcall_stayman_doubled: bool` on
   `DefenseKnobs` (authored default `false`; CLI `bba-gen
