@@ -149,6 +149,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The nine 2026-12-18 opt-in ladder knobs pass smoke identity (2026-12-19).**
+  Smoke identity (pueue 2 `smoke-ladder-knobs`, `scripts/smoke-identity.sh`,
+  control `3eea7fdd`, candidate `d5ac9016`, 400,000 boards, seed 1, both arms;
+  `d5ac9016` is the knob commit, unsigned at run time) returned IDENTICAL on
+  `american()` and `american_instinct()`. With all nine `decision.instinct`
+  knobs at their defaults (`advance_one_level`, `advance_one_level_support`,
+  `three_level_overcall_six`, `three_level_jump_overcall`,
+  `strong_overcall_over_notrump`, `reopening_double_floor`,
+  `passed_opening_double_high_length`,
+  `passed_opening_double_high_floor_vulnerable`, `overcall_raise_fit_support`),
+  the commit moves no call on either arm, so the six queued A/Bs
+  (`advance-one-level`, `three-level-overcall`, `strong-overcall-over-notrump`,
+  `reopening-double`, `passed-opening-double-length`, `overcall-raise-support`)
+  measure the knobs alone. User impact: none (the defaults are byte-identical).
 - **An opt-in ladder one-level major advance over partner's one-level
   overcall (2026-12-18).** Added `decision.instinct.advance_one_level`
   (`Option<u8>`, default `None`, byte-identical) and
