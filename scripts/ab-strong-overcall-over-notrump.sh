@@ -44,6 +44,22 @@
 # (five / six or more), by HCP (under 17 / 17-18 / 19+), by partner's
 # answer and by the final contract.
 #
+# MEASURED 2026-12-19 at d5ac9016 (pueue 5 `strong-overcall-over-notrump`,
+# SEED_BASE=1797631734644282364, 819200 bd/arm/vul).  IMPs/board +- 95%.
+#   cell  fired  plain DD          PD                verdicts
+#   on - base
+#   none  217    +0.0002 +-0.0002  -0.0001 +-0.0003  non-inferior / non-inferior
+#   ns    205    +0.0002 +-0.0002  -0.0000 +-0.0003  non-inferior / non-inferior
+#   ew    218    +0.0001 +-0.0003  -0.0002 +-0.0003  non-inferior / non-inferior
+#   both  205    +0.0000 +-0.0003  -0.0002 +-0.0003  non-inferior / non-inferior
+# All 845 divergent boards are in the rule's shape.  By class, boards,
+# plain / PD IMPs: LHO passes the overcall 576 +767 / -115; LHO acts 269
+# -298 / -264, of which the overcaller's re-entry double 85 -329 / -171.
+# VERDICT.  Plain non-inferior 4/4 without a win, PD the same: the knob
+# stays `false`, a recorded opt-in.  The overcall's second round (no
+# re-entry double after showing the strong hand) is offered, not authored.
+# Breakdown: docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-strong-overcall-over-notrump.sh RESULTS_DIR}

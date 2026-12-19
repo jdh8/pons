@@ -216,7 +216,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   suit and the ladder passes, +331 plain / +291 PD IMPs. CLI:
   `bba-gen --ns-strong-overcall-over-notrump`. Queued A/B
   `strong-overcall-over-notrump` (`base`, `on`, 819,200 boards a cell, four
-  cells). User impact: none, the knob stays off until its A/B is read.
+  cells).
+  Read 2026-12-19 (pueue 5): plain none +0.0002 +-0.0002, ns +0.0002 +-0.0002,
+  ew +0.0001 +-0.0003, both +0.0000 +-0.0003 IMPs/board (819,200/arm/cell vs
+  BBA), non-inferior 4/4 on both scorers without a win, so by the
+  pre-registered rule the knob stays `false`, a recorded opt-in; tracing the
+  845 divergent boards shows the overcall gains when LHO passes (+767 plain on
+  576 boards) and loses when LHO acts (-298 on 269), driven by the
+  overcaller's ordinary re-entry double after `(1x) - (1NT) 2y (2x) - -` (-329
+  plain on 85 boards). User impact: none, the default is unchanged.
 - **An opt-in ladder floor for opener's three-level reopening double
   (2026-12-18).** Added `decision.instinct.reopening_double_floor`
   (`Option<u8>`, default `None`, byte-identical). `Some(n)` replaces

@@ -298,3 +298,66 @@ the read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with
 - Plain non-inferior without that: stays `false`, a recorded opt-in.
 - A plain loss in any cell: stays `false`, worst boards traced by class
   (partner's raise of a suit the reader takes for a minimum overcall).
+
+### Read (2026-12-19): non-inferior 4/4 without a win; the knob stays `false`
+
+`decision.instinct.strong_overcall_over_notrump` stays `false`, a recorded
+opt-in: plain non-inferior 4/4 without a win, PD non-inferior 4/4 without a
+win (pooled 845 boards, +469 plain / -379 PD IMPs; pre-registered 2026-12-18
+rule, not replaced: plain win 4/4, or plain non-inferior 4/4 with PD win 4/4
+-> `true` proposed; plain non-inferior without that -> `false` opt-in; plain
+loss -> `false`, owes a trace). Run: pueue 5 `strong-overcall-over-notrump`,
+runner `scripts/ab-strong-overcall-over-notrump.sh`, `american_instinct()` vs
+BBA, 819,200 boards/arm/cell, `SEED_BASE=1797631734644282364`, snapshot
+`d5ac9016` (unsigned at run time), delta 0.002 IMPs/board (`on - base` below).
+
+| Cell | Fired | Plain | PD |
+| --- | --- | --- | --- |
+| none | 217 (0.03%) | +0.0002 +-0.0002 (non-inferior) +192 | -0.0001 +-0.0003 (non-inferior) -65 |
+| ns | 205 (0.03%) | +0.0002 +-0.0002 (non-inferior) +139 | -0.0000 +-0.0003 (non-inferior) -6 |
+| ew | 218 (0.03%) | +0.0001 +-0.0003 (non-inferior) +106 | -0.0002 +-0.0003 (non-inferior) -167 |
+| both | 205 (0.03%) | +0.0000 +-0.0003 (non-inferior) +32 | -0.0002 +-0.0003 (non-inferior) -141 |
+
+**Prediction vs measured.** Predicted (upper bound): about 0.02% of boards,
+about 150 a cell, +0.0008 plain / +0.0007 PD. Measured: 0.03%, 205 to 218 a
+cell, +0.0000 to +0.0002 plain, -0.0000 to -0.0002 PD.
+
+**Read-first check.** Passes: all 845 divergent boards part where `on` bids
+two of a suit and `base` passes, in fourth seat after `(1x) - (1NT)`.
+
+**Breakdown** (pooled over the four cells; plain / PD IMPs, mean plain per
+divergent board +-95% where given). Suit length: five cards 509 (+64 / -336,
++0.13 +-0.61); six or more 336 (+405 / -43, +1.21 +-0.90). HCP (the gate is
+17 points, so shapely 15 and 16 counts qualify): under 17 HCP 250 (+155 /
++227); 17-18 HCP 459 (+477 / -424, +1.04 +-0.68); 19 or more 136 (-163 / -182,
+-1.20 +-1.16). Majors 464 (+564 / +137, +1.22 +-0.69); minors 381 (-95 / -516,
+-0.25 +-0.77). LHO and partner: LHO passes, partner passes 484 (+597 / -124,
++1.23 +-0.65); LHO passes, partner raises 92 (+170 / +9); LHO bids, partner
+passes 243 (-341 / -191, -1.40 +-1.06); LHO bids, partner raises 22 (+75 /
+-41); LHO doubles 4 (-32 / -32). Final contract in `on`: ours undoubled at the
+two level 354 (+453 / -316), three level 62 (-60 / -337), four level 88 (+307
+/ +36); ours doubled 56 (-107 / -324); theirs 285 (-124 / +562).
+
+**The trace.** Not owed by rule; run because the point estimate fell short of
+prediction. When LHO passes the overcall (576 boards), `on` is +767 / -115
+(+1.33 +-0.58 a board). When LHO acts (269 boards), it is -298 / -264,
+carried by one continuation: after `(1x) - (1NT) 2y (2x) - -`, the overcaller
+doubles again (the ladder's ordinary re-entry double, which does not know he
+has already shown a strong hand) on 85 boards, -329 / -171 (-3.87 +-1.81 a
+board): they play doubled and make 30 (-201 / -24), partner pulls and is
+doubled 12 (-106 / -130), partner pulls undoubled 17 (-41 / -95), they play
+undoubled 26 (+19 / +78). Worst boards (-15 to -17 each, the same deals
+across cells): `(1♠) - (1NT) 2♥ (2♠) - - X - 3♣ X` with partner on
+`982.J6.962.J7632`; the same double after RHO reopens,
+`(1♠) - (1NT) 2♦ - - (2♥) X - 3♣ X`, is counted in the LHO-passes class, so
+the 85 understate it. Other classes
+after LHO acts: RHO acts too 100 (-48 / +7); overcaller passes 48 (-58 / -40);
+partner acts 22 (+75 / -41); overcaller bids again 14 (+62 / -19). Reading
+(agent's, post hoc): the overcall is sound where the auction ends quietly; it
+lacks its own second round. Barring that re-entry double (or reading the
+overcall as strong so partner can judge) is an unauthored continuation, not measured.
+
+**Left to jdh8.** Nothing to flip; the knob stays `false`, an opt-in. A
+re-measure after authoring the second round is offered, not queued: the whole
+lane is 0.03% of boards and the uncontested core is worth about +0.0002 IMPs
+a board, so its ceiling is small.
