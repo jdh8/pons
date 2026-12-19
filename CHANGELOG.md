@@ -648,6 +648,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   catch-all proper, three clubs and no other suit, is 20 boards (+96). The
   field's doc said "A/B pending" and now carries the read. User impact:
   none (default off, byte-identical).
+- **BEN Tier-S re-anchor (2026-12-19, `3eea7fdd`)**: shipping `american()`
+  scores **−0.687 plain / −0.418 perfect-defense IMPs/board** against BEN
+  v0.8.8.4 Tier S (none −0.5648 [−0.653, −0.477] plain / −0.2483 [−0.349,
+  −0.147] PD, both −0.8095 [−0.921, −0.699] / −0.5885 [−0.716, −0.461]),
+  20,000 boards on the anchor seed `1784237746` + 0..7, deals and dealers
+  identical to `bc64fc7a`, replay 100.00% with zero mismatches (0/106,337
+  none, 0/104,473 both; 12,157 divergent). Paired to `bc64fc7a` on the same
+  deals: **+0.0323 ±0.0191 plain / +0.0150 ±0.0212 PD** pooled (none +0.0264
+  ±0.0239 / +0.0147 ±0.0267, both +0.0381 ±0.0299 / +0.0153 ±0.0330; 567
+  plain / 556 PD boards changed), a plain win in both cells with an
+  inconclusive PD guard (positive in every cell, brackets straddle zero).
+  The 297-commit window (2026-11-29 → 12-18) mixes `american()` ships with
+  the shared declared-opponents rewrite (unsplit; no control arm). Ranking
+  and series row in [docs/ben-gap-campaign.md](docs/ben-gap-campaign.md);
+  snapshot `ab-results/ben-anchor/2026-12-18-3eea7fdd/`. User impact: none
+  (a measurement).
 - **Recorded the thirteenth anchor worklist at `3eea7fdd` in
   `docs/ml-opt-out/worklists.md` (2026-12-19).** Snapshot
   `ab-results/anchor/2026-12-18-0965d3b0/` (409,600 boards per arm across cells
