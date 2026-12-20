@@ -249,6 +249,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in exception to the passed-opening double's high floors on a short
+  holding (2026-12-21).** Added
+  `decision.instinct.passed_opening_double_high_floor_short: Option<u8>`
+  (default `None`); CLI:
+  `bba-gen --ns-passed-opening-double-high-floor-short <CARDS>`. `Some(n)`
+  lifts both high floors (`passed_opening_double_high_floor` and
+  `passed_opening_double_high_floor_vulnerable`) on at most `n` cards in
+  their live two-level suit after `1x - -` with partner silent (e.g.
+  `1♣ - - (X) - (2♥) - - X` on 18 HCP and a singleton heart,
+  `AQ76.7.AK5.KQ873`); the 18-HCP base floor (`passed_opening_double_floor`)
+  and length cap still bind. Motivated by
+  `passed-opening-double-joint` (read 2026-12-21), where a void or singleton
+  at the two level lost under the 20-HCP vulnerable high floor (530 boards,
+  −1,157 plain / −385 PD IMPs; ns 260, −518 / −171; both 270, −639 / −214;
+  singleton 463, −990 / −270; void 67, −167 / −115), while the three level
+  gained (208 boards, +83 / +706) and a two-level doubleton was flat on plain
+  with a large PD gain (1,065 boards, −209 / +3,630). A/B
+  `passed-opening-double-short` queued 2026-12-21 (`base` vs `s1` at
+  `Some(1)`, ladder vs BBA on one fresh seed, 3,276,800 boards per arm in
+  cells ns and both). User impact: none (default `None`, byte-identical).
 - **An opt-in HCP floor for the ladder four-card one-level advance
   (2026-12-20).** `decision.instinct.advance_one_level_four_hcp` (`u8`,
   default `6`, CLI `bba-gen --ns-advance-one-level-four-hcp <HCP>`) sets the

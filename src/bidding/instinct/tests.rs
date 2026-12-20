@@ -6498,6 +6498,32 @@ fn passed_opening_double_high_floor_splits_by_our_vulnerability() {
     assert_ne!(ladder_call(&split, red, two_level, strong), Call::Double);
     assert_eq!(ladder_call(&split, red, one_level, strong), Call::Double);
     assert_eq!(ladder_call(&default, red, two_level, strong), Call::Double);
+    // `passed_opening_double_high_floor_short`: the singleton at the two
+    // level is spared the floor; a doubleton and the three level are not.
+    assert_eq!(
+        split
+            .decision
+            .instinct
+            .passed_opening_double_high_floor_short,
+        None
+    );
+    let mut short = split;
+    short
+        .decision
+        .instinct
+        .passed_opening_double_high_floor_short = Some(1);
+    assert_eq!(ladder_call(&short, red, two_level, strong), Call::Double);
+    let doubleton = "AQ76.75.AK5.KQ87";
+    assert_eq!(
+        ladder_call(&default, red, two_level, doubleton),
+        Call::Double
+    );
+    assert_ne!(ladder_call(&short, red, two_level, doubleton), Call::Double);
+    let three_level = "1♣ P P X P 3♥ P P";
+    assert_eq!(
+        ladder_call(&short, red, three_level, strong),
+        ladder_call(&split, red, three_level, strong)
+    );
     // 21 HCP clears it.
     assert_eq!(
         ladder_call(&split, red, two_level, "AQ76.7.AKQ.KQ873"),

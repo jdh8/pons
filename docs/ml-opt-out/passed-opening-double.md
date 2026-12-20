@@ -742,3 +742,56 @@ checkout. The one class that lost plain under the floor on three seeds, a
 void or singleton in their suit at the two level (530 boards, −1,157 plain /
 −385 PD in the joint run), is authored as an exception and measured on top of
 this default (jdh8, same day; recorded below).
+
+### The short holding at the two level: authored (2026-12-21)
+
+**Why.** In A/B `passed-opening-double-joint` (read 2026-12-21), the 20-HCP
+vulnerable high floor at the two level and up
+(`passed_opening_double_high_floor_vulnerable = Some(20)`, above the 18-HCP
+base floor `passed_opening_double_floor`) won plain in both cells, but one
+class of opener's takeout double after `1x - -` (partner silent since) lost
+under it: a void or singleton in their live two-level suit (530 boards,
+−1,157 plain / −385 PD IMPs; ns 260, −518 / −171; both 270, −639 / −214;
+singleton 463, −990 / −270; void 67, −167 / −115). The singleton lost plain
+on the two earlier seeds as well. This is the classic takeout shape (e.g.
+`1♣ - - (X) - (2♥) - - X` on 18 HCP and a singleton heart,
+`AQ76.7.AK5.KQ873`), where the double is right and the high floor wrongly
+bars it. At the three level the same holdings gained under the floor (208
+boards, +83 / +706), so the exception is for the two level only. A doubleton
+at the two level was flat on plain and a large PD gain (1,065 boards,
+−209 / +3,630) and stays under the floor. jdh8 asked for the exception
+authored (2026-12-21); because the cut was chosen post hoc after reading the
+numbers, it runs on a fresh seed.
+
+**The rule.** `decision.instinct.passed_opening_double_high_floor_short`
+(`Option<u8>`, default `None`, byte-identical). `Some(n)` lifts both high
+floors (`passed_opening_double_high_floor` and
+`passed_opening_double_high_floor_vulnerable`) from a hand with at most `n`
+cards in their suit when their live bid is a suit at the two level; the base
+floor of 18 (`passed_opening_double_floor`) and the length cap still bind.
+It is a real parameter (the length), not a switch for another knob. CLI:
+`bba-gen --ns-passed-opening-double-high-floor-short <CARDS>`. The unit
+test `passed_opening_double_high_floor_splits_by_our_vulnerability` is
+extended: at `Some(1)` the vulnerable singleton doubles again, while a
+doubleton and the three level stay barred.
+
+**A/B `passed-opening-double-short` (queued 2026-12-21).** Queued through
+`scripts/queue-ab.sh` with runner `scripts/ab-passed-opening-double-short.sh`
+and results in `ab-results/passed-opening-double-short`. Ladder vs BBA
+(`--our-floor american-instinct` on both arms), one fresh seed, 3,276,800
+boards per arm per cell, cells ns and both (at the defaults the high floor
+exists only while we are vulnerable, so none and ew cannot move). Arms:
+`base` (the defaults since 2026-12-21) and `s1`
+(`--ns-passed-opening-double-high-floor-short 1`). Prediction: about 0.008%
+of boards (about 265 a cell), plain +0.00016 at ns and +0.00020 at both, PD
++0.00005 / +0.00007, less whatever regresses; plain half-width about
+±0.00005. Pre-registered rule (2026-12-21, the agent's proposal; jdh8 may
+replace it before the read): `s1` wins plain in both cells -> `Some(1)` is
+proposed (the flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`); anything else -> stays `None`, a recorded opt-in, and the lane
+closes; a plain loss in either cell owes a trace by class first. Read first:
+every divergent board parts where `s1` doubles and `base` does not, opener
+vulnerable on 18-19 HCP, partner silent, their live bid a suit at the two
+level, opener on a void or singleton in it. Breakdowns owed: by cell, void
+against singleton, HCP 18 / 19, opener's earlier action, partner's answer to
+the double, and how `s1`'s auction ended.

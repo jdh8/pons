@@ -747,6 +747,14 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_passed_opening_double_high_floor_vulnerable: Option<u8>,
 
+    /// Most cards in their last suit at which that double is spared the
+    /// high floors at the two level
+    /// (`InstinctProfile::passed_opening_double_high_floor_short`, crate
+    /// default off).  The arm of
+    /// `scripts/ab-passed-opening-double-short.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_passed_opening_double_high_floor_short: Option<u8>,
+
     /// Most cards in their last suit for that double when their live bid is
     /// at the two level or higher
     /// (`InstinctProfile::passed_opening_double_high_length`, crate default
@@ -4074,6 +4082,13 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .instinct
             .passed_opening_double_high_floor_vulnerable =
             args.ns_passed_opening_double_high_floor_vulnerable;
+    }
+    if args.ns_passed_opening_double_high_floor_short.is_some() {
+        agreements
+            .decision
+            .instinct
+            .passed_opening_double_high_floor_short =
+            args.ns_passed_opening_double_high_floor_short;
     }
     if args.ns_passed_opening_double_high_length.is_some() {
         agreements

@@ -775,6 +775,25 @@ pub struct InstinctProfile {
     /// [`passed_opening_double_high_length`][Self::passed_opening_double_high_length]
     /// already bars, hence the joint A/B.
     pub passed_opening_double_high_floor_vulnerable: Option<u8>,
+    /// Most cards in their last suit at which the same double is spared
+    /// the high floors while their live bid is at the two level
+    ///
+    /// **Default `None`** (A/B owed,
+    /// `scripts/ab-passed-opening-double-short.sh`): the high floors bind
+    /// whatever the length.  `Some(n)` lifts
+    /// [`passed_opening_double_high_floor`][Self::passed_opening_double_high_floor]
+    /// and
+    /// [`passed_opening_double_high_floor_vulnerable`][Self::passed_opening_double_high_floor_vulnerable]
+    /// from a hand with at most `n` cards in their suit when their live
+    /// bid is a suit at the two level (`1♣ - - (X) - (2♥) - - X` on a
+    /// singleton heart); the base
+    /// [`passed_opening_double_floor`][Self::passed_opening_double_floor]
+    /// still binds.  `docs/ml-opt-out/passed-opening-double.md`: under the
+    /// vulnerable floor of 20 a void or singleton at the two level lost
+    /// plain DD (530 boards, -1,157 plain / -385 PD IMPs in A/B
+    /// `passed-opening-double-joint`), the singleton on three seeds; at
+    /// the three level the same holdings gained (208, +83 / +706).
+    pub passed_opening_double_high_floor_short: Option<u8>,
     /// Most cards in their last suit for the same double when their live
     /// bid is at the two level or higher
     ///
@@ -1818,6 +1837,7 @@ impl Default for InstinctProfile {
             passed_opening_double_floor: Some(18),
             passed_opening_double_high_floor: None,
             passed_opening_double_high_floor_vulnerable: Some(20),
+            passed_opening_double_high_floor_short: None,
             passed_opening_double_high_length: Some(3),
             three_level_double_floor: Some(15),
             three_level_double_minor_support: Some(3),
@@ -1930,6 +1950,7 @@ impl InstinctProfile {
             passed_opening_double_floor: None,
             passed_opening_double_high_floor: None,
             passed_opening_double_high_floor_vulnerable: None,
+            passed_opening_double_high_floor_short: Some(1),
             passed_opening_double_high_length: None,
             three_level_double_floor: None,
             three_level_double_minor_support: None,
@@ -2972,7 +2993,9 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 /// [`passed_opening_double_high_floor`][InstinctProfile::passed_opening_double_high_floor]
 /// joins it
 /// ([`passed_opening_double_high_floor_vulnerable`][InstinctProfile::passed_opening_double_high_floor_vulnerable]
-/// in its place while we are vulnerable), and
+/// in its place while we are vulnerable;
+/// [`passed_opening_double_high_floor_short`][InstinctProfile::passed_opening_double_high_floor_short]
+/// spares a short holding in their suit at the two level), and
 /// [`passed_opening_double_high_length`][InstinctProfile::passed_opening_double_high_length]
 /// caps the length in their suit.
 ///
@@ -3013,10 +3036,20 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
         };
         let high = context.last_bid().filter(|bid| bid.level.get() >= 2);
         let passed_opening = partner_passed_our_opening(auction);
+        let short = context
+            .last_bid()
+            .filter(|bid| bid.level.get() == 2)
+            .and_then(|bid| bid.strain.suit())
+            .is_some_and(|suit| {
+                profile
+                    .passed_opening_double_high_floor_short
+                    .is_some_and(|most| hand[suit].len() <= usize::from(most))
+            });
         let high_floor = profile
             .passed_opening_double_high_floor_vulnerable
             .filter(|_| context.vul().contains(RelativeVulnerability::WE))
-            .or(profile.passed_opening_double_high_floor);
+            .or(profile.passed_opening_double_high_floor)
+            .filter(|_| !short);
         let floor = floor.max(
             profile
                 .passed_opening_double_floor
