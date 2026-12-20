@@ -55,8 +55,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `j6 - j7` lost plain at ns (-0.0005 +-0.0004); the trace put the loss in
   jumps over their `1NT` (1,765 boards, -2,639 plain / -4,190 PD IMPs, a plain
   loss in every cell; over a suit opening, 4,421 boards at +2,740 / +806).
-  `three_level_overcall_six` is untouched, and A/B `three-level-jump-six`
-  (3,276,800 boards a cell) is queued to test `Some(6)` against `Some(7)`.
+  `three_level_overcall_six` is untouched. Read A/B `three-level-jump-six`
+  (pueue 12, `7437a396`, `base` vs `j6`, 3,276,800 boards/arm/cell, four
+  cells): plain won 4/4 (+0.0005, +0.0003, +0.0008, +0.0005 at none / ns /
+  ew / both) and PD won at none and ew (+0.0003, +0.0006) and was
+  non-inferior at ns and both (−0.0000, +0.0001), meeting the 4/4 plain
+  rule, so `Some(6)` is proposed; the default stays `Some(7)` until jdh8
+  flips it.
   User impact: none at the defaults (`Some(7)` bids as before); a caller that
   set `Some(6)` no longer jumps on six cards over their `1NT`.
 - **Four `decision.instinct` ladder defaults turned on (jdh8, 2026-12-19).**

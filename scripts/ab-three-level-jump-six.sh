@@ -49,6 +49,18 @@
 # final contract (ours undoubled / doubled, theirs lower, the same or higher
 # than base's).
 #
+# MEASURED 2026-12-21 at 7437a396 (unsigned twin of e98b4c0f; pueue 12
+# `three-level-jump-six`, SEED_BASE=1797704277352999602, 3276800
+# bd/arm/vul).  IMPs/board +- 95%.  j6 - base:
+#   cell  fired  plain DD          PD                verdicts
+#   none  2224   +0.0005 +-0.0002  +0.0003 +-0.0002  win / win
+#   ns    2222   +0.0003 +-0.0002  -0.0000 +-0.0002  win / non-inferior
+#   ew    2248   +0.0008 +-0.0003  +0.0006 +-0.0003  win / win
+#   both  2236   +0.0005 +-0.0003  +0.0001 +-0.0003  win / non-inferior
+# Read first held on all 8,930 divergent boards.  Plain 4/4 meets the rule:
+# Some(6) is proposed to jdh8.  Breakdowns:
+# docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-three-level-jump-six.sh RESULTS_DIR}

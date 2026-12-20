@@ -313,6 +313,65 @@ with `default`); anything else -> stays `Some(7)`; a plain loss in any cell
 owes a trace by class. Read first: `base` passes on every divergent board, and
 no divergent board follows their `1NT` opening.
 
+### A/B `three-level-jump-six`: read 2026-12-21
+
+Pueue 12, snapshot `7437a396` (unsigned twin of `e98b4c0f`), `SEED_BASE`
+`1797704277352999602`, 3,276,800 boards/arm/cell across four cells, ladder vs
+BBA. Arms: `base` (default `three_level_jump_overcall = Some(7)`) and `j6`
+(`Some(6)`: weak jump overcall to three on six cards over RHO's two-level
+response to a suit opening, e.g. `(1♦) - (2♣) 3♥`; still seven over their
+`1NT`). Prediction: about 2,200 a cell, plain +0.0004 / +0.0002 / +0.0007 /
++0.0004, PD +0.0001 / −0.0001 / +0.0004 / +0.0000.
+
+| cell | fired | plain DD ±95% | PD ±95% | verdicts (plain / PD) |
+| --- | ---: | ---: | ---: | --- |
+| none | 2,224 | +0.0005 ±0.0002 | +0.0003 ±0.0002 | win / win |
+| ns | 2,222 | +0.0003 ±0.0002 | −0.0000 ±0.0002 | win / non-inferior |
+| ew | 2,248 | +0.0008 ±0.0003 | +0.0006 ±0.0003 | win / win |
+| both | 2,236 | +0.0005 ±0.0003 | +0.0001 ±0.0003 | win / non-inferior |
+
+Pre-registered rule: `j6` wins plain in all four cells proposes `Some(6)` to
+jdh8; anything else keeps `Some(7)`. Verdict: plain wins 4/4, PD wins at none
+and ew and is non-inferior at ns and both, so `Some(6)` is proposed; the flip
+is jdh8's and owes `scripts/smoke-identity.sh` with `default`. The post hoc
+slice replicated on a fresh seed at twice the size, every cell at or above
+its prediction on plain (totals: 8,930 boards, +6,872 plain / +3,386 PD IMPs).
+
+Read-first check passed on all 8,930 divergent boards: `j6` jumps to three in
+a suit on exactly six cards where `base` passes, and every board follows a
+one-level suit opening and RHO's two-level response (none follows their
+`1NT`).
+
+Breakdowns across all four cells (boards, plain / PD IMPs):
+
+- **RHO's response:** a new suit 6,671 (+4,229 / +2,830); a raise 2,259
+  (+2,643 / +556).
+- **HCP:** 0–5 4,822 (+5,762 / +5,050); 6–8 3,746 (+1,529 / −803); 9 362
+  (−419 / −861).
+- **Our suit:** a major 7,394 (+5,643 / +2,300); a minor 1,536 (+1,229 /
+  +1,086).
+- **LHO's action:** bids 6,226 (+8,423 / +7,773); passes 2,383 (−772 /
+  −3,507); doubles 321 (−779 / −880).
+- **Partner's answer:** passes after LHO's bid 5,751 (+8,621 / +8,235);
+  passes after LHO's pass 2,109 (−568 / −2,592); raises after LHO's bid 475
+  (−198 / −462); passes the double 313 (−743 / −838); raises after LHO's pass
+  274 (−204 / −915); raises over the double 8 (−36 / −42).
+- **Final contract:** theirs, lower than `base`'s 3,469 (+11,234 / +10,683);
+  theirs, higher 3,146 (−1,313 / −1,060); theirs, the same 977 (−270 / −300);
+  ours doubled 828 (−3,353 / −3,764); ours undoubled 478 (+610 / −2,195);
+  theirs doubled 32 (−36 / +22).
+
+Reading (agent's): the whole gain is obstruction visible to DD, opponents
+ending in a lower contract than without the jump (3,469 boards, +11,234
+plain), mostly slams they stop short of (slam to game: 1,888 boards, +9,247 /
++8,958); that pays for our doubled contracts
+(828 boards, −3,353) and for the boards where they end higher. The gain
+concentrates in the weakest hands (0–5 HCP). The 9-HCP hands lose on both
+scorers but are only 362 boards; slicing them off would be post hoc and is
+not proposed (the rule was pre-registered as not sliced further). When LHO
+passes the jump, the result is negative on both scorers (2,383 boards, −772 /
+−3,507).
+
 ## The strong overcall over their 1NT response: traced and authored (2026-12-18)
 
 In `(1x) - (1NT) ?` with our side silent, the overcall rule stops at 16
