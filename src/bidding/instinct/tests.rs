@@ -6477,19 +6477,19 @@ fn passed_opening_double_high_floor_binds_from_the_two_level() {
 #[test]
 fn passed_opening_double_high_floor_splits_by_our_vulnerability() {
     let (white, red) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
-    let default = Agreements::default();
+    let split = Agreements::default();
     assert_eq!(
-        default
+        split
             .decision
             .instinct
             .passed_opening_double_high_floor_vulnerable,
-        None
+        Some(20)
     );
-    let mut split = Agreements::default();
-    split
+    let mut default = Agreements::default();
+    default
         .decision
         .instinct
-        .passed_opening_double_high_floor_vulnerable = Some(20);
+        .passed_opening_double_high_floor_vulnerable = None;
     // 18 HCP, a singleton heart.
     let strong = "AQ76.7.AK5.KQ873";
     let one_level = "1♣ P P X P 1♥ P P";
@@ -6734,12 +6734,14 @@ fn advance_one_level_bids_a_major_under_partners_overcall() {
 
     // `advance_one_level_four_support`: a four-card major too, with
     // shortness in partner's suit.
+    let shipped = Agreements::default();
     assert_eq!(
-        default.decision.instinct.advance_one_level_four_support,
-        None
+        shipped.decision.instinct.advance_one_level_four_support,
+        Some(1)
     );
+    assert_eq!(shipped.decision.instinct.advance_one_level_four_hcp, 9);
     let mut short = Agreements::default();
-    short.decision.instinct.advance_one_level_four_support = Some(1);
+    short.decision.instinct.advance_one_level_four_hcp = 6;
     // `(1♦) 1♥ - ?`: four spades, a singleton heart and 8 HCP.
     let misfit = "KT86.9.K976.Q943";
     assert_eq!(ladder_call(&default, none, "1♦ 1♥ P", misfit), Call::Pass);
@@ -6764,7 +6766,6 @@ fn advance_one_level_bids_a_major_under_partners_overcall() {
         call(2, Strain::Clubs)
     );
     // `advance_one_level_four_hcp`: 8 HCP stays out under a floor of 9.
-    assert_eq!(default.decision.instinct.advance_one_level_four_hcp, 6);
     let mut nine = short;
     nine.decision.instinct.advance_one_level_four_hcp = 9;
     assert_eq!(ladder_call(&nine, none, "1♦ 1♥ P", misfit), Call::Pass);
@@ -6810,7 +6811,7 @@ fn three_level_overcalls_over_rhos_two_level_response() {
     let none = RelativeVulnerability::NONE;
     let shipped = Agreements::default();
     assert_eq!(shipped.decision.instinct.three_level_overcall_six, Some(9));
-    assert_eq!(shipped.decision.instinct.three_level_jump_overcall, Some(7));
+    assert_eq!(shipped.decision.instinct.three_level_jump_overcall, Some(6));
     // Each knob alone, over a control with both off.
     let mut default = Agreements::default();
     default.decision.instinct.three_level_overcall_six = None;

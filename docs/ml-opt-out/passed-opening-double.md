@@ -714,3 +714,31 @@ The `passed-opening-double-length` runner's `base` and `v20` arms carry the
 cap at HEAD; rerun from a pre-flip checkout. The joint runner passes the cap
 explicitly on both arms and is unaffected. Still recorded, not authored:
 reading opener's double of their natural `2m` in our opened minor as penalty.
+
+### The vulnerable floor, flipped 2026-12-21
+
+Decided 2026-12-21 by jdh8 on the pre-registered rule's proposal:
+`passed_opening_double_high_floor_vulnerable = Some(20)` is the crate default
+(was `None`), beside `passed_opening_double_high_length = Some(3)`, and
+`None` restores it. After `1x - -` with partner silent and their live bid at
+the two level or higher, a vulnerable opener needs 20 HCP for the takeout
+double. In A/B `passed-opening-double-joint` (3,276,800 boards a cell, cells
+ns and both, the cap on both arms, ladder vs BBA), plain won 2/2 at
++0.0001 ±0.0001 / +0.0002 ±0.0001 and PD won 2/2 at +0.0015 / +0.0017.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not (contested and defensive positions where the
+net floor answers without consulting the rule). Identity run
+`smoke-three-flips` (`scripts/smoke-identity.sh`, arm `default`, 400,000
+boards, seed 1, the three flips of this day on together, control `32dcfd9e`)
+is queued, read owed; the next BBA anchor is queued behind it as
+`anchor-three-flips`.
+
+The unit test `passed_opening_double_high_floor_splits_by_our_vulnerability`
+asserts the new default and builds its off arm. Because `bba-gen` flags only
+override when given, the A/B runner's control arm (`l3`, and `base` in
+earlier runners) is no longer the off arm at HEAD; rerun from a pre-flip
+checkout. The one class that lost plain under the floor on three seeds, a
+void or singleton in their suit at the two level (530 boards, −1,157 plain /
+−385 PD in the joint run), is authored as an exception and measured on top of
+this default (jdh8, same day; recorded below).

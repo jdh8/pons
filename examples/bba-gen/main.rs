@@ -742,7 +742,7 @@ struct Args {
 
     /// `--ns-passed-opening-double-high-floor` while we are vulnerable
     /// (`InstinctProfile::passed_opening_double_high_floor_vulnerable`,
-    /// crate default off).  An arm of
+    /// crate default 20).  An arm of
     /// `scripts/ab-passed-opening-double-length.sh`.
     #[arg(long, value_name = "HCP")]
     ns_passed_opening_double_high_floor_vulnerable: Option<u8>,
@@ -992,12 +992,12 @@ struct Args {
 
     /// Most cards in partner's suit for a four-card major in that advance
     /// (`InstinctProfile::advance_one_level_four_support`, crate default
-    /// off).  The arm of `scripts/ab-advance-one-level-four.sh`.
+    /// 1).  The arm of `scripts/ab-advance-one-level-four.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_advance_one_level_four_support: Option<u8>,
 
     /// Fewest HCP for that four-card advance
-    /// (`InstinctProfile::advance_one_level_four_hcp`, crate default 6).
+    /// (`InstinctProfile::advance_one_level_four_hcp`, crate default 9).
     /// The arm of `scripts/ab-advance-one-level-four-hcp.sh`.
     #[arg(long, value_name = "HCP")]
     ns_advance_one_level_four_hcp: Option<u8>,
@@ -1015,7 +1015,7 @@ struct Args {
     ns_three_level_overcall_six: Option<u8>,
 
     /// Cards for a weak jump overcall to three over RHO's two-level response
-    /// (`InstinctProfile::three_level_jump_overcall`, crate default 7; at
+    /// (`InstinctProfile::three_level_jump_overcall`, crate default 6; at
     /// least seven over their `1NT` opening).  The arms of
     /// `scripts/ab-three-level-overcall.sh` and
     /// `scripts/ab-three-level-jump-six.sh`.

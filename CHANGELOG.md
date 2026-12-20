@@ -21,6 +21,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Three more `decision.instinct` ladder defaults turned on
+  (jdh8, 2026-12-21).** Each was measured on the ladder arm against BBA on
+  its own fresh seed, 3,276,800 boards a cell, and met its pre-registered
+  plain rule.
+  - `three_level_jump_overcall = Some(6)` (was `Some(7)`): fourth seat,
+    under 10 points, after their one-level suit opening and RHO's two-level
+    response with our side silent, jumps to three on six cards
+    (`(1♦) - (2♣) 3♥`); over their `1NT` opening it still takes seven. Plain
+    +0.0005 / +0.0003 / +0.0008 / +0.0005 at none / ns / ew / both (win
+    4/4), PD +0.0003 / −0.0000 / +0.0006 / +0.0001 (win at none and ew,
+    non-inferior at ns and both).
+  - `passed_opening_double_high_floor_vulnerable = Some(20)` (was `None`),
+    beside `passed_opening_double_high_length = Some(3)`: after `1x - -`
+    with partner silent and their live bid at the two level or higher, a
+    vulnerable opener needs 20 HCP for the takeout double. Cells ns and
+    both: plain +0.0001 ±0.0001 / +0.0002 ±0.0001 (win 2/2), PD
+    +0.0015 / +0.0017 (win 2/2).
+  - `advance_one_level_four_support = Some(1)` (was `None`) with
+    `advance_one_level_four_hcp = 9` (was `6`): `(1♦) 1♥ - 1♠` on four
+    spades, at most a singleton in partner's suit and 9+ HCP. Plain
+    +0.0002 / +0.0002 / +0.0001 / +0.0002 at none / ns / ew / both (win 4/4,
+    each ±0.0001), PD −0.0000 / −0.0000 / −0.0002 / −0.0002 (non-inferior at
+    none and ns, a loss at ew and both; a recorded trade-off).
+
+  User impact: `american_instinct()` and `strawberry_instinct()` move by
+  design; `american()` is expected unchanged (contested and defensive
+  positions where the net floor answers without consulting the rules), with
+  identity run `smoke-three-flips` (`scripts/smoke-identity.sh`, `default`,
+  400,000 boards, seed 1, control `32dcfd9e`) queued (read owed). `Some(7)`,
+  `None` and `None` restore them.
 - **Two more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-19).** Both were measured on the ladder arm against BBA, one
   fresh seed each, 1,638,400 boards a cell.

@@ -760,9 +760,11 @@ pub struct InstinctProfile {
     /// [`passed_opening_double_high_floor`][Self::passed_opening_double_high_floor]
     /// while we are vulnerable
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-passed-opening-double-length.sh`): one high floor at both
-    /// vulnerabilities.  `Some(n)` replaces the high floor with `n` while
+    /// **Default `Some(20)`** since 2026-12-21 (jdh8): on top of the length
+    /// cap it won plain DD and perfect defense vs BBA in both vulnerable
+    /// cells (+0.0001 / +0.0002 plain, +0.0015 / +0.0017 PD at ns / both,
+    /// `scripts/ab-passed-opening-double-joint.sh`).  `None` is one high
+    /// floor at both vulnerabilities.  `Some(n)` replaces the high floor with `n` while
     /// our side is vulnerable, even when
     /// [`passed_opening_double_high_floor`][Self::passed_opening_double_high_floor]
     /// is `None`.  `docs/ml-opt-out/passed-opening-double.md`: `Some(20)`
@@ -771,8 +773,7 @@ pub struct InstinctProfile {
     /// On a fresh seed `Some(20)` won plain at ns and both (+0.0005 /
     /// +0.0008), mostly on boards
     /// [`passed_opening_double_high_length`][Self::passed_opening_double_high_length]
-    /// already bars, so it waits on a joint A/B
-    /// (`scripts/ab-passed-opening-double-joint.sh`).
+    /// already bars, hence the joint A/B.
     pub passed_opening_double_high_floor_vulnerable: Option<u8>,
     /// Most cards in their last suit for the same double when their live
     /// bid is at the two level or higher
@@ -1276,10 +1277,15 @@ pub struct InstinctProfile {
     /// Most cards in partner's suit for a four-card
     /// [`advance_one_level`][Self::advance_one_level]
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-advance-one-level-four.sh`): only the length
-    /// `advance_one_level` asks advances.  `Some(n)` also bids a four-card
-    /// major at the one level in the same seat, on the same 6 HCP, with at
+    /// **Default `Some(1)`** since 2026-12-21 (jdh8), with
+    /// [`advance_one_level_four_hcp`][Self::advance_one_level_four_hcp] at
+    /// 9: it won 4/4 on plain DD vs BBA (+0.0001 to +0.0002 IMPs/board;
+    /// perfect defense non-inferior at none and ns, a loss of 0.0002 at ew
+    /// and both, recorded; `scripts/ab-advance-one-level-four-hcp.sh`).
+    /// `None`: only the length `advance_one_level` asks advances.
+    /// `Some(n)` also bids a four-card
+    /// major at the one level in the same seat, on
+    /// `advance_one_level_four_hcp` HCP, with at
     /// most `n` cards in partner's suit; four hearts outrank four spades.
     /// It sits below the two-level
     /// [`advance_new_suit`][Self::advance_new_suit], so it bids only where
@@ -1291,11 +1297,12 @@ pub struct InstinctProfile {
     /// Fewest HCP for the four-card advance of
     /// [`advance_one_level_four_support`][Self::advance_one_level_four_support]
     ///
-    /// **Default `6`**, the five-card advance's floor.  A/B
+    /// **Default `9`** since 2026-12-21 (jdh8; `6` is the five-card
+    /// advance's floor and the value before).  A/B
     /// `advance-one-level-four` (2026-12-20) split the four-card bid by HCP:
     /// 6–8 575 boards, +270 plain / −785 PD IMPs; 9–11 464, +461 / −243; 12+
-    /// 180, +115 / −266.  `9` keeps the upper two bands
-    /// (`scripts/ab-advance-one-level-four-hcp.sh`).  Read only while that
+    /// 180, +115 / −266.  `9` keeps the upper two bands and won plain 4/4
+    /// on a fresh seed (`scripts/ab-advance-one-level-four-hcp.sh`).  Read only while that
     /// knob is on.
     pub advance_one_level_four_hcp: u8,
     /// Advance partner's overcall of their preempt in a new suit of our own
@@ -1392,10 +1399,12 @@ pub struct InstinctProfile {
     /// Cards for a weak jump overcall to three over RHO's two-level
     /// response
     ///
-    /// **Default `Some(7)`** since 2026-12-19 (jdh8): it won 4/4 on plain DD
-    /// vs BBA (+0.0002 to +0.0003 IMPs/board, perfect defense a win or
-    /// non-inferior, `scripts/ab-three-level-overcall.sh`); six cards lost
-    /// plain at ns, on the jump over their `1NT` opening.  `None` is no
+    /// **Default `Some(6)`** since 2026-12-21 (jdh8): over `Some(7)` it won
+    /// 4/4 on plain DD vs BBA (+0.0003 to +0.0008 IMPs/board, perfect
+    /// defense a win or non-inferior, `scripts/ab-three-level-jump-six.sh`).
+    /// `Some(7)` was the default from 2026-12-19 (4/4 plain,
+    /// `scripts/ab-three-level-overcall.sh`), when six cards lost plain at
+    /// ns, on the jump over their `1NT` opening.  `None` is no
     /// jump: the hand short of the two-level overcall's 10 points passes.
     /// `Some(n)` jumps to three of a suit of `n` cards they have
     /// not bid on fewer than 10 points, in the same seat
@@ -1403,7 +1412,7 @@ pub struct InstinctProfile {
     /// opening it takes the larger of `n` and seven cards: the six-card
     /// jump lost there (1,765 boards, -2,639 plain / -4,190 PD IMPs) and
     /// gained over a suit opening (4,421, +2,740 / +806), which
-    /// `scripts/ab-three-level-jump-six.sh` measures alone.  Preemptive.  In the
+    /// `scripts/ab-three-level-jump-six.sh` measured alone.  Preemptive.  In the
     /// same trace the net jumps to three where the ladder passes on 146
     /// boards, +282 plain / +249 PD IMPs: seven cards or more 101, +157 /
     /// +141, six cards 44, +139 / +123.
@@ -1808,7 +1817,7 @@ impl Default for InstinctProfile {
             wide_two_level_double_floor: Some(19),
             passed_opening_double_floor: Some(18),
             passed_opening_double_high_floor: None,
-            passed_opening_double_high_floor_vulnerable: None,
+            passed_opening_double_high_floor_vulnerable: Some(20),
             passed_opening_double_high_length: Some(3),
             three_level_double_floor: Some(15),
             three_level_double_minor_support: Some(3),
@@ -1840,14 +1849,14 @@ impl Default for InstinctProfile {
             advance_new_suit: Some(0),
             advance_one_level: Some(5),
             advance_one_level_support: 2,
-            advance_one_level_four_support: None,
-            advance_one_level_four_hcp: 6,
+            advance_one_level_four_support: Some(1),
+            advance_one_level_four_hcp: 9,
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
             preempt_advance_rebid: Some(2),
             four_level_overcall: Some(10),
             three_level_overcall_six: Some(9),
-            three_level_jump_overcall: Some(7),
+            three_level_jump_overcall: Some(6),
             strong_overcall_over_notrump: false,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
@@ -1952,8 +1961,8 @@ impl InstinctProfile {
             advance_new_suit: None,
             advance_one_level: None,
             advance_one_level_support: 2,
-            advance_one_level_four_support: Some(1),
-            advance_one_level_four_hcp: 9,
+            advance_one_level_four_support: None,
+            advance_one_level_four_hcp: 6,
             preempt_advance_new_suit: None,
             doubler_new_suit: None,
             preempt_advance_rebid: None,

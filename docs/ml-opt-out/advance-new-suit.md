@@ -637,3 +637,32 @@ plain / −4,131 PD), worst where the overcaller passes the advance and it plays
 at the one level (1M: 698 boards, −796 / −2,354). The 12+
 HCP band wins on both scorers; 9–11 carries all of the PD cost. No further cut
 is proposed.
+
+### The four-card advance, flipped 2026-12-21
+
+Decided 2026-12-21 by jdh8 on the pre-registered rule's proposal:
+`advance_one_level_four_support = Some(1)` (was `None`) with
+`advance_one_level_four_hcp = 9` (was `6`) are the crate defaults, and `None`
+(with `6` for the floor) restores the prior defaults. Over partner's simple
+one-level overcall (`(1♦) 1♥ - 1♠`), advancer bids a four-card major at the
+one level with at most a singleton in partner's suit and 9+ HCP. In A/B
+`advance-one-level-four-hcp` (3,276,800 boards a cell, ladder vs BBA), plain
+won 4/4 at +0.0002 / +0.0002 / +0.0001 / +0.0002 at none / ns / ew / both
+(each ±0.0001), while PD was −0.0000 / −0.0000 / −0.0002 / −0.0002
+(non-inferior at none and ns, a loss at ew and both). The PD loss is recorded
+and is no veto against BBA; a recorded trade-off. jdh8's answer was "1-3 as
+you recommend" where the agent's item 3 said only that the knob met its rule;
+the agent read it as taking the rule's proposal.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not (contested and defensive positions where the
+net floor answers without consulting the rule). Identity run
+`smoke-three-flips` (`scripts/smoke-identity.sh`, arm `default`, 400,000
+boards, seed 1, the three flips of this day on together, control `32dcfd9e`)
+is queued, read owed; the next BBA anchor is queued behind it as
+`anchor-three-flips`.
+
+The knob's unit test asserts the new defaults and sets the floor back to 6
+for its eight-point case. Because `bba-gen` flags only override when given,
+the A/B runner's `base` arm is no longer the off arm at HEAD; rerun from a
+pre-flip checkout.

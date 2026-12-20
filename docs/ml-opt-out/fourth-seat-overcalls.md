@@ -372,6 +372,33 @@ not proposed (the rule was pre-registered as not sliced further). When LHO
 passes the jump, the result is negative on both scorers (2,383 boards, −772 /
 −3,507).
 
+### The six-card jump, flipped 2026-12-21
+
+Decided 2026-12-21 by jdh8 on the pre-registered rule's proposal:
+`three_level_jump_overcall = Some(6)` is the crate default (was `Some(7)`),
+and `Some(7)` restores the prior default (`None` disables the jump). In
+fourth seat with under 10 points, after their one-level suit opening and
+RHO's two-level response with our side silent, the ladder now jumps to three
+on six cards (`(1♦) - (2♣) 3♥`); over their `1NT` opening it still takes
+seven. In A/B `three-level-jump-six` (3,276,800 boards a cell, ladder vs
+BBA), plain won 4/4 at +0.0005 / +0.0003 / +0.0008 / +0.0005 at none / ns /
+ew / both, and PD was +0.0003 / −0.0000 / +0.0006 / +0.0001 (win at none and
+ew, non-inferior at ns and both).
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not (contested and defensive positions where the
+net floor answers without consulting the rule). Identity run
+`smoke-three-flips` (`scripts/smoke-identity.sh`, arm `default`, 400,000
+boards, seed 1, the three flips of this day on together, control `32dcfd9e`)
+is queued, read owed; the next BBA anchor is queued behind it as
+`anchor-three-flips`.
+
+The unit test `three_level_overcalls_over_rhos_two_level_response` asserts
+the new default. Known and unchanged: the rule reads as six cards at least,
+so over their `1NT` the reader under-claims by a card. Because `bba-gen`
+flags only override when given, the A/B runner's `base` arm is no longer the
+off arm at HEAD; rerun from a pre-flip checkout.
+
 ## The strong overcall over their 1NT response: traced and authored (2026-12-18)
 
 In `(1x) - (1NT) ?` with our side silent, the overcall rule stops at 16
