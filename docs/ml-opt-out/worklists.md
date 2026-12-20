@@ -822,3 +822,92 @@ the largest plain worth over the ladder, and `X` against a pass remains
 PD-negative. This snapshot predates the nine default-off ladder knobs authored
 2026-12-18 (six A/Bs queued as pueue 3-8); the next anchor carries whichever of
 them flips.
+
+## The fourteenth worklist (`34b72969`, read 2026-12-21)
+
+Snapshot `ab-results/anchor/2026-12-20-c8cfeb83/` (the directory carries
+`c8cfeb83`, the unsigned twin of `34b72969` on the same tree) ran via
+`scripts/anchor.sh` as pueue 15 (`anchor-six-flips`) on seed 1783375064:
+409,600 boards per arm (cells none and both, 204,800 each), 100.00% replay, 0
+mismatches, 36 minutes, and 16 new DD tables. Since the thirteenth anchor
+`3eea7fdd`, six ladder-only defaults flipped. In `42b1ae9c`:
+`advance_one_level = Some(5)` (the advancer's new suit at the one level on
+five cards, e.g. `(1♦) 1♥ - 1♠`), `three_level_overcall_six = Some(9)` and
+`three_level_jump_overcall = Some(7)` (fourth-seat three-level overcalls over
+RHO's two-level response), and `reopening_double_floor = Some(15)` (opener's
+reopening double at the three level). In `34b72969`:
+`passed_opening_double_high_length = Some(3)` (no takeout double of their bid
+on four cards of it after `1x - -`) and `overcall_raise_fit_support = Some(4)`
+(the raise of partner's two-level overcall needs four trumps of our own). Also
+in the window but inert at the defaults: the six-card jump's `1NT` exception
+(`e98b4c0f`) and one default-off knob (`advance_one_level_four_support`,
+`eec6c676`). None of these moves `american()`: the two identity runs
+`smoke-four-flips` and `smoke-two-flips` read IDENTICAL. In the paired window
+against `2026-12-18-0965d3b0` (`window.sh`, 95% CI, cells none / both),
+instinct (`american_instinct()`) moved on 903 / 617 boards for +0.0044
++-0.0016 / +0.0055 +-0.0018 plain (+895 / +1,132 IMPs), both labeled `win`,
+and +0.0034 +-0.0018 (`win`) / +0.0018 +-0.0021 (`non-inferior`) PD (+694 /
++375 IMPs), pooled +0.0049 plain / +0.0026 PD. Shipping (`american()`) moved
+on 0 / 0 boards, byte-identical. The flips' own A/Bs predicted it: summed
+plain at none / both, the one-level advance read +0.0023 / +0.0025, the
+nine-point six-card overcall +0.0009 / +0.0008, the seven-card jump +0.0002 /
++0.0002, the reopening double +0.0013 / +0.0006, the length cap +0.0003 /
++0.0008, and the raise's four trumps +0.0001 at none (not measured at both),
+about +0.0051 / +0.0049 in all, which the window matches inside its interval.
+The window's worst boards are the new bids themselves: three-level overcalls
+over a two-level response that are doubled or that steer BBA into a making
+contract (for example `- 1♦ - 2♦ 3♣ - - X` against their 3NT, -15) and
+one-level advances that reach a failing slam (`1♦ 1♥ - 1♠ - 4♠ - 6♠ X`, -15);
+no class of them was traced.
+
+The net floor's paired worth over the ladder is +0.154 / +0.158 plain / PD
+(unrounded +0.1539 / +0.1585), from +0.159 / +0.161 (+0.1591 / +0.1612), on
+85,292 divergent boards (was 85,663). By cell none / both, plain is +0.1715
++-0.0115 at 21.89% fired (was +0.1761 at 22.06%) and +0.1363 +-0.0142 at
+19.76% (was +0.1421 at 19.76%); PD is +0.1324 +-0.0129 (was +0.1358) and
++0.1846 +-0.0161 (was +0.1865). Against the `bc64fc7a` baseline (+0.389 /
++0.466), 60% / 66% is closed (was 59% / 65%). Worth fell by 0.005 plain and
+0.003 PD: the six flips are ladder gains the net already had.
+
+In `lanes.floor.txt` (net minus ladder, plain / PD IMPs), "net acts, ladder
+passes" is 37,376 boards at +45,073 / +1,624 (+0.1100 plain per board, 72% of
+the plain worth; was 38,017 at +47,049 / +2,910), "net passes, ladder acts" is
+26,356 at +7,297 / +50,056 (was 26,270 at +7,089 / +49,647), and "net bids,
+ladder doubles" is 3,882 at +6,039 / +5,778 (was 3,865 at +6,161 / +5,815). By
+phase, plain per board is defensive +0.0893 (was +0.0922) and competitive
++0.0646 (was +0.0669). The largest net-call-vs-ladder-pass pairs (boards,
+plain / PD) are `X` (6,446, +6,887 / -1,203; was 6,536, +7,326 / -1,078), `3♥`
+(4,612, +4,890 / -1,443; was 4,639, +5,024 / -1,353), `3♠` (2,854, +4,476 /
+-18), `4♠` (1,560, +4,339 / +3,059), `2♠` (2,724, +3,641 / +939), `3♦` (3,195,
++3,254 / +150; was 3,267, +3,411 / +249), and `3♣` (2,314, +2,527 / +498; was
+2,354, +2,611 / +590), alongside "net passes, ladder doubles" (5,030 at +3,441
+/ +12,291). The four three-level bids against a pass sum to +15,147 plain (was
++15,540). The one-level advance shows in `1♠` against a pass: 1,414 boards at
++1,219 / +101 (was 1,783 at +1,543 / +122). The mirror image (net pass against
+the ladder's three-level bid) grew in the minors and shrank in the majors:
+`3♠` on 1,826 boards at +941 / +4,174 (was 1,943 at +925 /
++4,369), `3♥` on 1,224 at +1,053 / +3,026 (was 1,318 at +946 / +2,953), `3♦`
+on 1,000 at +586 / +2,057 (was 985 at +528 / +1,905), and `3♣` on 961 at +451
+/ +2,105 (was 833 at +409 / +1,922). Where the ladder wins plain most (net
+minus ladder): ladder `3NT` vs net pass (1,181, -1,070 / +2,513), ladder `4♠`
+vs net pass (2,055, -760 / +1,841), ladder `4♥` vs net `3♥` (934, -594 /
++213), ladder `4♠` vs net `2♠` (566, -549 / +208), ladder `2♥` vs net `1NT`
+(259, -471 / -633), and ladder `6♠` vs net pass (76, -469 / -454).
+
+Against BBA, pooled plain / PD scores are instinct -0.372 / -0.290 (was -0.382
+/ -0.295) and shipping -0.085 / +0.017 (unchanged, byte-identical). By cell
+none / both, instinct is plain -0.4085 / -0.3346 and PD -0.2206 / -0.3592;
+shipping is plain -0.0921 / -0.0782 and PD +0.0241 / +0.0089. In net plain
+IMPs, the BBA-facing instinct buckets swap #2 and #3: #1 Constructive / book /
+opening -24,752 (was -25,430), #2 Competitive / book / round-1 -17,657 (was #3
+at -17,921), and #3 Defensive / book / round-1 -17,548 (was #2 at -18,141).
+Shipping's top three are unchanged: -9,921, -8,055, and -7,567.
+
+The worklist order does not change: the three-level bids against a pass remain
+the largest plain worth over the ladder, and `X` against a pass remains
+PD-negative. Two more ladder values have since read as wins and are proposed
+to jdh8, not flipped: `three_level_jump_overcall = Some(6)` (A/B
+`three-level-jump-six`, plain win 4/4) and
+`passed_opening_double_high_floor_vulnerable = Some(20)` (A/B
+`passed-opening-double-joint`, plain win 2/2); the next anchor carries
+whichever of them flips.

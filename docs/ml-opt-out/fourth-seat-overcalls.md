@@ -264,8 +264,8 @@ asserts its default and builds its off arm explicitly. `american_instinct()`
 and `strawberry_instinct()` (same ladder) move by design; `american()` should
 not (contested/defensive positions, net floor answers without consulting the
 rule): `smoke-four-flips` (`scripts/smoke-identity.sh`, `default`, 400,000
-boards, seed 1, control `6baeaae8`) read IDENTICAL on 2026-12-20, and the next BBA anchor is
-queued as `anchor-six-flips`.
+boards, seed 1, control `6baeaae8`) read IDENTICAL on 2026-12-20, and the next BBA anchor ran
+as `anchor-six-flips` (the fourteenth worklist, read 2026-12-21).
 
 ### The six-card jump, their `1NT` excepted: authored (2026-12-19)
 
