@@ -630,6 +630,66 @@ three or fewer cards of their suit. Breakdowns owed: by cell, by opener's
 length in their suit (the singleton lost plain on both earlier seeds), by
 their level, by opener's earlier action, by how `l3`'s auction ended.
 
+#### A/B `passed-opening-double-joint`: read 2026-12-21
+
+Pueue 13, snapshot `8cd7a20c` (unsigned twin of `3e957552`), `SEED_BASE`
+`1797728865604331322`, 3,276,800 boards/arm/cell, cells ns and both (the knob
+binds only while we are vulnerable), ladder vs BBA. Arms: `l3` (control,
+`passed_opening_double_high_length = Some(3)`, default since 2026-12-19) and
+`l3v20` (adding `passed_opening_double_high_floor_vulnerable = Some(20)`:
+after `1x - -` with partner silent and their live bid at the two level or
+higher, a vulnerable opener needs 20 HCP for the takeout double). Prediction
+was about 1,520 a cell, plain +0.0001 at ns and +0.0002 at both, PD
++0.0016 / +0.0018.
+
+| cell | fired | plain DD ±95% | PD ±95% | verdicts (plain / PD) |
+| --- | ---: | ---: | ---: | --- |
+| ns | 1,402 | +0.0001 ±0.0001 | +0.0015 ±0.0002 | win / win |
+| both | 1,422 | +0.0002 ±0.0001 | +0.0017 ±0.0002 | win / win |
+
+Pre-registered rule: `l3v20` wins plain in both cells proposes `Some(20)`
+beside `Some(3)`. Verdict: plain wins 2/2 (ns +491 IMPs on 1,402 boards, both
++799 on 1,422) and PD wins 2/2, so `Some(20)` is proposed; the flip is jdh8's
+and owes `scripts/smoke-identity.sh` with `default`. The plain numbers land
+on the prediction; the ns interval clears zero only narrowly, as predicted.
+The plain gain is small and the PD gain large: the value is mostly contracts
+of our own that perfect defense doubles.
+
+Read-first check passed on all 2,824 divergent boards: `l3` doubles and
+`l3v20` passes, at the opener's turn after `1x - -` with partner silent,
+opener on 18 or 19 HCP, their live bid at the two level or higher, and at the
+two level opener on three or fewer cards of their suit.
+
+Breakdowns across both cells (boards, plain / PD IMPs):
+
+- Opener's HCP: 18 1,392 (+1,483 / +6,298); 19 1,432 (−193 / +4,428).
+- Opener's length in their suit: void 96 (−199 / −88);
+  singleton 642 (−875 / +409); doubleton 1,314 (+707 / +5,637);
+  three 772 (+1,657 / +4,768).
+- Their level: two 2,367 (+291 / +8,013); three 457 (+999 / +2,713).
+- Length by level: three cards at the two level 772 (+1,657 / +4,768);
+  doubleton at two 1,065 (−209 / +3,630); singleton at two 463 (−990 / −270);
+  void at two 67 (−167 / −115); doubleton at three 249 (+916 / +2,007);
+  singleton at three 179 (+115 / +679); void at three 29 (−32 / +27).
+- Opener's earlier action: first action 1,890 (+549 / +7,129);
+  doubled before 730 (+203 / +2,248); bid before 204 (+538 / +1,349).
+- How `l3`'s auction ended: our contract undoubled 1,965 (+2,246 / +10,607);
+  their contract doubled 586 (−1,484 / −469);
+  their contract undoubled 153 (−253 / −413);
+  our contract doubled 120 (+781 / +1,001).
+
+Reading (agent's): passing gains where the double would have put us in a
+contract of our own (2,085 boards, +3,027 plain / +11,608 PD) and gives part
+of it back where partner would have left the double in (586 boards, −1,484
+plain). The short holdings lose plain for the third seed running: void and
+singleton at the two level are 530 boards at −1,157 plain / −385 PD, the
+classic takeout shape, where the double is right and the floor wrongly bars
+it; three cards and the three level carry the gain. A floor that kept the
+double on a singleton or void at the two level is a possible follow-up
+(proposal only, not queued); the split is now seen on three seeds but would
+still need its own pre-registered A/B. The 19-HCP half is flat on plain (−193
+on 1,432 boards) and the 18-HCP half carries the plain gain.
+
 ### The length cap, flipped 2026-12-19
 
 jdh8 took the agent's recommendation on the read above:

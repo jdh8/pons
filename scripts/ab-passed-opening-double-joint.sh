@@ -54,6 +54,16 @@
 # before), and by how l3's auction ended (their contract doubled or not,
 # ours).
 #
+# MEASURED 2026-12-21 at 8cd7a20c (unsigned twin of 3e957552; pueue 13
+# `passed-opening-double-joint`, SEED_BASE=1797728865604331322, 3276800
+# bd/arm/vul).  IMPs/board +- 95%.  l3v20 - l3:
+#   cell  fired  plain DD          PD                verdicts
+#   ns    1402   +0.0001 +-0.0001  +0.0015 +-0.0002  win / win
+#   both  1422   +0.0002 +-0.0001  +0.0017 +-0.0002  win / win
+# Read first held on all 2,824 divergent boards.  Plain 2/2 meets the rule:
+# Some(20) is proposed to jdh8.  Breakdowns:
+# docs/ml-opt-out/passed-opening-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-passed-opening-double-joint.sh RESULTS_DIR}
