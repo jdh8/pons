@@ -465,7 +465,7 @@ guard. Vulnerable cells cannot move: ten trumps never met three cards.
 The ladder arms move by design; `american()` should not. Identity run
 `smoke-two-flips` (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards,
 seed 1, this flip and the passed-opening double's length cap on together,
-control `3e957552`) is queued, read owed.
+control `3e957552`) read IDENTICAL on 2026-12-21: `american()` does not move.
 
 The `overcall-raise-support` runner's `base` arm is no longer the off arm at
 HEAD; rerun from a pre-flip checkout. The unit test

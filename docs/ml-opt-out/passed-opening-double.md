@@ -707,8 +707,8 @@ control (`l3`) is now the default. The ladder arms (`american_instinct()`,
 `strawberry_instinct()`) move by design; `american()` should not. Identity run
 `smoke-two-flips` (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards,
 seed 1, this flip and the overcall raise's four-card floor on together,
-control `3e957552`) is queued, read owed; the next BBA anchor is queued behind
-it.
+control `3e957552`) read IDENTICAL on 2026-12-21: `american()` does not
+move. The next BBA anchor ran behind it (`anchor-six-flips`).
 
 The `passed-opening-double-length` runner's `base` and `v20` arms carry the
 cap at HEAD; rerun from a pre-flip checkout. The joint runner passes the cap

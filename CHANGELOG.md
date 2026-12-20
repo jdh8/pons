@@ -44,8 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   design; `american()` is expected unchanged (defensive and contested
   positions where the net floor answers without consulting the rules), with
   identity run `smoke-two-flips` (`scripts/smoke-identity.sh`, `default`,
-  400,000 boards, seed 1, control `3e957552`) queued (read owed). `None`
-  restores each.
+  400,000 boards, seed 1, control `3e957552`) IDENTICAL, read 2026-12-21.
+  `None` restores each.
 - **The ladder's six-card jump overcall to three excepts their `1NT` opening
   (2026-12-19).** `decision.instinct.three_level_jump_overcall` now requires
   the larger of its value and seven cards over their `1NT` opening (fourth
