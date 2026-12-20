@@ -6899,6 +6899,44 @@ fn three_level_overcalls_over_rhos_two_level_response() {
 }
 
 #[test]
+fn sandwich_overcall_five_vulnerable_passes_a_light_five_card_suit() {
+    let (none, we) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
+    let default = Agreements::default();
+    assert_eq!(
+        default.decision.instinct.sandwich_overcall_five_vulnerable,
+        None
+    );
+    let mut on = Agreements::default();
+    on.decision.instinct.sandwich_overcall_five_vulnerable = Some(14);
+    // `(1♦) - (1♥) ?`: 11 HCP and five clubs.
+    let light = "K94.Q7.J82.AQ954";
+    let two_clubs = call(2, Strain::Clubs);
+    assert_eq!(ladder_call(&default, we, "1♦ P 1♥", light), two_clubs);
+    assert_eq!(ladder_call(&on, we, "1♦ P 1♥", light), Call::Pass);
+    assert_eq!(ladder_call(&on, we, "1♠ P 1NT", light), Call::Pass);
+    // Not vulnerable, 14 HCP, and six cards all keep the rule.
+    assert_eq!(ladder_call(&on, none, "1♦ P 1♥", light), two_clubs);
+    assert_eq!(
+        ladder_call(&on, we, "1♦ P 1♥", "K94.A7.J82.AQ954"),
+        two_clubs
+    );
+    assert_eq!(
+        ladder_call(&on, we, "1♦ P 1♥", "K94.Q7.J8.AQ9542"),
+        two_clubs
+    );
+    // The direct seat and the one-level overcall are other lanes.
+    assert_eq!(
+        ladder_call(&on, we, "1♦", light),
+        ladder_call(&default, we, "1♦", light)
+    );
+    let spades = "AQ954.Q7.J82.K94";
+    assert_eq!(
+        ladder_call(&on, we, "1♦ P 1♥", spades),
+        call(1, Strain::Spades)
+    );
+}
+
+#[test]
 fn strong_overcall_over_notrump_bids_above_the_ceiling() {
     let none = RelativeVulnerability::NONE;
     let default = Agreements::default();

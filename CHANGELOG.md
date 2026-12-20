@@ -249,6 +249,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **An opt-in HCP floor for the ladder's vulnerable five-card overcall over a
+  one-level response (2026-12-21).** Adds
+  `decision.instinct.sandwich_overcall_five_vulnerable: Option<u8>` (default
+  `None`; CLI `bba-gen --ns-sandwich-overcall-five-vulnerable <HCP>`).
+  `Some(n)` requires `n` HCP for a vulnerable two-level overcall on exactly
+  five cards after LHO opens at the one level, partner passes, and RHO
+  responds at the one level (a suit or `1NT`), leaving six cards, one-level
+  overcalls, the direct seat, and not-vulnerable hands unchanged; for example,
+  `K94.Q7.J82.AQ954` (11 HCP) makes the `(1♦) - (1♥) 2♣` overcall on the
+  ladder and passes under `Some(14)`. In the anchor trace, five-card overcalls
+  in this seat in the both cell scored +1,148 plain / +3,982 PD across 1,763
+  boards for the net over the ladder (none cell: 1,500 boards, -482 / +1,617,
+  hence vulnerable only), with the net bidding 188 of 2,690 such hands on
+  11-13 HCP and 463 of 693 on 14 or more. A/B `sandwich-overcall` is queued
+  2026-12-21 (`base`, `v14`, `v12`, ladder vs BBA on one fresh seed, 819,200
+  boards per arm in cells ns and both). User impact: none (default `None`,
+  byte-identical).
 - **An opt-in exception to the passed-opening double's high floors on a short
   holding (2026-12-21).** Added
   `decision.instinct.passed_opening_double_high_floor_short: Option<u8>`

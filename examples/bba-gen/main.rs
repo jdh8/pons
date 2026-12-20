@@ -1036,6 +1036,13 @@ struct Args {
     #[arg(long, default_value_t = false)]
     ns_strong_overcall_over_notrump: bool,
 
+    /// HCP for a vulnerable five-card two-level overcall over RHO's
+    /// one-level response
+    /// (`InstinctProfile::sandwich_overcall_five_vulnerable`, crate default
+    /// off).  The arms of `scripts/ab-sandwich-overcall.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_sandwich_overcall_five_vulnerable: Option<u8>,
+
     /// Turn OFF the four-level overcall
     /// (`InstinctProfile::four_level_overcall = None`).  The `base` arm of
     /// `scripts/ab-four-level-overcall.sh`.
@@ -4120,6 +4127,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_three_level_jump_overcall.is_some() {
         agreements.decision.instinct.three_level_jump_overcall = args.ns_three_level_jump_overcall;
+    }
+    if args.ns_sandwich_overcall_five_vulnerable.is_some() {
+        agreements
+            .decision
+            .instinct
+            .sandwich_overcall_five_vulnerable = args.ns_sandwich_overcall_five_vulnerable;
     }
     if args.ns_strong_overcall_over_notrump {
         agreements.decision.instinct.strong_overcall_over_notrump = true;

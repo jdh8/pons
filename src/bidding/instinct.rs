@@ -1451,6 +1451,23 @@ pub struct InstinctProfile {
     /// where the ladder passes on 77 boards of 409,600, +331 plain / +291
     /// PD IMPs, and doubles on 70 more, +139 / +232.
     pub strong_overcall_over_notrump: bool,
+    /// HCP for a vulnerable two-level overcall on five cards over RHO's
+    /// one-level response
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-sandwich-overcall.sh`):
+    /// the overcall rule's 10 points bid any five-card suit.  `Some(n)`
+    /// makes a suit of exactly five cards need `n` HCP at the two level
+    /// when we are vulnerable, they opened at the one level, RHO responded
+    /// at the one level and our side has only passed
+    /// (`P* (1♦) - (1♥) 2♣`, `P* (1♠) - (1NT) 2♥`); six cards keep the
+    /// rule.  `docs/ml-opt-out/fourth-seat-overcalls.md`: at the anchor
+    /// `34b72969` the ladder makes this overcall on five cards where the
+    /// net passes on 1,763 vulnerable boards of 204,800, -1,148 plain /
+    /// -3,982 PD IMPs for the ladder; not vulnerable the same bids gain
+    /// plain (1,500 boards, +482 / -1,617).  The net itself bids 3 of
+    /// 3,317 such hands on 10 HCP or fewer, 188 of 2,690 on 11-13 and 463
+    /// of 693 on 14 or more.
+    pub sandwich_overcall_five_vulnerable: Option<u8>,
     /// Let [`four_level_overcall`][Self::four_level_overcall] bid a
     /// five-card major
     ///
@@ -1878,6 +1895,7 @@ impl Default for InstinctProfile {
             three_level_overcall_six: Some(9),
             three_level_jump_overcall: Some(6),
             strong_overcall_over_notrump: false,
+            sandwich_overcall_five_vulnerable: None,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
@@ -1991,6 +2009,7 @@ impl InstinctProfile {
             three_level_overcall_six: None,
             three_level_jump_overcall: None,
             strong_overcall_over_notrump: false,
+            sandwich_overcall_five_vulnerable: Some(14),
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: true,
@@ -3942,6 +3961,25 @@ fn strong_overcall_over_notrump() -> Cons<impl Constraint + Clone> {
         pinned(context).strong_overcall_over_notrump
             && rho_response(auction) == Some(Bid::new(1, Strain::Notrump))
             && opening_bid(auction).is_some_and(|(_, opening)| opening.strain.suit().is_some())
+    })
+}
+
+/// Whether the overcall of `suit` at `level` clears
+/// [`sandwich_overcall_five_vulnerable`][InstinctProfile::sandwich_overcall_five_vulnerable]
+///
+/// True while the knob is `None`, and for every overcall but the vulnerable
+/// two-level one on exactly five cards over RHO's one-level response.
+fn sandwich_overcall_five_ok(level: u8, suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        pinned(context)
+            .sandwich_overcall_five_vulnerable
+            .is_none_or(|floor| {
+                level != 2
+                    || hand[suit].len() != 5
+                    || raw_hcp(hand) >= floor
+                    || !context.vul().contains(RelativeVulnerability::WE)
+                    || rho_response(context.auction()).is_none_or(|bid| bid.level.get() != 1)
+            })
     })
 }
 
@@ -7961,7 +7999,10 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // Overcall a five-card suit if we have not bid; the strength floor
-        // rises with the level and stronger hands double first.
+        // rises with the level and stronger hands double first.  Vulnerable
+        // over RHO's one-level response, five cards at the two level may
+        // need HCP of their own (`sandwich_overcall_five_vulnerable`,
+        // default off).
         for (level, floor) in [(1u8, 8u8), (2, 10), (3, 13)] {
             rules = rules.rule(
                 Bid::new(level, strain),
@@ -7971,7 +8012,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     & min_level_is(level, strain)
                     & len(suit, 5..)
                     & points(floor..=16)
-                    & !they_bid(strain),
+                    & !they_bid(strain)
+                    & sandwich_overcall_five_ok(level, suit),
             );
         }
 

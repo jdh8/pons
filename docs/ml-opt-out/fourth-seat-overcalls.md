@@ -1,8 +1,9 @@
 # Fourth-seat overcalls over RHO's response
 
 This file holds the trace, authoring and (later) A/B reads for
-`three_level_overcall_six`, `three_level_jump_overcall` and
-`strong_overcall_over_notrump`, part of
+`three_level_overcall_six`, `three_level_jump_overcall`,
+`strong_overcall_over_notrump` and `sandwich_overcall_five_vulnerable`, part
+of
 [the deterministic campaign](../ml-opt-out.md).
 
 ## Three-level overcalls over a two-level response: traced and authored (2026-12-18)
@@ -515,3 +516,94 @@ overcall as strong so partner can judge) is an unauthored continuation, not meas
 re-measure after authoring the second round is offered, not queued: the whole
 lane is 0.03% of boards and the uncontested core is worth about +0.0002 IMPs
 a board, so its ceiling is small.
+
+## The vulnerable five-card overcall over a one-level response: traced and authored (2026-12-21)
+
+In fourth seat (the "sandwich" seat) after `(1x) - (1y) ?` with our side
+silent (LHO opened at the one level, partner passed, and RHO responded at the
+one level in a suit or `1NT`), the ladder (the deterministic floor) applies
+one overcall rule to every seat: any five-card suit on 10 points at the two
+level (up to 16). So `K94.Q7.J82.AQ954` (11 HCP) bids `2♣` after
+`(1♦) - (1♥)`, vulnerable, with both opponents bidding and partner having
+passed.
+
+### Anchor trace (`34b72969`)
+
+Snapshot `ab-results/anchor/2026-12-20-c8cfeb83` (the fourteenth anchor,
+204,800 boards a cell, cells none and both) is read in net minus ladder IMPs
+(plain / PD) on contract-divergent boards where the first divergent call is
+the ladder's two-level suit overcall in this seat and the net floor passes.
+
+- All: 3,773 boards, +844 plain / +6,372 PD.
+- By cell: both 2,080 boards, +1,370 / +4,590; none 1,693, -526 / +1,782. Not
+  vulnerable, the ladder's overcall gains plain and the knob leaves it alone.
+- At both by length of the suit bid: five cards 1,763 boards,
+  +1,148 / +3,982; six cards 317, +222 / +608.
+- At none by length: five cards 1,500 boards, -482 / +1,617; six cards 193,
+  -44 / +165.
+- At both, five cards, by RHO's response: a suit 1,113 boards, +781 / +2,207;
+  `1NT` 650, +367 / +1,775.
+
+At both, five cards, by HCP:
+
+| HCP | boards | plain | PD |
+| --- | ---: | ---: | ---: |
+| 9 or fewer | 305 | -47 | +405 |
+| 10 | 653 | +506 | +1,573 |
+| 11 | 490 | +349 | +1,018 |
+| 12 | 147 | +110 | +434 |
+| 13 | 119 | +170 | +382 |
+| 14 or more | 49 | +60 | +170 |
+
+For the net's own policy, counted over both tables of the both cell on
+auctions identical up to this call, of the ladder's five-card two-level
+overcalls in this seat the net makes the same bid on 3 of 3,317 hands with 10
+HCP or fewer, 188 of 2,690 with 11-13, and 463 of 693 with 14 or more. On six
+cards in the same cell, it makes the same bid on 287 of 1,194, 658 of 916,
+and 206 of 212 across the same HCP bands. In the none cell on five cards, the
+counts are 21 of 3,290, 561 of 2,683, and 572 of 692.
+
+Reading: the net treats this overcall as six cards or opening values, and the
+ladder's five-card overcall on 10-13 HCP is the vulnerable loss. The six-card
+overcall on 10 HCP or fewer also loses when vulnerable, but it is small and
+is not authored.
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.sandwich_overcall_five_vulnerable: Option<u8>`, default
+`None` and byte-identical while off. `Some(n)` makes a two-level overcall on
+exactly five cards need `n` HCP when we are vulnerable, they opened at the one
+level, RHO responded at the one level, and our side has only passed. Six
+cards, the one-level overcall (`(1♦) - (1♥) 1♠`), the direct seat, and every
+not-vulnerable hand keep the rule. It is a clause on the ladder's overcall
+rule, so the net arm (`american()`) never runs it.
+
+- CLI: `bba-gen --ns-sandwich-overcall-five-vulnerable <HCP>`.
+- Test: `sandwich_overcall_five_vulnerable_passes_a_light_five_card_suit`.
+
+### A/B `sandwich-overcall` (queued 2026-12-21)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-sandwich-overcall.sh`; the verdict is owed and is read with
+`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
+fresh seed, 819,200 boards per arm per cell, cells ns and both only (the floor
+binds only while we are vulnerable, so none and ew do not move), arms `base`,
+`v14` (`Some(14)`), and `v12` (`Some(12)`), with the step `v12 - v14` read as
+the 12 and 13 HCP hands bidding. Plain DD is the verdict and PD the guard,
+delta 0.002 IMPs/board, a scorer's verdict is its worst cell; against BBA a PD
+loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (assuming the ladder's pass plays as the
+net's does): `v14` fires on about 0.84% of boards, +0.0053 plain / +0.0186 PD
+at both; `v12` fires on about 0.71%, +0.0039 / +0.0146.
+
+Pre-registered decision rule (agent's proposal; jdh8 may replace it before the
+read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`):
+
+- `v14` wins plain in both cells: `Some(14)` is proposed, unless the step
+  `v12 - v14` also wins plain in both cells, in which case `Some(12)` is
+  proposed.
+- `v14` does not win plain 2/2 and `v12` does: `Some(12)` is proposed.
+- Neither wins plain 2/2: the knob stays `None`, a recorded opt-in; a plain
+  loss in either cell owes a trace of the worst boards by class first.
