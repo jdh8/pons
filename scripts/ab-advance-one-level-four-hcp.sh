@@ -43,6 +43,18 @@
 # by cell, by HCP (9-11 / 12+), by the overcaller's answer and by the final
 # contract (1M / 2M partscores against games).
 #
+# MEASURED 2026-12-21 at 24b6cc76 (unsigned twin of fd4a95ea; pueue 16
+# `advance-one-level-four-hcp`, SEED_BASE=1797742494075755706, 3276800
+# bd/arm/vul).  IMPs/board +- 95%.  h9 - base:
+#   cell  fired  plain DD          PD                verdicts
+#   none   682   +0.0002 +-0.0001  -0.0000 +-0.0001  win / non-inferior
+#   ns     668   +0.0002 +-0.0001  -0.0000 +-0.0001  win / non-inferior
+#   ew     692   +0.0001 +-0.0001  -0.0002 +-0.0001  win / loss
+#   both   665   +0.0002 +-0.0001  -0.0002 +-0.0001  win / loss
+# Read first held on all 2,707 divergent boards.  Plain 4/4 meets the rule:
+# Some(1) with a floor of 9 is proposed to jdh8.  Breakdowns:
+# docs/ml-opt-out/advance-new-suit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-advance-one-level-four-hcp.sh RESULTS_DIR}

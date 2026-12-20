@@ -581,3 +581,59 @@ four-card major with at most a singleton on 9+ HCP. Pre-registered: `h9` plain
 win in all four cells proposes `Some(1)` with `9` as default (jdh8's flip,
 owes `scripts/smoke-identity.sh` with `default`); anything else keeps both
 defaults (`None`, `6`) and closes the lane; a plain loss owes a trace first.
+
+### A/B `advance-one-level-four-hcp`: read 2026-12-21
+
+Pueue 16, snapshot `24b6cc76` (unsigned twin of `fd4a95ea`), `SEED_BASE`
+`1797742494075755706`, 3,276,800 boards/arm/cell across four cells, ladder vs
+BBA. Arms: `base` (shipped defaults, the four-card advance off) and `h9`
+(`advance_one_level_four_support = Some(1)` with
+`advance_one_level_four_hcp = 9`: a four-card major at the one level on 9+
+HCP with at most a singleton in partner's suit, `(1♦) 1♥ - 1♠`). Prediction:
+about 640 a cell, +0.0002 plain / −0.0002 PD.
+
+| cell | fired | plain DD ±95% | PD ±95% | verdicts (plain / PD) |
+| --- | ---: | ---: | ---: | --- |
+| none | 682 | +0.0002 ±0.0001 | −0.0000 ±0.0001 | win / non-inferior |
+| ns | 668 | +0.0002 ±0.0001 | −0.0000 ±0.0001 | win / non-inferior |
+| ew | 692 | +0.0001 ±0.0001 | −0.0002 ±0.0001 | win / loss |
+| both | 665 | +0.0002 ±0.0001 | −0.0002 ±0.0001 | win / loss |
+
+Pre-registered rule: `h9` wins plain in all four cells proposes `Some(1)` with
+a floor of 9 as the default; anything else closes the lane. Verdict: plain
+wins 4/4 (+704 / +760 / +461 / +500 IMPs at none / ns / ew / both), so
+`Some(1)` with `advance_one_level_four_hcp = 9` is proposed; the flip is
+jdh8's and owes `scripts/smoke-identity.sh` with `default`. PD is non-inferior
+at none and ns (−102 / −159 IMPs) and a loss at ew and both (−502 / −524),
+every lower bound far above −δ; against BBA a PD loss is recorded and is no
+veto. The post hoc cut replicated on a fresh seed at four times the size:
++0.0002 plain as predicted, and the PD cost about half the prediction (pooled
+−0.0001).
+
+Read-first passed on all 2,707 divergent boards: `base` passes and `h9` bids a
+one-level major on exactly four cards with at most a singleton in partner's
+suit and 9+ HCP.
+
+Breakdowns across all four cells (boards, plain / PD IMPs):
+
+- Suit: `1♠` 2,067 (+1,908 / −788); `1♥` 640 (+517 / −499).
+- Length in partner's suit: void 166 (+396 / +370); singleton 2,541
+  (+2,029 / −1,657).
+- HCP: 9–11 2,142 (+1,561 / −1,597); 12+ 565 (+864 / +310).
+- Overcaller's answer: raise 1,689 (+2,579 / +399); pass 868 (−263 / −1,655);
+  own suit 104 (+73 / −18); notrump 42 (+78 / +35); other 4 (−42 / −48).
+- Final contract: 2M 1,228 (+590 / −1,777); 1M 698 (−796 / −2,354);
+  theirs 361 (+1,128 / +1,834); 4M 260 (+1,233 / +1,044);
+  3NT 99 (+358 / +178); 3M 32 (−29 / −64); the rest small.
+- Our partscores against games: our partscore undoubled 1,923 (−294 / −4,096);
+  our game 353 (+1,601 / +1,232); their partscore 334 (+975 / +1,645); our
+  partscore doubled 60 (+48 / −199).
+
+Reading (agent's): the same picture as the first run with the weak band
+removed. The plain gain is the games reached (353 boards,
++1,601) and the boards where the bid pushes them into a contract of their own
+(361, +1,128); the PD cost is the 1M and 2M partscores (1,926 boards, −206
+plain / −4,131 PD), worst where the overcaller passes the advance and it plays
+at the one level (1M: 698 boards, −796 / −2,354). The 12+
+HCP band wins on both scorers; 9–11 carries all of the PD cost. No further cut
+is proposed.
