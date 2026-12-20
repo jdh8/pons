@@ -687,7 +687,7 @@ Tier S, 20k boards (8×1,250 × {none, both}), persistent
 | 2026-11-13 | `f43436de` | **−0.741** (none −0.6135 [−0.702, −0.525], both −0.8685 [−0.981, −0.756]) | **−0.452** (none −0.2836 [−0.385, −0.182], both −0.6206 [−0.749, −0.492]) | Divergence 61.92%/60.55%. **Reading series break**: first row on `declared_natural_walk`; the declared-all control on the same deals (2026-11-14) scores −0.751 / −0.450 (none −0.628 / −0.279, both −0.874 / −0.621), so the reading is worth **+0.010 ±0.023 plain / −0.002 ±0.026 PD** and the ships **+0.079 ±0.049 / +0.030 ±0.056** (note below). **Host change**: BEN reinstalled on zoo, replay-checked 60/60 against `c72dd03e`'s binary; conf / `gameapi.py` / `bidding.py` sha identical. Paired to `c72dd03e` on the same deals: **+0.089 ±0.050 plain / +0.028 ±0.056 PD** pooled (none +0.108 ±0.062 / +0.066 ±0.071, both +0.071 ±0.077 / −0.010 ±0.087; 4,168 boards changed). Covers every ship 2026-10-11 → 11-13 and the reading change. Replay 100.00% both arms; ranking below. |
 | 2026-11-19 | `fef03d38` | **−0.742** (none −0.6117 [−0.700, −0.523], both −0.8727 [−0.985, −0.761]) | **−0.458** (none −0.2858 [−0.387, −0.185], both −0.6295 [−0.758, −0.501]) | Divergence 61.91%/60.48%. Same BEN runtime, conf sha, host and reading as `f43436de`. Paired to `f43436de` on the same deals: **−0.001 ±0.010 plain / −0.006 ±0.011 PD** pooled (none +0.002 ±0.012 / −0.002 ±0.013, both −0.004 ±0.016 / −0.009 ±0.018; 153 boards changed), a wash whose brackets reach past −δ. Window: the Law-raise rail, the illegal-rule filter, `their_2nt_short_bid_veto`, the heart-raise keycard opt-in. Replay 100.00% both arms; ranking below. |
 | 2026-11-29 | `bc64fc7a` | **−0.719** (none −0.5912 [−0.679, −0.503], both −0.8476 [−0.959, −0.736]) | **−0.433** (none −0.2630 [−0.364, −0.162], both −0.6038 [−0.732, −0.476]) | Divergence 61.72%/60.25%. Same BEN runtime, conf sha, host and reading as `fef03d38`. Paired to `fef03d38` on the same deals: **+0.023 ±0.010 plain / +0.024 ±0.010 PD** pooled (none +0.021 ±0.012 / +0.023 ±0.013, both +0.025 ±0.015 / +0.026 ±0.017; 132 boards changed), a win in both cells on both scorers. Window: eleven constructive ships, 2026-11-20 → 11-27 (minor-raise keycard to the semiforcing `1NT`). Replay 100.00% both arms; ranking below. |
-| 2026-12-19 | `3eea7fdd` | **−0.687** (none −0.5648 [−0.653, −0.477], both −0.8095 [−0.921, −0.699]) | **−0.418** (none −0.2483 [−0.349, −0.147], both −0.5885 [−0.716, −0.461]) | Divergence 61.51%/60.06% (12,157 total). Same BEN runtime, conf sha, host and reading as `bc64fc7a`. Paired to `bc64fc7a` on the same deals: **+0.0323 ±0.0191 plain / +0.0150 ±0.0212 PD** pooled (none +0.0264 ±0.0239 / +0.0147 ±0.0267, both +0.0381 ±0.0299 / +0.0153 ±0.0330; 567 plain / 556 PD boards changed), a plain win in both cells with an inconclusive PD guard (positive in every cell, brackets straddle zero). Window: 297 commits (2026-11-29 → 12-18) carrying defensive-overcall, Stayman/jump/XYZ, and net-floor ladder ships on `american()` plus the shared declared-opponents rewrite (unsplit; no pre-rewrite control arm). Replay 100.00% both arms; ranking below. |
+| 2026-12-19 | `3eea7fdd` | **−0.687** (none −0.5648 [−0.653, −0.477], both −0.8095 [−0.921, −0.699]) | **−0.418** (none −0.2483 [−0.349, −0.147], both −0.5885 [−0.716, −0.461]) | Divergence 61.51%/60.06% (12,157 total). Same BEN runtime, conf sha, host and reading as `bc64fc7a`. Paired to `bc64fc7a` on the same deals: **+0.0323 ±0.0191 plain / +0.0150 ±0.0212 PD** pooled (none +0.0264 ±0.0239 / +0.0147 ±0.0267, both +0.0381 ±0.0299 / +0.0153 ±0.0330; 567 plain / 556 PD boards changed), a plain win in both cells with an inconclusive PD guard (positive in every cell, brackets straddle zero). Window: 297 commits (2026-11-29 → 12-18) carrying defensive-overcall, Stayman/jump/XYZ, and net-floor ladder ships on `american()` plus the shared declared-opponents rewrite; the declared-pre control (2026-12-21) splits it: rewrite **−0.0011 ±0.0012 / +0.0006 ±0.0020**, ships **+0.0333 ±0.0191 / +0.0143 ±0.0211** (section below). Replay 100.00% both arms; ranking below. |
 
 > **Reading series break (owed 2026-10-27, taken at `f43436de`).** Every row
 > through `c72dd03e` read BEN's
@@ -768,14 +768,41 @@ in every cell (pooled −0.418, +0.0150 ±0.0212), but every PD bracket
 straddles zero, so PD is inconclusive, not a loss. Against BEN, PD is the
 guard; a plain win with an inconclusive PD guard is recorded as such.
 
-**Declared-opponents rewrite (open).** The window carries the
-declared-opponents rewrite in the harness `ben-gen` shares with `bba-gen`
-(`c0d29e91`, `b17ca6d8`, `3ca1dfb8`, `471048e5`, plus two pins added
-2026-12-18): it declares BEN's book from our shipped defaults, with
-EPBot-specific pins now applied to BEN's declared book. This run has no
-control arm for that rewrite, so the window's ships and the reading change
-are not split. To split them, run a declared-book control at `3eea7fdd` with
-the pre-rewrite declaration, like the `f43436de` declared-all control.
+**Declared-opponents rewrite (split 2026-12-21).** The 297-commit
+`3eea7fdd` window carried this `ben-gen`/`bba-gen` harness rewrite
+(`c0d29e91`, `b17ca6d8`, `3ca1dfb8`, `471048e5`, two 2026-12-18
+pins), declaring BEN's book from shipped defaults with EPBot-specific
+pins. Control `ab-results/reanchor-3eea7fdd-declared-pre-ben.sh`
+(Pueue 17, exit 0, 2026-12-20 11:08-20:20 UTC;
+`ab-results/ben-anchor/2026-12-18-3eea7fdd-declared-pre/`) reverts
+`3eea7fdd`'s `european_minors_opponents`: `decision.their` copied from
+arm (undoing `3ca1dfb8`), no `lebensohl_style = Plain` (`471048e5`), no
+`nt_overcall_stayman_doubled`/`xyz_minor_slam` pins (`c0d29e91`, `b17ca6d8`
+equal on default arm, kept). Same seed, deals, dealers (asserted), BEN
+pin, conf; 100.00% replay (0/106,339 our calls none, 0/104,473 both),
+own decomposition. Headline: plain −0.5633 [−0.651, −0.475] none,
+−0.8088 [−0.920, −0.698] both; PD −0.2484 [−0.350, −0.147]
+none, −0.5897 [−0.718, −0.462] both; contract-divergent 6,153 none,
+6,007 both. Reference-relative gain (IMPs/board, plain/PD, same pairing):
+
+| Leg | none | both | pooled |
+| --- | --- | --- | --- |
+| Rewrite: `3eea7fdd` − declared-pre | −0.0015 ±0.0022 / +0.0001 ±0.0032 | −0.0007 ±0.0010 / +0.0012 ±0.0024 | **−0.0011 ±0.0012 / +0.0006 ±0.0020** |
+| Ships: declared-pre − `bc64fc7a` | +0.0279 ±0.0238 / +0.0146 ±0.0265 | +0.0388 ±0.0298 / +0.0141 ±0.0329 | **+0.0333 ±0.0191 / +0.0143 ±0.0211** |
+| Window | +0.0264 ±0.0239 / +0.0147 ±0.0267 | +0.0381 ±0.0299 / +0.0153 ±0.0330 | +0.0323 ±0.0191 / +0.0150 ±0.0212 |
+
+Ships carry the whole window. The rewrite changes 4/20,000 boards plain
+(2 none, 2 both) and 3 PD: three are a round-1 `2♥` overcall (rule
+"5+ ♥, and 8–14 points") dropped under the new declaration, ending
+contract divergence (old swings plain/PD: +10/+11, +5/−12, +4/−12;
+last two same deal, both vulnerabilities); fourth is a round-2 `2♠`
+(3 IMPs plain). Not traced further.
+
+Against BEN the rewrite is a four-board wash: negative plain estimate
+and none-cell lower bound (−0.0037) past −δ (δ = 0.002), house-rule
+inconclusive rather than proven harmless, but the bracket rests on four
+boards. The window verdict (plain win both cells, PD guard inconclusive)
+belongs to the ships alone: both plain lower bounds stay above zero.
 
 **Top 8 buckets** (both arms, 12,197 → 12,157 divergent boards; Δ = change in
 total since `bc64fc7a`):

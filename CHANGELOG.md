@@ -736,10 +736,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plain / 556 PD boards changed), a plain win in both cells with an
   inconclusive PD guard (positive in every cell, brackets straddle zero).
   The 297-commit window (2026-11-29 → 12-18) mixes `american()` ships with
-  the shared declared-opponents rewrite (unsplit; no control arm). Ranking
+  the shared declared-opponents rewrite (split by the control below). Ranking
   and series row in [docs/ben-gap-campaign.md](docs/ben-gap-campaign.md);
   snapshot `ab-results/ben-anchor/2026-12-18-3eea7fdd/`. User impact: none
   (a measurement).
+- **BEN declared-book control at `3eea7fdd` (2026-12-21)**: Re-ran
+  the `3eea7fdd` anchor on the same deals, seed, and BEN pin/conf with
+  BEN's declared book put back to the pre-rewrite declaration, splitting
+  the declared-opponents rewrite out of the 297-commit window (100.00%
+  replay). Pooled reference-relative gains (IMPs/board): rewrite leg
+  −0.0011 ±0.0012 plain / +0.0006 ±0.0020 PD (4 of 20,000 plain boards
+  changed, 3 PD), ships leg +0.0333 ±0.0191 / +0.0143 ±0.0211. The
+  window's plain win is the ships' (both cells' plain lower bounds stay
+  above zero); against BEN the rewrite is a four-board wash. Leg table
+  in [docs/ben-gap-campaign.md](docs/ben-gap-campaign.md); snapshot at
+  `ab-results/ben-anchor/2026-12-18-3eea7fdd-declared-pre/`. User impact:
+  none (a measurement).
 - **Recorded the fourteenth anchor worklist at `34b72969` in
   `docs/ml-opt-out/worklists.md` (2026-12-21).** Snapshot
   `ab-results/anchor/2026-12-20-c8cfeb83/` (carrying `c8cfeb83`, the unsigned
