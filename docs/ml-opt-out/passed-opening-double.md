@@ -795,3 +795,54 @@ vulnerable on 18-19 HCP, partner silent, their live bid a suit at the two
 level, opener on a void or singleton in it. Breakdowns owed: by cell, void
 against singleton, HCP 18 / 19, opener's earlier action, partner's answer to
 the double, and how `s1`'s auction ended.
+
+#### A/B `passed-opening-double-short`: read 2026-12-21
+
+Pueue 23, snapshot `6b03dad5` (unsigned twin of `a2ca0873`), `SEED_BASE`
+`1797835043505716567`, 3,276,800 boards/arm/cell, cells ns and both, ladder
+vs BBA. Arms: `base` (defaults since 2026-12-21: length cap `Some(3)`,
+vulnerable high floor `Some(20)`) and `s1`
+(`passed_opening_double_high_floor_short = Some(1)`: a void or singleton in
+their live two-level suit is spared the high floors). Prediction was about
+265 boards a cell, plain +0.00016 at ns and +0.00020 at both, PD
++0.00005 / +0.00007.
+
+| cell | fired | plain IMPs/board [95%] | PD IMPs/board [95%] | verdicts (plain / PD) |
+| --- | ---: | ---: | ---: | --- |
+| ns | 286 | +0.00014 [+0.00009, +0.00020] | +0.00002 [−0.00003, +0.00007] | win / non-inferior |
+| both | 299 | +0.00018 [+0.00011, +0.00025] | +0.00002 [−0.00004, +0.00008] | win / non-inferior |
+
+Pre-registered rule: `s1` wins plain in both cells proposes `Some(1)`.
+Verdict: plain wins 2/2 (ns +471 IMPs on 286 boards, both +584 on 299) and PD
+is non-inferior 2/2 (flat; ns +58 IMPs, both +62), so `Some(1)` is proposed;
+the flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`. Plain
+lands on the prediction (fresh seed, so the post hoc cut replicated); PD came
+in a little under the prediction and is not a win.
+
+Read-first check passed on all 585 divergent boards: `s1` doubles and `base`
+passes (`off_call` is `-` on every one, no other rule outranked), at opener's
+turn after `1x - -` with partner silent, opener on 18 or 19 HCP, their live
+bid a suit at the two level, opener on a void or singleton in it.
+
+Breakdowns across both cells (boards, plain / PD IMPs):
+
+- Cell: ns 286 (+471 / +58); both 299 (+584 / +62).
+- Length in their suit: void 49 (+141 / +49); singleton 536 (+914 / +71).
+- HCP: 18 250 (+453 / −53); 19 335 (+602 / +173).
+- Opener's earlier action: first action 398 (+983 / +123);
+  doubled before 170 (+41 / −15); bid before 17 (+31 / +12).
+- Partner's answer to the double: pass 310 (+413 / +25);
+  a suit 264 (+660 / +163); notrump 11 (−18 / −68).
+- How `s1`'s auction ended: their contract doubled 284 (+455 / +65);
+  our contract undoubled 209 (+458 / −115);
+  their contract undoubled 77 (+105 / +152);
+  our contract doubled 15 (+37 / +18).
+- Opening: 1♠ 204 (+409 / +41); 1♥ 136 (+326 / +40); 1♦ 163 (+226 / +51);
+  1♣ 82 (+94 / −12).
+
+Reading (agent's): every class but partner's notrump answer (11 boards) gains
+plain. The gain is where the double is opener's first action since the
+opening (398 boards carry +983 of +1,055 plain), while a second double (170
+boards) is flat. Perfect defense takes back the gain in our own undoubled
+contracts (−115 PD on 209 boards), which is why PD is flat. The lane's rule
+is met and nothing else is queued from this read.

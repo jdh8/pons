@@ -53,6 +53,16 @@
 # suit / notrump) and by how s1's auction ended (their contract doubled or
 # not, ours).
 #
+# MEASURED 2026-12-21 at 6b03dad5 (unsigned twin of a2ca0873; pueue 23
+# `passed-opening-double-short`, SEED_BASE=1797835043505716567, 3276800
+# bd/arm/vul).  IMPs/board, 95% interval.  s1 - base:
+#   cell  fired  plain DD                        PD                              verdicts
+#   ns    286    +0.00014 [+0.00009, +0.00020]   +0.00002 [-0.00003, +0.00007]   win / non-inferior
+#   both  299    +0.00018 [+0.00011, +0.00025]   +0.00002 [-0.00004, +0.00008]   win / non-inferior
+# Read first held on all 585 divergent boards.  Plain 2/2 meets the rule:
+# Some(1) is proposed to jdh8.  Breakdowns:
+# docs/ml-opt-out/passed-opening-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-passed-opening-double-short.sh RESULTS_DIR}

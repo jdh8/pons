@@ -282,10 +282,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   −1,157 plain / −385 PD IMPs; ns 260, −518 / −171; both 270, −639 / −214;
   singleton 463, −990 / −270; void 67, −167 / −115), while the three level
   gained (208 boards, +83 / +706) and a two-level doubleton was flat on plain
-  with a large PD gain (1,065 boards, −209 / +3,630). A/B
-  `passed-opening-double-short` queued 2026-12-21 (`base` vs `s1` at
-  `Some(1)`, ladder vs BBA on one fresh seed, 3,276,800 boards per arm in
-  cells ns and both). User impact: none (default `None`, byte-identical).
+  with a large PD gain (1,065 boards, −209 / +3,630). Read A/B
+  `passed-opening-double-short` 2026-12-21 (pueue 23, `6b03dad5`, `base` vs
+  `s1` at `Some(1)`, ladder vs BBA on one fresh seed, 3,276,800 boards per
+  arm in cells ns and both): plain +0.00014 / +0.00018 IMPs/board at ns /
+  both (win 2/2; +471 / +584 IMPs on 286 / 299 boards), PD +0.00002 /
+  +0.00002 (non-inferior 2/2), so `Some(1)` is proposed to jdh8. User
+  impact: none yet (default `None`, byte-identical).
 - **An opt-in HCP floor for the ladder four-card one-level advance
   (2026-12-20).** `decision.instinct.advance_one_level_four_hcp` (`u8`,
   default `6`, CLI `bba-gen --ns-advance-one-level-four-hcp <HCP>`) sets the
