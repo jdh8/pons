@@ -772,6 +772,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in [docs/ben-gap-campaign.md](docs/ben-gap-campaign.md); snapshot at
   `ab-results/ben-anchor/2026-12-18-3eea7fdd-declared-pre/`. User impact:
   none (a measurement).
+- **Recorded the fifteenth anchor worklist at `a2ca0873` in
+  `docs/ml-opt-out/worklists.md` (2026-12-21).** Snapshot
+  `ab-results/anchor/2026-12-21-6b03dad5/` (carrying `6b03dad5`, the unsigned
+  twin of `a2ca0873` on the same tree) ran via `scripts/anchor.sh` as pueue
+  24 (`anchor-three-flips`), 409,600 boards per arm (204,800 per cell, none
+  and both) on seed 1783375064. Covers three ladder-only flips, all in
+  `529a1c6e`: `three_level_jump_overcall = Some(6)` (from `Some(7)`),
+  `passed_opening_double_high_floor_vulnerable = Some(20)`, and
+  `advance_one_level_four_support = Some(1)` with
+  `advance_one_level_four_hcp = 9` (inert at defaults:
+  `passed_opening_double_high_floor_short` in `a2ca0873`, default `None`).
+  Paired window against `2026-12-20-c8cfeb83` (cells none / both): instinct
+  moved on 191 / 266 boards for +0.0006 +-0.0009 / +0.0006 +-0.0013 plain
+  (`non-inferior` / `non-inferior`) and -0.0000 +-0.0010 / +0.0013 +-0.0015
+  PD (`non-inferior` / `non-inferior`, pooled +0.0006 plain / +0.0006 PD);
+  shipping moved on 0 / 0 boards, byte-identical. Net floor worth over the
+  ladder is +0.153 / +0.158 plain / PD (from +0.154 / +0.158; 60.6% / 66.1%
+  of the `bc64fc7a` baseline closed, 85,492 divergent boards); BBA-facing
+  pooled scores are instinct -0.370 / -0.288 (from -0.372 / -0.290) and
+  shipping -0.085 / +0.017 unchanged. User impact: none (a measurement
+  record).
 - **Recorded the fourteenth anchor worklist at `34b72969` in
   `docs/ml-opt-out/worklists.md` (2026-12-21).** Snapshot
   `ab-results/anchor/2026-12-20-c8cfeb83/` (carrying `c8cfeb83`, the unsigned

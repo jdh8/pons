@@ -911,3 +911,92 @@ to jdh8, not flipped: `three_level_jump_overcall = Some(6)` (A/B
 `passed_opening_double_high_floor_vulnerable = Some(20)` (A/B
 `passed-opening-double-joint`, plain win 2/2); the next anchor carries
 whichever of them flips.
+
+## The fifteenth worklist (`a2ca0873`, read 2026-12-21)
+
+Snapshot `ab-results/anchor/2026-12-21-6b03dad5/` (the directory carries
+`6b03dad5`, the unsigned twin of `a2ca0873` on the same tree) ran via
+`scripts/anchor.sh` as pueue 24 (`anchor-three-flips`) on seed 1783375064:
+409,600 boards per arm (cells none and both, 204,800 each), 100.00% replay, 0
+mismatches, 35 minutes, and 16 new DD tables. Since the fourteenth anchor
+`34b72969`, three ladder-only defaults flipped, all in `529a1c6e`:
+`three_level_jump_overcall = Some(6)` (from `Some(7)`; the fourth-seat
+three-level jump overcall over RHO's two-level response on six cards),
+`passed_opening_double_high_floor_vulnerable = Some(20)` (after `1x - -`, a
+vulnerable opener needs 20 HCP to double their bid at the two level or
+higher), and `advance_one_level_four_support = Some(1)` with
+`advance_one_level_four_hcp = 9` (the advancer's four-card new suit at the
+one level, e.g. `(1♦) 1♥ - 1♠`, on 9+ HCP). Also in the window, inert at the
+defaults: `passed_opening_double_high_floor_short` (`a2ca0873`, default
+`None`). None moves `american()`: identity run `smoke-three-flips` read
+IDENTICAL. In the paired window against `2026-12-20-c8cfeb83` (`window.sh`,
+95% CI, cells none / both), instinct (`american_instinct()`) moved on 191 /
+266 boards for +0.0006 +-0.0009 / +0.0006 +-0.0013 plain (+124 / +132 IMPs),
+both labeled `non-inferior`, and -0.0000 +-0.0010 / +0.0013 +-0.0015 PD (-10
+/ +259 IMPs), both `non-inferior`; pooled +0.0006 plain / +0.0006 PD.
+Shipping (`american()`) moved on 0 / 0 boards, byte-identical. The flips' own
+A/Bs (3,276,800 boards a cell) read, plain at none / both: the six-card jump
++0.0005 / +0.0005, the vulnerable floor nothing at none (it binds only while
+we are vulnerable) and +0.0002 at both, and the four-card advance +0.0002 /
++0.0002, about +0.0007 / +0.0009 in all. The window matches inside its
+interval, but at 204,800 boards a cell it cannot resolve a gain this small:
+the A/Bs are the evidence, and the anchor only confirms nothing broke. The
+window's worst boards are the new six-card jumps over a two-over-one
+response: one keeps BBA out of a failing grand slam and in a making small
+slam (`1♠ - 2♣ 3♥ 4♦ - 5♦ - 6♦` against their `7♦`, -14 at none and -16 at
+both), others are doubled (`1♦ - 2♣ 3♥ X`, -12; `1♥ - 2♦ 3♠ - - X`, -15);
+and one passed-out `1♠ - - 2♥ - - -` where the 20-point floor stops a double
+that reached `4♠` doubled making (-15; opener holds 19 HCP and a singleton
+heart, the hand the short-holding exception restores). No class was traced.
+
+The net floor's paired worth over the ladder is +0.153 / +0.158 plain / PD
+(unrounded +0.1533 / +0.1579), from +0.154 / +0.158 (+0.1539 / +0.1585), on
+85,492 divergent boards (was 85,292). By cell none / both, plain is +0.1709
++-0.0115 at 21.94% fired (was +0.1715 at 21.89%) and +0.1357 +-0.0142 at
+19.81% (was +0.1363 at 19.76%); PD is +0.1324 +-0.0129 (was +0.1324) and
++0.1834 +-0.0161 (was +0.1846). Against the `bc64fc7a` baseline (+0.389 /
++0.466), 60.6% / 66.1% is closed (was 60.4% / 66.0%). Worth fell by 0.0006
+plain and 0.0006 PD while the divergent boards rose by 200: the six-card jump
+is a ladder bid the net does not make.
+
+In `lanes.floor.txt` (net minus ladder, plain / PD IMPs), "net acts, ladder
+passes" is 37,288 boards at +44,843 / +1,297 (+0.1095 plain per board, 71% of
+plain worth; was 37,376 at +45,073 / +1,624), "net passes, ladder acts" is
+26,616 at +7,297 / +50,158 (was 26,356 at +7,297 / +50,056), and "net bids,
+ladder doubles" is 3,875 at +6,029 / +5,746 (was 3,882 at +6,039 / +5,778).
+By phase, plain per board is defensive +0.0886 (was +0.0893) and competitive
++0.0647 (was +0.0646). The largest net-call-vs-ladder-pass pairs (boards,
+plain / PD) are `X` (6,452, +6,924 / -1,212; was 6,446, +6,887 / -1,203),
+`3♥` (4,613, +4,886 / -1,458; was 4,612, +4,890 / -1,443), `3♠` (2,851,
++4,470 / -17), `4♠` (1,560, +4,339 / +3,059), `2♠` (2,713, +3,568 / +870;
+was 2,724, +3,641 / +939), `3♦` (3,192, +3,238 / +134), and `3♣` (2,315,
++2,535 / +504), alongside "net passes, ladder doubles" (5,023 at +3,461 /
++12,284; was 5,030 at +3,441 / +12,291). The four three-level bids against a
+pass sum to +15,129 plain (was +15,147). The four-card advance shows in net
+`1♠` against ladder pass: 1,344 boards at +1,076 / +65 (was 1,414 at +1,219
+/ +101). The six-card jump shows in the mirror image (net pass against ladder
+three-level bid): `3♠` on 1,962 boards at +954 / +4,271 (was 1,826 at +941 /
++4,174), `3♥` on 1,302 at +1,034 / +3,021 (was 1,224 at +1,053 / +3,026),
+`3♦` on 1,041 at +537 / +2,003 (was 1,000 at +586 / +2,057), and `3♣` on 961
+at +451 / +2,105 (unchanged). Where the ladder wins plain most is unchanged
+(net minus ladder): ladder `3NT` vs net pass (1,181, -1,070 / +2,513), ladder
+`4♠` vs net pass (2,055, -760 / +1,841), ladder `4♥` vs net `3♥` (934, -594
+/ +213), ladder `4♠` vs net `2♠` (569, -559 / +200), ladder `2♥` vs net `1NT`
+(259, -471 / -633), and ladder `6♠` vs net pass (76, -469 / -454).
+
+Against BBA, pooled plain / PD scores are instinct -0.370 / -0.288 (was
+-0.372 / -0.290) and shipping -0.085 / +0.017 (unchanged, byte-identical). By
+cell none / both, instinct is plain -0.4074 / -0.3331 and PD -0.2207 /
+-0.3562 (auction-divergent 87% / 86%); shipping is plain -0.0921 / -0.0782
+and PD +0.0241 / +0.0089 (divergent 84% / 83%). Instinct's BBA-facing buckets
+keep their order in net plain IMPs: #1 Constructive / book / opening -24,766
+(was -24,752), #2 Competitive / book / round-1 -17,633 (was -17,657), and #3
+Defensive / book / round-1 -17,558 (was -17,548). Shipping's top three are
+unchanged: -9,921, -8,055, and -7,567.
+
+Worklist order does not change: three-level bids against a pass remain the
+largest plain worth over the ladder, and `X` against a pass remains
+PD-negative. Read the same day and proposed to jdh8, not flipped:
+`passed_opening_double_high_floor_short = Some(1)` (A/B
+`passed-opening-double-short`, plain win 2/2); the next anchor carries it if
+it flips.
