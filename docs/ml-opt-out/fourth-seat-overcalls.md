@@ -711,3 +711,39 @@ new default and builds its off arm. Because `bba-gen` flags only override
 when given, the runner's `base` arm is no longer the off arm at HEAD; rerun
 from a pre-flip checkout. Whether the floor belongs above 14 is measured next
 (jdh8, same day; recorded below).
+
+### A/B `sandwich-overcall-16` (queued 2026-12-21)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-sandwich-overcall-16.sh`, results
+`ab-results/sandwich-overcall-16`; the verdict is owed and is read with
+`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on both arms), one
+fresh seed, 3,276,800 boards per arm per cell, cells ns and both only. Arms:
+`base` (the default, `Some(14)`) and `v16`
+(`--ns-sandwich-overcall-five-vulnerable 16`): the 14 and 15 HCP hands pass.
+About 3.5 hours.
+
+Motivation: in `sandwich-overcall`, the pass beat the overcall in every HCP
+class it reached; plain gain per divergent board was +0.53 at 10 HCP, +0.68
+at 11, +0.36 at 12, +0.20 at 13, falling but not at zero, and 14 was the
+highest floor measured. At the anchor `34b72969`, the net passes 230 of the
+ladder's 693 vulnerable five-card overcalls on 14 HCP or more in this seat.
+jdh8 asked for the arm (2026-12-21).
+
+Sizing and prediction: four times the boards of the first run because the
+expected effect is small. `v16` is predicted to fire on about 0.2% of boards
+(about 6,500 a cell), with plain between −0.0002 and +0.0002 IMPs/board
+against a half-width of about 0.0003; the likely read is a wash.
+
+Pre-registered decision rule (agent's proposal; jdh8 may replace it before
+the read; the flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`):
+
+- `v16` wins plain in both cells: `Some(16)` is proposed.
+- Anything else: the default stays `Some(14)` and the lane closes.
+
+Read first: every divergent board parts where `base` bids two of a five-card
+suit and `v16` does not, fourth seat after `(1x) - (1y)`, our side silent,
+vulnerable, 14 or 15 HCP; report what `v16` calls (a double or another suit
+may outrank the pass). Breakdowns owed: by cell, HCP 14 / 15, RHO's response
+(suit or `1NT`), `v16`'s call, and how `base`'s auction ended.
