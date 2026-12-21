@@ -262,9 +262,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in this seat in the both cell scored +1,148 plain / +3,982 PD across 1,763
   boards for the net over the ladder (none cell: 1,500 boards, -482 / +1,617,
   hence vulnerable only), with the net bidding 188 of 2,690 such hands on
-  11-13 HCP and 463 of 693 on 14 or more. A/B `sandwich-overcall` is queued
-  2026-12-21 (`base`, `v14`, `v12`, ladder vs BBA on one fresh seed, 819,200
-  boards per arm in cells ns and both). User impact: none (default `None`,
+  11-13 HCP and 463 of 693 on 14 or more. Read A/B `sandwich-overcall`
+  2026-12-21 (pueue 25, `9f216768`, `base`, `v14`, `v12`, ladder vs BBA on
+  one fresh seed, 819,200 boards per arm in cells ns and both): `v14` plain
+  +0.0029 +-0.0011 / +0.0040 +-0.0013 IMPs/board at ns / both (win 2/2), PD
+  +0.0120 / +0.0137 (win 2/2); the step `v12 - v14` (the 12 and 13 HCP hands
+  bidding) plain -0.0003 / -0.0006 (non-inferior at ns, loss at both), so
+  `Some(14)` is proposed to jdh8. User impact: none yet (default `None`,
   byte-identical).
 - **An opt-in exception to the passed-opening double's high floors on a short
   holding (2026-12-21).** Added

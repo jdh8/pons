@@ -58,6 +58,21 @@
 # base's auction ended (ours undoubled / doubled, theirs lower, the same or
 # higher than the arm's).
 #
+# MEASURED 2026-12-21 at 9f216768 (the queue snapshot holding 3dc696fd's
+# change; pueue 25 `sandwich-overcall`, SEED_BASE=1797848354241449354,
+# 819200 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD          PD                verdicts
+#   v14 - base  ns    6793   +0.0029 +-0.0011  +0.0120 +-0.0014  win / win
+#   v14 - base  both  6844   +0.0040 +-0.0013  +0.0137 +-0.0017  win / win
+#   v12 - base  ns    5404   +0.0026 +-0.0010  +0.0108 +-0.0013  win / win
+#   v12 - base  both  5442   +0.0033 +-0.0012  +0.0119 +-0.0015  win / win
+#   v12 - v14   ns    1389   -0.0003 +-0.0005  -0.0013 +-0.0006  non-inferior / loss
+#   v12 - v14   both  1402   -0.0006 +-0.0006  -0.0018 +-0.0008  loss / loss
+# Read first held on all 13,637 divergent boards of v14 - base, except that
+# v14 doubles on 263 and bids another two-level suit on 80 where base
+# overcalls.  v14 plain 2/2 and no step win meet the rule: Some(14) is
+# proposed to jdh8.  Breakdowns: docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-sandwich-overcall.sh RESULTS_DIR}

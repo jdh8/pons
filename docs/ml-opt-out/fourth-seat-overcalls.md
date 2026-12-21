@@ -607,3 +607,77 @@ read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`):
 - `v14` does not win plain 2/2 and `v12` does: `Some(12)` is proposed.
 - Neither wins plain 2/2: the knob stays `None`, a recorded opt-in; a plain
   loss in either cell owes a trace of the worst boards by class first.
+
+### A/B `sandwich-overcall`: read 2026-12-21
+
+Pueue 25, snapshot `9f216768` (the queue's frozen checkout, holding the
+change committed as `3dc696fd`), `SEED_BASE` `1797848354241449354`, 819,200
+boards/arm/cell, cells ns and both, ladder vs BBA. Arms: `base` (knob off),
+`v14` (`sandwich_overcall_five_vulnerable = Some(14)`), and `v12`
+(`Some(12)`): vulnerable, fourth seat after `(1x) - (1y)`, a two-level
+overcall on exactly five cards needs that many HCP. Upper-bound prediction
+was: `v14` fires on about 0.84%, +0.0053 plain / +0.0186 PD at both; `v12`
+about 0.71%, +0.0039 / +0.0146.
+
+| pair | cell | fired | plain IMPs/board ±95% (IMPs) | PD IMPs/board ±95% (IMPs) | verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | --- |
+| v14 − base | ns | 6,793 | +0.0029 ±0.0011 (+2,407) | +0.0120 ±0.0014 (+9,865) | win / win |
+| v14 − base | both | 6,844 | +0.0040 ±0.0013 (+3,251) | +0.0137 ±0.0017 (+11,202) | win / win |
+| v12 − base | ns | 5,404 | +0.0026 ±0.0010 (+2,138) | +0.0108 ±0.0013 (+8,836) | win / win |
+| v12 − base | both | 5,442 | +0.0033 ±0.0012 (+2,734) | +0.0119 ±0.0015 (+9,756) | win / win |
+| v12 − v14 | ns | 1,389 | −0.0003 ±0.0005 (−269) | −0.0013 ±0.0006 (−1,029) | non-inferior / loss |
+| v12 − v14 | both | 1,402 | −0.0006 ±0.0006 (−517) | −0.0018 ±0.0008 (−1,446) | loss / loss |
+
+Pre-registered rule: `v14` wins plain in both cells proposes `Some(14)`,
+unless the step `v12 − v14` also wins plain in both cells. Verdict: `v14`
+wins plain 2/2 and PD 2/2; the step does not win (it loses plain at both, by
+a hair: interval −0.0012 to −0.0000), so `Some(14)` is proposed; the flip is
+jdh8's and owes `scripts/smoke-identity.sh` with `default`. `v14` fired where
+predicted (0.83% / 0.84%) and reached about three quarters of the upper-bound
+prediction at both (+0.0040 against +0.0053 plain, +0.0137 against +0.0186
+PD).
+
+Read-first check on `v14 − base`, all 13,637 divergent boards: `base` bids
+two of a five-card suit in fourth seat after `(1x) - (1y)` with our side
+silent, vulnerable, on 13 HCP or fewer, and `v14` does not. `v14` passes on
+13,294 (+6,031 / +21,506). The `on_call` check found two other calls: `v14`
+doubles on 263 (−108 / −308; all on 12-13 HCP, the takeout double outranks
+the pass once the overcall is barred) and bids a different two-level suit on
+80 (−265 / −131). Neither was anticipated in the lane note; both are small.
+
+Breakdowns, `v14 − base`, across both cells (boards, plain / PD IMPs):
+
+- Cell: ns 6,793 (+2,407 / +9,865); both 6,844 (+3,251 / +11,202).
+- RHO's response: a suit 8,325 (+2,037 / +6,949);
+  `1NT` 5,312 (+3,621 / +14,118).
+- HCP: 8 or fewer 299 (−123 / +197); 9: 2,220 (+75 / +2,819);
+  10: 4,920 (+2,591 / +9,047); 11: 3,407 (+2,329 / +6,529);
+  12: 1,463 (+524 / +1,887); 13: 1,328 (+262 / +588).
+- Suit `base` bid: `2♣` 4,386 (+3,243 / +7,582); `2♦` 3,933 (+1,145 / +4,557);
+  `2♥` 4,128 (+1,112 / +6,355); `2♠` 1,190 (+158 / +2,573).
+- Partner over `base`'s overcall: pass 10,375 (+5,495 / +16,780);
+  raise 3,246 (+179 / +4,273); other 16 (−16 / +14).
+- How `base`'s auction ended: our contract undoubled 4,158 (+4,555 / +22,801);
+  our contract doubled 1,270 (+4,905 / +6,235);
+  their contract, lower than the arm's 2,987 (−1,172 / +1,051);
+  their contract, the same as the arm's 342 (+150 / +195);
+  their contract, higher than the arm's 3,882 (−431 / −3,417);
+  their contract where the arm ends in ours 998 (−2,349 / −5,798).
+
+The step `v12 − v14` is the 12 and 13 HCP hands bidding: 2,791 boards
+(−786 / −2,475), the exact mirror of the 12 and 13 rows above (12: 1,463,
+−524 / −1,887; 13: 1,328, −262 / −588). Where `v12` overcalls, `v14` passes
+on 2,506 (−885 / −2,752 for the step), doubles on 263 (+108 / +308), and bids
+a six-card or longer suit on 22 (−9 / −31).
+
+Reading (agent's): the gain is `base`'s own contracts, which the pass avoids
+(5,428 boards, +9,460 / +29,036), most of all the doubled ones (+3.9 plain
+IMPs a board); the cost is where they declare under both arms (7,211 boards,
+−1,453 / −2,171) and where the arm's later action lands us in a contract
+anyway (998 boards, −2,349 / −5,798).
+Every HCP class from 10 to 13 gains from the pass, and 13 still gains, so the
+floor may belong above 14; the trace at the anchor had 14 or more at
++60 / +170 for the net's pass on 49 boards at both, too few to say. A `v16`
+arm is a possible follow-up, proposal only, not queued. Over `1NT` the pass
+gains more per board than over a suit response. Where partner raised the
+overcall (3,246 boards) the pass is flat on plain.
