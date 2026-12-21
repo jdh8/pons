@@ -681,3 +681,33 @@ floor may belong above 14; the trace at the anchor had 14 or more at
 arm is a possible follow-up, proposal only, not queued. Over `1NT` the pass
 gains more per board than over a suit response. Where partner raised the
 overcall (3,246 boards) the pass is flat on plain.
+
+### The vulnerable five-card floor, flipped 2026-12-21
+
+Decided 2026-12-21 by jdh8 on the pre-registered rule's proposal:
+`sandwich_overcall_five_vulnerable = Some(14)` is the crate default (was
+`None`); `None` restores it. Vulnerable, fourth seat after `(1x) - (1y)` with
+our side silent, a two-level overcall on exactly five cards needs 14 HCP; six
+cards, one-level overcalls, the direct seat and not-vulnerable hands keep the
+rule (for example, `K94.Q7.J82.AQ954` passes over `(1♦) - (1♥)`). In A/B
+`sandwich-overcall` (819,200 boards a cell, cells ns and both, ladder vs
+BBA), `v14` won plain 2/2 at +0.0029 ±0.0011 / +0.0040 ±0.0013 (ns / both)
+and PD 2/2 at +0.0120 ±0.0014 / +0.0137 ±0.0017; the step `v12 − v14` did not
+win (plain −0.0003 ±0.0005 / −0.0006 ±0.0006). With the overcall barred, the
+hand's other calls come up: in the A/B `v14` doubled on 263 boards
+(−108 / −308) and bid another two-level suit on 80 (−265 / −131); both are
+inside the measured result.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not. Identity run `smoke-two-ladder-flips`
+(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
+flip and `passed_opening_double_high_floor_short` on together, control
+`b043809d`) is queued, read owed. The next BBA anchor is queued behind it as
+`anchor-two-ladder-flips`.
+
+The unit test
+`sandwich_overcall_five_vulnerable_passes_a_light_five_card_suit` asserts the
+new default and builds its off arm. Because `bba-gen` flags only override
+when given, the runner's `base` arm is no longer the off arm at HEAD; rerun
+from a pre-flip checkout. Whether the floor belongs above 14 is measured next
+(jdh8, same day; recorded below).

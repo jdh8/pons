@@ -21,6 +21,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Two more `decision.instinct` ladder defaults turned on
+  (jdh8, 2026-12-21).** Each was measured on the ladder arm against BBA on
+  its own fresh seed and met its pre-registered plain rule.
+  - `passed_opening_double_high_floor_short = Some(1)` (was `None`): after
+    `1x - -` with partner silent and their live bid a suit at the two level,
+    opener on a void or singleton in it is spared the high floors
+    (`passed_opening_double_high_floor`,
+    `passed_opening_double_high_floor_vulnerable`); the 18-HCP base floor and
+    the length cap still bind (`1♣ - - (X) - (2♥) - - X` on
+    `AQ76.7.AK5.KQ873`, vulnerable). A/B `passed-opening-double-short`,
+    3,276,800 boards a cell, cells ns and both: plain
+    +0.00014 [+0.00009, +0.00020] / +0.00018 [+0.00011, +0.00025] (win 2/2),
+    PD +0.00002 / +0.00002 (non-inferior 2/2).
+  - `sandwich_overcall_five_vulnerable = Some(14)` (was `None`): vulnerable,
+    fourth seat after `(1x) - (1y)` with our side silent, a two-level
+    overcall on exactly five cards needs 14 HCP; six cards, one-level
+    overcalls, the direct seat and not-vulnerable hands keep the rule
+    (`K94.Q7.J82.AQ954` passes over `(1♦) - (1♥)`). A/B `sandwich-overcall`,
+    819,200 boards a cell, cells ns and both: `v14` plain +0.0029 ±0.0011 /
+    +0.0040 ±0.0013 (win 2/2), PD +0.0120 ±0.0014 / +0.0137 ±0.0017 (win
+    2/2); the step `v12 − v14` did not win (plain −0.0003 ±0.0005 /
+    −0.0006 ±0.0006). With the overcall barred, `v14` doubled on 263 boards
+    (−108 / −308) and bid another two-level suit on 80 (−265 / −131); both
+    are inside the measured result.
+
+  User impact: `american_instinct()` and `strawberry_instinct()` move by
+  design; `american()` is expected unchanged, with identity run
+  `smoke-two-ladder-flips` (`scripts/smoke-identity.sh`, `default`, 400,000
+  boards, seed 1, control `b043809d`) queued (read owed). `None` and `None`
+  restore them. A follow-up A/B `sandwich-overcall-16` (`base` at 14 against
+  `v16`, 3,276,800 boards a cell) is queued.
 - **Three more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-21).** Each was measured on the ladder arm against BBA on
   its own fresh seed, 3,276,800 boards a cell, and met its pre-registered

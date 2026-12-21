@@ -6451,6 +6451,10 @@ fn passed_opening_double_high_floor_binds_from_the_two_level() {
     );
     let mut high = Agreements::default();
     high.decision.instinct.passed_opening_double_high_floor = Some(20);
+    // The short-holding exception would spare this singleton.
+    high.decision
+        .instinct
+        .passed_opening_double_high_floor_short = None;
     // 18 HCP, a singleton heart: doubles on the base floor of 18.
     let strong = "AQ76.7.AK5.KQ873";
     let one_level = "1♣ P P X P 1♥ P P";
@@ -6477,14 +6481,27 @@ fn passed_opening_double_high_floor_binds_from_the_two_level() {
 #[test]
 fn passed_opening_double_high_floor_splits_by_our_vulnerability() {
     let (white, red) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
-    let split = Agreements::default();
+    let shipped = Agreements::default();
     assert_eq!(
-        split
+        shipped
             .decision
             .instinct
             .passed_opening_double_high_floor_vulnerable,
         Some(20)
     );
+    assert_eq!(
+        shipped
+            .decision
+            .instinct
+            .passed_opening_double_high_floor_short,
+        Some(1)
+    );
+    // `split`: the vulnerable floor without the short-holding exception.
+    let mut split = shipped;
+    split
+        .decision
+        .instinct
+        .passed_opening_double_high_floor_short = None;
     let mut default = Agreements::default();
     default
         .decision
@@ -6500,18 +6517,7 @@ fn passed_opening_double_high_floor_splits_by_our_vulnerability() {
     assert_eq!(ladder_call(&default, red, two_level, strong), Call::Double);
     // `passed_opening_double_high_floor_short`: the singleton at the two
     // level is spared the floor; a doubleton and the three level are not.
-    assert_eq!(
-        split
-            .decision
-            .instinct
-            .passed_opening_double_high_floor_short,
-        None
-    );
-    let mut short = split;
-    short
-        .decision
-        .instinct
-        .passed_opening_double_high_floor_short = Some(1);
+    let short = shipped;
     assert_eq!(ladder_call(&short, red, two_level, strong), Call::Double);
     let doubleton = "AQ76.75.AK5.KQ87";
     assert_eq!(
@@ -6901,13 +6907,13 @@ fn three_level_overcalls_over_rhos_two_level_response() {
 #[test]
 fn sandwich_overcall_five_vulnerable_passes_a_light_five_card_suit() {
     let (none, we) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
-    let default = Agreements::default();
+    let on = Agreements::default();
     assert_eq!(
-        default.decision.instinct.sandwich_overcall_five_vulnerable,
-        None
+        on.decision.instinct.sandwich_overcall_five_vulnerable,
+        Some(14)
     );
-    let mut on = Agreements::default();
-    on.decision.instinct.sandwich_overcall_five_vulnerable = Some(14);
+    let mut default = Agreements::default();
+    default.decision.instinct.sandwich_overcall_five_vulnerable = None;
     // `(1♦) - (1♥) ?`: 11 HCP and five clubs.
     let light = "K94.Q7.J82.AQ954";
     let two_clubs = call(2, Strain::Clubs);

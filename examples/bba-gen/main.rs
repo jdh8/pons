@@ -750,7 +750,7 @@ struct Args {
     /// Most cards in their last suit at which that double is spared the
     /// high floors at the two level
     /// (`InstinctProfile::passed_opening_double_high_floor_short`, crate
-    /// default off).  The arm of
+    /// default 1).  The arm of
     /// `scripts/ab-passed-opening-double-short.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_passed_opening_double_high_floor_short: Option<u8>,
@@ -1039,7 +1039,7 @@ struct Args {
     /// HCP for a vulnerable five-card two-level overcall over RHO's
     /// one-level response
     /// (`InstinctProfile::sandwich_overcall_five_vulnerable`, crate default
-    /// off).  The arms of `scripts/ab-sandwich-overcall.sh`.
+    /// 14).  The arms of `scripts/ab-sandwich-overcall.sh`.
     #[arg(long, value_name = "HCP")]
     ns_sandwich_overcall_five_vulnerable: Option<u8>,
 

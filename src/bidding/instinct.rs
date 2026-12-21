@@ -778,9 +778,11 @@ pub struct InstinctProfile {
     /// Most cards in their last suit at which the same double is spared
     /// the high floors while their live bid is at the two level
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-passed-opening-double-short.sh`): the high floors bind
-    /// whatever the length.  `Some(n)` lifts
+    /// **Default `Some(1)`** since 2026-12-21 (jdh8): on a fresh seed it won
+    /// plain DD vs BBA in both vulnerable cells (+0.00014 / +0.00018
+    /// IMPs/board at ns / both, perfect defense flat,
+    /// `scripts/ab-passed-opening-double-short.sh`).  `None`: the high
+    /// floors bind whatever the length.  `Some(n)` lifts
     /// [`passed_opening_double_high_floor`][Self::passed_opening_double_high_floor]
     /// and
     /// [`passed_opening_double_high_floor_vulnerable`][Self::passed_opening_double_high_floor_vulnerable]
@@ -1454,8 +1456,11 @@ pub struct InstinctProfile {
     /// HCP for a vulnerable two-level overcall on five cards over RHO's
     /// one-level response
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-sandwich-overcall.sh`):
-    /// the overcall rule's 10 points bid any five-card suit.  `Some(n)`
+    /// **Default `Some(14)`** since 2026-12-21 (jdh8): it won plain DD and
+    /// perfect defense vs BBA in both vulnerable cells (+0.0029 / +0.0040
+    /// plain, +0.0120 / +0.0137 PD at ns / both), and letting 12 and 13
+    /// HCP bid did not (`scripts/ab-sandwich-overcall.sh`).  `None`: the
+    /// overcall rule's 10 points bid any five-card suit.  `Some(n)`
     /// makes a suit of exactly five cards need `n` HCP at the two level
     /// when we are vulnerable, they opened at the one level, RHO responded
     /// at the one level and our side has only passed
@@ -1854,7 +1859,7 @@ impl Default for InstinctProfile {
             passed_opening_double_floor: Some(18),
             passed_opening_double_high_floor: None,
             passed_opening_double_high_floor_vulnerable: Some(20),
-            passed_opening_double_high_floor_short: None,
+            passed_opening_double_high_floor_short: Some(1),
             passed_opening_double_high_length: Some(3),
             three_level_double_floor: Some(15),
             three_level_double_minor_support: Some(3),
@@ -1895,7 +1900,7 @@ impl Default for InstinctProfile {
             three_level_overcall_six: Some(9),
             three_level_jump_overcall: Some(6),
             strong_overcall_over_notrump: false,
-            sandwich_overcall_five_vulnerable: None,
+            sandwich_overcall_five_vulnerable: Some(14),
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
@@ -1968,7 +1973,7 @@ impl InstinctProfile {
             passed_opening_double_floor: None,
             passed_opening_double_high_floor: None,
             passed_opening_double_high_floor_vulnerable: None,
-            passed_opening_double_high_floor_short: Some(1),
+            passed_opening_double_high_floor_short: None,
             passed_opening_double_high_length: None,
             three_level_double_floor: None,
             three_level_double_minor_support: None,
@@ -2009,7 +2014,7 @@ impl InstinctProfile {
             three_level_overcall_six: None,
             three_level_jump_overcall: None,
             strong_overcall_over_notrump: false,
-            sandwich_overcall_five_vulnerable: Some(14),
+            sandwich_overcall_five_vulnerable: None,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: true,

@@ -846,3 +846,30 @@ opening (398 boards carry +983 of +1,055 plain), while a second double (170
 boards) is flat. Perfect defense takes back the gain in our own undoubled
 contracts (−115 PD on 209 boards), which is why PD is flat. The lane's rule
 is met and nothing else is queued from this read.
+
+### The short holding, flipped 2026-12-21
+
+Decided 2026-12-21 by jdh8 on the pre-registered rule's proposal:
+`passed_opening_double_high_floor_short = Some(1)` is the crate default (was
+`None`); `None` restores it. After `1x - -` with partner silent and their
+live bid a suit at the two level, opener on a void or singleton in it is
+spared the high floors (`passed_opening_double_high_floor`,
+`passed_opening_double_high_floor_vulnerable`); the 18-HCP base floor and the
+length cap still bind (for example, `1♣ - - (X) - (2♥) - - X` on
+`AQ76.7.AK5.KQ873`, vulnerable). In A/B `passed-opening-double-short` (fresh
+seed, 3,276,800 boards a cell, cells ns and both, ladder vs BBA): plain
++0.00014 [+0.00009, +0.00020] / +0.00018 [+0.00011, +0.00025] at ns / both
+(win 2/2), PD +0.00002 / +0.00002 (non-inferior 2/2).
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not. Identity run `smoke-two-ladder-flips`
+(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
+flip and the sandwich floor on together, control `b043809d`) is queued, read
+owed. The next BBA anchor is queued behind it as `anchor-two-ladder-flips`.
+
+The unit test `passed_opening_double_high_floor_splits_by_our_vulnerability`
+asserts the new default and builds its off arm, and
+`passed_opening_double_high_floor_binds_from_the_two_level` switches the
+exception off for its floor arm (its hand is a singleton). Because `bba-gen`
+flags only override when given, the runner's `base` arm is no longer the off
+arm at HEAD; rerun from a pre-flip checkout.
