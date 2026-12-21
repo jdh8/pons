@@ -659,8 +659,8 @@ design; `american()` should not (contested and defensive positions where the
 net floor answers without consulting the rule). Identity run
 `smoke-three-flips` (`scripts/smoke-identity.sh`, arm `default`, 400,000
 boards, seed 1, the three flips of this day on together, control `32dcfd9e`)
-is queued, read owed; the next BBA anchor is queued behind it as
-`anchor-three-flips`.
+read IDENTICAL on 2026-12-21: `american()` does not move. The next BBA anchor
+is queued behind it as `anchor-three-flips`.
 
 The knob's unit test asserts the new defaults and sets the floor back to 6
 for its eight-point case. Because `bba-gen` flags only override when given,

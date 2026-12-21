@@ -49,8 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   design; `american()` is expected unchanged (contested and defensive
   positions where the net floor answers without consulting the rules), with
   identity run `smoke-three-flips` (`scripts/smoke-identity.sh`, `default`,
-  400,000 boards, seed 1, control `32dcfd9e`) queued (read owed). `Some(7)`,
-  `None` and `None` restore them.
+  400,000 boards, seed 1, control `32dcfd9e`) IDENTICAL, read 2026-12-21.
+  `Some(7)`, `None` and `None` restore them.
 - **Two more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-19).** Both were measured on the ladder arm against BBA, one
   fresh seed each, 1,638,400 boards a cell.

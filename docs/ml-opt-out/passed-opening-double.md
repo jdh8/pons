@@ -731,8 +731,8 @@ design; `american()` should not (contested and defensive positions where the
 net floor answers without consulting the rule). Identity run
 `smoke-three-flips` (`scripts/smoke-identity.sh`, arm `default`, 400,000
 boards, seed 1, the three flips of this day on together, control `32dcfd9e`)
-is queued, read owed; the next BBA anchor is queued behind it as
-`anchor-three-flips`.
+read IDENTICAL on 2026-12-21: `american()` does not move. The next BBA anchor
+is queued behind it as `anchor-three-flips`.
 
 The unit test `passed_opening_double_high_floor_splits_by_our_vulnerability`
 asserts the new default and builds its off arm. Because `bba-gen` flags only
