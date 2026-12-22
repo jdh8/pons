@@ -1044,14 +1044,14 @@ struct Args {
     ns_sandwich_overcall_five_vulnerable: Option<u8>,
 
     /// Cards of our own to raise partner's two-level overcall to three over
-    /// RHO's raise of the opening
-    /// (`InstinctProfile::overcall_raise_over_raise`, crate default off).  The arms of
+    /// RHO's two of the opening suit
+    /// (`InstinctProfile::overcall_raise_over_raise`, crate default 3).  The arms of
     /// `scripts/ab-overcall-raise-over-raise.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_overcall_raise_over_raise: Option<u8>,
 
     /// Length of opener's suit to rebid it over responder's free `1NT`
-    /// (`InstinctProfile::free_notrump_suit_rebid`, crate default off).  The arms of
+    /// (`InstinctProfile::free_notrump_suit_rebid`, crate default 6).  The arms of
     /// `scripts/ab-free-notrump-rebid.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_free_notrump_suit_rebid: Option<u8>,

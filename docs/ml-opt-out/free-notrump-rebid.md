@@ -154,3 +154,20 @@ rare. The knob stays `None` until jdh8 decides.
 `default`. Nothing is queued. Recorded, not authored: nothing in the breakdown
 asks for a narrower form (no suit, length, HCP band or overcall is negative
 plain).
+
+## Opener's six-card rebid, flipped 2026-12-23
+
+Decided 2026-12-23 by jdh8 on the pre-registered rule's proposal:
+`free_notrump_suit_rebid = Some(6)` is the default. After `1x (1y) 1NT -`,
+opener rebids two of the opened suit on six cards or more instead of passing
+responder's free `1NT`; e.g., `84.K3.AQJ842.Q52` bids `2♦` after
+`1♦ (1♠) 1NT -`. A/B `free-notrump-rebid` (1,638,400 boards a cell, four
+cells, ladder vs BBA) carried it: `r6` plain +0.0004 +-0.0001 /
++0.0008 +-0.0002 / +0.0003 +-0.0001 / +0.0008 +-0.0002
+at none / ns / ew / both, PD +0.0006 +-0.0002 / +0.0011 +-0.0002 /
++0.0006 +-0.0002 / +0.0011 +-0.0002, winning 4/4 on both scorers.
+
+The ladder arms move by design; `american()` should not. Identity run
+`smoke-raise-and-rebid-flips` (`scripts/smoke-identity.sh`, arm `default`,
+400,000 boards, seed 1, this flip and `overcall_raise_over_raise` on
+together) is queued; read owed.

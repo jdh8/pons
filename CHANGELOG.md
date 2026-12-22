@@ -22,6 +22,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Two more `decision.instinct` ladder defaults turned on
+  (jdh8, 2026-12-23).** Each was measured on the ladder arm against BBA on
+  its own fresh seed, four cells, and met its pre-registered plain rule.
+  - `overcall_raise_over_raise = Some(3)` (was `None`): when they opened a
+    suit at the one level, partner's two-level overcall is our side's only
+    action and RHO bid two of the opening suit, advancer bids three of
+    partner's suit on three cards or more whatever the points
+    (`842.K94.Q843.J52` bids `3♥` after `(1♠) 2♥ (2♠)`). A/B
+    `overcall-raise-over-raise`, 819,200 boards a cell: `s3` against `None`
+    plain +0.0033 ±0.0006 / +0.0028 ±0.0006 / +0.0043 ±0.0007 /
+    +0.0035 ±0.0007 at none / ns / ew / both (win 4/4), PD +0.0027 ±0.0006 /
+    +0.0013 ±0.0007 / +0.0037 ±0.0008 / +0.0029 ±0.0009 (win 4/4). The
+    knob's wording is corrected to match the measured predicate: RHO's two
+    of the opening suit is responder's raise or opener's own rebid
+    (`(1♠) - (1NT) 2♥ (2♠) 3♥`); narrowing to the raise was priced and not
+    taken.
+  - `free_notrump_suit_rebid = Some(6)` (was `None`): after `1x (1y) 1NT -`
+    opener rebids two of the opened suit on six cards or more
+    (`84.K3.AQJ842.Q52` bids `2♦` after `1♦ (1♠) 1NT -`). A/B
+    `free-notrump-rebid`, 1,638,400 boards a cell: plain +0.0004 ±0.0001 /
+    +0.0008 ±0.0002 / +0.0003 ±0.0001 / +0.0008 ±0.0002 (win 4/4), PD
+    +0.0006 ±0.0002 / +0.0011 ±0.0002 / +0.0006 ±0.0002 / +0.0011 ±0.0002
+    (win 4/4).
+
+  User impact: `american_instinct()` and `strawberry_instinct()` move by
+  design; `american()` is expected unchanged, with identity run
+  `smoke-raise-and-rebid-flips` (`scripts/smoke-identity.sh`, `default`,
+  400,000 boards, seed 1) queued (read owed). `None` and `None` restore
+  them. A follow-up A/B `opener-redouble-19` (`base` against
+  `opener_redouble = Some(19)`, 3,276,800 boards a cell, four cells) is
+  queued.
+- **Two more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-21).** Each was measured on the ladder arm against BBA on
   its own fresh seed and met its pre-registered plain rule.
   - `passed_opening_double_high_floor_short = Some(1)` (was `None`): after

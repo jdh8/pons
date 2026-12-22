@@ -1474,15 +1474,19 @@ pub struct InstinctProfile {
     /// of 693 on 14 or more.
     pub sandwich_overcall_five_vulnerable: Option<u8>,
     /// Cards of our own to raise partner's two-level overcall to three
-    /// over RHO's raise of the opening
+    /// over RHO's two of the opening suit
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-overcall-raise-over-raise.sh`):
-    /// the point-count raise asks 10 points and passes the rest.
+    /// **Default `Some(3)`** since 2026-12-23 (jdh8): four cards and the
+    /// step to three each won plain DD vs BBA in all four cells (`Some(3)`
+    /// against `None` +0.0028 to +0.0043 IMPs/board, perfect defense
+    /// +0.0013 to +0.0037, `scripts/ab-overcall-raise-over-raise.sh`).
+    /// `None`: the point-count raise asks 10 points and passes the rest.
     /// `Some(n)` bids three of partner's suit on `n` cards of it, whatever
     /// the points, when they opened a suit at the one level, partner's
-    /// two-level overcall is our side's only action and RHO raised the
-    /// opening to two (`P* (1♠) 2♥ (2♠) 3♥`).  RHO's new suit is left
-    /// alone.  `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor
+    /// two-level overcall is our side's only action and RHO bid two of the
+    /// opening suit, as responder's raise (`P* (1♠) 2♥ (2♠) 3♥`) or as
+    /// opener's rebid (`P* (1♠) - (1NT) 2♥ (2♠) 3♥`).  RHO's new suit is
+    /// left alone.  `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor
     /// `f2627ded` the net makes this raise where the ladder passes on 302
     /// boards of 409,600 with four cards (+825 plain / +841 PD IMPs for the
     /// net) and 286 with three (+463 / +440).
@@ -1490,8 +1494,11 @@ pub struct InstinctProfile {
     /// Length of opener's own suit to rebid it at the two level over
     /// responder's free `1NT`
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-free-notrump-rebid.sh`):
-    /// opener passes `1NT` on every unbalanced minimum.  `Some(n)` rebids
+    /// **Default `Some(6)`** since 2026-12-23 (jdh8): it won plain DD and
+    /// perfect defense vs BBA in all four cells (+0.0003 to +0.0008 plain,
+    /// +0.0006 to +0.0011 PD IMPs/board,
+    /// `scripts/ab-free-notrump-rebid.sh`).  `None`: opener passes `1NT` on
+    /// every unbalanced minimum.  `Some(n)` rebids
     /// two of the opened suit on `n` cards of it after
     /// `1x (1y) 1NT -`.  `docs/ml-opt-out/free-notrump-rebid.md`: at the
     /// anchor `f2627ded` the net rebids a six-card suit where the ladder
@@ -1962,8 +1969,8 @@ impl Default for InstinctProfile {
             three_level_jump_overcall: Some(6),
             strong_overcall_over_notrump: false,
             sandwich_overcall_five_vulnerable: Some(14),
-            overcall_raise_over_raise: None,
-            free_notrump_suit_rebid: None,
+            overcall_raise_over_raise: Some(3),
+            free_notrump_suit_rebid: Some(6),
             balancing_overcall_over_notrump_vulnerable: None,
             balancing_double_over_raise: None,
             opener_redouble: None,
@@ -2081,8 +2088,8 @@ impl InstinctProfile {
             three_level_jump_overcall: None,
             strong_overcall_over_notrump: false,
             sandwich_overcall_five_vulnerable: None,
-            overcall_raise_over_raise: Some(4),
-            free_notrump_suit_rebid: Some(6),
+            overcall_raise_over_raise: None,
+            free_notrump_suit_rebid: None,
             balancing_overcall_over_notrump_vulnerable: Some(6),
             balancing_double_over_raise: Some(11),
             opener_redouble: Some(18),
@@ -3348,12 +3355,14 @@ fn overcall_raise_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool
             .is_none_or(|support| hand[suit].len() >= usize::from(support))
 }
 
-/// Three of partner's two-level overcall suit over RHO's raise clears
+/// Three of partner's two-level overcall suit over RHO's two of the opening
+/// suit clears
 /// [`overcall_raise_over_raise`][InstinctProfile::overcall_raise_over_raise]
 ///
 /// False while the knob is `None`, unless they opened a suit at the one
 /// level, partner's two-level bid of `suit` is our side's only action, and
-/// RHO raised the opening to two.
+/// RHO bid two of the opening suit (responder's raise, or opener's rebid
+/// when partner overcalled in fourth or balancing seat).
 fn overcall_raise_over_raise_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
     let Some(support) = pinned(context).overcall_raise_over_raise else {
         return false;
@@ -8103,8 +8112,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             }),
         );
 
-        // The raise over RHO's raise of the opening
-        // (`overcall_raise_over_raise`, default off), on our own length, at
+        // The raise over RHO's two of the opening suit
+        // (`overcall_raise_over_raise`, default 3), on our own length, at
         // the same weight.
         rules = rules.rule(
             Bid::new(3, strain),
@@ -8116,7 +8125,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // Opener's own suit again over responder's free `1NT`
-        // (`free_notrump_suit_rebid`, default off): `1x (1y) 1NT - 2x`, at
+        // (`free_notrump_suit_rebid`, default 6): `1x (1y) 1NT - 2x`, at
         // the competitive rebid's weight.
         rules = rules.rule(
             Bid::new(2, strain),

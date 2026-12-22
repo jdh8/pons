@@ -729,3 +729,32 @@ table above prices it from this seed with no new run. Recorded, not
 authored, read off this seed: vulnerable against not, the three-card raise
 on 7 HCP or fewer is flat plain; the three-card heart raise is negative on
 PD. Nothing is queued.
+
+## The raise over RHO's raise, flipped 2026-12-23
+
+Decided 2026-12-23 by jdh8 on the pre-registered rule's proposal:
+`overcall_raise_over_raise = Some(3)` is the default. When they opened a suit
+at the one level, partner's two-level overcall is our side's only action, and
+RHO bid two of the opening suit, advancer bids three of partner's suit on
+three cards or more whatever the points; e.g., `842.K94.Q843.J52` bids `3♥`
+after `(1♠) 2♥ (2♠)`, where the ladder passed before. A/B
+`overcall-raise-over-raise` (819,200 boards a cell, four cells, ladder vs BBA)
+carried it: `s3 - base` plain +0.0033 +-0.0006 / +0.0028 +-0.0006 /
++0.0043 +-0.0007 / +0.0035 +-0.0007 at none / ns / ew / both, PD
++0.0027 +-0.0006 / +0.0013 +-0.0007 / +0.0037 +-0.0008 / +0.0029 +-0.0009,
+winning 4/4 on both scorers; both `s4` and the step `s3 - s4` won plain 4/4.
+
+The doc/code discrepancy flagged in the read is settled the same day by jdh8:
+the predicate stays as measured, and the wording is corrected. "RHO's raise"
+in the knob's doc comment now reads "RHO bid two of the opening suit, as
+responder's raise (`(1♠) 2♥ (2♠) 3♥`) or as opener's rebid
+(`(1♠) - (1NT) 2♥ (2♠) 3♥`)". The sections above this one keep "RHO's raise"
+as written; read it in that wider sense. A test pins the opener's-rebid form.
+Narrowing to responder's raise was the alternative, priced in the read (it
+gives up +0.0001 to +0.0003 plain a cell and gains 0.0002 to 0.0004 PD); it
+was not taken because plain is the verdict.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not. Identity run `smoke-raise-and-rebid-flips`
+(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
+flip and `free_notrump_suit_rebid` on together) is queued; read owed.

@@ -6974,13 +6974,15 @@ fn strong_overcall_over_notrump_bids_above_the_ceiling() {
 #[test]
 fn overcall_raise_over_raise_bids_three_on_length() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.overcall_raise_over_raise, None);
-    let on = |support| {
+    let shipped = Agreements::default();
+    assert_eq!(shipped.decision.instinct.overcall_raise_over_raise, Some(3));
+    let with = |support| {
         let mut agreements = Agreements::default();
-        agreements.decision.instinct.overcall_raise_over_raise = Some(support);
+        agreements.decision.instinct.overcall_raise_over_raise = support;
         agreements
     };
+    let default = with(None);
+    let on = |support| with(Some(support));
     let three_hearts = call(3, Strain::Hearts);
     // `(1♠) 2♥ (2♠) ?`: 6 HCP with four hearts, then with three.
     let four = "842.K943.Q84.J52";
@@ -6991,6 +6993,12 @@ fn overcall_raise_over_raise_bids_three_on_length() {
     assert_eq!(ladder_call(&on(3), none, "1♠ 2♥ 2♠", three), three_hearts);
     // A passed hand raises the same way.
     assert_eq!(ladder_call(&on(4), none, "P 1♠ 2♥ 2♠", four), three_hearts);
+    // Opener's rebid of his suit over partner's fourth-seat overcall counts
+    // as RHO's two of the opening suit.
+    assert_eq!(
+        ladder_call(&shipped, none, "1♠ P 1NT 2♥ 2♠", three),
+        three_hearts
+    );
     // RHO's new suit, pass and double are other lanes.
     for auction in ["1♦ 2♣ 2♥", "1♠ 2♥ P", "1♠ 2♥ X"] {
         let hand = if auction == "1♦ 2♣ 2♥" {
@@ -7009,10 +7017,10 @@ fn overcall_raise_over_raise_bids_three_on_length() {
 #[test]
 fn free_notrump_suit_rebid_rebids_six_cards() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.free_notrump_suit_rebid, None);
-    let mut on = Agreements::default();
-    on.decision.instinct.free_notrump_suit_rebid = Some(6);
+    let on = Agreements::default();
+    assert_eq!(on.decision.instinct.free_notrump_suit_rebid, Some(6));
+    let mut default = Agreements::default();
+    default.decision.instinct.free_notrump_suit_rebid = None;
     // `1♦ (1♠) 1NT - ?`: 12 HCP and six diamonds, then five.
     let six = "84.K3.AQJ842.Q52";
     let five = "84.K93.AQJ84.Q52";
