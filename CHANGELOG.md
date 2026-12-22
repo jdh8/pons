@@ -282,6 +282,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Five opt-in ladder knobs traced at the anchor `f2627ded` (2026-12-22).**
+  All five live on `InstinctProfile` as default-`None` ladder rules with no
+  reading changes (so `american()` never runs them) and are queued for
+  ladder-vs-BBA A/Bs with verdicts owed.
+  - `decision.instinct.overcall_raise_over_raise: Option<u8>` (default
+    `None`; CLI `bba-gen --ns-overcall-raise-over-raise <CARDS>`): `Some(n)`
+    raises partner's two-level overcall to three over RHO's two-level raise
+    on `n` cards whatever the points (`842.K943.Q84.J52` bids `3♥` after
+    `(1♠) 2♥ (2♠)` under `Some(4)`). Anchor: four cards 302 boards
+    +825 / +841 plain / PD, three cards 286 (+463 / +440), five 51
+    (+42 / -9); RHO's new suit 264 (-69 / -196). Queued A/B
+    `overcall-raise-over-raise` (`base`, `s4`, `s3`; 819,200 boards a cell;
+    four cells).
+  - `decision.instinct.free_notrump_suit_rebid: Option<u8>` (default `None`;
+    CLI `bba-gen --ns-free-notrump-suit-rebid <CARDS>`): `Some(n)` rebids two
+    of opener's suit on `n` cards after LHO's one-level suit overcall and
+    responder's free `1NT` (`84.K3.AQJ842.Q52` bids `2♦` after
+    `1♦ (1♠) 1NT -` under `Some(6)`). Anchor: 195 boards, +205 / +418
+    plain / PD (both 106, +119 / +245; none 89, +86 / +173). Queued A/B
+    `free-notrump-rebid` (`base`, `r6`; 1,638,400 boards a cell; four cells).
+  - `decision.instinct.balancing_overcall_over_notrump_vulnerable: Option<u8>`
+    (default `None`; CLI
+    `bba-gen --ns-balancing-overcall-over-notrump-vulnerable <CARDS>`):
+    `Some(n)` requires `n` cards for a vulnerable two-level balancing
+    overcall over their `1NT` (`K94.AQ954.J82.Q7` passes `(1NT) - -`
+    vulnerable under `Some(6)`). Anchor: both 383 boards, +567 / +2,097
+    plain / PD (five cards 322, +470 / +1,766; six 59, +86 / +305); none 369,
+    -155 / +1,016. Queued A/B `balancing-over-notrump` (`base`, `l6`, `l7`;
+    819,200 boards a cell; cells ns and both).
+  - `decision.instinct.balancing_double_over_raise: Option<u8>` (default
+    `None`; CLI `bba-gen --ns-balancing-double-over-raise <HCP>`): `Some(n)`
+    doubles `(1♥) - (2♥) - -` on `n` HCP with at most three cards in their
+    major and three or more in each other suit, with advancer giving a king
+    back on game jumps (`KJ84.932.AJ8.K53` doubles `(1♥) - (2♥) - -` under
+    `Some(11)`). Anchor: 155 boards, +218 / +139 plain / PD (none 115,
+    +181 / +170; both 40, +37 / -31; 4333 95, +172 / +118). Queued A/B
+    `balancing-double-over-raise` (`base`, `d11`; 1,638,400 boards a cell;
+    four cells).
+  - `decision.instinct.opener_redouble: Option<u8>` (default `None`; CLI
+    `bba-gen --ns-opener-redouble <HCP>`): `Some(n)` redoubles RHO's
+    reopening double of our one-level suit opening on `n` HCP
+    (`AQ4.K3.AQJ84.Q52` redoubles `1♦ - - (X)` under `Some(18)`). Anchor: 89
+    boards on 18+ HCP, +147 / +217 plain / PD (both 46, +85 / +94; none 43,
+    +62 / +123). Queued A/B `opener-redouble` (`base`, `x18`; 1,638,400
+    boards a cell; four cells).
+  User impact: none (every default is `None`, byte-identical).
 - **An opt-in HCP floor for the ladder's vulnerable five-card overcall over a
   one-level response (2026-12-21).** Adds
   `decision.instinct.sandwich_overcall_five_vulnerable: Option<u8>` (default

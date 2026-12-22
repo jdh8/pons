@@ -2,8 +2,8 @@
 
 This file holds the trace, authoring and (later) A/B reads for
 `three_level_overcall_six`, `three_level_jump_overcall`,
-`strong_overcall_over_notrump` and `sandwich_overcall_five_vulnerable`, part
-of
+`strong_overcall_over_notrump`, `sandwich_overcall_five_vulnerable` and
+`balancing_overcall_over_notrump_vulnerable`, part of
 [the deterministic campaign](../ml-opt-out.md).
 
 ## Three-level overcalls over a two-level response: traced and authored (2026-12-18)
@@ -785,3 +785,88 @@ doubling picture. Breakdowns (boards, plain / PD IMPs for `v16`):
 Verdict under the pre-registered rule: `v16` does not win plain in either
 cell (it loses in both), so the default stays `Some(14)` and the lane closes;
 a plain loss owes no trace, and there is nothing for jdh8 to flip.
+
+## The vulnerable balancing overcall over their 1NT: traced and authored (2026-12-22)
+
+When they open `1NT` and it is passed round to us with our side silent
+(`(1NT) - - ?`, any number of leading passes), the ladder's one overcall rule
+bids any five-card suit on 10 to 16 points at the two level. Authored and
+queued at jdh8's request (2026-12-22).
+
+### Anchor trace (`f2627ded`)
+
+Snapshot `ab-results/anchor/2026-12-21-e77719c3` (the sixteenth anchor,
+`f2627ded`; the directory carries the unsigned twin `e77719c3`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call where the ladder bids two of a suit in this seat and the net
+passes:
+
+- Both cell: 383 boards, +567 / +2,097 for the net: five cards 322,
+  +470 / +1,766; six cards 59, +86 / +305; seven cards 2, +11 / +26.
+- None cell: 369 boards, -155 / +1,016 (the ladder's bid gains plain when not
+  vulnerable, so only vulnerable hands are gated).
+- At both by suit: spades 92, +174 / +594; hearts 108, +87 / +507; diamonds
+  84, +138 / +450; clubs 99, +168 / +546.
+- At both, five cards: 5332 124 boards, +255 / +787; other shapes 198,
+  +215 / +979.
+
+At both by HCP:
+
+| HCP | boards | plain | PD |
+| --- | ---: | ---: | ---: |
+| 8 or fewer | 4 | +7 | +29 |
+| 9 | 40 | +27 | +202 |
+| 10 | 130 | +172 | +681 |
+| 11 | 98 | +162 | +523 |
+| 12 | 31 | +64 | +179 |
+| 13 | 30 | +31 | +150 |
+| 14 or more | 50 | +104 | +333 |
+
+None of the ladder's contracts on these boards ends doubled at the table; the
+PD figure is the doubles BBA does not make.
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.balancing_overcall_over_notrump_vulnerable: Option<u8>`,
+default `None` and byte-identical while off. `Some(n)` makes the two-level
+overcall need `n` cards when we are vulnerable in that seat. Not vulnerable,
+the direct seat and every other auction keep the rule. Example:
+`K94.AQ954.J82.Q7` bids `2♥` after `(1NT) - -` vulnerable on the ladder and
+passes under `Some(6)`; `K9.AQ9542.J82.Q7` still bids. It is a clause on the
+ladder's overcall rule with no reading change, so the net arm (`american()`)
+never runs it and cannot move.
+
+- CLI: `bba-gen --ns-balancing-overcall-over-notrump-vulnerable <CARDS>`.
+- Test: `balancing_overcall_over_notrump_vulnerable_passes_five_cards`.
+
+### A/B `balancing-over-notrump` (queued 2026-12-22)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-balancing-over-notrump.sh` (results in
+`ab-results/balancing-over-notrump`, about 1.5 hours); the verdict is owed
+and is read with `/pueue`. Ladder vs BBA (`--our-floor american-instinct` on
+every arm), one fresh seed, 819,200 boards per arm per cell, cells ns and
+both only (the clause binds only while we are vulnerable, so none and ew do
+not move), arms `base`, `l6` (`Some(6)`), and `l7` (`Some(7)`), with the step
+`l7 - l6` read as the six-card suits passing. Plain DD is the verdict and PD
+the guard, delta 0.002 IMPs/board, a scorer's verdict is its worst cell;
+against BBA a PD loss is recorded and is no veto.
+
+Caveat: the plain gain is modest and the PD gain four times larger; against
+BBA plain already holds BBA's real doubles, so the verdict is plain.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations): `l6` fires on about 0.16% of boards, +0.0023 / +0.0086
+IMPs/board; step `l7 - l6` about 0.03%, +0.0004 / +0.0015.
+
+Pre-registered decision rule (in the runner's header, agent's proposal; jdh8
+may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `l6` wins plain in both cells: `Some(6)` is proposed, unless the step
+  `l7 - l6` also wins plain in both, then `Some(7)` is proposed.
+- `l6` does not win 2/2 and `l7` does: `Some(7)` is proposed.
+- Neither: stays `None`, a recorded opt-in; a plain loss in either cell owes
+  a trace first.

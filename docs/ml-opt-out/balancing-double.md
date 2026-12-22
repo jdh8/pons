@@ -286,3 +286,81 @@ Unqueued lead (proposal only, not run): advancer's later calls (1,119 boards,
 -771 plain) and pass-versus-double after opener's rebid (379, -483 plain) are
 where the 8-point reading costs plain under the net floor; these are the
 net's calls on a reading, so no ladder rule reaches them.
+
+## The double after their raise is passed out: traced and authored (2026-12-22)
+
+When they open one of a major, RHO raises to two, and it is passed round to
+us with our side silent (`(1♥) - (2♥) - - ?`, any number of leading passes),
+the ladder's shape double asks 12 HCP and at most three cards in their suit,
+and bars a flat 4333 below 15 HCP. The existing `balancing_double` (default
+`Some(8)`) covers only `(1x) - -`. Authored and queued at jdh8's request
+(2026-12-22).
+
+### Anchor trace (`f2627ded`)
+
+Snapshot `ab-results/anchor/2026-12-21-e77719c3` (the sixteenth anchor,
+`f2627ded`; the directory carries the unsigned twin `e77719c3`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Where the net doubles in this seat and the ladder passes:
+
+- All: 155 boards, +218 / +139 (none 115, +181 / +170; both 40, +37 / -31).
+- By shape: 4333 95 boards, +172 / +118; 4432 44, +41 / +15; 4441 15,
+  +1 / +3.
+- By HCP: 10: 7 boards; 11: 41 (+60 / +42); 12: 23 (+20 / +16); 13: 39
+  (+85 / +71); 14: 44 (+67 / +5); 15: 1.
+- At none by cards in their major: three 58 boards, +109 / +107; two 24,
+  +40 / +49; one 11, +11 / +14; four 21, +17 / -3 (the four-card holdings are
+  not authored).
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.balancing_double_over_raise: Option<u8>`, default `None`
+and byte-identical while off. `Some(n)` doubles on `n` HCP with at most three
+cards in their major and three or more in each other suit. Rule weight 90,
+the shape double's. Both sides are authored: under the knob the advancer of
+any double in that seat (`(1♥) - (2♥) - - X - ?`) gives a king back exactly
+as it does facing `balancing_double`: four of a major on 14 points where it
+asked 11, `3NT` on 16 HCP where it asked 13, cheapest-level advances
+unchanged. The give-back also binds on the ladder's own 12-HCP doubles in the
+seat. The queued floor is 11, the count the reader already gives a defensive
+side's first double, so no reading changes; both rules are ladder rules, so
+the net arm (`american()`) never runs them and cannot move. Minor-suit raises
+(which may be forcing) and four cards in their major keep the old rules. Not
+authored: a floor below 11 (it would need the reading lowered, and a reading
+knob moves `american()` too, as `balancing_double` did). Example:
+`KJ84.932.AJ8.K53` (12 HCP, 4=3=3=3) passes `(1♥) - (2♥) - -` on the ladder
+and doubles under `Some(11)`; facing it `AQ93.842.K93.Q84` bids `2♠` where
+the forced advance jumped to `4♠`.
+
+- CLI: `bba-gen --ns-balancing-double-over-raise <HCP>`.
+- Test: `balancing_double_over_raise_doubles_a_flat_hand`.
+
+### A/B `balancing-double-over-raise` (queued 2026-12-22)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-balancing-double-over-raise.sh` (results in
+`ab-results/balancing-double-over-raise`, about 3 hours); the verdict is owed
+and is read with `/pueue`. Ladder vs BBA (`--our-floor american-instinct` on
+both arms), one fresh seed, 1,638,400 boards per arm per cell, four cells
+(none, ns, ew, both), arms `base` and `d11` (`Some(11)`). Plain DD is the
+verdict and PD the guard, delta 0.002 IMPs/board, a scorer's verdict is its
+worst cell; against BBA a PD loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations): fires on about 0.04% of boards (about 600 a cell);
++0.0009 / +0.0008 IMPs/board at none and ew, +0.0002 / -0.0002 at ns and
+both; plain half-width about 0.0002.
+
+Pre-registered decision rule (in the runner's header, agent's proposal; jdh8
+may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `d11` wins plain 4/4: `Some(11)` is proposed.
+- `d11` wins plain at none and ew and is plain non-inferior at ns and both:
+  `Some(11)` is still proposed, with the vulnerable cells recorded.
+- `d11` wins plain at none and ew and loses at ns or both: a not-vulnerable
+  form is offered as a follow-up, and the knob stays `None`.
+- Otherwise: stays `None`, a recorded opt-in; a plain loss at none or ew owes
+  a trace first.

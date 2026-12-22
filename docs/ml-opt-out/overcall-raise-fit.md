@@ -472,3 +472,77 @@ HEAD; rerun from a pre-flip checkout. The unit test
 `overcall_raise_fit_raises_partners_two_level_overcall` now switches the floor
 off to test the combined count alone. Still recorded, not authored: a
 spade-only or major-only form (the gain was the spade jump).
+
+## The raise over RHO's raise: traced and authored (2026-12-22)
+
+When they open a suit at the one level, partner's two-level overcall is our
+side's only action, and RHO raises the opening to two (`(1♠) 2♥ (2♠) ?`), the
+ladder's point-count raise asks 10 points with three-card support and passes
+the rest. The existing `overcall_raise_fit` binds only when RHO passed or
+doubled, so weak hands with support pass here. Authored and queued at jdh8's
+request (2026-12-22).
+
+### Anchor trace (`f2627ded`)
+
+Snapshot `ab-results/anchor/2026-12-21-e77719c3` (the sixteenth anchor,
+`f2627ded`; the directory carries the unsigned twin `e77719c3`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Where the net raises partner's two-level overcall to three
+over RHO's raise and the ladder passes:
+
+- Four cards of partner's suit: 302 boards, +825 / +841 (both 147,
+  +456 / +487; none 155, +369 / +354). Of the 302, 284 are on 4 HCP or more;
+  the 18 on 3 HCP or fewer are negative.
+- Three cards: 286 boards, +463 / +440 (both 122, +188 / +188; none 164,
+  +275 / +252).
+- Five cards: 51 boards, +42 / -9.
+- Over RHO's new suit instead (`(1♦) 2♣ (2♥) 3♣`), the four-card raise is
+  flat or negative: 264 boards, -69 / -196. Only RHO's raise is authored.
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.overcall_raise_over_raise: Option<u8>`, default `None` and
+byte-identical while off. `Some(n)` bids three of partner's suit on `n` cards
+of it, whatever the points, when they opened a suit at the one level,
+partner's two-level overcall is our side's only action, and RHO raised the
+opening to two. Rule weight 118, the same as the other known-fit raises,
+below the point-count raise (120). Example: `842.K943.Q84.J52` passes
+`(1♠) 2♥ (2♠)` on the ladder and bids `3♥` under `Some(4)`;
+`842.K94.Q843.J52` needs `Some(3)`. RHO's new suit, pass and double keep
+their rules. Not authored: a floor of HCP under the four-card raise (the 18
+boards on 3 HCP or fewer). It is a ladder rule with no reading change, so the
+net arm (`american()`) never runs it and cannot move.
+
+- CLI: `bba-gen --ns-overcall-raise-over-raise <CARDS>`.
+- Test: `overcall_raise_over_raise_bids_three_on_length`.
+
+### A/B `overcall-raise-over-raise` (queued 2026-12-22)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-overcall-raise-over-raise.sh` (results in
+`ab-results/overcall-raise-over-raise`, about 2.5 hours); the verdict is owed
+and is read with `/pueue`. Ladder vs BBA (`--our-floor american-instinct` on
+every arm), one fresh seed, 819,200 boards per arm per cell, four cells
+(none, ns, ew, both), arms `base`, `s4` (`Some(4)`), and `s3` (`Some(3)`),
+with the step `s3 - s4` read as the three-card raises. Plain DD is the
+verdict and PD the guard, delta 0.002 IMPs/board, a scorer's verdict is its
+worst cell; against BBA a PD loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations): `s4` +0.0021 / +0.0020 IMPs/board (four cards or
+more, 353 boards), step `s3 - s4`
++0.0011 / +0.0011; each class fires above the net's 0.07% of boards.
+
+Pre-registered decision rule (in the runner's header, agent's proposal; jdh8
+may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `s4` wins plain 4/4: `Some(4)` is proposed, unless the step `s3 - s4` also
+  wins plain 4/4, then `Some(3)` is proposed.
+- `s4` does not win 4/4 and `s3` does: `Some(3)` is proposed.
+- A win only where we are vulnerable or only where we are not: a
+  vulnerability split is offered as a follow-up and the knob stays `None`.
+- Otherwise: stays `None`, a recorded opt-in; a plain loss in any cell owes a
+  trace of the worst boards by class first.

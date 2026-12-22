@@ -1473,6 +1473,67 @@ pub struct InstinctProfile {
     /// 3,317 such hands on 10 HCP or fewer, 188 of 2,690 on 11-13 and 463
     /// of 693 on 14 or more.
     pub sandwich_overcall_five_vulnerable: Option<u8>,
+    /// Cards of our own to raise partner's two-level overcall to three
+    /// over RHO's raise of the opening
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-overcall-raise-over-raise.sh`):
+    /// the point-count raise asks 10 points and passes the rest.
+    /// `Some(n)` bids three of partner's suit on `n` cards of it, whatever
+    /// the points, when they opened a suit at the one level, partner's
+    /// two-level overcall is our side's only action and RHO raised the
+    /// opening to two (`P* (1♠) 2♥ (2♠) 3♥`).  RHO's new suit is left
+    /// alone.  `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor
+    /// `f2627ded` the net makes this raise where the ladder passes on 302
+    /// boards of 409,600 with four cards (+825 plain / +841 PD IMPs for the
+    /// net) and 286 with three (+463 / +440).
+    pub overcall_raise_over_raise: Option<u8>,
+    /// Length of opener's own suit to rebid it at the two level over
+    /// responder's free `1NT`
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-free-notrump-rebid.sh`):
+    /// opener passes `1NT` on every unbalanced minimum.  `Some(n)` rebids
+    /// two of the opened suit on `n` cards of it after
+    /// `1x (1y) 1NT -`.  `docs/ml-opt-out/free-notrump-rebid.md`: at the
+    /// anchor `f2627ded` the net rebids a six-card suit where the ladder
+    /// passes on 195 boards of 409,600, +205 plain / +418 PD IMPs for the
+    /// net.
+    pub free_notrump_suit_rebid: Option<u8>,
+    /// Cards for a vulnerable two-level overcall of their `1NT` opening in
+    /// the pass-out seat
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-balancing-over-notrump.sh`):
+    /// the overcall rule's 10 points bid any five-card suit.  `Some(n)`
+    /// makes the two-level overcall need `n` cards when we are vulnerable
+    /// and the auction is `P* (1NT) - -`.  Not vulnerable and the direct
+    /// seat keep the rule.  `docs/ml-opt-out/fourth-seat-overcalls.md`: at
+    /// the anchor `f2627ded` the ladder bids where the net passes on 383
+    /// vulnerable boards of 204,800, -567 plain / -2,097 PD IMPs for the
+    /// ladder (five cards 322 boards, -470 / -1,766; six 59, -86 / -305);
+    /// not vulnerable the same bids gain plain (369 boards, +155 / -1,016).
+    pub balancing_overcall_over_notrump_vulnerable: Option<u8>,
+    /// HCP for the takeout double after their major-suit raise is passed
+    /// round to us
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-balancing-double-over-raise.sh`):
+    /// the shape double asks 12 HCP and bars a flat hand.  `Some(n)`
+    /// doubles on `n` HCP with at most three cards in their major and
+    /// three or more in each other suit after `P* (1M) - (2M) - -`, and
+    /// the advancer of any double in that seat gives a king back as it
+    /// does facing [`balancing_double`][Self::balancing_double].
+    /// `docs/ml-opt-out/balancing-double.md`: at the anchor `f2627ded`
+    /// the net doubles where the ladder passes on 155 boards of 409,600,
+    /// +218 plain / +139 PD IMPs for the net; 95 are 4333.
+    pub balancing_double_over_raise: Option<u8>,
+    /// HCP for opener's redouble when the opening is passed round to
+    /// LHO's partner, who doubles
+    ///
+    /// **Default `None`** (A/B owed, `scripts/ab-opener-redouble.sh`):
+    /// opener passes the double.  `Some(n)` redoubles on `n` HCP after
+    /// `1x - - (X)`, a suit opening.  `docs/ml-opt-out/ladder-doubles.md`:
+    /// at the anchor `f2627ded` the net redoubles where the ladder passes
+    /// on 89 boards of 409,600 on 18 HCP or more, +147 plain / +217 PD
+    /// IMPs for the net.
+    pub opener_redouble: Option<u8>,
     /// Let [`four_level_overcall`][Self::four_level_overcall] bid a
     /// five-card major
     ///
@@ -1901,6 +1962,11 @@ impl Default for InstinctProfile {
             three_level_jump_overcall: Some(6),
             strong_overcall_over_notrump: false,
             sandwich_overcall_five_vulnerable: Some(14),
+            overcall_raise_over_raise: None,
+            free_notrump_suit_rebid: None,
+            balancing_overcall_over_notrump_vulnerable: None,
+            balancing_double_over_raise: None,
+            opener_redouble: None,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
@@ -2015,6 +2081,11 @@ impl InstinctProfile {
             three_level_jump_overcall: None,
             strong_overcall_over_notrump: false,
             sandwich_overcall_five_vulnerable: None,
+            overcall_raise_over_raise: Some(4),
+            free_notrump_suit_rebid: Some(6),
+            balancing_overcall_over_notrump_vulnerable: Some(6),
+            balancing_double_over_raise: Some(11),
+            opener_redouble: Some(18),
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: true,
@@ -3277,6 +3348,35 @@ fn overcall_raise_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool
             .is_none_or(|support| hand[suit].len() >= usize::from(support))
 }
 
+/// Three of partner's two-level overcall suit over RHO's raise clears
+/// [`overcall_raise_over_raise`][InstinctProfile::overcall_raise_over_raise]
+///
+/// False while the knob is `None`, unless they opened a suit at the one
+/// level, partner's two-level bid of `suit` is our side's only action, and
+/// RHO raised the opening to two.
+fn overcall_raise_over_raise_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(support) = pinned(context).overcall_raise_over_raise else {
+        return false;
+    };
+    let auction = context.auction();
+    let &[.., Call::Bid(overcall), Call::Bid(raise)] = auction else {
+        return false;
+    };
+    let strain = Strain::from(suit);
+    they_opened_at_one(auction)
+        && opening_bid(auction).is_some_and(|(_, opening)| {
+            opening.strain.suit().is_some() && raise == Bid::new(2, opening.strain)
+        })
+        && overcall == Bid::new(2, strain)
+        && !context.they_bid(strain)
+        && seat_calls(auction, 0).all(|call| call == Call::Pass)
+        && seat_calls(auction, 2)
+            .filter(|&call| call != Call::Pass)
+            .count()
+            == 1
+        && hand[suit].len() >= usize::from(support)
+}
+
 /// RHO's call over partner's one-level overcall in `suit`
 ///
 /// `None` unless they opened at the one level, partner's one-level bid of
@@ -3650,11 +3750,80 @@ fn balancing_double() -> Cons<impl Constraint + Clone> {
 fn advancing_a_balancing_double() -> Cons<impl Constraint + Clone> {
     pred(|_: Hand, context: &Context<'_>| {
         let auction = context.auction();
-        pinned(context).balancing_double.is_some()
-            && auction
-                .iter()
-                .rposition(|&call| call == Call::Double)
-                .is_some_and(|index| balancing_seat(&auction[..index]).is_some())
+        let profile = pinned(context);
+        auction
+            .iter()
+            .rposition(|&call| call == Call::Double)
+            .is_some_and(|index| {
+                let before = &auction[..index];
+                profile.balancing_double.is_some() && balancing_seat(before).is_some()
+                    || profile.balancing_double_over_raise.is_some()
+                        && raise_passed_out_seat(before).is_some()
+            })
+    })
+}
+
+/// Their major when `auction` leaves us in the pass-out seat after their
+/// single raise: `P* (1M) - (2M) - -`
+fn raise_passed_out_seat(auction: &[Call]) -> Option<Suit> {
+    let &[
+        ref passes @ ..,
+        Call::Bid(opening),
+        Call::Pass,
+        Call::Bid(raise),
+        Call::Pass,
+        Call::Pass,
+    ] = auction
+    else {
+        return None;
+    };
+    opening.strain.suit().filter(|major| {
+        matches!(major, Suit::Hearts | Suit::Spades)
+            && opening.level.get() == 1
+            && raise == Bid::new(2, opening.strain)
+            && passes.iter().all(|&call| call == Call::Pass)
+    })
+}
+
+/// The takeout double after their raise is passed round to us
+/// ([`balancing_double_over_raise`][InstinctProfile::balancing_double_over_raise])
+///
+/// False while the knob is `None`.  At most three cards in their major and
+/// three or more in each other suit, so a flat hand qualifies.
+fn balancing_double_over_raise() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        let Some(floor) = pinned(context).balancing_double_over_raise else {
+            return false;
+        };
+        raise_passed_out_seat(context.auction()).is_some_and(|theirs| {
+            raw_hcp(hand) >= floor
+                && Suit::ASC.into_iter().all(|suit| {
+                    if suit == theirs {
+                        hand[suit].len() <= 3
+                    } else {
+                        hand[suit].len() >= 3
+                    }
+                })
+        })
+    })
+}
+
+/// Opener's redouble after `P* 1x - - (X)`
+/// ([`opener_redouble`][InstinctProfile::opener_redouble])
+///
+/// False while the knob is `None`.
+fn opener_redouble() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        let Some(floor) = pinned(context).opener_redouble else {
+            return false;
+        };
+        matches!(
+            context.auction(),
+            [passes @ .., Call::Bid(opening), Call::Pass, Call::Pass, Call::Double]
+                if opening.level.get() == 1
+                    && opening.strain.suit().is_some()
+                    && passes.iter().all(|&call| call == Call::Pass)
+        ) && raw_hcp(hand) >= floor
     })
 }
 
@@ -3984,6 +4153,29 @@ fn sandwich_overcall_five_ok(level: u8, suit: Suit) -> Cons<impl Constraint + Cl
                     || raw_hcp(hand) >= floor
                     || !context.vul().contains(RelativeVulnerability::WE)
                     || rho_response(context.auction()).is_none_or(|bid| bid.level.get() != 1)
+            })
+    })
+}
+
+/// Whether the overcall of `suit` at `level` clears
+/// [`balancing_overcall_over_notrump_vulnerable`][InstinctProfile::balancing_overcall_over_notrump_vulnerable]
+///
+/// True while the knob is `None`, and for every overcall but the vulnerable
+/// two-level one in the pass-out seat over their `1NT` opening.
+fn balancing_overcall_over_notrump_ok(level: u8, suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        pinned(context)
+            .balancing_overcall_over_notrump_vulnerable
+            .is_none_or(|length| {
+                level != 2
+                    || hand[suit].len() >= usize::from(length)
+                    || !context.vul().contains(RelativeVulnerability::WE)
+                    || !matches!(
+                        context.auction(),
+                        [passes @ .., Call::Bid(opening), Call::Pass, Call::Pass]
+                            if *opening == Bid::new(1, Strain::Notrump)
+                                && passes.iter().all(|&call| call == Call::Pass)
+                    )
             })
     })
 }
@@ -7911,6 +8103,34 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             }),
         );
 
+        // The raise over RHO's raise of the opening
+        // (`overcall_raise_over_raise`, default off), on our own length, at
+        // the same weight.
+        rules = rules.rule(
+            Bid::new(3, strain),
+            118,
+            min_level_is(3, strain)
+                & pred(move |hand: Hand, context: &Context<'_>| {
+                    overcall_raise_over_raise_now(suit, hand, context)
+                }),
+        );
+
+        // Opener's own suit again over responder's free `1NT`
+        // (`free_notrump_suit_rebid`, default off): `1x (1y) 1NT - 2x`, at
+        // the competitive rebid's weight.
+        rules = rules.rule(
+            Bid::new(2, strain),
+            100,
+            opener_over_free_1nt()
+                & i_bid_suit(suit)
+                & min_level_is(2, strain)
+                & pred(move |hand: Hand, context: &Context<'_>| {
+                    pinned(context)
+                        .free_notrump_suit_rebid
+                        .is_some_and(|length| hand[suit].len() >= usize::from(length))
+                }),
+        );
+
         // The two-level twin once RHO bids at the two level over partner's
         // one-level overcall (`two_level_fit`, default off) or doubles it
         // (`two_level_fit_doubled`, default off).
@@ -8007,7 +8227,9 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // rises with the level and stronger hands double first.  Vulnerable
         // over RHO's one-level response, five cards at the two level may
         // need HCP of their own (`sandwich_overcall_five_vulnerable`,
-        // default off).
+        // default off).  Vulnerable in the pass-out seat over their `1NT`
+        // opening, the two-level overcall may need more cards
+        // (`balancing_overcall_over_notrump_vulnerable`, default off).
         for (level, floor) in [(1u8, 8u8), (2, 10), (3, 13)] {
             rules = rules.rule(
                 Bid::new(level, strain),
@@ -8018,7 +8240,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     & len(suit, 5..)
                     & points(floor..=16)
                     & !they_bid(strain)
-                    & sandwich_overcall_five_ok(level, suit),
+                    & sandwich_overcall_five_ok(level, suit)
+                    & balancing_overcall_over_notrump_ok(level, suit),
             );
         }
 
@@ -9600,6 +9823,14 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     // Light takeout double in the pass-out seat (`balancing_double`), at the
     // shape double's weight.
     rules = rules.rule(Call::Double, 90, balancing_double());
+
+    // The same double once their major-suit raise is passed round to us
+    // (`balancing_double_over_raise`, default off), at the same weight.
+    rules = rules.rule(Call::Double, 90, balancing_double_over_raise());
+
+    // Opener's redouble of the reopening double (`opener_redouble`, default
+    // off): `1x - - (X) XX`, above the six-card rebid (100).
+    rules = rules.rule(Call::Redouble, 105, opener_redouble());
 
     // Takeout double of their low suit bid: shape with opening values, or
     // any strong hand planning to bid again.  The penalty latch steps these

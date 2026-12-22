@@ -6970,3 +6970,153 @@ fn strong_overcall_over_notrump_bids_above_the_ceiling() {
         ladder_call(&default, none, "1NT", strong)
     );
 }
+
+#[test]
+fn overcall_raise_over_raise_bids_three_on_length() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.overcall_raise_over_raise, None);
+    let on = |support| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.overcall_raise_over_raise = Some(support);
+        agreements
+    };
+    let three_hearts = call(3, Strain::Hearts);
+    // `(1♠) 2♥ (2♠) ?`: 6 HCP with four hearts, then with three.
+    let four = "842.K943.Q84.J52";
+    let three = "842.K94.Q843.J52";
+    assert_eq!(ladder_call(&default, none, "1♠ 2♥ 2♠", four), Call::Pass);
+    assert_eq!(ladder_call(&on(4), none, "1♠ 2♥ 2♠", four), three_hearts);
+    assert_eq!(ladder_call(&on(4), none, "1♠ 2♥ 2♠", three), Call::Pass);
+    assert_eq!(ladder_call(&on(3), none, "1♠ 2♥ 2♠", three), three_hearts);
+    // A passed hand raises the same way.
+    assert_eq!(ladder_call(&on(4), none, "P 1♠ 2♥ 2♠", four), three_hearts);
+    // RHO's new suit, pass and double are other lanes.
+    for auction in ["1♦ 2♣ 2♥", "1♠ 2♥ P", "1♠ 2♥ X"] {
+        let hand = if auction == "1♦ 2♣ 2♥" {
+            "842.Q84.J52.K943"
+        } else {
+            three
+        };
+        assert_eq!(
+            ladder_call(&on(3), none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn free_notrump_suit_rebid_rebids_six_cards() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.free_notrump_suit_rebid, None);
+    let mut on = Agreements::default();
+    on.decision.instinct.free_notrump_suit_rebid = Some(6);
+    // `1♦ (1♠) 1NT - ?`: 12 HCP and six diamonds, then five.
+    let six = "84.K3.AQJ842.Q52";
+    let five = "84.K93.AQJ84.Q52";
+    let two_diamonds = call(2, Strain::Diamonds);
+    assert_eq!(ladder_call(&default, none, "1♦ 1♠ 1NT P", six), Call::Pass);
+    assert_eq!(ladder_call(&on, none, "1♦ 1♠ 1NT P", six), two_diamonds);
+    assert_eq!(ladder_call(&on, none, "1♦ 1♠ 1NT P", five), Call::Pass);
+    // Uncontested, the `1NT` response is the book's.
+    assert_eq!(
+        ladder_call(&on, none, "1♦ P 1NT P", six),
+        ladder_call(&default, none, "1♦ P 1NT P", six)
+    );
+}
+
+#[test]
+fn balancing_overcall_over_notrump_vulnerable_passes_five_cards() {
+    let (none, we) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
+    let default = Agreements::default();
+    assert_eq!(
+        default
+            .decision
+            .instinct
+            .balancing_overcall_over_notrump_vulnerable,
+        None
+    );
+    let mut on = Agreements::default();
+    on.decision
+        .instinct
+        .balancing_overcall_over_notrump_vulnerable = Some(6);
+    // `(1NT) - - ?`: 12 HCP and five hearts, then six.
+    let five = "K94.AQ954.J82.Q7";
+    let six = "K9.AQ9542.J82.Q7";
+    let two_hearts = call(2, Strain::Hearts);
+    assert_eq!(ladder_call(&default, we, "1NT P P", five), two_hearts);
+    assert_eq!(ladder_call(&on, we, "1NT P P", five), Call::Pass);
+    assert_eq!(ladder_call(&on, we, "P 1NT P P", five), Call::Pass);
+    assert_eq!(ladder_call(&on, we, "1NT P P", six), two_hearts);
+    // Not vulnerable keeps the rule, and the direct seat is the book's.
+    assert_eq!(ladder_call(&on, none, "1NT P P", five), two_hearts);
+    assert_eq!(
+        ladder_call(&on, we, "1NT", five),
+        ladder_call(&default, we, "1NT", five)
+    );
+}
+
+#[test]
+fn balancing_double_over_raise_doubles_a_flat_hand() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.balancing_double_over_raise, None);
+    let on = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.balancing_double_over_raise = Some(floor);
+        agreements
+    };
+    // `(1♥) - (2♥) - - ?`: 12 HCP, 4=3=3=3.
+    let flat = "KJ84.932.AJ8.K53";
+    let raised = "1♥ P 2♥ P P";
+    assert_eq!(ladder_call(&default, none, raised, flat), Call::Pass);
+    assert_eq!(ladder_call(&on(11), none, raised, flat), Call::Double);
+    assert_eq!(ladder_call(&on(13), none, raised, flat), Call::Pass);
+    // Four hearts, a minor-suit raise, and the unraised pass-out seat keep
+    // the old call.
+    for (auction, hand) in [
+        (raised, "KJ8.9432.AJ8.K53"),
+        ("1♦ P 2♦ P P", "KJ84.AJ8.932.K53"),
+        ("1♥ P P", flat),
+    ] {
+        assert_eq!(
+            ladder_call(&on(11), none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction}"
+        );
+    }
+    // The advancer gives the king back: 11 HCP and four spades bid `2♠`
+    // where the forced advance jumped to game.
+    let advancer = "AQ93.842.K93.Q84";
+    let doubled = "P 1♥ P 2♥ P P X P";
+    assert_eq!(
+        ladder_call(&default, none, doubled, advancer),
+        call(4, Strain::Spades)
+    );
+    assert_eq!(
+        ladder_call(&on(11), none, doubled, advancer),
+        call(2, Strain::Spades)
+    );
+}
+
+#[test]
+fn opener_redouble_shows_the_strong_opening() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.opener_redouble, None);
+    let mut on = Agreements::default();
+    on.decision.instinct.opener_redouble = Some(18);
+    // `1♦ - - (X) ?`: 18 HCP, then 17.
+    let strong = "AQ4.K3.AQJ84.Q52";
+    let medium = "AQ4.K3.AQJ84.J52";
+    assert_eq!(ladder_call(&default, none, "1♦ P P X", strong), Call::Pass);
+    assert_eq!(ladder_call(&on, none, "1♦ P P X", strong), Call::Redouble);
+    assert_eq!(ladder_call(&on, none, "1♦ P P X", medium), Call::Pass);
+    // The direct double is responder's to answer.
+    assert_eq!(
+        ladder_call(&on, none, "1♦ X P P", strong),
+        ladder_call(&default, none, "1♦ X P P", strong)
+    );
+}

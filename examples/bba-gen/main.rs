@@ -1043,6 +1043,39 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_sandwich_overcall_five_vulnerable: Option<u8>,
 
+    /// Cards of our own to raise partner's two-level overcall to three over
+    /// RHO's raise of the opening
+    /// (`InstinctProfile::overcall_raise_over_raise`, crate default off).  The arms of
+    /// `scripts/ab-overcall-raise-over-raise.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_overcall_raise_over_raise: Option<u8>,
+
+    /// Length of opener's suit to rebid it over responder's free `1NT`
+    /// (`InstinctProfile::free_notrump_suit_rebid`, crate default off).  The arms of
+    /// `scripts/ab-free-notrump-rebid.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_free_notrump_suit_rebid: Option<u8>,
+
+    /// Cards for a vulnerable two-level overcall of their `1NT` opening in the
+    /// pass-out seat
+    /// (`InstinctProfile::balancing_overcall_over_notrump_vulnerable`, crate default off).  The arms of
+    /// `scripts/ab-balancing-over-notrump.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_balancing_overcall_over_notrump_vulnerable: Option<u8>,
+
+    /// HCP for the takeout double after their major-suit raise is passed round
+    /// to us
+    /// (`InstinctProfile::balancing_double_over_raise`, crate default off).  The arms of
+    /// `scripts/ab-balancing-double-over-raise.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_balancing_double_over_raise: Option<u8>,
+
+    /// HCP for opener's redouble after `1x - - (X)`
+    /// (`InstinctProfile::opener_redouble`, crate default off).  The arms of
+    /// `scripts/ab-opener-redouble.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_opener_redouble: Option<u8>,
+
     /// Turn OFF the four-level overcall
     /// (`InstinctProfile::four_level_overcall = None`).  The `base` arm of
     /// `scripts/ab-four-level-overcall.sh`.
@@ -4133,6 +4166,26 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .decision
             .instinct
             .sandwich_overcall_five_vulnerable = args.ns_sandwich_overcall_five_vulnerable;
+    }
+    if args.ns_overcall_raise_over_raise.is_some() {
+        agreements.decision.instinct.overcall_raise_over_raise = args.ns_overcall_raise_over_raise;
+    }
+    if args.ns_free_notrump_suit_rebid.is_some() {
+        agreements.decision.instinct.free_notrump_suit_rebid = args.ns_free_notrump_suit_rebid;
+    }
+    if args.ns_balancing_overcall_over_notrump_vulnerable.is_some() {
+        agreements
+            .decision
+            .instinct
+            .balancing_overcall_over_notrump_vulnerable =
+            args.ns_balancing_overcall_over_notrump_vulnerable;
+    }
+    if args.ns_balancing_double_over_raise.is_some() {
+        agreements.decision.instinct.balancing_double_over_raise =
+            args.ns_balancing_double_over_raise;
+    }
+    if args.ns_opener_redouble.is_some() {
+        agreements.decision.instinct.opener_redouble = args.ns_opener_redouble;
     }
     if args.ns_strong_overcall_over_notrump {
         agreements.decision.instinct.strong_overcall_over_notrump = true;

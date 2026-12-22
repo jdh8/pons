@@ -372,3 +372,70 @@ and builds its off arm explicitly. `american_instinct()` and
 `smoke-four-flips` (`scripts/smoke-identity.sh`, `default`, 400,000 boards,
 seed 1, control `6baeaae8`) read IDENTICAL on 2026-12-20, and the next BBA anchor ran
 as `anchor-six-flips` (the fourteenth worklist, read 2026-12-21).
+
+## Opener's redouble of the reopening double: traced and authored (2026-12-22)
+
+When we open one of a suit, two passes follow, and RHO doubles in the
+pass-out seat (`1♦ - - (X) ?`, any number of leading passes), the ladder
+passes; a six-card suit rebids. Authored and queued at jdh8's request
+(2026-12-22).
+
+### Anchor trace (`f2627ded`)
+
+Snapshot `ab-results/anchor/2026-12-21-e77719c3` (the sixteenth anchor,
+`f2627ded`; the directory carries the unsigned twin `e77719c3`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Where the net redoubles in this seat and the ladder passes:
+
+- On 18 HCP or more: 89 boards, +147 / +217 (both 46, +85 / +94; none 43,
+  +62 / +123): 44 on 18 HCP (+101 / +141), 37 on
+  19 (+56 / +94), 8 on 20 or 21.
+- The net also redoubles on six boards on 17 HCP.
+- After the redouble, the commonest continuation is LHO's one-level suit
+  passed back to opener: `(1♥) - -` 32 boards, `(1♠) - -` 15, `(2♣) - -` 14.
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.opener_redouble: Option<u8>`, default `None` and
+byte-identical while off. `Some(n)` redoubles on `n` HCP when we opened one
+of a suit, two passes follow, and RHO doubles in the pass-out seat. Rule
+weight 105, above the six-card rebid (100). The redouble alone is authored:
+it is natural (strength), names no suit and needs no alert, and it carries no
+reading (the reader takes no count from a redouble). Opener's next call and
+partner's answer are the ladder's as they stand, which is where a loss would
+sit. Example: `AQ4.K3.AQJ84.Q52` (18 HCP) passes `1♦ - - (X)` on the ladder and
+redoubles under `Some(18)`; `AQ4.K3.AQJ84.J52` (17) still passes. It is a ladder
+rule with no reading change, so the net arm (`american()`) never runs it and
+cannot move.
+
+- CLI: `bba-gen --ns-opener-redouble <HCP>`.
+- Test: `opener_redouble_shows_the_strong_opening`.
+
+### A/B `opener-redouble` (queued 2026-12-22)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-opener-redouble.sh` (results in `ab-results/opener-redouble`,
+about 3 hours); the verdict is owed and is read with `/pueue`. Ladder vs BBA
+(`--our-floor american-instinct` on both arms), one fresh seed, 1,638,400
+boards per arm per cell, four cells (none, ns, ew, both), arms `base` and
+`x18` (`Some(18)`). Plain DD is the verdict and PD the guard, delta 0.002
+IMPs/board, a scorer's verdict is its worst cell; against BBA a PD loss is
+recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations): fires on about 0.02% of boards (about 400 a cell),
++0.0004 / +0.0005 IMPs/board; plain half-width about 0.0002, so a win is not
+assured even if the trace holds.
+
+Pre-registered decision rule (in the runner's header, agent's proposal; jdh8
+may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `x18` wins plain 4/4, or is plain non-inferior 4/4 with a PD win 4/4:
+  `Some(18)` is proposed.
+- Plain non-inferior without either: stays `None`, a recorded opt-in; the
+  continuations (opener's second call, partner's answer, a reading) are
+  offered as the follow-up if the per-board gain is positive.
+- A plain loss in any cell: stays `None`, worst boards traced by class first.
