@@ -702,8 +702,8 @@ The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` should not. Identity run `smoke-two-ladder-flips`
 (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
 flip and `passed_opening_double_high_floor_short` on together, control
-`b043809d`) is queued, read owed. The next BBA anchor is queued behind it as
-`anchor-two-ladder-flips`.
+`b043809d`) read IDENTICAL on 2026-12-22: `american()` does not move. The
+next BBA anchor is queued behind it as `anchor-two-ladder-flips`.
 
 The unit test
 `sandwich_overcall_five_vulnerable_passes_a_light_five_card_suit` asserts the

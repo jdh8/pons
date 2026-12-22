@@ -49,8 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   User impact: `american_instinct()` and `strawberry_instinct()` move by
   design; `american()` is expected unchanged, with identity run
   `smoke-two-ladder-flips` (`scripts/smoke-identity.sh`, `default`, 400,000
-  boards, seed 1, control `b043809d`) queued (read owed). `None` and `None`
-  restore them. A follow-up A/B `sandwich-overcall-16` (`base` at 14 against
+  boards, seed 1, control `b043809d`) IDENTICAL, read 2026-12-22. `None` and
+  `None` restore them. A follow-up A/B `sandwich-overcall-16` (`base` at 14 against
   `v16`, 3,276,800 boards a cell) is queued.
 - **Three more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-21).** Each was measured on the ladder arm against BBA on

@@ -864,8 +864,9 @@ seed, 3,276,800 boards a cell, cells ns and both, ladder vs BBA): plain
 The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` should not. Identity run `smoke-two-ladder-flips`
 (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
-flip and the sandwich floor on together, control `b043809d`) is queued, read
-owed. The next BBA anchor is queued behind it as `anchor-two-ladder-flips`.
+flip and the sandwich floor on together, control `b043809d`) read IDENTICAL on
+2026-12-22: `american()` does not move. The next BBA anchor is queued behind
+it as `anchor-two-ladder-flips`.
 
 The unit test `passed_opening_double_high_floor_splits_by_our_vulnerability`
 asserts the new default and builds its off arm, and
