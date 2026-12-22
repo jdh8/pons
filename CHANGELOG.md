@@ -292,9 +292,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     on `n` cards whatever the points (`842.K943.Q84.J52` bids `3♥` after
     `(1♠) 2♥ (2♠)` under `Some(4)`). Anchor: four cards 302 boards
     +825 / +841 plain / PD, three cards 286 (+463 / +440), five 51
-    (+42 / -9); RHO's new suit 264 (-69 / -196). Queued A/B
-    `overcall-raise-over-raise` (`base`, `s4`, `s3`; 819,200 boards a cell;
-    four cells).
+    (+42 / -9); RHO's new suit 264 (-69 / -196). Read 2026-12-23 (A/B
+    `overcall-raise-over-raise`; `base`, `s4`, `s3`; 819,200 boards a cell;
+    four cells): `s4` plain +0.0019 to +0.0024 IMPs/board (plain and PD win
+    4/4), the step `s3 - s4` plain +0.0008 to +0.0019 (win 4/4; PD win 3/4,
+    non-inferior at ns), so `Some(3)` is proposed to jdh8. The rule also
+    fires over opener's rebid of his suit (`(1x) - (1NT) 2z (2x) 3z`), wider
+    than its doc; flagged.
   - `decision.instinct.free_notrump_suit_rebid: Option<u8>` (default `None`;
     CLI `bba-gen --ns-free-notrump-suit-rebid <CARDS>`): `Some(n)` rebids two
     of opener's suit on `n` cards after LHO's one-level suit overcall and

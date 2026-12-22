@@ -546,3 +546,186 @@ may replace it before the read; a flip is jdh8's and owes
   vulnerability split is offered as a follow-up and the knob stays `None`.
 - Otherwise: stays `None`, a recorded opt-in; a plain loss in any cell owes a
   trace of the worst boards by class first.
+
+## The raise over RHO's raise, read 2026-12-23
+
+**Setup.** Pueue 4 `overcall-raise-over-raise`, queue snapshot `3c23f798`
+(a worktree snapshot of the authoring, not a main commit), runner
+`scripts/ab-overcall-raise-over-raise.sh`, `SEED_BASE=1797931467981456265`,
+ladder (`american_instinct()`) vs BBA, 819,200 boards per arm per cell, four
+cells, 2.4 hours. Arms: `base` (knob `None`: the point-count raise, 10
+points), `s4` (`overcall_raise_over_raise = Some(4)`), `s3` (`Some(3)`). The
+step `s3 - s4` is the three-card raises.
+
+**Read-first check.** Did not fully hold. The runner's check was that every
+divergent board parts where the arm bids three of partner's suit and `base`
+passes at advancer's first turn after `(1x) 2y (2x)`, RHO having raised the
+opening.
+
+Every divergent board does part at the arm's three of partner's suit. `base`
+passes there on all but 16 of 4,219 boards (`s4 - base`) and all but 212 of
+5,678 (`s3 - s4`); on those the other arm bid a suit of its own (in
+`s3 - s4`: three of another suit 156, two of a suit 56; small and positive
+overall).
+
+The predicate matches any two-level bid of the opening suit by RHO, and RHO
+is the opener himself when partner's overcall came in fourth seat or in the
+balancing seat. Besides the direct lane `(1♠) 2♥ (2♠) 3♥` (3,466 of 4,219
+`s4 - base` boards; 4,473 of 5,678 `s3 - s4` boards), the rule also fires
+over opener's rebid of his suit: `(1x) - (1y) 2z (2x) 3z` (268 boards in
+`s4 - base`, 313 in `s3 - s4`), `(1x) - (1NT) 2z (2x) 3z` (163, 448), the
+balancing overcall `(1x) - - 2z (2x) 3z` (169, 194), and longer forms. In
+all: 753 boards (18%) of `s4 - base` and 1,205 (21%) of `s3 - s4`. The knob's
+doc comment and this note say "RHO raised the opening"; the code is wider
+than the doc. This is a doc/code discrepancy, flagged for jdh8.
+
+**Results.** IMPs/board (`+-` is the 95% half-width; positive = the knob
+gains; Fired = boards whose result differs).
+
+| Pair        | Cell | Fired | Plain            | PD               |
+| ----------- | ---- | ----: | ---------------: | ---------------: |
+| `s4 - base` | none | 1,096 | +0.0019 +-0.0004 | +0.0018 +-0.0004 |
+| `s4 - base` | ns   | 1,022 | +0.0020 +-0.0004 | +0.0016 +-0.0004 |
+| `s4 - base` | ew   | 1,090 | +0.0024 +-0.0005 | +0.0024 +-0.0005 |
+| `s4 - base` | both | 1,011 | +0.0021 +-0.0005 | +0.0021 +-0.0005 |
+| `s3 - s4`   | none | 1,463 | +0.0015 +-0.0004 | +0.0009 +-0.0005 |
+| `s3 - s4`   | ns   | 1,369 | +0.0008 +-0.0005 | -0.0003 +-0.0006 |
+| `s3 - s4`   | ew   | 1,481 | +0.0019 +-0.0006 | +0.0013 +-0.0007 |
+| `s3 - s4`   | both | 1,365 | +0.0013 +-0.0006 | +0.0008 +-0.0007 |
+| `s3 - base` | none | 2,559 | +0.0033 +-0.0006 | +0.0027 +-0.0006 |
+| `s3 - base` | ns   | 2,391 | +0.0028 +-0.0006 | +0.0013 +-0.0007 |
+| `s3 - base` | ew   | 2,571 | +0.0043 +-0.0007 | +0.0037 +-0.0008 |
+| `s3 - base` | both | 2,376 | +0.0035 +-0.0007 | +0.0029 +-0.0009 |
+
+Tool verdicts at delta 0.002 (plain / PD): `win / win` in every cell except
+`s3 - s4` at `ns` (`win / non-inferior`). IMP totals over four cells
+(plain / PD): `s4 - base` +6,865 / +6,447 on 4,219 boards; `s3 - s4`
++4,519 / +2,277 on 5,678; `s3 - base` +11,384 / +8,724 on 9,897.
+
+**Breakdown.** Direct lane vs opener's rebid, all four cells pooled, by
+advancer's length in partner's suit (IMPs plain / PD):
+
+| Lane           | Length        | Fired |      Plain / PD |
+| -------------- | ------------- | ----: | --------------: |
+| direct lane    | 4             | 2,826 | +5,377 / +5,501 |
+| direct lane    | 5+            |   640 |     +877 / +628 |
+| direct lane    | 3 (`s3 - s4`) | 4,473 | +4,564 / +3,472 |
+| opener's rebid | 4             |   596 |     +515 / +248 |
+| opener's rebid | 5+            |   157 |       +96 / +70 |
+| opener's rebid | 3 (`s3 - s4`) | 1,205 |    -45 / -1,195 |
+
+Per cell (plain / PD), the opener's-rebid boards of `s3 - s4` are `none`
+-0.0001 / -0.0005, `ns` -0.0000 / -0.0003, `ew` -0.0000 / -0.0005, and `both`
++0.0000 / -0.0002 (each +-0.0002 to +-0.0004). Within them,
+`(1x) - (1NT) 2z (2x) 3z` on three cards is the worst: 448 boards,
+-132 / -742. Restricted to the direct lane (computed from the same boards,
+since an arm narrowed to the direct lane would bid these boards identically
+and the rest as `base`), per-cell IMPs/board are:
+
+| Pair        | Cell | Plain            | PD               |
+| ----------- | ---- | ---------------: | ---------------: |
+| `s4 - base` | none | +0.0017 +-0.0003 | +0.0017 +-0.0003 |
+| `s4 - base` | ns   | +0.0019 +-0.0004 | +0.0016 +-0.0004 |
+| `s4 - base` | ew   | +0.0021 +-0.0004 | +0.0021 +-0.0004 |
+| `s4 - base` | both | +0.0020 +-0.0004 | +0.0020 +-0.0005 |
+| `s3 - s4`   | none | +0.0015 +-0.0004 | +0.0014 +-0.0004 |
+| `s3 - s4`   | ns   | +0.0008 +-0.0004 | -0.0000 +-0.0005 |
+| `s3 - s4`   | ew   | +0.0019 +-0.0005 | +0.0018 +-0.0005 |
+| `s3 - s4`   | both | +0.0013 +-0.0005 | +0.0011 +-0.0006 |
+| `s3 - base` | none | +0.0032 +-0.0005 | +0.0031 +-0.0005 |
+| `s3 - base` | ns   | +0.0027 +-0.0006 | +0.0016 +-0.0007 |
+| `s3 - base` | ew   | +0.0040 +-0.0006 | +0.0040 +-0.0007 |
+| `s3 - base` | both | +0.0033 +-0.0007 | +0.0031 +-0.0008 |
+
+Under `Some(3)` the opener's-rebid boards are worth +0.0001 to +0.0003 plain
+and -0.0002 to -0.0004 PD a cell (`s3 - base`, 1,958 boards, +566 / -877):
+narrowing gives up a plain gain inside its interval and lifts the PD in
+every cell.
+
+The remaining breakdowns are direct lane only, `base` passing, four cells
+pooled (except the `ns` split at the end). By advancer's HCP (fired boards
+and plain / PD IMPs; `4+` is `s4 - base`, `3` is `s3 - s4`):
+
+| HCP |    4+ |   4+ plain / PD |     3 |    3 plain / PD |
+| --- | ----: | --------------: | ----: | --------------: |
+| 0-3 |   181 |     +399 / +444 |   319 |     +518 / +266 |
+| 4-5 |   492 |     +754 / +815 |   853 |      +507 / +33 |
+| 6-7 | 1,257 | +2,297 / +1,879 | 1,653 |     +954 / +448 |
+| 8-9 | 1,536 | +2,804 / +2,991 | 1,648 | +2,585 / +2,725 |
+
+On four or more cards, every band gains +1.5 to +2.2 IMPs a board; the 0-3
+band the anchor trace called negative is positive here (+2.20 a board).
+
+By partner's suit: on four or more cards (`s4 - base`), clubs 1,692
+(+2,943 / +2,899), diamonds 1,162 (+2,288 / +2,662), hearts 612
+(+1,023 / +568); on three cards (`s3 - s4`), clubs 1,935 (+1,976 / +1,874),
+diamonds 1,466 (+2,238 / +2,456), hearts 1,072 (+350 / -858). The three-card
+heart raise is the one class negative on PD.
+
+By how the arm's auction ended ("Three" = three of partner's suit; fired
+boards and plain / PD IMPs; `4+` is `s4 - base`, `3` is `s3 - s4`):
+
+| Ending                 |    4+ |   4+ plain / PD |     3 |    3 plain / PD |
+| ---------------------- | ----: | --------------: | ----: | --------------: |
+| Three, undoubled       |   493 |   +1,681 / +912 |   657 |   +1,148 / -193 |
+| Three, doubled         |    87 |      +352 / +70 |   272 |     -454 / -914 |
+| Ours higher, undoubled |   186 |     +773 / +322 |   406 |   +273 / -1,113 |
+| Ours higher, doubled   |   156 |      -85 / -154 |   279 |     -402 / -471 |
+| Their partscore        | 2,265 | +3,882 / +5,090 | 2,396 | +4,261 / +5,980 |
+| Their game undoubled   |   227 |     -502 / -316 |   320 |     -648 / -353 |
+| Their game doubled     |    52 |     +153 / +205 |   143 |     +386 / +536 |
+
+Most of the gain is pushing them a level higher in their partscore (BBA bids
+three over three and goes down more or scores the same); when we are left to
+play, the four-card raise gains and the three-card raise gains plain
+undoubled but loses doubled and on PD.
+
+In cell `ns` (we vulnerable, they not), three cards, direct lane: 1,124
+boards, +676 / -35. By advancer's HCP:
+
+| HCP | Fired |    Plain / PD |
+| --- | ----: | ------------: |
+| 0-3 |    76 |     +38 / -73 |
+| 4-5 |   222 |     +54 / -96 |
+| 6-7 |   410 |    +67 / -262 |
+| 8-9 |   416 |   +517 / +396 |
+
+By ending in `ns`:
+
+| Ending                 | Fired |      Plain / PD |
+| ---------------------- | ----: | --------------: |
+| Three, undoubled       |   264 |     +364 / -232 |
+| Three, doubled         |    52 |     -160 / -252 |
+| Ours higher, undoubled |   128 |       +5 / -411 |
+| Ours higher, doubled   |    65 |     -200 / -199 |
+| Their partscore        |   518 |   +717 / +1,010 |
+
+The vulnerable three-card raise on 7 HCP or fewer is flat plain (+159 on 708
+boards) and negative PD (-431).
+
+**Against the prediction.** Upper bound from the anchor trace: `s4`
++0.0021 / +0.0020 (plain / PD); measured +0.0019 to +0.0024 plain, +0.0016
+to +0.0024 PD, at the bound although the knob raises on every hand of the
+length and the net picks its hands. Step (`s3 - s4`) predicted
++0.0011 / +0.0011; measured +0.0008 to +0.0019 plain, -0.0003 to +0.0013 PD.
+Fired: `s4` 0.12% to 0.13% of boards, the step 0.17% to 0.18%, both above the
+0.07% predicted floor.
+
+**Verdict.** `s4` wins plain 4/4 (and PD 4/4). The step `s3 - s4` wins plain
+4/4 (PD wins 3/4, non-inferior at `ns`). Under the pre-registered rule,
+`overcall_raise_over_raise = Some(3)` is proposed to jdh8 as the default.
+Against BBA a PD loss would be recorded and is no veto; there is none (the
+`ns` step's PD lower bound is -0.0009, above -0.002). The knob stays `None`
+until jdh8 decides.
+
+**What is owed.** The flip is jdh8's and owes `scripts/smoke-identity.sh`
+with `default`. One decision goes with it, the doc/code discrepancy above.
+Proposed default: keep the predicate as measured and correct the wording
+(the knob's doc comment and this note) to "RHO bid two of the opening suit,
+as responder's raise or as opener's rebid", since plain is the verdict and
+those boards are not negative plain. The alternative is to narrow the
+predicate to responder's raise (require that RHO is not the opener); the
+table above prices it from this seed with no new run. Recorded, not
+authored, read off this seed: vulnerable against not, the three-card raise
+on 7 HCP or fewer is flat plain; the three-card heart raise is negative on
+PD. Nothing is queued.

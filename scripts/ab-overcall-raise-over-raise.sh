@@ -45,6 +45,26 @@
 # HCP band, by partner's suit, and by how the arm's auction ended (three of
 # the suit undoubled / doubled, ours higher, their partscore, their game).
 #
+# MEASURED 2026-12-23 at 3c23f798 (the queue snapshot of the authoring
+# commit; pueue 4 `overcall-raise-over-raise`,
+# SEED_BASE=1797931467981456265, 819200 bd/arm/vul).  IMPs/board +- 95%:
+#   pair       cell  fired  plain DD          PD                verdicts
+#   s4 - base  none  1096   +0.0019 +-0.0004  +0.0018 +-0.0004  win / win
+#   s4 - base  ns    1022   +0.0020 +-0.0004  +0.0016 +-0.0004  win / win
+#   s4 - base  ew    1090   +0.0024 +-0.0005  +0.0024 +-0.0005  win / win
+#   s4 - base  both  1011   +0.0021 +-0.0005  +0.0021 +-0.0005  win / win
+#   s3 - s4    none  1463   +0.0015 +-0.0004  +0.0009 +-0.0005  win / win
+#   s3 - s4    ns    1369   +0.0008 +-0.0005  -0.0003 +-0.0006  win / non-inf
+#   s3 - s4    ew    1481   +0.0019 +-0.0006  +0.0013 +-0.0007  win / win
+#   s3 - s4    both  1365   +0.0013 +-0.0006  +0.0008 +-0.0007  win / win
+# Read first did NOT fully hold: the arm's call is three of partner's suit
+# on every divergent board, but RHO's two of the opening suit is opener's
+# own rebid (partner overcalled in fourth or balancing seat) on 753 of
+# s4's 4219 boards and 1205 of the step's 5678; there the three-card raise
+# is -45 plain / -1195 PD.  The predicate is wider than its doc: flagged.
+# s4 and the step both win plain 4/4: Some(3) is proposed to jdh8.
+# Breakdowns: docs/ml-opt-out/overcall-raise-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-raise-over-raise.sh RESULTS_DIR}
