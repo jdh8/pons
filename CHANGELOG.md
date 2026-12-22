@@ -50,8 +50,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   design; `american()` is expected unchanged, with identity run
   `smoke-two-ladder-flips` (`scripts/smoke-identity.sh`, `default`, 400,000
   boards, seed 1, control `b043809d`) IDENTICAL, read 2026-12-22. `None` and
-  `None` restore them. A follow-up A/B `sandwich-overcall-16` (`base` at 14 against
-  `v16`, 3,276,800 boards a cell) is queued.
+  `None` restore them. Follow-up A/B `sandwich-overcall-16` (`base` at 14 against
+  `v16`, 3,276,800 boards a cell), read 2026-12-22: `v16` plain
+  -0.0005 / -0.0006 at ns / both (loss 2/2), PD -0.0006 / -0.0005 (loss 2/2),
+  so 14 stays.
 - **Three more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-21).** Each was measured on the ladder arm against BBA on
   its own fresh seed, 3,276,800 boards a cell, and met its pre-registered

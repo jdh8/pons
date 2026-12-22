@@ -48,6 +48,18 @@
 # v16's call, and by how base's auction ended (ours undoubled / doubled,
 # theirs).
 #
+# MEASURED 2026-12-22 at e77719c3 (the queue snapshot, unsigned twin of
+# f2627ded; pueue 30 `sandwich-overcall-16`, SEED_BASE=1797894778277824977,
+# 3276800 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD          PD                verdicts
+#   v16 - base  ns    3074   -0.0005 +-0.0002  -0.0006 +-0.0002  loss / loss
+#   v16 - base  both  3082   -0.0006 +-0.0002  -0.0005 +-0.0003  loss / loss
+# Read first held: base overcalls two of a suit on 14 or 15 HCP on every
+# divergent board; v16 passes on 2306 / 2305, doubles on 753 / 762 and bids
+# another two-level suit on 15 / 15.  Fired at half the predicted rate, and
+# a clear loss, not a wash.  v16 loses plain in both cells: Some(14) stays
+# and the lane closes.  Breakdowns: docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-sandwich-overcall-16.sh RESULTS_DIR}

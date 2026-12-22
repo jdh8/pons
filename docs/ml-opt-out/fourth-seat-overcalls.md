@@ -716,8 +716,7 @@ from a pre-flip checkout. Whether the floor belongs above 14 is measured next
 
 Queued through `scripts/queue-ab.sh` with runner
 `scripts/ab-sandwich-overcall-16.sh`, results
-`ab-results/sandwich-overcall-16`; the verdict is owed and is read with
-`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on both arms), one
+`ab-results/sandwich-overcall-16`; read 2026-12-22 (below). Ladder vs BBA (`--our-floor american-instinct` on both arms), one
 fresh seed, 3,276,800 boards per arm per cell, cells ns and both only. Arms:
 `base` (the default, `Some(14)`) and `v16`
 (`--ns-sandwich-overcall-five-vulnerable 16`): the 14 and 15 HCP hands pass.
@@ -747,3 +746,42 @@ suit and `v16` does not, fourth seat after `(1x) - (1y)`, our side silent,
 vulnerable, 14 or 15 HCP; report what `v16` calls (a double or another suit
 may outrank the pass). Breakdowns owed: by cell, HCP 14 / 15, RHO's response
 (suit or `1NT`), `v16`'s call, and how `base`'s auction ended.
+
+Read 2026-12-22 (pueue 30, seed 1797894778277824977, 3,276,800 boards a cell,
+the queue snapshot `e77719c3`, unsigned twin of `f2627ded`).
+
+`v16 - base`: ns fired 3,074 (0.09%), plain -0.0005 +-0.0002 (-1,761 IMPs,
+`loss`), PD -0.0006 +-0.0002 (-1,804, `loss`); both fired 3,082 (0.09%),
+plain -0.0006 +-0.0002 (-1,934, `loss`), PD -0.0005 +-0.0003 (-1,636,
+`loss`), about -0.6 IMPs per fired board. Against the prediction (about 0.2%
+fired and a wash between -0.0002 and +0.0002), fired came in at half the
+predicted rate and the effect was a clear loss: the downward trend of the
+pass's gain from 10 to 13 HCP crossed zero by 14.
+
+Read first held: every divergent board parts where `base` overcalls two of a
+suit (`2♣` 955 / 959, `2♦` 917 / 918, `2♥` 951 / 953, `2♠` 251 / 252 at ns /
+both) on 14 or 15 HCP. `v16` passes on 2,306 / 2,305, doubles on 753 / 762,
+and bids another two-level suit on 15 / 15.
+
+Every class loses plain except `base`'s doubled contracts, which the pass
+avoids; both HCP classes lose at about the same rate per board (-0.57 / -0.58
+at ns). Most of the overcall's value is on boards they
+declare (`base` ends theirs: -1,361 / -1,867 plain for the pass). Its own contracts are a plain loss for the pass but a PD gain, the usual
+doubling picture. Breakdowns (boards, plain / PD IMPs for `v16`):
+
+| Slice | ns boards | ns plain / PD | both boards | both plain / PD |
+| --- | ---: | ---: | ---: | ---: |
+| HCP 14 | 1,971 | -1,120 / -1,253 | 1,983 | -1,262 / -1,181 |
+| HCP 15 | 1,103 | -641 / -551 | 1,099 | -672 / -455 |
+| RHO `1♥` | 493 | -318 / -495 | 494 | -504 / -606 |
+| RHO `1♠` | 1,306 | -357 / -853 | 1,311 | -552 / -984 |
+| RHO `1NT` | 1,275 | -1,086 / -456 | 1,277 | -878 / -46 |
+| `v16` passes | 2,306 | -1,122 / -892 | 2,305 | -1,120 / -575 |
+| `v16` doubles | 753 | -625 / -913 | 762 | -791 / -1,053 |
+| `base` ends theirs | 1,932 | -1,361 / -3,957 | 1,902 | -1,867 / -4,388 |
+| `base` ends ours undoubled | 910 | -871 / +1,465 | 935 | -479 / +2,105 |
+| `base` ends ours doubled | 232 | +471 / +688 | 245 | +412 / +647 |
+
+Verdict under the pre-registered rule: `v16` does not win plain in either
+cell (it loses in both), so the default stays `Some(14)` and the lane closes;
+a plain loss owes no trace, and there is nothing for jdh8 to flip.
