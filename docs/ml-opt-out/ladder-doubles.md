@@ -560,3 +560,17 @@ jump on a hand that passed the opening, and the pull of opener's double of
 their runout); (3) a reading for partner. Caveat for any re-measure: the
 plain gain rests on BBA passing out the redouble on 216 boards, which PD
 prices at -117.
+
+### A/B `opener-redouble-19` (queued 2026-12-23)
+
+Asked for by jdh8 on 2026-12-23 as the follow-up to the read above. Runner
+`scripts/ab-opener-redouble-19.sh` (results in
+`ab-results/opener-redouble-19`), ladder vs BBA, one fresh seed, 3,276,800
+boards per arm per cell, four cells, arms `base` and `x19`
+(`opener_redouble = Some(19)`); no code changes, the knob is the HCP floor.
+Predicted from the `x18` seed's boards on 19 HCP or more: about 240 fired a
+cell, +0.00016 plain / +0.00003 PD IMPs/board, plain half-width about
+0.00008. The pre-registered rule is the `x18` rule with `Some(19)` as the
+proposal; without a 4/4 win the HCP floor closes and partner's calls after
+the redouble are the remaining follow-up. The verdict is owed and is read
+with `/pueue`.
