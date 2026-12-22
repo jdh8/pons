@@ -47,6 +47,22 @@
 # and by how x18's auction ended (the opening redoubled, ours higher,
 # theirs undoubled / doubled).
 #
+# MEASURED 2026-12-23 at 0e9c1545 (the queue snapshot of the authoring
+# commit; pueue 6 `opener-redouble`, SEED_BASE=1797951452041709751,
+# 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD            PD                  verdicts
+#   x18 - base  none  215    +0.00020 +-0.00012  +0.00004 +-0.00011  win / non-inf
+#   x18 - base  ns    212    +0.00014 +-0.00015  +0.00006 +-0.00011  non-inf / non-inf
+#   x18 - base  ew    199    +0.00024 +-0.00013  -0.00004 +-0.00012  win / non-inf
+#   x18 - base  both  207    +0.00020 +-0.00015  +0.00000 +-0.00012  win / non-inf
+# Read first held: x18 redoubles and base passes on all 833 divergent
+# boards.  Fired at half the predicted rate.  The whole plain gain is the
+# redouble passed out (216 boards, +1402 plain / -117 PD); the rest is
+# -136 / +218.  Plain non-inferior without a 4/4 win on either scorer:
+# the knob stays None, a recorded opt-in; the follow-up (a 19-HCP or
+# five-card form, partner's calls after the redouble) is offered.
+# Breakdowns: docs/ml-opt-out/ladder-doubles.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-opener-redouble.sh RESULTS_DIR}

@@ -439,3 +439,124 @@ may replace it before the read; a flip is jdh8's and owes
   continuations (opener's second call, partner's answer, a reading) are
   offered as the follow-up if the per-board gain is positive.
 - A plain loss in any cell: stays `None`, worst boards traced by class first.
+
+### Read (2026-12-23): plain non-inferior, a win in three cells; the knob stays `None`
+
+**Setup.** Pueue 6 `opener-redouble`, queue snapshot `0e9c1545` (a worktree
+snapshot of the authoring, not a main commit), runner
+`scripts/ab-opener-redouble.sh`, `SEED_BASE=1797951452041709751`. Ladder
+(`american_instinct()`) vs BBA, 1,638,400 boards per arm per cell across four
+cells, 3.4 hours. Arms: `base` (knob `None`: opener passes the reopening
+double) and `x18` (`opener_redouble = Some(18)`).
+
+**Read-first check.** Held. All 833 divergent boards part where `x18`
+redoubles and `base` passes after `1x - - (X)`, opener holding 18 HCP or
+more; `base` makes no other call there (no six-card rebid outranks the pass
+on these boards).
+
+**Results.** IMPs/board (+- is the 95% half-width, five decimals because the
+effect is small); tool verdicts at delta 0.002.
+
+| Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | ---: | --- | --- | --- | --- |
+| none | 215 | +0.00020 +-0.00012 | +0.00004 +-0.00011 | +324 / +61 | win / non-inferior |
+| ns | 212 | +0.00014 +-0.00015 | +0.00006 +-0.00011 | +225 / +94 | non-inferior / non-inferior |
+| ew | 199 | +0.00024 +-0.00013 | -0.00004 +-0.00012 | +388 / -58 | win / non-inferior |
+| both | 207 | +0.00020 +-0.00015 | +0.00000 +-0.00012 | +329 / +4 | win / non-inferior |
+
+Total across the four cells: +1,266 / +101 IMPs on 833 fired boards.
+
+**Breakdown.** Four cells pooled (boards, plain / PD IMPs). The whole plain
+gain is the redouble passed out. `1x - - (X) XX - - -` ends the auction on
+216 boards (+1,402 / -117). On 160 of them `base` played the opening doubled
+(BBA's advancer passed the double for penalty) and `x18` plays the same
+contract redoubled (+814 / 0); on 30 `base` let them play at the one level,
+and on 26 more it ended elsewhere. The other 617 boards, where someone bids
+over the redouble, are -136 / +218.
+
+By LHO (their advancer) over the redouble:
+
+| LHO over `XX` | Boards | Plain / PD |
+| --- | ---: | --- |
+| Passed | 220 | +1,445 / -73 |
+| Suit at the one level | 262 | -121 / -252 |
+| `1NT` | 12 | +6 / +70 |
+| Two level | 337 | -93 / +327 |
+| Three level | 2 | +29 / +29 |
+
+The next calls that lose: after LHO's one-level suit and partner's pass,
+the doubler bids again at the two level on 38 boards (-158 / -175) and at
+the three level on 7 (-37 / -50). After LHO's two-level bid and two passes
+it is opener's turn again on 265 boards (-242 / +343; the redouble bought
+nothing plain). Partner's `3NT` over LHO's bid, on a hand that passed the
+opening, is 14 boards (-25 / -50).
+
+By opener's HCP (19 and up is 475 boards, +1,073 / +224; 18 alone is +0.54
+plain a board):
+
+| Opener HCP | Boards | Plain / PD |
+| --- | ---: | --- |
+| 18 | 358 | +193 / -123 |
+| 19 | 259 | +576 / -5 |
+| 20 | 131 | +292 / +135 |
+| 21 and up | 85 | +205 / +94 |
+
+By the opening:
+
+| Opening | Boards | Plain / PD |
+| --- | ---: | --- |
+| `1♠` | 334 | +834 / +261 |
+| `1♥` | 261 | +485 / +128 |
+| `1♦` | 138 | +77 / -75 |
+| `1♣` | 100 | -130 / -213 |
+
+By opener's length in the opened suit (three and four cards together, the
+balanced 18-19 minor openings, are 70 boards, -105 / -196):
+
+| Suit length | Boards | Plain / PD |
+| --- | ---: | --- |
+| 3 | 28 | -24 / -98 |
+| 4 | 42 | -81 / -98 |
+| 5 | 627 | +972 / +77 |
+| 6 | 123 | +314 / +137 |
+| 7 | 13 | +85 / +83 |
+
+By `x18`'s final contract:
+
+| Final contract (`x18`) | Boards | Plain / PD |
+| --- | ---: | --- |
+| Opening redoubled | 216 | +1,402 / -117 |
+| Ours higher, partscore | 269 | +89 / -80 |
+| Ours higher, game or slam | 144 | -86 / -239 |
+| Theirs undoubled | 137 | -332 / +71 |
+| Theirs doubled | 67 | +193 / +466 |
+
+Worst boards (-13 or -14 plain) fall into three kinds: the redouble passed
+out and going down (`A92.A8765.KQ7.KQ`, `1♥ - - (X) XX - - -`, -13);
+partner's ladder answer to the redouble (opposite `AK.KQ62.KJ95.K98`,
+`1♦ - - (X) XX (1♠) 3NT`, where `base` doubles `1♠` for penalty, -14); and
+partner pulling opener's double of their runout (opposite
+`AK864.K8.A762.AK`, `1♠ - - (X) XX (2♣) - - X - 2♥`, where `base` sat for
+`1♠` doubled, -13).
+
+**Against the prediction.** The upper bound from the anchor trace was about
+0.02% fired (about 400 a cell) and +0.0004 / +0.0005 IMPs/board. Measured
+199 to 215 a cell (0.01%), +0.0001 to +0.0002 plain, and PD flat: half the
+boards, half the plain rate, and none of the PD.
+
+**Verdict.** `x18` wins plain in three cells and is non-inferior at ns
+(+0.00014 +-0.00015); PD is non-inferior in all four cells and wins none.
+That is neither route to a proposal (plain win 4/4, or plain non-inferior
+4/4 with PD win 4/4), so under the pre-registered rule `opener_redouble`
+stays `None`, a recorded opt-in. The per-board gain is positive (+1.52 plain
+IMPs a fired board), so the rule's follow-up applies: the continuations are
+offered, not queued.
+
+**What is owed.** Nothing is queued. Offered to jdh8 as the follow-up, in
+order of evidence: (1) a 19 HCP floor, or five cards in the opened suit,
+removing the classes that are negative on this seed (read off this seed, so
+it owes a fresh one); (2) partner's calls after the redouble (the `3NT`
+jump on a hand that passed the opening, and the pull of opener's double of
+their runout); (3) a reading for partner. Caveat for any re-measure: the
+plain gain rests on BBA passing out the redouble on 216 boards, which PD
+prices at -117.

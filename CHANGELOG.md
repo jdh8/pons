@@ -332,8 +332,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     reopening double of our one-level suit opening on `n` HCP
     (`AQ4.K3.AQJ84.Q52` redoubles `1♦ - - (X)` under `Some(18)`). Anchor: 89
     boards on 18+ HCP, +147 / +217 plain / PD (both 46, +85 / +94; none 43,
-    +62 / +123). Queued A/B `opener-redouble` (`base`, `x18`; 1,638,400
-    boards a cell; four cells).
+    +62 / +123). Read 2026-12-23 (A/B `opener-redouble`; `base`, `x18`;
+    1,638,400 boards a cell; four cells): `x18` plain +0.0001 to +0.0002
+    IMPs/board (win 3/4, non-inferior at ns), PD flat (non-inferior 4/4), so
+    the knob stays `None`, a recorded opt-in; the plain gain is BBA passing
+    the redouble out (216 of 833 boards).
   User impact: none (every default is `None`, byte-identical).
 - **An opt-in HCP floor for the ladder's vulnerable five-card overcall over a
   one-level response (2026-12-21).** Adds
