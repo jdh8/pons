@@ -1000,3 +1000,80 @@ PD-negative. Read the same day and proposed to jdh8, not flipped:
 `passed_opening_double_high_floor_short = Some(1)` (A/B
 `passed-opening-double-short`, plain win 2/2); the next anchor carries it if
 it flips.
+
+## The sixteenth worklist (`f2627ded`, read 2026-12-22)
+
+Snapshot `ab-results/anchor/2026-12-21-e77719c3/` (the directory carries
+`e77719c3`, the unsigned twin of `f2627ded` on the same tree) ran via
+`scripts/anchor.sh` as pueue 29 (`anchor-two-ladder-flips`) on seed 1783375064:
+409,600 boards per arm (cells none and both, 204,800 each), 100.00% replay, 0
+mismatches, 35 minutes, and 10 new DD tables. Since the fifteenth anchor
+`a2ca0873`, two ladder-only defaults flipped, both in `bfb24128`:
+`passed_opening_double_high_floor_short = Some(1)` (after `1x - -` with their
+live bid a suit at the two level, opener on a void or singleton in it is spared
+the high floors; the 18-HCP base floor and the length cap still bind) and
+`sandwich_overcall_five_vulnerable = Some(14)` (vulnerable, fourth seat after
+`(1x) - (1y)` with our side silent, a five-card two-level overcall needs 14
+HCP). Both bind only while we are vulnerable. Neither moves `american()`:
+identity run `smoke-two-ladder-flips` read IDENTICAL. In the paired window
+against `2026-12-21-6b03dad5` (`window.sh`, 95% CI), instinct
+(`american_instinct()`) moved on 0 boards at none, as both flips predict, and
+on 1,687 boards (0.82%) at both: plain +0.0030 +-0.0027 (+624 IMPs, `win`) and
+PD +0.0099 +-0.0033 (+2,036 IMPs, `win`); pooled +0.0015 plain / +0.0050 PD.
+Shipping (`american()`) moved on 0 / 0 boards, byte-identical. The flips' own
+A/Bs (3,276,800 boards a cell for the short holding, 819,200 for the sandwich
+floor) read, plain at none / both: short holding +0 / +0.00018 and sandwich
+floor +0 / +0.0040, about +0.0042 at both. The window's +0.0030 +-0.0027
+matches inside its interval; PD in the sandwich A/B was +0.0137 at both, and
+the window's PD +0.0099 agrees in sign and size. The window's worst boards at
+both (plain, for the change) are sandwich passes where the ladder used to
+overcall: the `2♥` overcall that found the doubled `5♥` save over their `4♠`
+(`1♦ - 1♠ 2♥ 2♠ 4♥ 4♠ - - 5♥ X`; the pass leaves them in `4♠`, -17), the
+`2♦` overcall that kept them out of a making `6♣` (`- - - 1♥ - 1♠ 2♦ 3NT`,
+-16), and a double in place of `2♣` that ended in `2♥` redoubled
+(`1♦ - 1♥ X XX 1NT 2♥ X - - XX`, -16). No class was traced.
+
+The net floor's paired worth over the ladder is +0.152 / +0.153 plain / PD
+(unrounded +0.1517 / +0.1528), from +0.153 / +0.158 (+0.1533 / +0.1579), on
+84,438 divergent boards (was 85,492). By cell none / both, plain is +0.1709
++-0.0115 at 21.94% fired (unchanged) and +0.1325 +-0.0141 at 19.29% (was
++0.1357 at 19.81%); PD is +0.1324 +-0.0129 (unchanged) and +0.1733 +-0.0159
+(was +0.1834). Against the `bc64fc7a` baseline (+0.389 / +0.466), 61.0% / 67.2%
+is closed (was 60.6% / 66.1%). Worth fell and the divergent boards fell by
+1,054: the ladder now passes where the net passed, so the net's lead there
+shrinks; that is the flips closing the gap from the ladder's side, as intended.
+
+In `lanes.floor.txt` (net minus ladder, plain / PD IMPs), "net acts, ladder
+passes" is 37,437 boards at +44,735 / +1,101 (+0.1092 plain per board; was
+37,288 at +44,843 / +1,297), "net passes, ladder acts" is 25,512 at +6,635 /
++48,016 (was 26,616 at +7,297 / +50,158), and "net bids, ladder doubles" is
+3,885 at +6,062 / +5,790 (was 3,875 at +6,029 / +5,746). By phase, plain per
+board is defensive +0.0871 (was +0.0886) and competitive +0.0646 (was +0.0647).
+The largest net-call-vs-ladder-pass pairs (boards, plain / PD) are `X` (6,460,
++6,900 / -1,225), `3♥` (4,612, +4,880 / -1,451), `3♠` (2,844, +4,496 / +29),
+`4♠` (1,559, +4,326 / +3,044), `2♠` (2,744, +3,544 / +857), `3♦` (3,185, +3,215
+/ +122), and `3♣` (2,314, +2,516 / +483), alongside "net passes, ladder
+doubles" (5,071 at +3,482 / +12,367; was 5,023 at +3,461 / +12,284). The
+sandwich floor's footprint shows in net pass against a ladder two-level bid:
+`2♣` on 1,956 boards at +633 / +3,709 (was 2,397 at +1,151 / +4,817), `2♦` on
+2,034 at +808 / +3,395 (was 2,417 at +1,038 / +3,937), `2♥` on 2,530 at -388 /
++3,513 (was 2,851 at -223 / +4,223), and `2♠` on 2,212 at +497 / +4,147 (was
+2,298 at +403 / +4,288): 1,231 fewer boards, -819 plain and -2,501 PD of net
+worth. Where the ladder wins plain most is unchanged: ladder `3NT` vs net pass
+(1,181, -1,070 / +2,513) and ladder `4♠` vs net pass (2,064, -738 / +1,850).
+
+Against BBA, pooled plain / PD scores are instinct -0.367 / -0.277 (was -0.370
+/ -0.288) and shipping -0.085 / +0.017 (unchanged, byte-identical). By cell
+none / both, instinct is plain -0.4074 / -0.3272 and PD -0.2207 / -0.3331
+(auction-divergent 87% / 86%); shipping is plain -0.0921 / -0.0782 and PD
++0.0241 / +0.0089 (divergent 84% / 83%). Instinct's BBA-facing buckets keep
+their order in net plain IMPs: #1 Constructive / book / opening -24,748 (was
+-24,766), #2 Competitive / book / round-1 -17,633 (unchanged), and #3 Defensive
+/ book / round-1 -17,602 (was -17,558). Shipping's top three are unchanged:
+-9,921, -8,055, and -7,567.
+
+Worklist order does not change: three-level bids against a pass remain the
+largest plain worth over the ladder, and `X` against a pass remains
+PD-negative. A/B `sandwich-overcall-16` (whether 14 and 15 HCP should also
+pass) ran on the same queue and is read in its own commit; the next anchor
+carries any flip it brings.
