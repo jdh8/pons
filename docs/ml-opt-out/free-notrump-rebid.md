@@ -68,3 +68,89 @@ may replace it before the read; a flip is jdh8's and owes
 - Plain non-inferior without either: stays `None`, a recorded opt-in, and the
   lane closes.
 - A plain loss in any cell: stays `None`, worst boards traced by class first.
+
+## Opener's six-card rebid, read 2026-12-23
+
+**Setup.** Pueue 5 `free-notrump-rebid`, queue snapshot `b8c11953` (a worktree
+snapshot of the authoring, not a main commit), runner
+`scripts/ab-free-notrump-rebid.sh`, `SEED_BASE=1797940151000687693`, ladder
+(`american_instinct()`) vs BBA, 1,638,400 boards per arm per cell across four
+cells in 3.1 hours. Arms: `base` (knob `None`: opener passes responder's free
+`1NT`) and `r6` (`free_notrump_suit_rebid = Some(6)`).
+
+**Read-first check.** Held. All 3,361 divergent boards part where `r6` bids
+two of the opened suit and `base` passes, at opener's turn after
+`1x (1y) 1NT -`; `base` makes no other call there. Opener holds six cards on
+2,714 boards, seven on 593, and eight on 54.
+
+**Results.** IMPs/board (+- is the 95% half-width; tool verdicts at delta
+0.002). Positive IMPs favor `r6`; fired counts boards whose result differs.
+
+Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts
+--- | ---: | ---: | ---: | ---: | ---
+none | 798 | +0.0004 +-0.0001 | +0.0006 +-0.0002 | +598 / +997 | win / win
+ns | 896 | +0.0008 +-0.0002 | +0.0011 +-0.0002 | +1,303 / +1,762 | win / win
+ew | 793 | +0.0003 +-0.0001 | +0.0006 +-0.0002 | +573 / +976 | win / win
+both | 874 | +0.0008 +-0.0002 | +0.0011 +-0.0002 | +1,324 / +1,815 | win / win
+
+Total IMPs: +3,798 / +5,550 (plain / PD) on 3,361 fired boards. The gain where
+we are vulnerable (ns, both) is twice the gain where we are not (none, ew), on
+896 and 874 fired boards against 798 and 793: +1.45 and +1.51 plain IMPs a
+fired board against +0.75 and +0.72.
+
+**Breakdown.** Four cells pooled (boards, plain / PD IMPs). By opened suit:
+clubs 1,704 (+1,677 / +2,371), diamonds 1,284 (+1,644 / +2,389), hearts 373
+(+477 / +790); spades cannot occur because the overcall is at the one level,
+and every suit is positive in every cell on both scorers. By length: six 2,714
+(+2,840 / +4,144), seven 593 (+858 / +1,307), eight 54 (+100 / +99). By their
+overcall: `1♠` 1,859 (+2,438 / +3,732), `1♥` 924 (+842 / +1,259), `1♦` 578
+(+518 / +559).
+
+By opener's HCP:
+
+Opener's HCP | Boards | IMPs (plain / PD)
+--- | ---: | ---:
+9 | 6 | -1 / +25
+10 | 123 | +202 / +234
+11 | 397 | +470 / +887
+12 | 751 | +967 / +1,555
+13 | 713 | +944 / +1,220
+14 | 777 | +663 / +982
+15 and up | 594 | +553 / +647
+
+To 14 HCP: 2,767 boards (+3,245 / +4,903); 15 and up is still positive (+0.93
+plain IMPs a board).
+
+By how `r6`'s auction ended:
+
+`r6` auction ending | Boards | IMPs (plain / PD)
+--- | ---: | ---:
+Two of the suit undoubled | 2,451 | +3,480 / +5,292
+Two of the suit doubled | 7 | -37 / -35
+Ours higher in the suit (three, four or five) | 331 | +158 / -8
+Ours in `3NT` | 253 | +273 / -186
+Ours in another suit | 23 | -89 / -187
+Theirs | 296 | +13 / +674
+
+On these boards, `base` played `1NT` on 2,935 (+3,739 / +5,692 for the rebid),
+so the result is two of the six-card suit against `1NT`: 2,451 boards end
+there at +1.42 plain IMPs a board. Over the rebid with their side passing,
+responder passed on 2,584 (+3,472 / +5,525), bid `3NT` on 235 (+223 / -200),
+and raised a minor to three on 222 (+190 / +220); `3NT` over the rebid is the
+one class with a PD loss, and it is plain positive.
+
+**Against the prediction.** The anchor-trace upper bound predicted about 0.05%
+fired (about 800 a cell) and +0.0005 / +0.0010 IMPs/board (plain / PD).
+Measured: 793 to 896 fired a cell (0.05%), +0.0003 to +0.0008 plain, and
++0.0006 to +0.0011 PD. The knob matches the net's bound, exceeding it where we
+are vulnerable.
+
+**Verdict.** `r6` wins plain 4/4 and PD 4/4. Under the pre-registered rule,
+`free_notrump_suit_rebid = Some(6)` is proposed to jdh8 as the default. The
+absolute gain is small (+0.0003 to +0.0008 IMPs/board) because the seat is
+rare. The knob stays `None` until jdh8 decides.
+
+**What is owed.** The flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`. Nothing is queued. Recorded, not authored: nothing in the breakdown
+asks for a narrower form (no suit, length, HCP band or overcall is negative
+plain).

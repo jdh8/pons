@@ -304,8 +304,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     of opener's suit on `n` cards after LHO's one-level suit overcall and
     responder's free `1NT` (`84.K3.AQJ842.Q52` bids `2♦` after
     `1♦ (1♠) 1NT -` under `Some(6)`). Anchor: 195 boards, +205 / +418
-    plain / PD (both 106, +119 / +245; none 89, +86 / +173). Queued A/B
-    `free-notrump-rebid` (`base`, `r6`; 1,638,400 boards a cell; four cells).
+    plain / PD (both 106, +119 / +245; none 89, +86 / +173). Read 2026-12-23 (A/B
+    `free-notrump-rebid`; `base`, `r6`; 1,638,400 boards a cell; four
+    cells): `r6` plain +0.0003 to +0.0008 IMPs/board, PD +0.0006 to +0.0011
+    (plain and PD win 4/4), twice as much where we are vulnerable, so
+    `Some(6)` is proposed to jdh8.
   - `decision.instinct.balancing_overcall_over_notrump_vulnerable: Option<u8>`
     (default `None`; CLI
     `bba-gen --ns-balancing-overcall-over-notrump-vulnerable <CARDS>`):

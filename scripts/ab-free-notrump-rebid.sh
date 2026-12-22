@@ -39,6 +39,21 @@
 # 15 and up), and by how r6's auction ended (two of the suit, ours higher,
 # theirs).
 #
+# MEASURED 2026-12-23 at b8c11953 (the queue snapshot of the authoring
+# commit; pueue 5 `free-notrump-rebid`, SEED_BASE=1797940151000687693,
+# 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair       cell  fired  plain DD          PD                verdicts
+#   r6 - base  none  798    +0.0004 +-0.0001  +0.0006 +-0.0002  win / win
+#   r6 - base  ns    896    +0.0008 +-0.0002  +0.0011 +-0.0002  win / win
+#   r6 - base  ew    793    +0.0003 +-0.0001  +0.0006 +-0.0002  win / win
+#   r6 - base  both  874    +0.0008 +-0.0002  +0.0011 +-0.0002  win / win
+# Read first held: r6 bids two of the opened suit on six cards or more and
+# base passes on all 3361 divergent boards, after `1x (1y) 1NT -`.  2451
+# end in two of the suit against base's 1NT (+3480 plain / +5292 PD); no
+# suit, length, HCP band or overcall is negative plain.  r6 wins plain
+# 4/4: Some(6) is proposed to jdh8.
+# Breakdowns: docs/ml-opt-out/free-notrump-rebid.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-free-notrump-rebid.sh RESULTS_DIR}
