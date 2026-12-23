@@ -105,6 +105,25 @@
 #                                         non-inferiority at best.  Break
 #                                         down by their overcall, by our
 #                                         level and by who bought it.
+# Queued 2026-12-23 (pueue `balancing-double-over-raise-american`, 1638400
+# bd/arm/vul):
+#   --ns-balancing-double-over-raise 0    flipped to 11 on 2026-12-23 (jdh8,
+#                                         6d2416cf) and the identity MOVED
+#                                         23 of 400,000
+#                                         (`smoke-balancing-flips`), so
+#                                         `flip` is the control here and the
+#                                         flip made is read as base - flip.
+#                                         The net's double of `(1M) - (2M)
+#                                         - -` is in both arms; expect the
+#                                         advancer's first call to part:
+#                                         four of the other major (flip)
+#                                         against three of it, a three-level
+#                                         minor, `2S` or a pass (base).
+#                                         About 90 fired a cell, so
+#                                         non-inferiority at best.  Break
+#                                         down by their major, by base's
+#                                         call and by who bought it; report
+#                                         any board that parts elsewhere.
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the

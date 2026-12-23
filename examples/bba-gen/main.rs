@@ -1065,7 +1065,8 @@ struct Args {
 
     /// HCP for the takeout double after their major-suit raise is passed round
     /// to us
-    /// (`InstinctProfile::balancing_double_over_raise`, crate default 11).  The arms of
+    /// (`InstinctProfile::balancing_double_over_raise`, crate default 11).  `0`
+    /// turns it off, the double and the advancer's give-back.  The arms of
     /// `scripts/ab-balancing-double-over-raise.sh`.
     #[arg(long, value_name = "HCP")]
     ns_balancing_double_over_raise: Option<u8>,
@@ -4180,9 +4181,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .balancing_overcall_over_notrump_vulnerable =
             args.ns_balancing_overcall_over_notrump_vulnerable;
     }
-    if args.ns_balancing_double_over_raise.is_some() {
-        agreements.decision.instinct.balancing_double_over_raise =
-            args.ns_balancing_double_over_raise;
+    // `0` is off, as for `--ns-balancing-double`.
+    if let Some(count) = args.ns_balancing_double_over_raise {
+        agreements.decision.instinct.balancing_double_over_raise = Some(count).filter(|&n| n > 0);
     }
     if args.ns_opener_redouble.is_some() {
         agreements.decision.instinct.opener_redouble = args.ns_opener_redouble;
