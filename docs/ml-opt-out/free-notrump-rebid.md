@@ -170,4 +170,5 @@ at none / ns / ew / both, PD +0.0006 +-0.0002 / +0.0011 +-0.0002 /
 The ladder arms move by design; `american()` should not. Identity run
 `smoke-raise-and-rebid-flips` (`scripts/smoke-identity.sh`, arm `default`,
 400,000 boards, seed 1, this flip and `overcall_raise_over_raise` on
-together) is queued; read owed.
+together, control `d5250cbb`) read IDENTICAL on 2026-12-23: `american()`
+does not move.

@@ -757,4 +757,5 @@ was not taken because plain is the verdict.
 The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` should not. Identity run `smoke-raise-and-rebid-flips`
 (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
-flip and `free_notrump_suit_rebid` on together) is queued; read owed.
+flip and `free_notrump_suit_rebid` on together, control `d5250cbb`) read
+IDENTICAL on 2026-12-23: `american()` does not move.

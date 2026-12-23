@@ -48,8 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   User impact: `american_instinct()` and `strawberry_instinct()` move by
   design; `american()` is expected unchanged, with identity run
   `smoke-raise-and-rebid-flips` (`scripts/smoke-identity.sh`, `default`,
-  400,000 boards, seed 1) queued (read owed). `None` and `None` restore
-  them. A follow-up A/B `opener-redouble-19` (`base` against
+  400,000 boards, seed 1, control `d5250cbb`) IDENTICAL, read 2026-12-23.
+  `None` and `None` restore them. A follow-up A/B `opener-redouble-19` (`base` against
   `opener_redouble = Some(19)`, 3,276,800 boards a cell, four cells) is
   queued.
 - **Two more `decision.instinct` ladder defaults turned on
