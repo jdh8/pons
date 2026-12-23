@@ -1585,6 +1585,18 @@ pub struct InstinctProfile {
     /// the net doubles where the ladder passes on 155 boards of 409,600,
     /// +218 plain / +139 PD IMPs for the net; 95 are 4333.
     pub balancing_double_over_raise: Option<u8>,
+    /// The advancer gives a king back facing the pass-out double of their
+    /// raise
+    ///
+    /// **Default `true`**, byte-identical.  Facing a double after
+    /// `P* (1M) - (2M) - -` with
+    /// [`balancing_double_over_raise`][Self::balancing_double_over_raise] on,
+    /// four of a major asks 14 points instead of 11 and `3NT` 16 HCP instead
+    /// of 13.  `false` keeps the double and drops the give-back: the double
+    /// starts one HCP under the shape double, so it borrows a point, not a
+    /// king.  `docs/ml-opt-out/balancing-double.md`: the give-back alone cost
+    /// `american()` 385 plain / 204 PD IMPs on 148 boards of 6,553,600.
+    pub balancing_double_over_raise_give_back: bool,
     /// HCP for the takeout double after their weak two is passed round to
     /// us
     ///
@@ -2063,6 +2075,7 @@ impl Default for InstinctProfile {
             free_notrump_suit_rebid: Some(6),
             balancing_overcall_over_notrump_vulnerable: Some(6),
             balancing_double_over_raise: Some(11),
+            balancing_double_over_raise_give_back: true,
             balancing_double_over_weak_two: None,
             balancing_double_over_three: None,
             opener_redouble: Some(19),
@@ -2187,6 +2200,7 @@ impl InstinctProfile {
             free_notrump_suit_rebid: None,
             balancing_overcall_over_notrump_vulnerable: None,
             balancing_double_over_raise: None,
+            balancing_double_over_raise_give_back: false,
             balancing_double_over_weak_two: Some(10),
             balancing_double_over_three: Some(12),
             opener_redouble: None,
@@ -3940,7 +3954,8 @@ fn advancing_a_balancing_double() -> Cons<impl Constraint + Clone> {
             .is_some_and(|index| {
                 let before = &auction[..index];
                 profile.balancing_double.is_some() && balancing_seat(before).is_some()
-                    || profile.balancing_double_over_raise.is_some()
+                    || profile.balancing_double_over_raise_give_back
+                        && profile.balancing_double_over_raise.is_some()
                         && raise_passed_out_seat(before).is_some()
                     || profile.balancing_double_over_weak_two.is_some()
                         && preempt_passed_out_seat(before)

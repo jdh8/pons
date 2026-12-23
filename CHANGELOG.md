@@ -405,6 +405,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`decision.instinct.balancing_double_over_raise_give_back: bool` (default
+  `true`, byte-identical; CLI
+  `bba-gen --ns-no-balancing-double-over-raise-give-back`; 2026-12-23).**
+  `false` keeps the pass-out double of `(1M) - (2M) - -` and lets advancer
+  jump to game on 11 points instead of 14 and bid `3NT` on 13 HCP instead of
+  16 (`AQ93.842.K93.Q84` answers `(1♥) - (2♥) - - X -` with `4♠`, not `2♠`).
+  Authored because the `american()` pair of `balancing_double_over_raise`
+  traced its small loss (-385 plain / -204 PD IMPs on 148 boards of 6,553,600)
+  to the give-back alone. User impact: none until flipped; A/B
+  `balancing-double-give-back` is queued.
 - **Four opt-in ladder knobs traced at the anchor `1a11529b` (2026-12-23),
   all `decision.instinct.*: Option<u8>`, default `None`.** The defaults are
   byte-identical on both arms.

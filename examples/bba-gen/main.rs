@@ -1077,6 +1077,13 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_balancing_double_over_raise: Option<u8>,
 
+    /// Advancer bids game facing the double after their major-suit raise as
+    /// facing any takeout double, with no king given back
+    /// (`InstinctProfile::balancing_double_over_raise_give_back`, crate default
+    /// on).  An arm of `scripts/ab-balancing-double-give-back.sh`.
+    #[arg(long)]
+    ns_no_balancing_double_over_raise_give_back: bool,
+
     /// Cards of our own for the cheapest raise of partner's overcall over
     /// RHO's cue-bid of it
     /// (`InstinctProfile::overcall_raise_over_cue`, crate default off).  The arms of
@@ -4220,6 +4227,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     // `0` is off, as for `--ns-balancing-double`.
     if let Some(count) = args.ns_balancing_double_over_raise {
         agreements.decision.instinct.balancing_double_over_raise = Some(count).filter(|&n| n > 0);
+    }
+    if args.ns_no_balancing_double_over_raise_give_back {
+        agreements
+            .decision
+            .instinct
+            .balancing_double_over_raise_give_back = false;
     }
     if args.ns_overcall_raise_over_cue.is_some() {
         agreements.decision.instinct.overcall_raise_over_cue = args.ns_overcall_raise_over_cue;

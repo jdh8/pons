@@ -7119,6 +7119,21 @@ fn balancing_double_over_raise_doubles_a_flat_hand() {
         ladder_call(&on(11), none, doubled, advancer),
         call(2, Strain::Spades)
     );
+    // Without the give-back the double stays and the advancer jumps again.
+    let mut kept = on(11);
+    assert!(kept.decision.instinct.balancing_double_over_raise_give_back);
+    kept.decision.instinct.balancing_double_over_raise_give_back = false;
+    assert_eq!(ladder_call(&kept, none, raised, flat), Call::Double);
+    assert_eq!(
+        ladder_call(&kept, none, doubled, advancer),
+        call(4, Strain::Spades)
+    );
+    // The give-back facing the 8-point balancing double is untouched.
+    let balanced = "1♥ P P X P";
+    assert_eq!(
+        ladder_call(&kept, none, balanced, advancer),
+        ladder_call(&on(11), none, balanced, advancer)
+    );
 }
 
 #[test]

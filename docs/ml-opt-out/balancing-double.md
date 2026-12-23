@@ -628,6 +628,49 @@ The cost of keeping it on `american()` is 0.00006 IMPs/board pooled.
 returns to its pre-flip auctions, so the ladder's gain could be kept without
 this loss.
 
+### The give-back facing the double of their raise: knob authored (2026-12-23)
+
+The `american()` read above traced its loss to the advancer's give-back, not
+to the double. On the ladder the give-back is priced only over the old 12-HCP
+shape doubles (58 boards, -99 +-112 / -5 +-128 plain / PD); facing the new
+doubles (11 HCP, or 4333) it was never priced apart.
+
+- **Knob**: `decision.instinct.balancing_double_over_raise_give_back: bool`,
+  default `true` (byte-identical). `false` keeps the double of
+  `P* (1M) - (2M) - -` on `balancing_double_over_raise` HCP and drops the
+  give-back for that seat: advancer jumps to four of the other major on 11
+  points instead of 14, `3NT` on 13 HCP instead of 16. Example:
+  `AQ93.842.K93.Q84` answers `(1♥) - (2♥) - - X -` with `4♠`, not `2♠`. The
+  give-back facing the 8-HCP balancing double of `(1x) - -` is untouched. No
+  reading moves.
+
+- **On `american()`**: `false` should restore the auctions from before the
+  2026-12-23 flip, since the knob moves nothing else there.
+
+- **CLI and test**: `bba-gen --ns-no-balancing-double-over-raise-give-back`;
+  test `balancing_double_over_raise_doubles_a_flat_hand`.
+
+- **A/B**: `balancing-double-give-back` queued 2026-12-23 through
+  `scripts/queue-ab.sh`; runner `scripts/ab-balancing-double-give-back.sh`,
+  results in `ab-results/balancing-double-give-back`, verdict owed, read with
+  `/pueue`. Ladder vs BBA, arms `base` and `nogb`, 1,638,400 boards per arm
+  per cell, four cells, one fresh seed.
+
+- **Prediction**: `nogb` plain-positive over the old shape doubles, sign open
+  over the new ones; 50 to 150 fired a cell, so the pooled sum decides.
+
+- **Pre-registered rule** (agent's proposal; jdh8 may replace it before the
+  read):
+  1. `nogb` plain non-inferior 4/4, no cell's plain 95% interval wholly below
+     0, and pooled plain sum above 0: `false` is proposed to jdh8.
+  2. Otherwise the give-back stays on the ladder and jdh8 chooses between
+     keeping `Some(11)` with the recorded `american()` loss and `None`.
+  A flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`.
+
+- **Related**: `balancing_double_over_weak_two` (pueue 26, `w10`) carries the
+  same give-back on a 10-HCP double, so read its give-back boards apart with
+  this result in mind.
+
 ## The double after their preempt is passed out: traced and authored (2026-12-23)
 
 When their weak two or three-level opening is passed round to us
