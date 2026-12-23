@@ -668,3 +668,30 @@ are -118 / -185 on 70 boards here and were -105 / -196 on 70 on the `x18` seed,
 the same sign twice); the `1♣` opening is flat to negative (124 boards,
 -28 / -165). Partner's calls after the redouble remain unauthored: partner's
 pass after LHO runs is the one negative plain class (520 boards, -403 +-319).
+
+### Opener's redouble, flipped 2026-12-23
+
+Decided 2026-12-23 by jdh8 on the pre-registered rule's proposal:
+`opener_redouble = Some(19)` (was `None`) is the default. After
+`P* 1x - - (X)` (a suit opening passed round to LHO's partner, who doubles),
+opener redoubles on 19 HCP or more instead of passing; e.g.,
+`AQ4.K3.AQJ84.K52` redoubles after `1♦ - - (X)`, while the 18-HCP
+`AQ4.K3.AQJ84.Q52` still passes. A/B `opener-redouble-19` (3,276,800 boards
+a cell, four cells, fresh seed, ladder vs BBA) carried it: `x19` plain
++0.00012 +-0.00006 / +0.00012 +-0.00008 / +0.00013 +-0.00006 /
++0.00019 +-0.00008 at none / ns / ew / both (win 4/4), PD -0.00001 +-0.00005 /
++0.00007 +-0.00005 / -0.00003 +-0.00006 / +0.00006 +-0.00006 (win at ns and
+both, non-inferior at none and ew).
+
+The earlier A/B `opener-redouble` at 18 HCP won plain in three cells and was
+non-inferior at ns with PD flat, and stayed off; the 19-HCP split read off
+that seed held on the fresh one. The whole plain gain is the redouble passed
+out (202 of 825 boards, +1,792 plain / -126 PD). Not authored, recorded: a
+five-card form (three- or four-card openings were negative on both seeds,
+70 boards each) and partner's calls after the redouble.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not. Identity run `smoke-opener-redouble-flip`
+(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
+flip alone) is queued; read owed. The BBA anchor `anchor-balancing-flips`
+was requeued behind it and now covers all five flips of 2026-12-23. `None` restores the old behavior.

@@ -7117,13 +7117,27 @@ fn balancing_double_over_raise_doubles_a_flat_hand() {
 #[test]
 fn opener_redouble_shows_the_strong_opening() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.opener_redouble, None);
-    let mut on = Agreements::default();
-    on.decision.instinct.opener_redouble = Some(18);
-    // `1♦ - - (X) ?`: 18 HCP, then 17.
+    let shipped = Agreements::default();
+    assert_eq!(shipped.decision.instinct.opener_redouble, Some(19));
+    let with = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.opener_redouble = floor;
+        agreements
+    };
+    let (default, on) = (with(None), with(Some(18)));
+    // `1♦ - - (X) ?`: 19 HCP, 18, then 17.
+    let nineteen = "AQ4.K3.AQJ84.K52";
     let strong = "AQ4.K3.AQJ84.Q52";
     let medium = "AQ4.K3.AQJ84.J52";
+    assert_eq!(
+        ladder_call(&default, none, "1♦ P P X", nineteen),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&shipped, none, "1♦ P P X", nineteen),
+        Call::Redouble
+    );
+    assert_eq!(ladder_call(&shipped, none, "1♦ P P X", strong), Call::Pass);
     assert_eq!(ladder_call(&default, none, "1♦ P P X", strong), Call::Pass);
     assert_eq!(ladder_call(&on, none, "1♦ P P X", strong), Call::Redouble);
     assert_eq!(ladder_call(&on, none, "1♦ P P X", medium), Call::Pass);

@@ -1071,8 +1071,8 @@ struct Args {
     ns_balancing_double_over_raise: Option<u8>,
 
     /// HCP for opener's redouble after `1x - - (X)`
-    /// (`InstinctProfile::opener_redouble`, crate default off).  The arms of
-    /// `scripts/ab-opener-redouble.sh`.
+    /// (`InstinctProfile::opener_redouble`, crate default 19).  The arms of
+    /// `scripts/ab-opener-redouble.sh` and `scripts/ab-opener-redouble-19.sh`.
     #[arg(long, value_name = "HCP")]
     ns_opener_redouble: Option<u8>,
 

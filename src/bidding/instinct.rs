@@ -1542,8 +1542,13 @@ pub struct InstinctProfile {
     /// HCP for opener's redouble when the opening is passed round to
     /// LHO's partner, who doubles
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-opener-redouble.sh`):
-    /// opener passes the double.  `Some(n)` redoubles on `n` HCP after
+    /// **Default `Some(19)`** since 2026-12-23 (jdh8): it won plain DD vs
+    /// BBA in all four cells on a fresh seed (+0.00012 to +0.00019
+    /// IMPs/board, perfect defense -0.00003 to +0.00007,
+    /// `scripts/ab-opener-redouble-19.sh`); `Some(18)` won three cells
+    /// and was non-inferior in the fourth
+    /// (`scripts/ab-opener-redouble.sh`).  `None`: opener passes the
+    /// double.  `Some(n)` redoubles on `n` HCP after
     /// `1x - - (X)`, a suit opening.  `docs/ml-opt-out/ladder-doubles.md`:
     /// at the anchor `f2627ded` the net redoubles where the ladder passes
     /// on 89 boards of 409,600 on 18 HCP or more, +147 plain / +217 PD
@@ -1981,7 +1986,7 @@ impl Default for InstinctProfile {
             free_notrump_suit_rebid: Some(6),
             balancing_overcall_over_notrump_vulnerable: Some(6),
             balancing_double_over_raise: Some(11),
-            opener_redouble: None,
+            opener_redouble: Some(19),
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
@@ -2100,7 +2105,7 @@ impl InstinctProfile {
             free_notrump_suit_rebid: None,
             balancing_overcall_over_notrump_vulnerable: None,
             balancing_double_over_raise: None,
-            opener_redouble: Some(18),
+            opener_redouble: None,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: true,
@@ -9846,7 +9851,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     rules = rules.rule(Call::Double, 90, balancing_double_over_raise());
 
     // Opener's redouble of the reopening double (`opener_redouble`, default
-    // off): `1x - - (X) XX`, above the six-card rebid (100).
+    // 19): `1x - - (X) XX`, above the six-card rebid (100).
     rules = rules.rule(Call::Redouble, 105, opener_redouble());
 
     // Takeout double of their low suit bid: shape with opening values, or

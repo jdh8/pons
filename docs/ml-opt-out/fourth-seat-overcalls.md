@@ -1012,7 +1012,8 @@ The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` should not. Identity run `smoke-balancing-flips`
 (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
 flip and `balancing_double_over_raise` on together) is queued; read owed.
-The next BBA anchor is queued behind it as `anchor-balancing-flips`; it
-covers these two flips and the two of earlier the same day
-(`overcall_raise_over_raise`, `free_notrump_suit_rebid`). `None` restores
+The next BBA anchor is queued behind it as
+`anchor-balancing-flips`; it covers all five flips of 2026-12-23 (these
+two, `opener_redouble`, `overcall_raise_over_raise`,
+`free_notrump_suit_rebid`). `None` restores
 the old behavior.

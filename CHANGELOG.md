@@ -21,6 +21,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`decision.instinct.opener_redouble` turned on at 19 HCP
+  (jdh8, 2026-12-23).** Default changed from `None` to `Some(19)` on the
+  pre-registered rule's proposal: after `P* 1x - - (X)` (a suit opening passed
+  round to LHO's partner, who doubles), opener redoubles on 19 HCP or more
+  instead of passing (e.g., `AQ4.K3.AQJ84.K52` redoubles after `1♦ - - (X)`,
+  while 18-HCP `AQ4.K3.AQJ84.Q52` still passes). A/B `opener-redouble-19`
+  (3,276,800 boards a cell, four cells, fresh seed, ladder vs BBA): `x19`
+  plain +0.00012 ±0.00006 / +0.00012 ±0.00008 / +0.00013 ±0.00006 /
+  +0.00019 ±0.00008 at none / ns / ew / both (win 4/4), PD -0.00001 ±0.00005 /
+  +0.00007 ±0.00005 / -0.00003 ±0.00006 / +0.00006 ±0.00006 (win at ns and
+  both, non-inferior at none and ew), confirming the 19-HCP split read off the
+  earlier 18-HCP A/B `opener-redouble` (won plain in three cells, non-inferior
+  at ns, PD flat; stayed off). The whole plain gain is the redouble passed out
+  (202 of 825 boards, +1,792 plain / -126 PD). Not authored, recorded: a
+  five-card form (three- or four-card openings were negative on both seeds,
+  70 boards each) and partner's calls after the redouble.
+
+  User impact: `american_instinct()` and `strawberry_instinct()` move by
+  design; `american()` is expected unchanged, with identity run
+  `smoke-opener-redouble-flip` (`scripts/smoke-identity.sh`, `default`,
+  400,000 boards, seed 1) queued (read owed), and BBA anchor
+  `anchor-balancing-flips` requeued behind it (now covering all five flips of
+  2026-12-23). `None` restores the old behavior.
 - **Two more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-23, second pair).** Each was measured on the ladder arm
   against BBA and flipped under the pre-registered rule (the first on its
@@ -53,9 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   User impact: `american_instinct()` and `strawberry_instinct()` move by
   design; `american()` is expected unchanged, with identity run
   `smoke-balancing-flips` (`scripts/smoke-identity.sh`, `default`, 400,000
-  boards, seed 1) queued (read owed), followed by BBA anchor
-  `anchor-balancing-flips` covering these two flips and the two of earlier
-  the same day (`overcall_raise_over_raise`, `free_notrump_suit_rebid`).
+  boards, seed 1) queued (read owed), followed by BBA anchor `anchor-balancing-flips` covering all five
+  flips of 2026-12-23.
   `None` and `None` restore the old behavior.
 - **Two more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-23).** Each was measured on the ladder arm against BBA on
