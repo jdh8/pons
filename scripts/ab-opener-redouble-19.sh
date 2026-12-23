@@ -45,6 +45,21 @@
 # 216 boards, +1,402 / -117), by LHO's call over it, and by partner's
 # calls after it.
 #
+# MEASURED 2026-12-23 at d4c43b7c (pueue 13 `opener-redouble-19`,
+# SEED_BASE=1797980845978641839, 3276800 bd/arm/vul).  IMPs/board +- 95%;
+# fired = divergent boards:
+#   pair        cell  fired  plain DD            PD                  verdicts
+#   x19 - base  none  222    +0.00012 +-0.00006  -0.00001 +-0.00005  win / non-inf
+#   x19 - base  ns    209    +0.00012 +-0.00008  +0.00007 +-0.00005  win / win
+#   x19 - base  ew    194    +0.00013 +-0.00006  -0.00003 +-0.00006  win / non-inf
+#   x19 - base  both  200    +0.00019 +-0.00008  +0.00006 +-0.00006  win / win
+# Read first held: x19 redoubles and base passes on all 825 divergent
+# boards, after `P* 1x - - (X)` on 19 HCP or more.  The whole plain gain is
+# the redouble passed out (202 boards, +1792 plain / -126 PD; the rest +17
+# / +414), as on the x18 seed.  x19 wins plain 4/4: Some(19) is proposed
+# to jdh8.
+# Breakdowns: docs/ml-opt-out/ladder-doubles.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-opener-redouble-19.sh RESULTS_DIR}

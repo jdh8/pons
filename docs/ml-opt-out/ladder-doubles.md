@@ -574,3 +574,97 @@ cell, +0.00016 plain / +0.00003 PD IMPs/board, plain half-width about
 proposal; without a 4/4 win the HCP floor closes and partner's calls after
 the redouble are the remaining follow-up. The verdict is owed and is read
 with `/pueue`.
+
+### Read (2026-12-23): `x19` wins plain 4/4; `Some(19)` is proposed
+
+**Setup.** Pueue 13 `opener-redouble-19`, worktree at `d4c43b7c` (main, no code
+change: the knob is the HCP floor), runner `scripts/ab-opener-redouble-19.sh`,
+`SEED_BASE=1797980845978641839` (fresh; not the `x18` seed), ladder
+(`american_instinct()`) vs BBA, 3,276,800 boards per arm per cell across four
+cells in 6.2 hours. Arms: `base` (knob `None`: opener passes the reopening
+double) and `x19` (`opener_redouble = Some(19)`).
+
+**Read-first check.** Held. All 825 divergent boards part where `x19` redoubles
+and `base` passes, at opener's turn after `P* 1x - - (X)`, on 19 HCP or more;
+`base` makes no other call there.
+
+**Results.** IMPs/board (+- is the 95% half-width from the jsonl sum of
+squares; tool verdicts at delta 0.002). Positive IMPs favor `x19`; fired counts
+divergent boards.
+
+Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts
+--- | ---: | ---: | ---: | ---: | ---
+none | 222 | +0.00012 +-0.00006 | -0.00001 +-0.00005 | +377 / -30 | win / non-inferior
+ns | 209 | +0.00012 +-0.00008 | +0.00007 +-0.00005 | +400 / +219 | win / win
+ew | 194 | +0.00013 +-0.00006 | -0.00003 +-0.00006 | +425 / -112 | win / non-inferior
+both | 200 | +0.00019 +-0.00008 | +0.00006 +-0.00006 | +607 / +211 | win / win
+
+Total IMPs: +1,809 / +288 (plain / PD) on 825 boards.
+
+**Breakdown.** Four cells pooled (boards, plain / PD IMPs; plain half-width in
+parentheses where given). By opening: `1♠` 350, +848 / +183; `1♥` 226,
++744 / +132; `1♦` 125, +245 / +138; `1♣` 124, -28 (+-143) / -165. By opener's
+length in the opened suit: five or more 755, +1,927 (+-455) / +473; three or
+four 70, -118 (+-109) / -185.
+
+By opener's HCP:
+
+Opener's HCP | Boards | IMPs (plain / PD)
+--- | ---: | ---:
+19 | 529 | +1,164 (+-367) / +264
+20 | 215 | +542 (+-249) / +115
+21 | 81 | +103 (+-150) / -91
+
+By whether the redouble was passed out: passed out on 202 boards, +1,792
+(+-305) / -126; not passed out on 623, +17 (+-355) / +414. Per cell, the
+passed-out redouble is 50 / 52 / 50 / 50 boards at none / ns / ew / both for
++400 / +547 / +330 / +515 plain; the rest per cell is -23 / -147 / +95 / +92
+plain. As on the `x18` seed (216 boards, +1,402 / -117 there), the whole plain
+gain is the redoubled contract played: making redoubled overtricks that plain
+DD counts and PD's perfect defense does not concede.
+
+By LHO's call over the redouble (doubler's partner, who ran or sat):
+
+LHO's call | Boards | IMPs (plain / PD)
+--- | ---: | ---:
+pass | 214 | +1,757 / -161
+`1♦` | 21 | -83 / -113
+`1♥` | 125 | +327 / +250
+`1♠` | 114 | +74 / -143
+`2♣` | 128 | -142 / +215
+`2♦` | 102 | -22 / +193
+`2♥` | 117 | -90 / +71
+`3♦` | 4 | -12 / -24
+
+Of the 214 passes, 202 are passed out. After LHO bid (611 boards), partner's
+call was: pass 520, -403 (+-319) / +63; `4♠` 65, +317 (+-132) / +250; `4♥` 20,
++132 / +130; `3NT` 6, +6 / +6.
+
+By how `x19`'s auction ended, apart from the 202 redoubled:
+
+`x19` auction ending | Boards | IMPs (plain / PD)
+--- | ---: | ---:
+Ours undoubled | 411 | +92 / -283
+Ours doubled | 26 | -53 / -35
+Theirs undoubled | 110 | -159 / +285
+Theirs doubled | 76 | +137 / +447
+
+**Against the prediction.** From the `x18` seed's 19+ boards (not an upper
+bound): about 240 fired a cell, +0.00016 plain / +0.00003 PD, and plain
+half-width about 0.00008. Measured: 194 to 222 fired a cell, plain +0.00012 to
++0.00019, PD -0.00003 to +0.00007, and half-widths 0.00006 to 0.00008. The
+19-HCP split read off the `x18` seed held on a fresh one.
+
+**Verdict.** `x19` wins plain 4/4 (every cell's interval clear of zero); PD
+wins at ns and both and is non-inferior at none and ew. Under the
+pre-registered rule, `opener_redouble = Some(19)` is proposed to jdh8. The gain
+is small in absolute terms (+0.00012 to +0.00019 IMPs/board) because the seat
+is rare (about one board in 16,000). The knob stays `None` until jdh8 decides.
+
+**What is owed.** The flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`. Nothing is queued. Recorded, not authored (post hoc on this seed,
+each owing a fresh seed): a five-card form (the three- or four-card openings
+are -118 / -185 on 70 boards here and were -105 / -196 on 70 on the `x18` seed,
+the same sign twice); the `1♣` opening is flat to negative (124 boards,
+-28 / -165). Partner's calls after the redouble remain unauthored: partner's
+pass after LHO runs is the one negative plain class (520 boards, -403 +-319).

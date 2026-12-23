@@ -86,8 +86,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `smoke-raise-and-rebid-flips` (`scripts/smoke-identity.sh`, `default`,
   400,000 boards, seed 1, control `d5250cbb`) IDENTICAL, read 2026-12-23.
   `None` and `None` restore them. A follow-up A/B `opener-redouble-19` (`base` against
-  `opener_redouble = Some(19)`, 3,276,800 boards a cell, four cells) is
-  queued.
+  `opener_redouble = Some(19)`, 3,276,800 boards a cell, four cells), read
+  2026-12-23: `x19` plain +0.00012 to +0.00019 IMPs/board (win 4/4), PD
+  -0.00003 to +0.00007 (win at ns and both, non-inferior at none and ew),
+  so `Some(19)` is proposed to jdh8.
 - **Two more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-21).** Each was measured on the ladder arm against BBA on
   its own fresh seed and met its pre-registered plain rule.
