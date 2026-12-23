@@ -1037,6 +1037,56 @@ raise on five or more cards is flat to positive (+0.00006 +-0.00006). The knob
 takes one count for both levels, so the narrowed form needs a second knob for
 the four-level raise.
 
+### The raise narrowed by level: authored and queued (2026-12-24)
+
+The read above split the loss by level after seeing the numbers. The four-card
+raise to four over a two-level overcall lost (4,439 boards, -8,949 / -11,524
+plain / PD IMPs); the three-level raise over a one-level overcall gained (1,462
+boards, +1,298 / +729); the four-level raise on five or more was 632 boards,
++380 / +35. A post hoc split needs a fresh seed.
+
+New knob `decision.instinct.overcall_raise_over_cue_four: Option<u8>`, default
+`Some(5)`, is inert while `overcall_raise_over_cue` is `None` (default ladder
+byte-identical). It is the count for four of the suit over a two-level
+overcall; `overcall_raise_over_cue` keeps three of the suit over a one-level
+overcall. `None` never raises to four on this rule; `Some(4)` with the parent
+at `Some(4)` restores the first A/B's form. `overcall_raise_over_cue = Some(4)`
+alone now means four cards at the three level and five at the four (was four at
+both). CLI: `bba-gen --ns-overcall-raise-over-cue-four <CARDS>` (`0` = never).
+Test: `overcall_raise_over_cue_bids_the_cheapest_raise` (extended).
+
+Discrepancy found while writing the test (flagged for jdh8): the sentence above
+that the ladder "passes whatever it holds" over the cue-bid is too strong. On
+the default ladder a weak hand with five cards already bids game over the
+two-level cue via an older rule: `84.K9432.Q84.852` (5 HCP) and
+`84.98432.984.852` (0 HCP) both bid `4♥` over `(1♠) 2♥ (3♥)` with every knob
+default, while `K4.Q9432.Q84.K52` (10 HCP) passes. So the read's five-or-more
+boards are the stronger five-card hands only, and `Some(5)` adds those. The
+earlier wording is left as written; this paragraph is the correction.
+
+A/B `overcall-raise-over-cue-three` is queued through `scripts/queue-ab.sh`,
+runner `scripts/ab-overcall-raise-over-cue-three.sh`, results in
+`ab-results/overcall-raise-over-cue-three`, read owed with `/pueue`. Ladder vs
+BBA (`--our-floor american-instinct` on both arms), one fresh seed, 1,638,400
+boards per arm per cell, four cells, arms `base` and `c45`
+(`--ns-overcall-raise-over-cue 4`, four-level count at its default five). No
+third arm: the four-level diff boards price `Some(5)` against `None` directly.
+
+Prediction, regressed toward zero because the split was post hoc: `c45` about
++0.0002 plain / +0.0001 PD IMPs/board, about 500 fired boards a cell, plain
+half-width about +-0.0002. A win in every cell is not expected at this size.
+
+Pre-registered decision rule (runner's header; agent's proposal, jdh8 may
+replace it before the read; delta 0.002, plain DD verdict, PD guard, worst cell
+decides; a flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`):
+
+- `c45` wins plain 4/4: `Some(4)` is proposed.
+- `c45` is plain non-inferior 4/4 and, pooled by cell with the first run's same
+  split (two seeds, 3,276,800 boards a cell), wins plain in every cell:
+  `Some(4)` is offered as a recorded trade-off with both runs side by side.
+- Otherwise the knob stays `None` and the lane closes; a plain loss in any cell
+  owes a trace of the worst boards by class first.
+
 ## The raise over their raised weak two: traced and authored (2026-12-23)
 
 When they open a weak two, partner overcalls at the two level, and RHO

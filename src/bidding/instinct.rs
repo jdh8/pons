@@ -1509,10 +1509,14 @@ pub struct InstinctProfile {
     /// Cards of our own to raise partner's overcall at the cheapest level
     /// over RHO's cue-bid of it
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-overcall-raise-over-cue.sh`):
-    /// every raise rule asks that they have not bid the suit, so the ladder
-    /// passes.  `Some(n)` bids the suit at the cheapest level on `n` cards
-    /// of it, whatever the points, when they opened, partner overcalled a
+    /// **Default `None`** (A/B `overcall-raise-over-cue`, read 2026-12-24:
+    /// four cards at both levels lose plain DD in three cells of four; the
+    /// narrowed form is owed `scripts/ab-overcall-raise-over-cue-three.sh`):
+    /// every raise rule asks that they have not bid the suit.  `Some(n)`
+    /// bids three of the suit on `n` cards of it, whatever the points (four
+    /// of it takes
+    /// [`overcall_raise_over_cue_four`][Self::overcall_raise_over_cue_four]
+    /// cards), when they opened, partner overcalled a
     /// suit directly at the one or two level and RHO bid the same suit one
     /// level higher (`P* (1♥) 1♠ (2♠) 3♠`, `(1♠) 2♥ (3♥) 4♥`).
     /// `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor `1a11529b`
@@ -1520,6 +1524,19 @@ pub struct InstinctProfile {
     /// 409,600, +588 plain / +403 PD IMPs for the net; four cards are 128
     /// of them (+341 / +231) and five or more 62 (+179 / +109).
     pub overcall_raise_over_cue: Option<u8>,
+    /// Cards of our own for the four-level form of
+    /// [`overcall_raise_over_cue`][Self::overcall_raise_over_cue], the raise
+    /// of partner's two-level overcall over RHO's three-level cue-bid
+    ///
+    /// **Default `Some(5)`**, inert while
+    /// [`overcall_raise_over_cue`][Self::overcall_raise_over_cue] is `None`.
+    /// `None` never raises to four; `Some(4)` with the parent at `Some(4)` is
+    /// the form A/B `overcall-raise-over-cue` measured.  There (ladder vs
+    /// BBA, 1,638,400 boards a cell, four cells) the four-card raise to four
+    /// was 4,439 boards, -8,949 plain / -11,524 PD IMPs, doubled where they
+    /// would have stopped in a partscore or `3NT`, and five or more cards
+    /// 632 boards, +380 / +35.  `docs/ml-opt-out/overcall-raise-fit.md`.
+    pub overcall_raise_over_cue_four: Option<u8>,
     /// Cards of our own to raise partner's two-level overcall of their weak
     /// two to three over RHO's raise
     ///
@@ -2071,6 +2088,7 @@ impl Default for InstinctProfile {
             overcall_raise_over_raise: Some(3),
             overcall_raise_over_rebid: Some(4),
             overcall_raise_over_cue: None,
+            overcall_raise_over_cue_four: Some(5),
             overcall_raise_over_weak_two_raise: None,
             free_notrump_suit_rebid: Some(6),
             balancing_overcall_over_notrump_vulnerable: Some(6),
@@ -2196,6 +2214,7 @@ impl InstinctProfile {
             overcall_raise_over_raise: None,
             overcall_raise_over_rebid: None,
             overcall_raise_over_cue: Some(4),
+            overcall_raise_over_cue_four: None,
             overcall_raise_over_weak_two_raise: Some(3),
             free_notrump_suit_rebid: None,
             balancing_overcall_over_notrump_vulnerable: None,
@@ -3518,9 +3537,17 @@ fn overcall_raise_over_raise_now(suit: Suit, hand: Hand, context: &Context<'_>) 
 ///
 /// False while the knob is `None`, unless they opened, partner overcalled
 /// `suit` directly two levels lower, and RHO bid the same suit one level
-/// lower.
+/// lower.  At the four level the count is
+/// [`overcall_raise_over_cue_four`][InstinctProfile::overcall_raise_over_cue_four].
 fn overcall_raise_over_cue_now(level: u8, suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
-    let Some(support) = pinned(context).overcall_raise_over_cue else {
+    let profile = pinned(context);
+    let (Some(three), four) = (
+        profile.overcall_raise_over_cue,
+        profile.overcall_raise_over_cue_four,
+    ) else {
+        return false;
+    };
+    let Some(support) = (if level == 4 { four } else { Some(three) }) else {
         return false;
     };
     let &[

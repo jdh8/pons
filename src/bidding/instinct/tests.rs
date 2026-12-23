@@ -7155,12 +7155,42 @@ fn overcall_raise_over_cue_bids_the_cheapest_raise() {
     assert_eq!(ladder_call(&on(4), none, "P 1♥ 1♠ 2♠", four), three_spades);
     assert_eq!(ladder_call(&on(4), none, "1♥ 1♠ 2♠", three), Call::Pass);
     assert_eq!(ladder_call(&on(3), none, "1♥ 1♠ 2♠", three), three_spades);
-    // A two-level overcall is raised to four, over a weak two as well.
+    // A two-level overcall is raised to four on
+    // `overcall_raise_over_cue_four` cards (default five), over a weak two
+    // as well.
     let hearts = "842.K943.Q84.852";
+    // Five hearts on 10 HCP: a weak hand with five already jumps to game
+    // on an older rule, whatever this knob says.
+    let five_hearts = "K4.Q9432.Q84.K52";
     let four_hearts = call(4, Strain::Hearts);
+    let on_four = |four| {
+        let mut agreements = on(4);
+        agreements.decision.instinct.overcall_raise_over_cue_four = four;
+        agreements
+    };
+    assert_eq!(
+        default.decision.instinct.overcall_raise_over_cue_four,
+        Some(5)
+    );
     assert_eq!(ladder_call(&default, none, "1♠ 2♥ 3♥", hearts), Call::Pass);
-    assert_eq!(ladder_call(&on(4), none, "1♠ 2♥ 3♥", hearts), four_hearts);
-    assert_eq!(ladder_call(&on(4), none, "2♦ 2♥ 3♥", hearts), four_hearts);
+    assert_eq!(ladder_call(&on(4), none, "1♠ 2♥ 3♥", hearts), Call::Pass);
+    assert_eq!(
+        ladder_call(&default, none, "1♠ 2♥ 3♥", five_hearts),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on(4), none, "1♠ 2♥ 3♥", five_hearts),
+        four_hearts
+    );
+    let old = on_four(Some(4));
+    assert_eq!(ladder_call(&old, none, "1♠ 2♥ 3♥", hearts), four_hearts);
+    assert_eq!(ladder_call(&old, none, "2♦ 2♥ 3♥", hearts), four_hearts);
+    let never = on_four(None);
+    assert_eq!(
+        ladder_call(&never, none, "1♠ 2♥ 3♥", five_hearts),
+        Call::Pass
+    );
+    assert_eq!(ladder_call(&never, none, "1♥ 1♠ 2♠", four), three_spades);
     // RHO's raise, new suit and pass are other lanes, and so is partner's
     // overcall in fourth seat.
     for auction in ["1♠ 2♥ 3♠", "1♣ 1♠ 2♦", "1♥ 1♠ P", "1♥ P 1NT 2♠ 3♠"] {

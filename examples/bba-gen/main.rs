@@ -1091,6 +1091,14 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_overcall_raise_over_cue: Option<u8>,
 
+    /// Cards of our own for the four-level form of that raise, over a
+    /// two-level overcall
+    /// (`InstinctProfile::overcall_raise_over_cue_four`, crate default 5).  `0`
+    /// never raises to four; `4` with `--ns-overcall-raise-over-cue 4` is
+    /// the form `scripts/ab-overcall-raise-over-cue.sh` measured.
+    #[arg(long, value_name = "CARDS")]
+    ns_overcall_raise_over_cue_four: Option<u8>,
+
     /// Cards of our own to raise partner's two-level overcall of their weak
     /// two to three over RHO's raise
     /// (`InstinctProfile::overcall_raise_over_weak_two_raise`, crate default off).  The arms of
@@ -4236,6 +4244,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_overcall_raise_over_cue.is_some() {
         agreements.decision.instinct.overcall_raise_over_cue = args.ns_overcall_raise_over_cue;
+    }
+    if let Some(count) = args.ns_overcall_raise_over_cue_four {
+        agreements.decision.instinct.overcall_raise_over_cue_four = Some(count).filter(|&n| n > 0);
     }
     if args.ns_overcall_raise_over_weak_two_raise.is_some() {
         agreements

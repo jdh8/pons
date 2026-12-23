@@ -430,7 +430,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     / -0.0017 +-0.0004 at none / ns / ew / both) and stays `None`; the loss
     is the four-card raise to the four level over a two-level overcall, the
     three-level raise over a one-level overcall is plain positive
-    (+0.00020 +-0.00009 pooled).
+    (+0.00020 +-0.00009 pooled). Narrowed 2026-12-24:
+    `decision.instinct.overcall_raise_over_cue_four: Option<u8>` (default
+    `Some(5)`, inert while the parent is `None`; CLI
+    `bba-gen --ns-overcall-raise-over-cue-four <CARDS>`, `0` = never) is the
+    count for four of the suit over a two-level overcall, so `Some(4)` on
+    the parent now means four cards at the three level and five at the four
+    level; `Some(4)` on both restores the measured form. A/B
+    `overcall-raise-over-cue-three` is queued, read owed.
   - `decision.instinct.overcall_raise_over_weak_two_raise: Option<u8>`
     (default `None`; CLI
     `bba-gen --ns-overcall-raise-over-weak-two-raise <CARDS>`): `Some(n)`
