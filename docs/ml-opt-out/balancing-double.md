@@ -364,3 +364,138 @@ may replace it before the read; a flip is jdh8's and owes
   form is offered as a follow-up, and the knob stays `None`.
 - Otherwise: stays `None`, a recorded opt-in; a plain loss at none or ew owes
   a trace first.
+
+### A/B `balancing-double-over-raise`: read 2026-12-23
+
+**Setup.** Pueue 8 `balancing-double-over-raise`, queue snapshot `b641ef6a` (a
+worktree snapshot of the authoring, not a main commit), runner
+`scripts/ab-balancing-double-over-raise.sh`, `SEED_BASE=1797968517552374859`,
+ladder (`american_instinct()`) vs BBA, 1,638,400 boards per arm per cell across
+four cells in 3.2 hours. Arms: `base` (knob `None`: the shape double, 12 HCP
+and no flat hand) and `d11` (`balancing_double_over_raise = Some(11)`).
+
+**Read-first check.** Held. Of 4,048 divergent boards, 3,990 part at the double
+in the pass-out seat after `P* (1M) - (2M) - -`, where `d11` doubles and `base`
+passes. The other 58 (12 / 17 / 12 / 17 at none / ns / ew / both) part at
+advancer's call over `base`'s own double (`(1♠) - (2♠) - - X - ?`), where the
+give-back bids three (or two) of a suit for `base`'s four of a major; reported
+apart, they score -25 / -11 at none, -22 / +15 at ns, -20 / +1 at ew, and
+-32 / -10 at both (plain / PD), all inside their half-widths (+-43 to +-68
+plain). Nothing else diverges. Among the doubles, the hands are 4333 on 11 to
+14 HCP, 4432 with a doubleton in their major on exactly 11, and a singleton in
+their major on exactly 11 (`base` already doubles the last two classes at 12).
+
+**Results.** IMPs/board (+- is the 95% half-width; tool verdicts at delta
+0.002). Positive IMPs favor `d11`; fired counts divergent boards.
+
+Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts
+--- | ---: | ---: | ---: | ---: | ---
+none | 1,000 | +0.0007 +-0.0001 | +0.0010 +-0.0002 | +1,204 / +1,652 | win / win
+ns | 1,028 | +0.0001 +-0.0002 | -0.0005 +-0.0002 | +175 / -867 | non-inferior / loss
+ew | 996 | +0.0008 +-0.0002 | +0.0013 +-0.0002 | +1,379 / +2,156 | win / win
+both | 1,024 | -0.0000 +-0.0002 | -0.0005 +-0.0002 | -37 / -791 | non-inferior / loss
+
+Total IMPs: +2,721 / +2,150 (plain / PD) on 4,048 divergent boards. The whole
+plain gain is where we are not vulnerable; vulnerable, plain is flat and PD
+loses.
+
+**Breakdown.** The 3,990 doubles only. "nv" pools none and ew (1,972 boards);
+"vul" pools ns and both (2,018 boards). IMPs are plain / PD, with the plain
+half-width in parentheses where given.
+
+By shape:
+
+Shape | nv (boards; plain / PD) | vul (boards; plain / PD)
+--- | ---: | ---:
+4333 | 1,277; +1,877 (+-268) / +2,491 | 1,305; +146 (+-352) / -1,311
+4432 | 617; +908 (+-183) / +1,233 | 629; +220 (+-230) / -404
+Singleton in their major | 78; -157 (+-115) / +94 | 84; -174 (+-120) / +52
+
+By cards in their major this is the same split: three cards is the 4333 class,
+two the 4432 class, and one the singleton class. The singleton class loses
+plain in both groups; it is mostly over hearts (singleton heart: 21 boards a
+cell, -80 / -71 / -104 / -96 plain at none / ns / ew / both; singleton spade:
+18 to 21 boards a cell, +5 / -8 / +22 / +1).
+
+By their major, per cell:
+
+Cell | Spades (boards; plain / PD) | Hearts (boards; plain / PD)
+--- | ---: | ---:
+none | 510; +547 (+-165) / +651 | 478; +682 (+-143) / +1,012
+ns | 524; -156 (+-230) / -846 | 487; +353 (+-180) / -36
+ew | 507; +630 (+-195) / +874 | 477; +769 (+-180) / +1,281
+both | 522; -289 (+-253) / -817 | 485; +284 (+-206) / +36
+vul pooled | 1,046; -445 (+-342) / -1,663 | 972; +637 (+-273) / +0
+
+The vulnerable loss is the double of their spade raise, which commits us to the
+three level; over hearts, where `2♠` is available, the double gains plain
+vulnerable too and is PD flat.
+
+By HCP:
+
+HCP | nv (boards; plain / PD) | vul (boards; plain / PD)
+--- | ---: | ---:
+11 | 1,100; +1,149 / +1,970 | 1,121; -115 (+-327) / -925
+12 | 322; +524 / +547 | 324; +105 / -269
+13 | 306; +476 / +616 | 313; +82 / -327
+14 | 244; +479 / +685 | 260; +120 / -142
+
+By how `d11`'s auction ended:
+
+`d11` auction ending | nv (boards; plain / PD) | vul (boards; plain / PD)
+--- | ---: | ---:
+Theirs at three | 1,487; +3,104 / +4,928 | 904; +1,634 / +2,474
+Theirs at four | 28; +79 / +124 | 25; +64 / +108
+Their two doubled | 38; -224 / 0 | 38; -224 / 0
+Ours at two undoubled | 41; +62 / -45 | 179; +299 / -167
+Ours at two doubled | 1; -12 / -12 | 1; -14 / -14
+Ours at three undoubled | 124; +97 / -321 | 557; -41 / -2,022
+Ours at three doubled | 253; -478 / -856 | 310; -1,501 / -2,010
+Ours at four or higher | - | 4; -25 / -32
+
+The double gains by pushing them to three (1,487 boards nv, 904 vul). Not
+vulnerable, BBA bids on over our advance on three boards in four; when we are
+vulnerable it lets us play far more often (557 undoubled three-level contracts
+against 124) and doubles more (310 against 253), and our doubled three-level
+contracts cost three times as much (-1,501 against -478 plain). The passed
+double of their two (advancer passes the double, 38 boards in each group) loses
+224 plain in each.
+
+By advancer's call over the double (opener passed on all but 5 boards):
+
+Call | nv (boards; plain / PD) | vul (boards; plain / PD)
+--- | ---: | ---:
+`2♠` | 401; +780 / +1,114 | 407; +670 / +421
+`3♣` | 715; +1,122 / +1,450 | 735; +197 / -600
+`3♦` | 408; +500 / +634 | 416; +7 / -475
+`3♥` | 405; +433 / +591 | 422; -458 (+-222) / -1,009
+pass | 38; -224 / 0 | 38; -224 / 0
+
+**Against the prediction.** The anchor-trace upper bound predicted about 0.04%
+fired (about 600 a cell), +0.0009 / +0.0008 IMPs/board (plain / PD) at none and
+ew, and +0.0002 / -0.0002 at ns and both. Measured: 0.06% fired (about 1,000 a
+cell), with none +0.0007 / +0.0010, ew +0.0008 / +0.0013, ns +0.0001 / -0.0005,
+and both -0.0000 / -0.0005. The knob fires more often than the net did (it
+doubles every qualifying hand; the net picked) and holds the not-vulnerable
+bound; vulnerable, the sign pattern is as predicted and the PD loss is larger.
+
+**Verdict.** `d11` wins plain at none and ew and is plain non-inferior at ns
+and both (lower bounds -0.0001 and -0.0002, above -delta). That triggers the
+pre-registered rule's second branch: `balancing_double_over_raise = Some(11)`
+is still proposed to jdh8, with the vulnerable cells recorded. The PD loss at
+ns and both is recorded; against BBA it is no veto. The knob stays `None` until
+jdh8 decides.
+
+**What is owed.** The flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`. Nothing is queued. Recorded, not authored (priced from the same
+jsonl, post hoc, so each would owe a fresh-seed A/B before it ships):
+
+- A form that keeps the double not vulnerable and, vulnerable, only over the
+  heart raise: it would drop the vulnerable spade boards (-156 +-230 / -846 at
+  ns, -289 +-253 / -817 at both) and leave ns +353 +-180 / -36 and both
+  +284 +-206 / +36 from the doubles (plain / PD), turning the two vulnerable
+  cells from flat into plain gains with PD flat.
+- Dropping the 11-HCP singleton class (162 boards, -331 / +146 plain / PD over
+  four cells) is a smaller repair; the loss is over hearts.
+- Not-vulnerable only (the rule's third branch, not triggered): it would keep
+  +2,628 / +3,818 (plain / PD) of the doubles and give up +192 / -1,663.

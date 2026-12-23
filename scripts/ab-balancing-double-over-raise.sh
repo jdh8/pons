@@ -48,6 +48,24 @@
 # auction ended (ours at the two level, the three level, higher, theirs at
 # three, their two doubled).
 #
+# MEASURED 2026-12-23 at b641ef6a (the queue snapshot of the authoring
+# commit; pueue 8 `balancing-double-over-raise`,
+# SEED_BASE=1797968517552374859, 1638400 bd/arm/vul).  IMPs/board +- 95%;
+# fired = divergent boards:
+#   pair        cell  fired  plain DD          PD                verdicts
+#   d11 - base  none  1000   +0.0007 +-0.0001  +0.0010 +-0.0002  win / win
+#   d11 - base  ns    1028   +0.0001 +-0.0002  -0.0005 +-0.0002  non-inf / loss
+#   d11 - base  ew    996    +0.0008 +-0.0002  +0.0013 +-0.0002  win / win
+#   d11 - base  both  1024   -0.0000 +-0.0002  -0.0005 +-0.0002  non-inf / loss
+# Read first held: 3990 of 4048 divergent boards part at the double, the
+# other 58 at the advancer's give-back over base's own double (-99 plain
+# / -5 PD in all, inside the noise).  The double gains by pushing them to
+# three; vulnerable, the double of their spade raise loses (1046 boards,
+# -445 plain / -1663 PD) and of their heart raise gains plain (972, +637
+# / +0).  The rule's second branch: Some(11) is proposed to jdh8, the
+# vulnerable cells and their PD loss recorded.
+# Breakdowns: docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-double-over-raise.sh RESULTS_DIR}

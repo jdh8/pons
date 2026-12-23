@@ -358,9 +358,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     major and three or more in each other suit, with advancer giving a king
     back on game jumps (`KJ84.932.AJ8.K53` doubles `(1♥) - (2♥) - -` under
     `Some(11)`). Anchor: 155 boards, +218 / +139 plain / PD (none 115,
-    +181 / +170; both 40, +37 / -31; 4333 95, +172 / +118). Queued A/B
-    `balancing-double-over-raise` (`base`, `d11`; 1,638,400 boards a cell;
-    four cells).
+    +181 / +170; both 40, +37 / -31; 4333 95, +172 / +118). Read 2026-12-23
+    (A/B `balancing-double-over-raise`; `base`, `d11`; 1,638,400 boards a
+    cell; four cells): `d11` plain +0.0007 / +0.0008 IMPs/board at none /
+    ew (win), +0.0001 / -0.0000 at ns / both (non-inferior), PD +0.0010 /
+    +0.0013 and -0.0005 / -0.0005 (a recorded loss where we are
+    vulnerable, all of it over their spade raise), so `Some(11)` is
+    proposed to jdh8 under the rule's second branch.
   - `decision.instinct.opener_redouble: Option<u8>` (default `None`; CLI
     `bba-gen --ns-opener-redouble <HCP>`): `Some(n)` redoubles RHO's
     reopening double of our one-level suit opening on `n` HCP
