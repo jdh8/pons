@@ -1011,7 +1011,11 @@ hands.
 The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` should not. Identity run `smoke-balancing-flips`
 (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
-flip and `balancing_double_over_raise` on together) is queued; read owed.
+flip and `balancing_double_over_raise` on together), read 2026-12-23: MOVED
+on 23 of 400,000, none of them after `(1NT) - -`. All 23 follow the net's
+double of `(1M) - (2M) - -`, so this knob did not move `american()`; the
+pair owed belongs to `balancing_double_over_raise`
+([balancing-double.md](balancing-double.md)).
 The next BBA anchor is queued behind it as
 `anchor-balancing-flips`; it covers all five flips of 2026-12-23 (these
 two, `opener_redouble`, `overcall_raise_over_raise`,

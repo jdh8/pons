@@ -74,10 +74,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     follow-up, not authored, and would owe its own fresh-seed A/B.
 
   User impact: `american_instinct()` and `strawberry_instinct()` move by
-  design; `american()` is expected unchanged, with identity run
+  design; `american()` was expected unchanged, but identity run
   `smoke-balancing-flips` (`scripts/smoke-identity.sh`, `default`, 400,000
-  boards, seed 1) queued (read owed), followed by BBA anchor `anchor-balancing-flips` covering all five
-  flips of 2026-12-23.
+  boards, seed 1, read 2026-12-23) returned MOVED on 23 auctions, all at the
+  advancer's first call over the net's own double of `(1M) - (2M) - -`: the
+  give-back replaces a jump to four of the other major with three of it (7),
+  a three-level minor (11), `2♠` (3) or a pass (2). Nothing moved after
+  `(1NT) - -`. `balancing_double_over_raise` therefore owes an `american()`
+  pair vs BBA; the default stays `Some(11)` meanwhile. `american()` now bids
+  differently on about 1 auction in 17,000; the price is not yet known. BBA
+  anchor `anchor-balancing-flips` covers all five flips of 2026-12-23.
   `None` and `None` restore the old behavior.
 - **Two more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-23).** Each was measured on the ladder arm against BBA on

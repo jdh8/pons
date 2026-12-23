@@ -523,10 +523,24 @@ only over the heart raise is a recorded follow-up, not authored, and would
 owe its own fresh-seed A/B.
 
 The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
-design; `american()` should not. Identity run `smoke-balancing-flips`
-(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
-flip and `balancing_overcall_over_notrump_vulnerable` on together) is queued;
-read owed. The next BBA anchor is queued behind it as
+design; `american()` was expected not to. Identity run `smoke-balancing-flips`
+(pueue 15, `scripts/smoke-identity.sh f754bfe4 ab-results/smoke-balancing-flips
+400000 default`, seed 1, this flip and
+`balancing_overcall_over_notrump_vulnerable` on together), read 2026-12-23:
+**MOVED on 23 of 400,000** `american()` auctions (0.006%). All 23 part at
+the advancer's first call over the net's own double of `P* (1M) - (2M) - -`
+(12 over the heart raise, 11 over the spade raise), none at the double and
+none after `(1NT) - -`: the advancer's give-back
+(`advancing_a_balancing_double`) binds whoever doubled. On all 23 the
+control jumped to four of the other major; the candidate bids three of it
+(7), a minor at the three level (11), `2♠` (3) or passes the double (2).
+The four-level contract is gone on 22 of the 23: our game on 18 (now a
+partscore of ours on 9, theirs at `3♥` on 8, their `2♥` doubled on 1),
+their `4♠` over our `4♥` on 4; the other board reaches `4♥` a round later. This refutes the runner header's "no
+reading moves and `american()` cannot": no reading moved, the advance did.
+The flip owes an `american()` pair (`scripts/ab-default-flip-american.sh`,
+plain non-inferiority at δ = 0.002); the default stays `Some(11)` meanwhile,
+as `balancing_double` did on 2026-12-13. The next BBA anchor is queued behind it as
 `anchor-balancing-flips`; it covers all five flips of 2026-12-23 (these two,
 `opener_redouble`, `overcall_raise_over_raise`, `free_notrump_suit_rebid`). `None`
 restores the old behavior.
