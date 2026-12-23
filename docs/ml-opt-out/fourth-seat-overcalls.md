@@ -991,3 +991,28 @@ the 5332 hands, priced from the same jsonl with no new run, gives ns
 +542 +-135 plain (+0.0007 IMPs/board) and both +1,020 +-171 (+0.0012), against
 `l6`'s +277 and +1,504; it is better at ns and worse at both, 1,562 against
 1,781 IMPs over the two cells, so it is not proposed.
+
+### The vulnerable balancing overcall over their 1NT, flipped 2026-12-23
+
+Decided 2026-12-23 by jdh8 on the pre-registered rule's proposal:
+`balancing_overcall_over_notrump_vulnerable = Some(6)` (was `None`) is the
+default. Vulnerable, in the pass-out seat after `P* (1NT) - -`, the two-level
+overcall needs six cards; five-card suits pass. Not vulnerable and the direct
+seat keep the rule. For example, `K94.AQ954.J82.Q7` passes `(1NT) - -`
+vulnerable; `K9.AQ9542.J82.Q7` still bids `2♥`. A/B `balancing-over-notrump`
+(819,200 boards a cell, cells ns and both, ladder vs BBA) carried it: `l6`
+plain +0.0003 +-0.0003 / +0.0018 +-0.0003 at ns / both (win 2/2), PD
++0.0055 +-0.0005 / +0.0072 +-0.0006 (win 2/2). The step to seven cards lost
+plain at ns (-0.0002 +-0.0001), so six is the floor.
+
+Recorded caveat: the ns plain gain is thin (+277 +-229 IMPs) and is all 5332
+hands.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not. Identity run `smoke-balancing-flips`
+(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
+flip and `balancing_double_over_raise` on together) is queued; read owed.
+The next BBA anchor is queued behind it as `anchor-balancing-flips`; it
+covers these two flips and the two of earlier the same day
+(`overcall_raise_over_raise`, `free_notrump_suit_rebid`). `None` restores
+the old behavior.

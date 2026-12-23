@@ -22,6 +22,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Two more `decision.instinct` ladder defaults turned on
+  (jdh8, 2026-12-23, second pair).** Each was measured on the ladder arm
+  against BBA and flipped under the pre-registered rule (the first on its
+  proposal, the second on its second branch).
+  - `balancing_overcall_over_notrump_vulnerable = Some(6)` (was `None`):
+    vulnerable in the pass-out seat after `P* (1NT) - -`, the two-level
+    overcall needs six cards while five-card suits pass; not vulnerable and
+    the direct seat keep the rule (`K94.AQ954.J82.Q7` passes `(1NT) - -`
+    vulnerable; `K9.AQ9542.J82.Q7` still bids `2♥`). A/B
+    `balancing-over-notrump`, 819,200 boards a cell, cells ns and both: `l6`
+    plain +0.0003 ±0.0003 / +0.0018 ±0.0003 (win 2/2), PD +0.0055 ±0.0005 /
+    +0.0072 ±0.0006 (win 2/2); seven cards lost plain at ns (-0.0002 ±0.0001).
+    Caveat: the ns plain gain is thin (+277 ±229 IMPs) and is all 5332 hands.
+  - `balancing_double_over_raise = Some(11)` (was `None`): after
+    `P* (1M) - (2M) - -`, the pass-out seat doubles on 11 HCP with at most
+    three cards in their major and three or more in each other suit, and the
+    advancer of any double in that seat gives a king back (four of a major on
+    14 points, `3NT` on 16 HCP; `KJ84.932.AJ8.K53` doubles `(1♥) - (2♥) - -`).
+    A/B `balancing-double-over-raise`, 1,638,400 boards a cell, four cells:
+    `d11` plain +0.0007 ±0.0001 / +0.0001 ±0.0002 / +0.0008 ±0.0002 /
+    -0.0000 ±0.0002 at none / ns / ew / both (win at none and ew,
+    non-inferior at ns and both), PD +0.0010 ±0.0002 / -0.0005 ±0.0002 /
+    +0.0013 ±0.0002 / -0.0005 ±0.0002 (win at none and ew, loss at ns and
+    both). Trade-off: the vulnerable PD loss is no veto against BBA and is
+    all the double of their spade raise (1,046 boards, -445 plain / -1,663
+    PD), while over their heart raise it gains plain vulnerable (972 boards,
+    +637 / +0); doubling vulnerable only over the heart raise is a recorded
+    follow-up, not authored, and would owe its own fresh-seed A/B.
+
+  User impact: `american_instinct()` and `strawberry_instinct()` move by
+  design; `american()` is expected unchanged, with identity run
+  `smoke-balancing-flips` (`scripts/smoke-identity.sh`, `default`, 400,000
+  boards, seed 1) queued (read owed), followed by BBA anchor
+  `anchor-balancing-flips` covering these two flips and the two of earlier
+  the same day (`overcall_raise_over_raise`, `free_notrump_suit_rebid`).
+  `None` and `None` restore the old behavior.
+- **Two more `decision.instinct` ladder defaults turned on
   (jdh8, 2026-12-23).** Each was measured on the ladder arm against BBA on
   its own fresh seed, four cells, and met its pre-registered plain rule.
   - `overcall_raise_over_raise = Some(3)` (was `None`): when they opened a

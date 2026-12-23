@@ -499,3 +499,34 @@ jsonl, post hoc, so each would owe a fresh-seed A/B before it ships):
   four cells) is a smaller repair; the loss is over hearts.
 - Not-vulnerable only (the rule's third branch, not triggered): it would keep
   +2,628 / +3,818 (plain / PD) of the doubles and give up +192 / -1,663.
+
+### The double after their raise is passed out, flipped 2026-12-23
+
+Decided 2026-12-23 by jdh8 on the rule's second branch:
+`balancing_double_over_raise = Some(11)` (was `None`) is the default. After
+`P* (1M) - (2M) - -`, the pass-out seat doubles on 11 HCP with at most three
+cards in their major and three or more in each other suit, and the advancer
+of any double in that seat gives a king back (four of a major on 14 points,
+`3NT` on 16 HCP); e.g., `KJ84.932.AJ8.K53` doubles `(1♥) - (2♥) - -`. A/B
+`balancing-double-over-raise` (1,638,400 boards a cell, four cells, ladder vs
+BBA) carried it: `d11` plain +0.0007 +-0.0001 / +0.0001 +-0.0002 /
++0.0008 +-0.0002 / -0.0000 +-0.0002 at none / ns / ew / both (win at none and
+ew, non-inferior at ns and both), PD +0.0010 +-0.0002 / -0.0005 +-0.0002 /
++0.0013 +-0.0002 / -0.0005 +-0.0002 (win at none and ew, loss at ns and
+both).
+
+Recorded trade-off: the vulnerable PD loss is no veto against BBA; it is all
+the double of their spade raise (1,046 boards, -445 plain / -1,663 PD), while
+over their heart raise the double gains plain vulnerable (972 boards,
++637 / +0). jdh8 chose to flip as measured; a form that doubles vulnerable
+only over the heart raise is a recorded follow-up, not authored, and would
+owe its own fresh-seed A/B.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not. Identity run `smoke-balancing-flips`
+(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
+flip and `balancing_overcall_over_notrump_vulnerable` on together) is queued;
+read owed. The next BBA anchor is queued behind it as
+`anchor-balancing-flips`; it covers these two flips and the two of earlier
+the same day (`overcall_raise_over_raise`, `free_notrump_suit_rebid`). `None`
+restores the old behavior.

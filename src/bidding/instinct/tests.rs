@@ -7038,18 +7038,18 @@ fn free_notrump_suit_rebid_rebids_six_cards() {
 #[test]
 fn balancing_overcall_over_notrump_vulnerable_passes_five_cards() {
     let (none, we) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
-    let default = Agreements::default();
+    let on = Agreements::default();
     assert_eq!(
-        default
-            .decision
+        on.decision
             .instinct
             .balancing_overcall_over_notrump_vulnerable,
-        None
+        Some(6)
     );
-    let mut on = Agreements::default();
-    on.decision
+    let mut default = Agreements::default();
+    default
+        .decision
         .instinct
-        .balancing_overcall_over_notrump_vulnerable = Some(6);
+        .balancing_overcall_over_notrump_vulnerable = None;
     // `(1NT) - - ?`: 12 HCP and five hearts, then six.
     let five = "K94.AQ954.J82.Q7";
     let six = "K9.AQ9542.J82.Q7";
@@ -7069,13 +7069,18 @@ fn balancing_overcall_over_notrump_vulnerable_passes_five_cards() {
 #[test]
 fn balancing_double_over_raise_doubles_a_flat_hand() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.balancing_double_over_raise, None);
-    let on = |floor| {
+    let shipped = Agreements::default();
+    assert_eq!(
+        shipped.decision.instinct.balancing_double_over_raise,
+        Some(11)
+    );
+    let with = |floor| {
         let mut agreements = Agreements::default();
-        agreements.decision.instinct.balancing_double_over_raise = Some(floor);
+        agreements.decision.instinct.balancing_double_over_raise = floor;
         agreements
     };
+    let default = with(None);
+    let on = |floor| with(Some(floor));
     // `(1♥) - (2♥) - - ?`: 12 HCP, 4=3=3=3.
     let flat = "KJ84.932.AJ8.K53";
     let raised = "1♥ P 2♥ P P";

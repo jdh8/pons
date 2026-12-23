@@ -1058,14 +1058,14 @@ struct Args {
 
     /// Cards for a vulnerable two-level overcall of their `1NT` opening in the
     /// pass-out seat
-    /// (`InstinctProfile::balancing_overcall_over_notrump_vulnerable`, crate default off).  The arms of
+    /// (`InstinctProfile::balancing_overcall_over_notrump_vulnerable`, crate default 6).  The arms of
     /// `scripts/ab-balancing-over-notrump.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_balancing_overcall_over_notrump_vulnerable: Option<u8>,
 
     /// HCP for the takeout double after their major-suit raise is passed round
     /// to us
-    /// (`InstinctProfile::balancing_double_over_raise`, crate default off).  The arms of
+    /// (`InstinctProfile::balancing_double_over_raise`, crate default 11).  The arms of
     /// `scripts/ab-balancing-double-over-raise.sh`.
     #[arg(long, value_name = "HCP")]
     ns_balancing_double_over_raise: Option<u8>,

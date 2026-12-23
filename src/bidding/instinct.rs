@@ -1508,8 +1508,12 @@ pub struct InstinctProfile {
     /// Cards for a vulnerable two-level overcall of their `1NT` opening in
     /// the pass-out seat
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-balancing-over-notrump.sh`):
-    /// the overcall rule's 10 points bid any five-card suit.  `Some(n)`
+    /// **Default `Some(6)`** since 2026-12-23 (jdh8): six cards won plain
+    /// DD and perfect defense vs BBA in both vulnerable cells (+0.0003 and
+    /// +0.0018 plain, +0.0055 and +0.0072 PD IMPs/board at ns and both,
+    /// `scripts/ab-balancing-over-notrump.sh`); the step to seven lost
+    /// plain at ns.  `None`: the overcall rule's 10 points bid any
+    /// five-card suit.  `Some(n)`
     /// makes the two-level overcall need `n` cards when we are vulnerable
     /// and the auction is `P* (1NT) - -`.  Not vulnerable and the direct
     /// seat keep the rule.  `docs/ml-opt-out/fourth-seat-overcalls.md`: at
@@ -1521,8 +1525,12 @@ pub struct InstinctProfile {
     /// HCP for the takeout double after their major-suit raise is passed
     /// round to us
     ///
-    /// **Default `None`** (A/B owed, `scripts/ab-balancing-double-over-raise.sh`):
-    /// the shape double asks 12 HCP and bars a flat hand.  `Some(n)`
+    /// **Default `Some(11)`** since 2026-12-23 (jdh8): it won plain DD vs
+    /// BBA where we are not vulnerable (+0.0007 and +0.0008 IMPs/board at
+    /// none and ew) and was plain non-inferior where we are (+0.0001 and
+    /// -0.0000 at ns and both, perfect defense -0.0005 there, a recorded
+    /// loss; `scripts/ab-balancing-double-over-raise.sh`).  `None`: the
+    /// shape double asks 12 HCP and bars a flat hand.  `Some(n)`
     /// doubles on `n` HCP with at most three cards in their major and
     /// three or more in each other suit after `P* (1M) - (2M) - -`, and
     /// the advancer of any double in that seat gives a king back as it
@@ -1971,8 +1979,8 @@ impl Default for InstinctProfile {
             sandwich_overcall_five_vulnerable: Some(14),
             overcall_raise_over_raise: Some(3),
             free_notrump_suit_rebid: Some(6),
-            balancing_overcall_over_notrump_vulnerable: None,
-            balancing_double_over_raise: None,
+            balancing_overcall_over_notrump_vulnerable: Some(6),
+            balancing_double_over_raise: Some(11),
             opener_redouble: None,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
@@ -2090,8 +2098,8 @@ impl InstinctProfile {
             sandwich_overcall_five_vulnerable: None,
             overcall_raise_over_raise: None,
             free_notrump_suit_rebid: None,
-            balancing_overcall_over_notrump_vulnerable: Some(6),
-            balancing_double_over_raise: Some(11),
+            balancing_overcall_over_notrump_vulnerable: None,
+            balancing_double_over_raise: None,
             opener_redouble: Some(18),
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
@@ -8238,7 +8246,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // need HCP of their own (`sandwich_overcall_five_vulnerable`,
         // default off).  Vulnerable in the pass-out seat over their `1NT`
         // opening, the two-level overcall may need more cards
-        // (`balancing_overcall_over_notrump_vulnerable`, default off).
+        // (`balancing_overcall_over_notrump_vulnerable`, default 6).
         for (level, floor) in [(1u8, 8u8), (2, 10), (3, 13)] {
             rules = rules.rule(
                 Bid::new(level, strain),
@@ -9834,7 +9842,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     rules = rules.rule(Call::Double, 90, balancing_double());
 
     // The same double once their major-suit raise is passed round to us
-    // (`balancing_double_over_raise`, default off), at the same weight.
+    // (`balancing_double_over_raise`, default 11), at the same weight.
     rules = rules.rule(Call::Double, 90, balancing_double_over_raise());
 
     // Opener's redouble of the reopening double (`opener_redouble`, default
