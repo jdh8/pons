@@ -1050,6 +1050,12 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_overcall_raise_over_raise: Option<u8>,
 
+    /// Cards for the same raise over opener's rebid of his suit
+    /// (`InstinctProfile::overcall_raise_over_rebid`, crate default 4).  `0`
+    /// never makes it.
+    #[arg(long, value_name = "CARDS")]
+    ns_overcall_raise_over_rebid: Option<u8>,
+
     /// Length of opener's suit to rebid it over responder's free `1NT`
     /// (`InstinctProfile::free_notrump_suit_rebid`, crate default 6).  The arms of
     /// `scripts/ab-free-notrump-rebid.sh`.
@@ -4167,6 +4173,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .decision
             .instinct
             .sandwich_overcall_five_vulnerable = args.ns_sandwich_overcall_five_vulnerable;
+    }
+    if let Some(count) = args.ns_overcall_raise_over_rebid {
+        agreements.decision.instinct.overcall_raise_over_rebid = Some(count).filter(|&n| n > 0);
     }
     if args.ns_overcall_raise_over_raise.is_some() {
         agreements.decision.instinct.overcall_raise_over_raise = args.ns_overcall_raise_over_raise;

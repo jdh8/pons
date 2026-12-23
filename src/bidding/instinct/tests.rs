@@ -6993,12 +6993,19 @@ fn overcall_raise_over_raise_bids_three_on_length() {
     assert_eq!(ladder_call(&on(3), none, "1♠ 2♥ 2♠", three), three_hearts);
     // A passed hand raises the same way.
     assert_eq!(ladder_call(&on(4), none, "P 1♠ 2♥ 2♠", four), three_hearts);
-    // Opener's rebid of his suit over partner's fourth-seat overcall counts
-    // as RHO's two of the opening suit.
-    assert_eq!(
-        ladder_call(&shipped, none, "1♠ P 1NT 2♥ 2♠", three),
-        three_hearts
-    );
+    // Opener's rebid of his suit over partner's fourth-seat overcall has
+    // its own count (`overcall_raise_over_rebid`, default 4).
+    assert_eq!(shipped.decision.instinct.overcall_raise_over_rebid, Some(4));
+    let rebid = "1♠ P 1NT 2♥ 2♠";
+    assert_eq!(ladder_call(&shipped, none, rebid, four), three_hearts);
+    assert_eq!(ladder_call(&shipped, none, rebid, three), Call::Pass);
+    let mut wide = Agreements::default();
+    wide.decision.instinct.overcall_raise_over_rebid = Some(3);
+    assert_eq!(ladder_call(&wide, none, rebid, three), three_hearts);
+    let mut narrow = Agreements::default();
+    narrow.decision.instinct.overcall_raise_over_rebid = None;
+    assert_eq!(ladder_call(&narrow, none, rebid, four), Call::Pass);
+    assert_eq!(ladder_call(&narrow, none, "1♠ 2♥ 2♠", three), three_hearts);
     // RHO's new suit, pass and double are other lanes.
     for auction in ["1♦ 2♣ 2♥", "1♠ 2♥ P", "1♠ 2♥ X"] {
         let hand = if auction == "1♦ 2♣ 2♥" {

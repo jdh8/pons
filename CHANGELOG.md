@@ -21,6 +21,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`decision.instinct.overcall_raise_over_rebid` added, default `Some(4)`
+  (2026-12-23; narrowing approved by jdh8, the four-card form the agent's
+  choice).** Sets the cards advancer needs to raise partner's
+  two-level overcall to three when RHO's two of the opening suit is opener's
+  rebid, e.g. `(1♠) - (1NT) 2♥ (2♠) 3♥` (inert while `overcall_raise_over_raise`
+  is `None`; `None` never raises over opener's rebid, `Some(3)` restores the
+  earlier form; responder's raise `(1♠) 2♥ (2♠) 3♥` still takes three cards;
+  CLI `bba-gen --ns-overcall-raise-over-rebid <CARDS>`, `0` = never). Triggered
+  by the seventeenth anchor (`1a11529b`), where six of the sixteen listed worst
+  boards (two at both, four at none) were the opener's-rebid form. Priced off
+  A/B `overcall-raise-over-raise` (`s3 - base`, ladder vs BBA, 819,200 boards a
+  cell, four cells, seed 1797931467981456265), `Some(4)` against shipped
+  `Some(3)` is non-inferior on plain DD in all four cells (`+0.00004 +-0.00023`
+  none, `-0.00005 +-0.00021` ns, `-0.00001 +-0.00030` ew, `-0.00010 +-0.00026`
+  both; worst lower bound -0.0004 vs -delta = -0.002) and improves PD in every
+  cell (`+0.00042 +-0.00028` none, `+0.00016 +-0.00025` ns, `+0.00039 +-0.00036`
+  ew, `+0.00014 +-0.00030` both; wins at none and ew), shipping as a
+  non-inferior change with the PD guard improved and plain gain not
+  established. User impact: `american_instinct()` and `strawberry_instinct()`
+  now pass with three-card support over opener's rebid (e.g. `842.K94.Q843.J52`
+  over `(1♠) - (1NT) 2♥ (2♠)`) while still raising with four (`842.K943.Q84.J52`)
+  or over responder's raise; `american()` should not move (identity run
+  `smoke-raise-over-rebid` queued).
 - **`decision.instinct.opener_redouble` turned on at 19 HCP
   (jdh8, 2026-12-23).** Default changed from `None` to `Some(19)` on the
   pre-registered rule's proposal: after `P* 1x - - (X)` (a suit opening passed

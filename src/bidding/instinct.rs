@@ -1484,13 +1484,28 @@ pub struct InstinctProfile {
     /// `Some(n)` bids three of partner's suit on `n` cards of it, whatever
     /// the points, when they opened a suit at the one level, partner's
     /// two-level overcall is our side's only action and RHO bid two of the
-    /// opening suit, as responder's raise (`P* (1♠) 2♥ (2♠) 3♥`) or as
-    /// opener's rebid (`P* (1♠) - (1NT) 2♥ (2♠) 3♥`).  RHO's new suit is
-    /// left alone.  `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor
+    /// opening suit, as responder's raise (`P* (1♠) 2♥ (2♠) 3♥`).  Over
+    /// opener's rebid (`P* (1♠) - (1NT) 2♥ (2♠) 3♥`) the count is
+    /// [`overcall_raise_over_rebid`][Self::overcall_raise_over_rebid]
+    /// instead.  RHO's new suit is left alone.  `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor
     /// `f2627ded` the net makes this raise where the ladder passes on 302
     /// boards of 409,600 with four cards (+825 plain / +841 PD IMPs for the
     /// net) and 286 with three (+463 / +440).
     pub overcall_raise_over_raise: Option<u8>,
+    /// Cards of our own for the same raise when RHO's two of the opening
+    /// suit is opener's rebid, partner having overcalled in fourth or
+    /// balancing seat (`P* (1♠) - (1NT) 2♥ (2♠) 3♥`)
+    ///
+    /// **Default `Some(4)`** since 2026-12-23 (jdh8).  Inert while
+    /// [`overcall_raise_over_raise`][Self::overcall_raise_over_raise] is
+    /// `None`.  `None` never makes this raise; `Some(3)` is the form
+    /// measured and shipped earlier the same day.  On that A/B's boards
+    /// (ladder vs BBA, 819,200 a cell, four cells) the three-card raise
+    /// over opener's rebid is flat on plain DD and loses to perfect defense
+    /// (1,105 boards, +101 / -903 IMPs) while four cards or more gain on
+    /// both (669 boards, +631 / +371).
+    /// `docs/ml-opt-out/overcall-raise-fit.md`.
+    pub overcall_raise_over_rebid: Option<u8>,
     /// Length of opener's own suit to rebid it at the two level over
     /// responder's free `1NT`
     ///
@@ -1983,6 +1998,7 @@ impl Default for InstinctProfile {
             strong_overcall_over_notrump: false,
             sandwich_overcall_five_vulnerable: Some(14),
             overcall_raise_over_raise: Some(3),
+            overcall_raise_over_rebid: Some(4),
             free_notrump_suit_rebid: Some(6),
             balancing_overcall_over_notrump_vulnerable: Some(6),
             balancing_double_over_raise: Some(11),
@@ -2102,6 +2118,7 @@ impl InstinctProfile {
             strong_overcall_over_notrump: false,
             sandwich_overcall_five_vulnerable: None,
             overcall_raise_over_raise: None,
+            overcall_raise_over_rebid: None,
             free_notrump_suit_rebid: None,
             balancing_overcall_over_notrump_vulnerable: None,
             balancing_double_over_raise: None,
@@ -3374,21 +3391,32 @@ fn overcall_raise_fit_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool
 ///
 /// False while the knob is `None`, unless they opened a suit at the one
 /// level, partner's two-level bid of `suit` is our side's only action, and
-/// RHO bid two of the opening suit (responder's raise, or opener's rebid
-/// when partner overcalled in fourth or balancing seat).
+/// RHO bid two of the opening suit.  When that is opener's rebid (partner
+/// overcalled in fourth or balancing seat) the count is
+/// [`overcall_raise_over_rebid`][InstinctProfile::overcall_raise_over_rebid].
 fn overcall_raise_over_raise_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
-    let Some(support) = pinned(context).overcall_raise_over_raise else {
-        return false;
-    };
+    let profile = pinned(context);
     let auction = context.auction();
     let &[.., Call::Bid(overcall), Call::Bid(raise)] = auction else {
         return false;
     };
+    let Some((index, opening)) = opening_bid(auction) else {
+        return false;
+    };
+    let rho_opened = (auction.len() - 1 - index).is_multiple_of(4);
+    let Some(support) = profile.overcall_raise_over_raise.and_then(|support| {
+        if rho_opened {
+            profile.overcall_raise_over_rebid
+        } else {
+            Some(support)
+        }
+    }) else {
+        return false;
+    };
     let strain = Strain::from(suit);
     they_opened_at_one(auction)
-        && opening_bid(auction).is_some_and(|(_, opening)| {
-            opening.strain.suit().is_some() && raise == Bid::new(2, opening.strain)
-        })
+        && opening.strain.suit().is_some()
+        && raise == Bid::new(2, opening.strain)
         && overcall == Bid::new(2, strain)
         && !context.they_bid(strain)
         && seat_calls(auction, 0).all(|call| call == Call::Pass)

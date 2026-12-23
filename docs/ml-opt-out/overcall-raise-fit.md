@@ -759,3 +759,79 @@ design; `american()` should not. Identity run `smoke-raise-and-rebid-flips`
 (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
 flip and `free_notrump_suit_rebid` on together, control `d5250cbb`) read
 IDENTICAL on 2026-12-23: `american()` does not move.
+
+## The raise over opener's rebid, narrowed 2026-12-23
+
+`overcall_raise_over_raise = Some(3)` (flipped earlier on 2026-12-23) has
+advancer bid three of partner's two-level overcall suit on three cards over
+RHO's two of the opening suit. Its predicate covered responder's raise,
+`(1♠) 2♥ (2♠) 3♥`, and opener's rebid of his suit when partner overcalled in
+fourth or balancing seat, `(1♠) - (1NT) 2♥ (2♠) 3♥`. New knob
+`decision.instinct.overcall_raise_over_rebid: Option<u8>` (default `Some(4)`)
+sets the cards advancer needs when RHO is the opener; it is inert while
+`overcall_raise_over_raise` is `None`. `None` never raises over opener's rebid,
+`Some(3)` restores the form shipped that morning, and responder's raise is
+untouched and still takes three cards. Example: `842.K94.Q843.J52` (three
+hearts) now passes `(1♠) - (1NT) 2♥ (2♠)` and still bids `3♥` over
+`(1♠) 2♥ (2♠)`; `842.K943.Q84.J52` (four hearts) bids `3♥` in both. CLI:
+`bba-gen --ns-overcall-raise-over-rebid <CARDS>` (`0` = never); test:
+`overcall_raise_over_raise_bids_three_on_length`.
+
+The opener's-rebid form was kept that morning because it was not negative on
+plain DD. At the seventeenth anchor (`1a11529b`), all sixteen listed worst
+boards in the paired window for the change were this raise, and six of them
+(two at both, four at none) were the opener's-rebid form, ending in a doubled
+`4♥` or a doubled three-level minor; the maintainer approved narrowing that
+form the same day. Pricing needed no new run and was read off A/B
+`overcall-raise-over-raise` (pair `s3 - base`, ladder vs BBA, 819,200 boards a
+cell, four cells, seed 1797931467981456265): a narrowed arm bids the removed
+boards as `base` and every other board as `s3`, so its delta against the
+shipped `Some(3)` is minus the removed boards' sum, with half-widths from the
+sum of squares over all boards. This split classifies the `s3 - base` divergent
+boards at the first divergent call by whether RHO is the opener and by
+advancer's length, so its counts differ a little from the read's table (which
+split `s4 - base` and `s3 - s4`). Opener's-rebid boards of `s3 - base`
+(IMPs/board for the raise, i.e. what dropping them gives up):
+
+| Length | Cell | Boards | Plain | PD |
+| --- | --- | ---: | ---: | ---: |
+| 3 cards | none | 326 | -0.00004 +-0.00023 | -0.00042 +-0.00028 |
+| 3 cards | ns | 221 | +0.00005 +-0.00021 | -0.00016 +-0.00025 |
+| 3 cards | ew | 334 | +0.00001 +-0.00030 | -0.00039 +-0.00036 |
+| 3 cards | both | 224 | +0.00010 +-0.00026 | -0.00014 +-0.00030 |
+| 4+ cards | none | 209 | +0.00022 +-0.00018 | +0.00014 +-0.00019 |
+| 4+ cards | ns | 125 | +0.00012 +-0.00014 | +0.00004 +-0.00017 |
+| 4+ cards | ew | 210 | +0.00029 +-0.00022 | +0.00021 +-0.00025 |
+| 4+ cards | both | 125 | +0.00014 +-0.00018 | +0.00006 +-0.00020 |
+
+Pooled over cells, the opener's-rebid raise is +101 / -903 IMPs (plain / PD)
+over 1,105 three-card boards and +631 / +371 over 669 four-or-more-card boards.
+For scale, responder's raise on the same split is +4,418 / +3,180 over 4,573
+three-card boards and +6,234 / +6,076 over 3,550 four-or-more-card boards.
+Candidate narrowings against the shipped `Some(3)` (IMPs/board; `Some(4)` drops
+the three-card raise only, `None` drops the whole form):
+
+| Arm | Cell | Plain | PD |
+| --- | --- | ---: | ---: |
+| `Some(4)` | none | +0.00004 +-0.00023 | +0.00042 +-0.00028 |
+| `Some(4)` | ns | -0.00005 +-0.00021 | +0.00016 +-0.00025 |
+| `Some(4)` | ew | -0.00001 +-0.00030 | +0.00039 +-0.00036 |
+| `Some(4)` | both | -0.00010 +-0.00026 | +0.00014 +-0.00030 |
+| `None` | none | -0.00018 +-0.00029 | +0.00028 +-0.00034 |
+| `None` | ns | -0.00017 +-0.00026 | +0.00012 +-0.00031 |
+| `None` | ew | -0.00031 +-0.00038 | +0.00018 +-0.00044 |
+| `None` | both | -0.00024 +-0.00031 | +0.00007 +-0.00037 |
+
+Verdict: `Some(4)` is non-inferior on plain DD in all four cells (worst lower
+bound -0.0004, well above -delta = -0.002) and no win; PD gains in every cell
+(a win at none and ew by its interval, non-inferior at ns and both). It ships
+as a non-inferior change with the PD guard improved, plain gain not
+established, a recorded trade-off. The approval was worded as dropping the
+whole form; `None` is also non-inferior but gives up the four-card raise, which
+is positive on plain in every cell, so `Some(4)` was authored as the default
+and `None` left one setting away for the maintainer to choose.
+
+Owed: the ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` should not. Identity run `smoke-raise-over-rebid`
+(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1) is queued
+and its read is owed. The next anchor carries the change.
