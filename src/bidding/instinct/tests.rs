@@ -7122,6 +7122,145 @@ fn balancing_double_over_raise_doubles_a_flat_hand() {
 }
 
 #[test]
+fn overcall_raise_over_cue_bids_the_cheapest_raise() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.overcall_raise_over_cue, None);
+    let on = |support| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.overcall_raise_over_cue = Some(support);
+        agreements
+    };
+    // `(1♥) 1♠ (2♠) ?`: 5 HCP with four spades, then with three.
+    let four = "K943.842.Q84.852";
+    let three = "K94.842.Q843.852";
+    let three_spades = call(3, Strain::Spades);
+    assert_eq!(ladder_call(&default, none, "1♥ 1♠ 2♠", four), Call::Pass);
+    assert_eq!(ladder_call(&on(4), none, "1♥ 1♠ 2♠", four), three_spades);
+    assert_eq!(ladder_call(&on(4), none, "P 1♥ 1♠ 2♠", four), three_spades);
+    assert_eq!(ladder_call(&on(4), none, "1♥ 1♠ 2♠", three), Call::Pass);
+    assert_eq!(ladder_call(&on(3), none, "1♥ 1♠ 2♠", three), three_spades);
+    // A two-level overcall is raised to four, over a weak two as well.
+    let hearts = "842.K943.Q84.852";
+    let four_hearts = call(4, Strain::Hearts);
+    assert_eq!(ladder_call(&default, none, "1♠ 2♥ 3♥", hearts), Call::Pass);
+    assert_eq!(ladder_call(&on(4), none, "1♠ 2♥ 3♥", hearts), four_hearts);
+    assert_eq!(ladder_call(&on(4), none, "2♦ 2♥ 3♥", hearts), four_hearts);
+    // RHO's raise, new suit and pass are other lanes, and so is partner's
+    // overcall in fourth seat.
+    for auction in ["1♠ 2♥ 3♠", "1♣ 1♠ 2♦", "1♥ 1♠ P", "1♥ P 1NT 2♠ 3♠"] {
+        assert_eq!(
+            ladder_call(&on(3), none, auction, four),
+            ladder_call(&default, none, auction, four),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn overcall_raise_over_weak_two_raise_bids_three_on_length() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(
+        default.decision.instinct.overcall_raise_over_weak_two_raise,
+        None
+    );
+    let on = |support| {
+        let mut agreements = Agreements::default();
+        agreements
+            .decision
+            .instinct
+            .overcall_raise_over_weak_two_raise = Some(support);
+        agreements
+    };
+    // `(2♦) 2♠ (3♦) ?`: 6 HCP with three spades, then with two.
+    let three = "K94.Q843.84.J852";
+    let two = "K9.Q843.842.J852";
+    let three_spades = call(3, Strain::Spades);
+    assert_eq!(ladder_call(&default, none, "2♦ 2♠ 3♦", three), Call::Pass);
+    assert_eq!(ladder_call(&on(3), none, "2♦ 2♠ 3♦", three), three_spades);
+    assert_eq!(
+        ladder_call(&on(3), none, "P P 2♦ 2♠ 3♦", three),
+        three_spades
+    );
+    assert_eq!(ladder_call(&on(4), none, "2♦ 2♠ 3♦", three), Call::Pass);
+    assert_eq!(ladder_call(&on(3), none, "2♦ 2♠ 3♦", two), Call::Pass);
+    // Their strong `2♣`, RHO's new suit and RHO's pass keep the old call.
+    for auction in ["2♣ 2♠ 3♣", "2♦ 2♠ 3♥", "2♦ 2♠ P"] {
+        assert_eq!(
+            ladder_call(&on(3), none, auction, three),
+            ladder_call(&default, none, auction, three),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn balancing_double_over_a_preempt_borrows_from_partner() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(
+        default.decision.instinct.balancing_double_over_weak_two,
+        None
+    );
+    assert_eq!(default.decision.instinct.balancing_double_over_three, None);
+    let weak_two = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.balancing_double_over_weak_two = Some(floor);
+        agreements
+    };
+    // `(2♥) - - ?`: 10 HCP, 4=1=4=4.
+    let light = "KJ84.9.AT83.Q532";
+    let passed = "2♥ P P";
+    assert_eq!(ladder_call(&default, none, passed, light), Call::Pass);
+    assert_eq!(
+        ladder_call(&weak_two(10), none, passed, light),
+        Call::Double
+    );
+    assert_eq!(ladder_call(&weak_two(11), none, passed, light), Call::Pass);
+    // The direct seat, three cards in their suit and their strong `2♣`
+    // keep the old call.
+    for (auction, hand) in [
+        ("2♥", light),
+        (passed, "KJ84.932.AJ8.Q53"),
+        ("2♣ P P", "KJ84.AJ83.Q532.9"),
+    ] {
+        assert_eq!(
+            ladder_call(&weak_two(10), none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction}"
+        );
+    }
+    // The advancer gives the king back: 11 HCP and four spades bid `2♠`
+    // where the forced advance jumped to game.
+    let advancer = "AQ93.842.K93.Q84";
+    let doubled = "P 2♥ P P X P";
+    assert_eq!(
+        ladder_call(&default, none, doubled, advancer),
+        call(4, Strain::Spades)
+    );
+    assert_eq!(
+        ladder_call(&weak_two(10), none, doubled, advancer),
+        call(2, Strain::Spades)
+    );
+    // `(3♦) - - ?`: 13 HCP, 4=4=1=4, under the three-level floor of 15.
+    let three = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.balancing_double_over_three = Some(floor);
+        agreements
+    };
+    let opening = "AQ84.AJ83.9.Q532";
+    assert_eq!(ladder_call(&default, none, "3♦ P P", opening), Call::Pass);
+    assert_eq!(
+        ladder_call(&three(12), none, "3♦ P P", opening),
+        Call::Double
+    );
+    assert_eq!(ladder_call(&three(14), none, "3♦ P P", opening), Call::Pass);
+    // The direct seat keeps the floor.
+    assert_eq!(ladder_call(&three(12), none, "3♦", opening), Call::Pass);
+}
+
+#[test]
 fn opener_redouble_shows_the_strong_opening() {
     let none = RelativeVulnerability::NONE;
     let shipped = Agreements::default();

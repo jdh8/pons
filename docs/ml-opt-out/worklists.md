@@ -1176,3 +1176,23 @@ largest plain worth over the ladder, and `X` against a pass remains
 PD-negative. Owed: the read of `balancing-double-over-raise-american` (pueue
 20), which decides whether `balancing_double_over_raise` stays on; the next
 anchor carries the outcome.
+
+**Traced 2026-12-23.** The "net acts, ladder passes" boards (36,162) were
+split by the role of the net's call (raise of partner's suit, own suit
+again, new suit, double), its level, and what RHO and partner last did. The
+largest classes, the first four after their opening by a hand that has not
+acted: the double in the pass-out seat (1,105 boards, +1,700 / +193), the
+three-level raise of partner's bid over RHO's bid (1,506, +1,650 / +613),
+the four-level raise of the same (543, +1,562 / +732), the direct double
+over RHO's bid facing a silent partner (1,577, +1,263 / -474), and opener's
+reopening double (851, +1,106 / -266). Three
+lanes with one auction shape each were authored and queued, all default
+`None`: `overcall_raise_over_cue` (196 boards, +588 / +403) and
+`overcall_raise_over_weak_two_raise` (119, +381 / +207) in
+[overcall-raise-fit.md](overcall-raise-fit.md), and the pair
+`balancing_double_over_weak_two` (134, +330 / -86) and
+`balancing_double_over_three` (58, +218 / +34) in
+[balancing-double.md](balancing-double.md). Left untraced: the direct double
+of their three- and four-level openings (`(3M) X` 161 boards, +312 / -394;
+`(4M) X` 76, +370 / +57), opener's reopening double, and the raises to game
+over RHO's raise to game.

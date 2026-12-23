@@ -402,6 +402,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Four opt-in ladder knobs traced at the anchor `1a11529b` (2026-12-23),
+  all `decision.instinct.*: Option<u8>`, default `None`.** The defaults are
+  byte-identical on both arms.
+  - `decision.instinct.overcall_raise_over_cue: Option<u8>` (default `None`;
+    CLI `bba-gen --ns-overcall-raise-over-cue <CARDS>`): `Some(n)` makes the
+    cheapest raise of partner's direct one- or two-level suit overcall over
+    RHO's cue-bid on `n` cards whatever the points (`K943.842.Q84.852` bids
+    `3♠` after `(1♥) 1♠ (2♠)` under `Some(4)`). Anchor: 196 boards,
+    +588 / +403 plain / PD (four cards 128, +341 / +231; five or more 62,
+    +179 / +109; three 6, +68 / +63).
+  - `decision.instinct.overcall_raise_over_weak_two_raise: Option<u8>`
+    (default `None`; CLI
+    `bba-gen --ns-overcall-raise-over-weak-two-raise <CARDS>`): `Some(n)`
+    bids three of partner's suit on `n` cards whatever the points over their
+    weak two, partner's two-level overcall, and RHO's raise to three
+    (`K94.Q843.84.J852` bids `3♠` after `(2♦) 2♠ (3♦)` under `Some(3)`).
+    Anchor: 119 boards, +381 / +207 plain / PD (three cards 67, +253 / +169;
+    four 50, +126 / +44; five 2).
+  - `decision.instinct.balancing_double_over_weak_two: Option<u8>` (default
+    `None`; CLI `bba-gen --ns-balancing-double-over-weak-two <HCP>`):
+    `Some(n)` doubles their passed-out weak two on `n` HCP with at most two
+    cards in their suit and three or more in each other suit, with advancer
+    giving a king back on game jumps (`KJ84.9.AT83.Q532` doubles `(2♥) - -`
+    under `Some(10)`). Anchor: 134 boards on 10 or 11 HCP with the shape,
+    +330 / -86 plain / PD (none 83, +241 / -52; both 51, +89 / -34).
+  - `decision.instinct.balancing_double_over_three: Option<u8>` (default
+    `None`; CLI `bba-gen --ns-balancing-double-over-three <HCP>`): `Some(n)`
+    puts `n` in the place of `three_level_double_floor` after their
+    passed-out three-level opening (`AQ84.AJ83.9.Q532` doubles `(3♦) - -`
+    under `Some(12)`). Anchor: 58 boards on 12 to 14 HCP, +218 / +34
+    plain / PD (none 35, +124 / +10; both 23, +94 / +24).
+  A/Bs `overcall-raise-over-cue`, `overcall-raise-over-weak-two-raise` and
+  `balancing-double-over-preempt` are queued; verdicts owed. User impact:
+  none at the defaults.
 - **Five opt-in ladder knobs traced at the anchor `f2627ded` (2026-12-22).**
   All five live on `InstinctProfile` as default-`None` ladder rules with no
   reading changes (so `american()` never runs them) and are queued for

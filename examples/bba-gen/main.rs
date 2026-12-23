@@ -1077,6 +1077,33 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_balancing_double_over_raise: Option<u8>,
 
+    /// Cards of our own for the cheapest raise of partner's overcall over
+    /// RHO's cue-bid of it
+    /// (`InstinctProfile::overcall_raise_over_cue`, crate default off).  The arms of
+    /// `scripts/ab-overcall-raise-over-cue.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_overcall_raise_over_cue: Option<u8>,
+
+    /// Cards of our own to raise partner's two-level overcall of their weak
+    /// two to three over RHO's raise
+    /// (`InstinctProfile::overcall_raise_over_weak_two_raise`, crate default off).  The arms of
+    /// `scripts/ab-overcall-raise-over-weak-two-raise.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_overcall_raise_over_weak_two_raise: Option<u8>,
+
+    /// HCP for the takeout double after their weak two is passed round to us
+    /// (`InstinctProfile::balancing_double_over_weak_two`, crate default off).  An arm of
+    /// `scripts/ab-balancing-double-over-preempt.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_balancing_double_over_weak_two: Option<u8>,
+
+    /// HCP for the takeout double after their three-level opening is passed
+    /// round to us
+    /// (`InstinctProfile::balancing_double_over_three`, crate default off).  An arm of
+    /// `scripts/ab-balancing-double-over-preempt.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_balancing_double_over_three: Option<u8>,
+
     /// HCP for opener's redouble after `1x - - (X)`
     /// (`InstinctProfile::opener_redouble`, crate default 19).  The arms of
     /// `scripts/ab-opener-redouble.sh` and `scripts/ab-opener-redouble-19.sh`.
@@ -4193,6 +4220,23 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     // `0` is off, as for `--ns-balancing-double`.
     if let Some(count) = args.ns_balancing_double_over_raise {
         agreements.decision.instinct.balancing_double_over_raise = Some(count).filter(|&n| n > 0);
+    }
+    if args.ns_overcall_raise_over_cue.is_some() {
+        agreements.decision.instinct.overcall_raise_over_cue = args.ns_overcall_raise_over_cue;
+    }
+    if args.ns_overcall_raise_over_weak_two_raise.is_some() {
+        agreements
+            .decision
+            .instinct
+            .overcall_raise_over_weak_two_raise = args.ns_overcall_raise_over_weak_two_raise;
+    }
+    if args.ns_balancing_double_over_weak_two.is_some() {
+        agreements.decision.instinct.balancing_double_over_weak_two =
+            args.ns_balancing_double_over_weak_two;
+    }
+    if args.ns_balancing_double_over_three.is_some() {
+        agreements.decision.instinct.balancing_double_over_three =
+            args.ns_balancing_double_over_three;
     }
     if args.ns_opener_redouble.is_some() {
         agreements.decision.instinct.opener_redouble = args.ns_opener_redouble;

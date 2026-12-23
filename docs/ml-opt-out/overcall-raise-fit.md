@@ -835,3 +835,148 @@ Owed: the ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` should not. Identity run `smoke-raise-over-rebid`
 (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1) is queued
 and its read is owed. The next anchor carries the change.
+
+## The raise over RHO's cue-bid: traced and authored (2026-12-23)
+
+When they open, partner overcalls a suit directly at the one or two level,
+and RHO bids the same suit one level higher (a cue-bid, their raise of
+opener, e.g. `(1♥) 1♠ (2♠) ?`, `(1♠) 2♥ (3♥) ?`), every raise rule of the
+ladder asks that they have not bid the suit, so the ladder passes whatever
+it holds. Picked off the seventeenth worklist, authored, and queued after
+jdh8 asked for more queued work (2026-12-23).
+
+### Anchor trace (`1a11529b`)
+
+Snapshot `ab-results/anchor/2026-12-23-d19fad2b` (the seventeenth anchor,
+`1a11529b`; the directory carries the unsigned twin `d19fad2b`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Where the net makes the cheapest raise (three over a
+one-level overcall, four over a two-level one) and the ladder passes: 196
+boards, +588 / +403.
+
+- Four cards: 128 boards, +341 / +231.
+- Five or more cards: 62 boards, +179 / +109.
+- Three cards: 6 boards, +68 / +63.
+- By overcall level: over a one-level overcall 118 boards, +325 / +217; over
+  a two-level one 78 boards, +263 / +186.
+- Not authored: partner's fourth-seat overcall cue-bid by opener
+  (`(1♥) - (1NT) 2♠ (3♠)`), 10 boards, -6 / -5.
+- Not authored: the jump to `4♠` over the two-level cue, 34 boards,
+  +132 / +129 (priced against passing, not against `3♠`).
+- Also seen, not authored: the net doubles the cue where the ladder passes
+  on 31 boards, +107 / +104.
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.overcall_raise_over_cue: Option<u8>`, default `None` and
+byte-identical while off. `Some(n)` bids the suit at the cheapest level on
+`n` cards of it, whatever the points, when the auction is
+`P* (opening) overcall (cue)`: any opening of theirs, partner's direct one-
+or two-level suit overcall, and RHO's bid of the same suit one level higher.
+Two rules (three and four of the suit), weight 118, the same as the other
+known-fit raises. Example: `K943.842.Q84.852` passes `(1♥) 1♠ (2♠)` on the
+ladder and bids `3♠` under `Some(4)`; `842.K943.Q84.852` bids `4♥` over
+`(1♠) 2♥ (3♥)`. It is a ladder rule with no reading change, so the net arm
+(`american()`) never runs it and cannot move.
+
+- CLI: `bba-gen --ns-overcall-raise-over-cue <CARDS>`.
+- Test: `overcall_raise_over_cue_bids_the_cheapest_raise`.
+
+### A/B `overcall-raise-over-cue` (queued 2026-12-23)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-overcall-raise-over-cue.sh` (results in
+`ab-results/overcall-raise-over-cue`); the verdict is owed and is read with
+`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
+fresh seed, 1,638,400 boards per arm per cell, four cells (none, ns, ew,
+both), arms `base` and `c4` (`Some(4)`). Plain DD is the verdict and PD the
+guard, delta 0.002 IMPs/board, a scorer's verdict is its worst cell; against
+BBA a PD loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations; the knob acts on every hand of the class): `c4`
++0.0014 / +0.0010 IMPs/board, fired above the net's 0.05% of boards; plain
+half-width about 0.0003.
+
+Pre-registered decision rule (in the runner's header, agent's proposal; jdh8
+may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `c4` wins plain 4/4: `Some(4)` is proposed.
+- `c4` wins plain in some cells and is plain non-inferior in the rest: stays
+  `None`, and the split the cells suggest (vulnerability, overcall level,
+  five cards) is offered as a follow-up on a fresh seed.
+- Otherwise: stays `None`, a recorded opt-in; a plain loss in any cell owes
+  a trace of the worst boards by class first.
+
+## The raise over their raised weak two: traced and authored (2026-12-23)
+
+When they open a weak two, partner overcalls at the two level, and RHO
+raises the opening to three (`(2♦) 2♠ (3♦) ?`), the ladder still asks 10
+points. `overcall_raise_over_raise` (default 3) makes this raise a level
+lower, over a one-level opening. Picked off the seventeenth worklist,
+authored, and queued after jdh8 asked for more queued work (2026-12-23).
+
+### Anchor trace (`1a11529b`)
+
+Snapshot `ab-results/anchor/2026-12-23-d19fad2b` (the seventeenth anchor,
+`1a11529b`; the directory carries the unsigned twin `d19fad2b`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Where the net bids three of partner's suit and the ladder
+passes: 119 boards, +381 / +207 (none 89, +247 / +138; both 30, +134 / +69).
+All are on under 10 HCP.
+
+- Three cards: 67 boards, +253 / +169.
+- Four cards: 50 boards, +126 / +44.
+- Five cards: 2 boards.
+- By auction: `(2♦) 2♠ (3♦)` 48 boards, +146 / +88; `(2♥) 2♠ (3♥)` 35,
+  +149 / +89; `(2♦) 2♥ (3♦)` 35, +85 / +29.
+- Not authored: the same raise a level higher over a three-level overcall,
+  `(2♥) 3♣ (3♥) 4♣` (138 boards, +193 / -155, a PD loss).
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.overcall_raise_over_weak_two_raise: Option<u8>`, default
+`None` and byte-identical while off. `Some(n)` bids three of partner's suit
+on `n` cards, whatever the points, when the auction is
+`P* (2♦ / 2♥ / 2♠) 2y (three of their suit)`. Their `2♣` is not a weak two
+and is left alone. Rule weight 118. Example: `K94.Q843.84.J852` passes
+`(2♦) 2♠ (3♦)` on the ladder and bids `3♠` under `Some(3)`. It is a ladder
+rule with no reading change, so the net arm (`american()`) never runs it and
+cannot move.
+
+- CLI: `bba-gen --ns-overcall-raise-over-weak-two-raise <CARDS>`.
+- Test: `overcall_raise_over_weak_two_raise_bids_three_on_length`.
+
+### A/B `overcall-raise-over-weak-two-raise` (queued 2026-12-23)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-overcall-raise-over-weak-two-raise.sh` (results in
+`ab-results/overcall-raise-over-weak-two-raise`); the verdict is owed and is
+read with `/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every
+arm), one fresh seed, 1,638,400 boards per arm per cell, four cells (none,
+ns, ew, both), arms `base`, `s4` (`Some(4)`), and `s3` (`Some(3)`), with the
+step `s3 - s4` read as the three-card raises. Plain DD is the verdict and PD
+the guard, delta 0.002 IMPs/board, a scorer's verdict is its worst cell;
+against BBA a PD loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations; the knob acts on every hand of the class): `s4`
++0.0003 / +0.0001 IMPs/board, step `s3 - s4` +0.0006 / +0.0004; `s3` fires
+above the net's 0.03% of boards; plain half-width about 0.0002.
+
+Pre-registered decision rule (in the runner's header, agent's proposal; jdh8
+may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `s3` wins plain 4/4 and the step `s3 - s4` loses plain in no cell:
+  `Some(3)` is proposed.
+- Otherwise, `s4` wins plain 4/4: `Some(4)` is proposed.
+- A win only where we are vulnerable or only where we are not: a
+  vulnerability split is offered as a follow-up and the knob stays `None`.
+- Otherwise: stays `None`, a recorded opt-in; a plain loss in any cell owes
+  a trace of the worst boards by class first.

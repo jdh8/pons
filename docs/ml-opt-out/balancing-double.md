@@ -544,3 +544,106 @@ as `balancing_double` did on 2026-12-13. The next BBA anchor is queued behind it
 `anchor-balancing-flips`; it covers all five flips of 2026-12-23 (these two,
 `opener_redouble`, `overcall_raise_over_raise`, `free_notrump_suit_rebid`). `None`
 restores the old behavior.
+
+## The double after their preempt is passed out: traced and authored (2026-12-23)
+
+When their weak two or three-level opening is passed round to us
+(`(2♥) - - ?`, `(3♦) - - ?`), partner passed over the preempt and may hold
+an opening bid with no call. The ladder's shape double asks 12 HCP over the
+weak two, and `three_level_double_floor` (15 HCP, binding in every seat)
+stops it over the three-level opening. Picked off the seventeenth worklist,
+authored, and queued after jdh8 asked for more queued work (2026-12-23).
+
+### Anchor trace (`1a11529b`)
+
+Snapshot `ab-results/anchor/2026-12-23-d19fad2b` (the seventeenth anchor,
+`1a11529b`; the directory carries the unsigned twin `d19fad2b`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call.
+
+Over a passed-out weak two, the net doubles where the ladder passes on 185
+boards, +450 / -46 (none 120, +308 / -29; both 65, +142 / -17):
+
+- Authored shape (at most two cards in their suit, three or more in each
+  other suit) on 10 or 11 HCP: 134 boards, +330 / -86 (none 83, +241 / -52;
+  both 51, +89 / -34). Of the 134: a singleton or void 99, +249 / -42; a
+  doubleton 35, +81 / -44; 10 HCP 71, +129 / -20; 11 HCP 63, +201 / -66;
+  over `2♠` 61, +209 / -27; over `2♥` 41, +109 / -23; over `2♦` 32,
+  +12 / -36.
+- On 9 HCP with the shape: 18 boards, +44 / +37 (not authored).
+- Three cards in their suit: 18 boards, +51 / -10 (not authored).
+- Reverse pair (ladder doubles, net passes): 88 boards, +63 / +441 for the
+  net, so the ladder's own doubles in this seat already lose to perfect
+  defense.
+
+Over a passed-out three-level opening, the net doubles where the ladder
+passes on 100 boards, +306 / +43:
+
+- On 12 to 14 HCP, the band only the floor of 15 stops: 58 boards,
+  +218 / +34 (none 35, +124 / +10; both 23, +94 / +24; over `3♦` 31,
+  +162 / +94; over `3♣` 10, +8 / -44; over `3♥` 8, +27 / -13; over `3♠` 9,
+  +21 / -3).
+- Under 12 HCP: 38 boards, +46 / +1 (not authored).
+- The direct seat is not touched: there the same pair (`(3x) X` against a
+  pass) is 294 boards, +517 / -447.
+
+Also recorded, not authored: `(4M) - - X` on 15 HCP or more, 27 boards,
++148 / +25.
+
+### Knobs authored
+
+Two knobs added to `InstinctProfile`, both `Option<u8>`, default `None`, and
+byte-identical while off:
+
+- `decision.instinct.balancing_double_over_weak_two`: `Some(n)` doubles on
+  `n` HCP with at most two cards in their suit and three or more in each
+  other suit after `P* (2♦) - -`, `(2♥) - -`, or `(2♠) - -` (their `2♣` is
+  left alone), at the shape double's weight (90). The advancer of any double
+  in that seat gives the king back as it does facing `balancing_double`:
+  four of a major on 14 points instead of 11, `3NT` on 16 HCP instead of 13.
+  Example: `KJ84.9.AT83.Q532` (10 HCP) passes `(2♥) - -` on the ladder and
+  doubles under `Some(10)`; facing it, `AQ93.842.K93.Q84` bids `2♠`, not
+  `4♠`. No reading moves: the reader gives every defensive double 11 points.
+  The give-back keys on the auction, so it also binds on the net's own
+  double in `american()`: as with `balancing_double_over_raise`, a flip owes
+  the identity run and, if it reads MOVED, an A/B on the `american()` pair.
+- `decision.instinct.balancing_double_over_three`: `Some(n)` puts `n` in the
+  place of `three_level_double_floor` after `P* (3x) - -`; the shape
+  double's own 12 HCP and shape still bind, and the two three-level shape
+  gates stay. No give-back: it is the double the ladder made in every seat
+  before the floor of 15. Example: `AQ84.AJ83.9.Q532` (13 HCP) passes
+  `(3♦) - -` on the ladder and doubles under `Some(12)`. Ladder-only, no
+  reading change; `american()` cannot move.
+- CLI: `bba-gen --ns-balancing-double-over-weak-two <HCP>`,
+  `--ns-balancing-double-over-three <HCP>`.
+- Test: `balancing_double_over_a_preempt_borrows_from_partner`.
+
+### A/B `balancing-double-over-preempt` (queued 2026-12-23)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-balancing-double-over-preempt.sh` (results in
+`ab-results/balancing-double-over-preempt`); the verdict is owed and is read
+with `/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm),
+one fresh seed, 1,638,400 boards per arm per cell, four cells (none, ns, ew,
+both), arms `base`, `w10` (`balancing_double_over_weak_two` at 10), and
+`t12` (`balancing_double_over_three` at 12), each read against `base`. Plain
+DD is the verdict and PD the guard, delta 0.002 IMPs/board, a scorer's
+verdict is its worst cell; against BBA a PD loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations; each knob acts on every hand of its class): `w10`
++0.0008 / -0.0002 IMPs/board, fired above the net's 0.03% of boards; `t12`
++0.0005 / +0.0001, fired above 0.014%; plain half-width about 0.0002.
+
+Pre-registered decision rule, each arm judged alone (in the runner's header,
+agent's proposal; jdh8 may replace it before the read; a flip is jdh8's and
+owes `scripts/smoke-identity.sh` with `default`):
+
+- Wins plain 4/4: its value is proposed.
+- Wins plain at none and ew and is plain non-inferior at ns and both: still
+  proposed, the vulnerable cells recorded.
+- Wins plain at none and ew and loses at ns or both: a not-vulnerable form
+  is offered as a follow-up and the knob stays `None`.
+- Otherwise: stays `None`, a recorded opt-in; a plain loss at none or ew
+  owes a trace of the worst boards by class first.
