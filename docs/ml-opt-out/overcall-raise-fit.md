@@ -831,10 +831,11 @@ whole form; `None` is also non-inferior but gives up the four-card raise, which
 is positive on plain in every cell, so `Some(4)` was authored as the default,
 and jdh8 confirmed it the same evening; `None` stays one setting away.
 
-Owed: the ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` should not. Identity run `smoke-raise-over-rebid`
-(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1) is queued
-and its read is owed. The next anchor carries the change.
+(`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, control
+`8f401f23`) read IDENTICAL on 2026-12-24: `american()` does not move. The next
+anchor carries the change.
 
 ## The raise over RHO's cue-bid: traced and authored (2026-12-23)
 

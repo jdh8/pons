@@ -42,8 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   established. User impact: `american_instinct()` and `strawberry_instinct()`
   now pass with three-card support over opener's rebid (e.g. `842.K94.Q843.J52`
   over `(1♠) - (1NT) 2♥ (2♠)`) while still raising with four (`842.K943.Q84.J52`)
-  or over responder's raise; `american()` should not move (identity run
-  `smoke-raise-over-rebid` queued).
+  or over responder's raise; `american()` does not move (identity run
+  `smoke-raise-over-rebid`, 400,000 boards, IDENTICAL, read 2026-12-24).
 - **`decision.instinct.opener_redouble` turned on at 19 HCP
   (jdh8, 2026-12-23).** Default changed from `None` to `Some(19)` on the
   pre-registered rule's proposal: after `P* 1x - - (X)` (a suit opening passed
