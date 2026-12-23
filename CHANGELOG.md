@@ -103,9 +103,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   advancer's first call over the net's own double of `(1M) - (2M) - -`: the
   give-back replaces a jump to four of the other major with three of it (7),
   a three-level minor (11), `2♠` (3) or a pass (2). Nothing moved after
-  `(1NT) - -`. `balancing_double_over_raise` therefore owes an `american()`
-  pair vs BBA; the default stays `Some(11)` meanwhile. `american()` now bids
-  differently on about 1 auction in 17,000; the price is not yet known. BBA
+  `(1NT) - -`. The `american()` pair vs BBA
+  (`balancing-double-over-raise-american`, 1,638,400 boards a cell, read
+  2026-12-23) prices it at -54 / -165 / -99 / -67 plain and +39 / -90 / -92 /
+  -61 PD IMPs at none / ns / ew / both on 148 boards: plain non-inferior 4/4
+  (-0.00006 IMPs/board pooled), a small plain loss at ns and ew. The default
+  stays `Some(11)` until jdh8 decides. BBA
   anchor `anchor-balancing-flips` covers all five flips of 2026-12-23.
   `None` and `None` restore the old behavior.
 - **Two more `decision.instinct` ladder defaults turned on
@@ -1042,7 +1045,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   +-0.0025 PD (`win` / `win`); shipping moved on 10 / 3 boards (plain -0.0001
   +-0.0002 / +0.0000 +-0.0001, PD +0.0001 +-0.0002 / +0.0001 +-0.0001,
   non-inferior in all four, all answering the net's double of `(1M) - (2M) - -`,
-  with `balancing-double-over-raise-american` running on pueue 20). Net floor
+  with `balancing-double-over-raise-american` read later the same day). Net floor
   worth over the ladder is +0.145 / +0.143 plain / PD (from +0.152 / +0.153;
   62.8% / 69.2% of the `bc64fc7a` baseline closed, 83,588 divergent boards);
   BBA-facing pooled scores are instinct -0.355 / -0.259 (from -0.367 / -0.277)

@@ -1101,8 +1101,9 @@ and `smoke-opener-redouble-flip` read IDENTICAL, while `smoke-balancing-flips`
 MOVED on 23 of 400,000 boards, all the advancer's first call over the net's own
 double of `(1M) - (2M) - -` (the reader's give-back that
 `balancing_double_over_raise` turns on). The shipping arm's own A/B for that
-move, `balancing-double-over-raise-american` (pueue 20), is running; its read
-is owed, and keep-or-revert of the default waits on it. In the paired window
+move, `balancing-double-over-raise-american` (pueue 20), was read later the
+same day: plain non-inferior in all four cells with a small loss (-385 plain /
+-204 PD IMPs on 148 boards of 6,553,600), so keep-or-revert is jdh8's. In the paired window
 against `2026-12-21-e77719c3` (`window.sh`, 95% CI), instinct
 (`american_instinct()`) moved on 911 boards (0.44%) at none and 1,203 (0.59%)
 at both: plain +0.0061 +-0.0013 (+1,240 IMPs, `win`) / +0.0080 +-0.0019
@@ -1173,9 +1174,9 @@ Defensive / book / round-1 -16,500 (was -17,602). Shipping's top three are
 
 Worklist order does not change: three-level bids against a pass remain the
 largest plain worth over the ladder, and `X` against a pass remains
-PD-negative. Owed: the read of `balancing-double-over-raise-american` (pueue
-20), which decides whether `balancing_double_over_raise` stays on; the next
-anchor carries the outcome.
+PD-negative. `balancing-double-over-raise-american` (pueue 20) is read
+([balancing-double.md](balancing-double.md)): the advancer's give-back is the
+leak, not the double; the next anchor carries jdh8's decision.
 
 **Traced 2026-12-23.** The "net acts, ladder passes" boards (36,162) were
 split by the role of the net's call (raise of partner's suit, own suit

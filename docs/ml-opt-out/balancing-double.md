@@ -538,12 +538,95 @@ The four-level contract is gone on 22 of the 23: our game on 18 (now a
 partscore of ours on 9, theirs at `3♥` on 8, their `2♥` doubled on 1),
 their `4♠` over our `4♥` on 4; the other board reaches `4♥` a round later. This refutes the runner header's "no
 reading moves and `american()` cannot": no reading moved, the advance did.
-The flip owes an `american()` pair (`scripts/ab-default-flip-american.sh`,
-plain non-inferiority at δ = 0.002); the default stays `Some(11)` meanwhile,
-as `balancing_double` did on 2026-12-13. The next BBA anchor is queued behind it as
+The `american()` pair it owed is read below
+(`balancing-double-over-raise-american`: plain non-inferior 4/4, a small plain
+loss at ns and ew); the default stays `Some(11)` until jdh8 decides. The next BBA anchor is queued behind it as
 `anchor-balancing-flips`; it covers all five flips of 2026-12-23 (these two,
 `opener_redouble`, `overcall_raise_over_raise`, `free_notrump_suit_rebid`). `None`
 restores the old behavior.
+
+### A/B `balancing-double-over-raise-american`: read 2026-12-23
+
+**Setup.** pueue 20, runner `scripts/ab-default-flip-american.sh` with
+`--ns-balancing-double-over-raise 0`, queue snapshot `5b365957` (a worktree
+snapshot on `39231d9f`), `SEED_BASE=1798018026226655295`, `american()` (net
+floor) vs BBA, 1,638,400 boards per arm per cell across four cells. `flip` is
+the old default (`None`), `base` the shipped `Some(11)`; every number below is
+`base - flip`, so positive favours the flip made on 2026-12-23.
+
+**Read-first check.** All 148 divergent boards (70 deals; the cells share the
+seed) part at advancer's first call over our double of `P* (1M) - (2M) - -`;
+none elsewhere, none at the double. `flip` bids a game (four of the other
+major 141, `3NT` 7), `base` bids something lower. 148 fired against about 90 a
+cell predicted.
+
+**Results.** IMPs/board +- 95% half-width, total IMPs plain/PD, and 95%
+interval sign:
+
+Cell | Fired | Plain | PD | IMPs (P/PD) | 95% CI
+--- | ---: | ---: | ---: | ---: | ---
+none | 57 | -0.000033 +-0.000056 | +0.000024 +-0.000069 | -54/+39 | flat/flat
+ns | 45 | -0.000101 +-0.000074 | -0.000055 +-0.000081 | -165/-90 | loss/flat
+ew | 32 | -0.000060 +-0.000046 | -0.000056 +-0.000059 | -99/-92 | loss/flat
+both | 14 | -0.000041 +-0.000042 | -0.000037 +-0.000047 | -67/-61 | flat/flat
+
+Total -385 / -204; clustered by deal, -385 +-282 plain and -204 +-321 PD.
+Every plain lower bound is above -0.0002, far above -delta (0.002): plain
+non-inferior 4/4, but below zero at `ns` and `ew`.
+
+**Breakdown.** Counts are boards; totals are plain / PD.
+
+Their major: `1♥` 88 (-161 / +15); `1♠` 60 (-224 / -219).
+
+Over | `flip` -> `base` | Boards | Plain | PD
+--- | --- | ---: | ---: | ---:
+`1♠` | `4♥` -> `3♥` | 44 | -135 | -129
+`1♠` | `4♥` -> `3♣` | 13 | -62 | -63
+`1♠` | `4♥` -> `pass` | 3 | -27 | -27
+`1♥` | `4♠` -> `2♠` | 32 | -2 | +68
+`1♥` | `4♠` -> `3♣` | 26 | -60 | -15
+`1♥` | `4♠` -> `3♦` | 19 | -46 | -1
+`1♥` | `4♠` -> `pass` | 4 | -34 | -34
+`1♥` | `3NT` -> `3♦` | 4 | -32 | -20
+`1♥` | `3NT` -> `3♣` | 3 | +13 | +17
+
+- Who bought it (`flip` -> `base`): us->them 75 (-267/-41); us->us 40
+  (+68/+107); them->them 32 (-187/-258); them->us 1 (+1/-12).
+- Advancer HCP: 9: 11 (-16/-17); 10: 63 (-269/-220); 11: 50 (-80/-34);
+  12: 17 (-1/+70); 13: 7 (-19/-3).
+- Doubler's cards in the other major (advancer's suit): 4: 105 (-400/-283);
+  3: 40 (+1/+55); other: 3 (+14/+24).
+
+**Trace.** On the jump to `4♠` that became a minor (the trace owed on the
+smoke's 8 boards: 4 of `3♣` and 4 of `3♦`), the A/B has 45 boards on 24 deals
+(-106 / -16). On all 45 advancer holds exactly four spades and a longer minor
+(5 cards: 36; 6 cards: 7; 7 cards: 2). The game jump (weight 145) is denied
+under 14 points, and the cheapest new suit scores a five-card minor at 110
+against a four-card major at 105, so advancer bids three of the minor and the
+spade suit is never named; they buy it on 33 of the 45, where `flip`'s `4♠`
+was ours on 35. Same class over `1♠`: `4♥` -> `3♣`, 13 boards on 5 deals, all
+four hearts and five clubs.
+
+**Mechanism.** The give-back (`advancing_a_balancing_double`) raises
+advancer's game jump from 11 to 14 points and `3NT` from 13 to 16 HCP. It was
+built for the balancing double of `(1x) - -` on 8 HCP, which borrows a king.
+This double starts at 11 HCP, one below the shape double's 12, so it borrows
+about a point and the give-back returns a king. In `american()` the double is
+the net's own, and the knob changes nothing but the give-back. The ladder A/B
+already carried the same sign on an independent seed: its 58 give-back boards
+over `base`'s own double score -99 +-112 plain / -5 +-128 PD, while its 3,990
+doubles score +2,820 +-557 / +2,155 +-671. So the double is the gain and the
+give-back is the leak.
+
+**Verdict.** By the runner's pre-registered rule this is the "anything else"
+branch (no plain win 4/4, no PD win 4/4). By that letter the default goes
+back; keep-or-revert is jdh8's and the default stays `Some(11)` until then.
+The cost of keeping it on `american()` is 0.00006 IMPs/board pooled.
+
+**What is owed.** Price the give-back apart from the double on the ladder (arm
+`Some(11)` with the give-back off for this seat). With it off, `american()`
+returns to its pre-flip auctions, so the ladder's gain could be kept without
+this loss.
 
 ## The double after their preempt is passed out: traced and authored (2026-12-23)
 

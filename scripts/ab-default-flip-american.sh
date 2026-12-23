@@ -310,6 +310,23 @@
 # -34, they bid on to 5S doubled 1 board +4 / +0.  Too thin to read a
 # class.
 #
+# MEASURED 2026-12-23 at 5b365957 (a worktree snapshot on 39231d9f; pueue 20
+# `balancing-double-over-raise-american`, --ns-balancing-double-over-raise 0,
+# SEED_BASE=1798018026226655295, 1638400 bd/arm/vul).  `flip` is the OLD
+# default, so this is base - flip, total IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                     PD
+#   none   57      -54  (-0.000033 +-0.000056)  +39 (+0.000024 +-0.000069)
+#   ns     45      -165 (-0.000101 +-0.000074)  -90 (-0.000055 +-0.000081)
+#   ew     32      -99  (-0.000060 +-0.000046)  -92 (-0.000056 +-0.000059)
+#   both   14      -67  (-0.000041 +-0.000042)  -61 (-0.000037 +-0.000047)
+# Plain non-inferior 4/4 but below zero at ns and ew, PD flat 4/4, no cell
+# void: the "anything else" branch.  Keep or revert is jdh8's.  All 148
+# boards (70 deals) part at the advancer's first call over the net's double,
+# where flip bids game and base gives a king back.  By their major, plain /
+# PD: 1H 88 -161 / +15, 1S 60 -224 / -219.  Flip bought it and base did not
+# on 75 (-267 / -41).  The leak is the give-back, not the double.
+# Breakdowns: docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}
