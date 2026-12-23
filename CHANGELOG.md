@@ -347,8 +347,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     overcall over their `1NT` (`K94.AQ954.J82.Q7` passes `(1NT) - -`
     vulnerable under `Some(6)`). Anchor: both 383 boards, +567 / +2,097
     plain / PD (five cards 322, +470 / +1,766; six 59, +86 / +305); none 369,
-    -155 / +1,016. Queued A/B `balancing-over-notrump` (`base`, `l6`, `l7`;
-    819,200 boards a cell; cells ns and both).
+    -155 / +1,016. Read 2026-12-23 (A/B `balancing-over-notrump`; `base`,
+    `l6`, `l7`; 819,200 boards a cell; cells ns and both): `l6` plain
+    +0.0003 / +0.0018 IMPs/board at ns / both, PD +0.0055 / +0.0072 (plain
+    and PD win 2/2); the step `l7 - l6` loses plain at ns (-0.0002), so
+    `Some(6)` is proposed to jdh8.
   - `decision.instinct.balancing_double_over_raise: Option<u8>` (default
     `None`; CLI `bba-gen --ns-balancing-double-over-raise <HCP>`): `Some(n)`
     doubles `(1♥) - (2♥) - -` on `n` HCP with at most three cards in their

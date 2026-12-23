@@ -46,6 +46,25 @@
 # (5 / 6 / 7+), by HCP, by the suit, and by how base's auction ended (ours
 # undoubled / doubled, theirs).
 #
+# MEASURED 2026-12-23 at a996748c (the queue snapshot of the authoring
+# commit; pueue 7 `balancing-over-notrump`, SEED_BASE=1797963734257459528,
+# 819200 bd/arm/vul).  IMPs/board +- 95%; fired = divergent boards:
+#   pair       cell  fired  plain DD          PD                verdicts
+#   l6 - base  ns    1155   +0.0003 +-0.0003  +0.0055 +-0.0005  win / win
+#   l6 - base  both  1155   +0.0018 +-0.0003  +0.0072 +-0.0006  win / win
+#   l7 - base  ns    1380   +0.0002 +-0.0003  +0.0063 +-0.0006  non-inf / win
+#   l7 - base  both  1380   +0.0021 +-0.0004  +0.0084 +-0.0007  win / win
+#   l7 - l6    ns    229    -0.0002 +-0.0001  +0.0007 +-0.0002  loss / win
+#   l7 - l6    both  229    +0.0002 +-0.0002  +0.0012 +-0.0003  win / win
+# Read first held: every divergent board parts in the pass-out seat after
+# `P* (1NT) - -`, vulnerable, where base bids two of a suit; the arm
+# passes on all but 4 boards of l6, where it bids a six-card suit for
+# base's five-card one.  No double outranks the pass.  l6 wins plain 2/2
+# and the step does not: Some(6) is proposed to jdh8.  The ns plain gain
+# is thin (+277 +-229 IMPs) and is all 5332 (+542 on 472 boards; other
+# five-card shapes -260 on 679).
+# Breakdowns: docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-over-notrump.sh RESULTS_DIR}

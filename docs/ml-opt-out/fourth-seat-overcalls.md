@@ -870,3 +870,124 @@ may replace it before the read; a flip is jdh8's and owes
 - `l6` does not win 2/2 and `l7` does: `Some(7)` is proposed.
 - Neither: stays `None`, a recorded opt-in; a plain loss in either cell owes
   a trace first.
+
+### A/B `balancing-over-notrump`: read 2026-12-23
+
+**Setup.** Pueue 7 `balancing-over-notrump`, queue snapshot `a996748c` (a
+worktree snapshot of the authoring, not a main commit), runner
+`scripts/ab-balancing-over-notrump.sh`, `SEED_BASE=1797963734257459528`,
+ladder (`american_instinct()`) vs BBA, 819,200 boards per arm per cell across
+the ns and both cells (the two where we are vulnerable) in 1.3 hours. Arms:
+`base` (knob `None`: any five-card suit on 10 points overcalls at the two
+level in the pass-out seat over their `1NT`), `l6`
+(`balancing_overcall_over_notrump_vulnerable = Some(6)`), and `l7`
+(`Some(7)`). The same deals and the same divergent boards appear in both cells
+(the knob does not depend on their vulnerability); only the scores differ.
+
+**Read-first check.** Held. Every divergent board parts in the pass-out seat
+after `P* (1NT) - -`, our side vulnerable, where `base` bids two of a suit.
+`l6 - base`: 1,155 divergent boards; the arm passes on 1,151 (all five-card
+suits), and on 4 boards with a six-card suit beside a five-card one it bids
+the six-card suit instead of `base`'s five-card suit (`AJT85.Q.AQT962.2` bids
+`2♦` for `base`'s `2♠`); those four total -5 / -4 at ns and -5 / -4 at both.
+No double outranks the pass. `l7 - base`: 1,380 boards, the arm passes on
+all. `l7 - l6`: 229 boards, all six-card suits, the arm passes on all. No
+seven-card suit diverged.
+
+**Results.** IMPs/board (+- is the 95% half-width; tool verdicts at delta
+0.002). Positive favors the first-named arm; fired counts divergent boards.
+
+Pair | Cell | Plain | PD | Verdicts
+--- | --- | ---: | ---: | ---
+`l6 - base` | ns | +0.0003 +-0.0003 | +0.0055 +-0.0005 | win / win
+`l6 - base` | both | +0.0018 +-0.0003 | +0.0072 +-0.0006 | win / win
+`l7 - base` | ns | +0.0002 +-0.0003 | +0.0063 +-0.0006 | non-inferior / win
+`l7 - base` | both | +0.0021 +-0.0004 | +0.0084 +-0.0007 | win / win
+`l7 - l6` | ns | -0.0002 +-0.0001 | +0.0007 +-0.0002 | loss / win
+`l7 - l6` | both | +0.0002 +-0.0002 | +0.0012 +-0.0003 | win / win
+
+Divergent boards per cell and raw IMPs (plain / PD):
+
+Pair | Fired | ns IMPs (plain / PD) | both IMPs (plain / PD)
+--- | ---: | ---: | ---:
+`l6 - base` | 1,155 | +277 / +4,543 | +1,504 / +5,932
+`l7 - base` | 1,380 | +123 / +5,143 | +1,702 / +6,920
+`l7 - l6` | 229 | -153 / +601 | +198 / +988
+
+The ns plain win of `l6` is thin: +277 IMPs with a half-width of 229 from the
+jsonl sum of squares; the tool's interval just clears zero.
+
+**Breakdown.** `l6 - base` (1,155 boards per cell; IMPs plain / PD, with the
+plain 95% half-width in parentheses where given). By shape of the five-card
+hands: 5332 on 472 boards gives ns +542 (+-135) / +2,458 and both
++1,020 (+-171) / +2,964; other five-card shapes on 679 boards give ns
+-260 (+-185) / +2,089 and both +489 (+-208) / +2,972. At ns, the whole plain
+gain is the 5332 hands, and the unbalanced five-card hands lose plain there.
+
+By HCP:
+
+HCP | Boards | ns (plain / PD) | both (plain / PD)
+---: | ---: | ---: | ---:
+8 | 12 | -34 / +28 | -15 / +46
+9 | 123 | -105 / +327 | +58 / +513
+10 | 393 | +252 / +1,754 | +685 / +2,239
+11 | 253 | +18 / +935 | +267 / +1,211
+12 | 103 | +78 / +427 | +171 / +541
+13 | 103 | +46 / +436 | +132 / +526
+14 | 80 | +6 / +284 | +85 / +388
+15 | 66 | -15 / +232 | +73 / +337
+16 | 22 | +31 / +120 | +48 / +131
+
+The 9-HCP class at ns is the one negative plain class beyond its half-width
+(-105 +-84).
+
+By the suit `base` bids:
+
+`base` bid | Boards | ns (plain / PD) | both (plain / PD)
+--- | ---: | ---: | ---:
+`2♣` | 244 | +107 / +952 | +371 / +1,286
+`2♦` | 229 | +200 / +1,125 | +421 / +1,348
+`2♥` | 359 | +18 / +1,390 | +381 / +1,758
+`2♠` | 323 | -48 / +1,076 | +331 / +1,540
+
+Minors gain plain in both cells; the majors are flat at ns.
+
+By how `base`'s auction ended:
+
+`base` ending | Boards (ns / both) | ns (plain / PD) | both (plain / PD)
+--- | ---: | ---: | ---:
+Ours undoubled | 980 / 968 | +344 / +4,607 | +1,603 / +6,064
+Ours doubled | 6 / 7 | +16 / +47 | +18 / +56
+Theirs | 169 / 180 | -83 / -111 | -117 / -188
+
+BBA doubles `base`'s contract on 6 or 7 boards of 1,155: the PD figure is the
+doubles BBA does not make. Where `base`'s overcall pushed them on, the
+overcall gained (the pass loses 83 to 117 plain).
+
+The step `l7 - l6` (229 six-card boards): ns -153 (+-100) / +601; both
++198 (+-126) / +988. By suit at ns plain: `2♠` 58 boards -100 (+-53), `2♦` 52
+-39, `2♣` 54 -7, `2♥` 65 -7; at both plain: `2♥` +106, `2♣` +80, `2♦` +33,
+`2♠` -21. Ours undoubled on 172 boards at ns: -187 / +569.
+
+**Against the prediction.** The anchor-trace upper bound predicted `l6` to
+fire on 0.16% of boards at +0.0023 / +0.0086 IMPs/board (plain / PD).
+Measured: 0.14%, plain +0.0003 (ns) and +0.0018 (both), PD +0.0055 and
++0.0072. The anchor trace was in the both cell only; the both cell reaches
+about four fifths of the bound, and ns, which the trace did not sample, a
+seventh of it plain. For the step `l7 - l6`, the bound predicted 0.03% at
++0.0004 / +0.0015; measured 0.03%, plain -0.0002 (ns) and +0.0002 (both), PD
++0.0007 and +0.0012.
+
+**Verdict.** `l6` wins plain 2/2 and PD 2/2. The step `l7 - l6` wins plain at
+both and loses plain at ns, so it does not win 2/2. Under the pre-registered
+rule, `balancing_overcall_over_notrump_vulnerable = Some(6)` is proposed to
+jdh8. The knob stays `None` until jdh8 decides. Caveat: the ns plain gain is
++0.0003 with a lower bound at zero; the proposal rests on the both cell and on
+PD.
+
+**What is owed.** The flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`. Nothing is queued. Recorded, not authored: a form that passes only
+the 5332 hands, priced from the same jsonl with no new run, gives ns
++542 +-135 plain (+0.0007 IMPs/board) and both +1,020 +-171 (+0.0012), against
+`l6`'s +277 and +1,504; it is better at ns and worse at both, 1,562 against
+1,781 IMPs over the two cells, so it is not proposed.
