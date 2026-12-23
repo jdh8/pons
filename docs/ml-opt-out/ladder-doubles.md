@@ -693,5 +693,6 @@ five-card form (three- or four-card openings were negative on both seeds,
 The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` should not. Identity run `smoke-opener-redouble-flip`
 (`scripts/smoke-identity.sh`, arm `default`, 400,000 boards, seed 1, this
-flip alone) is queued; read owed. The BBA anchor `anchor-balancing-flips`
+flip alone, control `0d0ff24d`) read IDENTICAL on 2026-12-23: `american()`
+does not move. The BBA anchor `anchor-balancing-flips`
 was requeued behind it and now covers all five flips of 2026-12-23. `None` restores the old behavior.
