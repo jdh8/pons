@@ -1077,3 +1077,102 @@ largest plain worth over the ladder, and `X` against a pass remains
 PD-negative. A/B `sandwich-overcall-16` (whether 14 and 15 HCP should also
 pass) ran on the same queue and is read in its own commit; the next anchor
 carries any flip it brings.
+
+## The seventeenth worklist (`1a11529b`, read 2026-12-23)
+
+Snapshot `ab-results/anchor/2026-12-23-d19fad2b/` (the directory carries
+`d19fad2b`, the unsigned twin of `1a11529b` on the same tree) ran via
+`scripts/anchor.sh` as pueue 19 (`anchor-balancing-flips`) on seed 1783375064:
+409,600 boards per arm (cells none and both, 204,800 each), 100.00% replay, 0
+mismatches, 37 minutes, and 21 new DD tables. Since the sixteenth anchor
+`f2627ded`, five ladder-only defaults flipped, in three commits: in `d27bf96f`,
+`overcall_raise_over_raise = Some(3)` (advancer raises partner's two-level
+overcall to the three level over RHO's two of the opening suit, responder's
+raise or opener's rebid, on three-card support; e.g. `(1♠) 2♥ (2♠) 3♥`) and
+`free_notrump_suit_rebid = Some(6)` (opener rebids a six-card suit at the two
+level over responder's free 1NT, e.g. `1♦ (1♠) 1NT - 2♦`); in `6d2416cf`,
+`balancing_overcall_over_notrump_vulnerable = Some(6)` (vulnerable, the
+two-level balancing overcall over `(1NT) - -` needs six cards) and
+`balancing_double_over_raise = Some(11)` (the balancing double of
+`(1M) - (2M) - -` on 11 HCP or more); and in `1a11529b`,
+`opener_redouble = Some(19)` (opener redoubles `1x - - (X)` on 19 HCP or more).
+Identity runs on `american()` (the shipping arm): `smoke-raise-and-rebid-flips`
+and `smoke-opener-redouble-flip` read IDENTICAL, while `smoke-balancing-flips`
+MOVED on 23 of 400,000 boards, all the advancer's first call over the net's own
+double of `(1M) - (2M) - -` (the reader's give-back that
+`balancing_double_over_raise` turns on). The shipping arm's own A/B for that
+move, `balancing-double-over-raise-american` (pueue 20), is running; its read
+is owed, and keep-or-revert of the default waits on it. In the paired window
+against `2026-12-21-e77719c3` (`window.sh`, 95% CI), instinct
+(`american_instinct()`) moved on 911 boards (0.44%) at none and 1,203 (0.59%)
+at both: plain +0.0061 +-0.0013 (+1,240 IMPs, `win`) / +0.0080 +-0.0019
+(+1,636 IMPs, `win`), PD +0.0056 +-0.0015 (+1,150 IMPs, `win`) / +0.0133
++-0.0025 (+2,727 IMPs, `win`); pooled +0.0070 plain / +0.0095 PD. Shipping
+(`american()`) moved on 10 / 3 boards: plain -0.0001 +-0.0002 (-12 IMPs) /
++0.0000 +-0.0001 (+4 IMPs) and PD +0.0001 +-0.0002 (+14) / +0.0001 +-0.0001
+(+21), non-inferior in all four; every moved board is the advancer's answer to
+the net's double of `(1M) - (2M) - -`, a three-level or two-level bid or a pass
+where it used to jump to game (e.g. `1♠ - 2♠ - - X - 3♥` against the old `4♥`).
+This is the first shipping move since the thirteenth anchor. The flips' own
+A/Bs read, plain at none / both: raise over RHO's raise +0.0034 / +0.0034 (s4
+plus the step to s3), six-card rebid +0.0004 / +0.0008, vulnerable balancing
+overcall +0 / +0.0018, balancing double +0.0007 / -0.0000, and opener's
+redouble +0.0001 / +0.0002, summing to about +0.0046 / +0.0062. The window's
++0.0061 +-0.0013 / +0.0080 +-0.0019 sits above both sums, at none just past the
+interval's lower edge and at both inside it. The window's worst boards for the
+change, in both cells, are all the raise over RHO's raise pushing the auction
+to a doubled `4♥` or a doubled three-level minor: `1♠ 2♥ 2♠ 3♥ - 4♥ - - X`
+(old: `1♠ 2♥ 2♠ - 3♠`, -15 at both), `1♠ - 1NT 2♥ 2♠ 3♥ X 4♥ - - X` (-14), and
+`- - 1♥ 2♣ 2♥ 3♣ X` (old: they play `4♥`, -14). Two of the eight worst at
+both and four at none follow opener's rebid of his suit after 1NT or a two-over-one, the
+predicate's second form, which its own A/B already recorded as negative on
+three-card support. No class was traced.
+
+The net floor's paired worth over the ladder is +0.145 / +0.143 plain / PD
+(unrounded +0.1447 / +0.1433), from +0.152 / +0.153 (+0.1517 / +0.1528), on
+83,588 divergent boards (was 84,438; 850 fewer). By cell none / both, plain is
++0.1649 +-0.0115 at 21.77% fired (was +0.1709 at 21.94%) and +0.1245 +-0.0140
+at 19.04% (was +0.1325 at 19.29%); PD is +0.1269 +-0.0129 (was +0.1324) and
++0.1597 +-0.0158 (was +0.1733). Against the `bc64fc7a` baseline (+0.389 /
++0.466), 62.8% / 69.2% is closed (was 61.0% / 67.2%). Worth fell because the
+ladder now acts where the net acted (the raise, the rebid, the double, the
+redouble) and passes where it passed (the five-card vulnerable balance).
+
+In `lanes.floor.txt` (net minus ladder, plain / PD IMPs), "net acts, ladder
+passes" is 36,162 boards at +42,516 / -1,148 (+0.1038 plain per board; was
+37,437 at +44,735 / +1,101), "net passes, ladder acts" is 25,676 at +6,186 /
++46,748 (was 25,512 at +6,635 / +48,016), and "net bids, ladder doubles" is
+3,971 at +5,951 / +5,696 (was 3,885 at +6,062 / +5,790). By phase, plain per
+board is defensive +0.0809 (was +0.0871) and competitive +0.0637 (was +0.0646).
+The largest net-call-vs-ladder-pass pairs (boards, plain / PD) are `X` (6,338,
++6,635 / -1,407; was 6,460, +6,900 / -1,225), `3♥` (4,444, +4,636 / -1,678; was
+4,612, +4,880 / -1,451), `3♠` (2,841, +4,500 / +36), `4♠` (1,559, +4,326 /
++3,044, unchanged), `2♠` (2,665, +3,389 / +799), `3♦` (2,951, +2,587 / -517;
+was 3,185, +3,215 / +122), and `3♣` (1,977, +1,968 / +76; was 2,314, +2,516 /
++483), alongside "net passes, ladder doubles" (5,242 at +3,337 / +12,351; was
+5,071 at +3,482 / +12,367). The raise's footprint is the three-level pairs:
+`3♥`, `3♦`, and `3♣` against a pass lose 739 boards and -1,420 plain / -1,273
+PD of net worth between them. The vulnerable balance's footprint is net pass
+against a ladder two-level bid: `2♣` on 1,891 boards at +512 / +3,354 (was
+1,956 at +633 / +3,709), `2♦` on 1,977 at +574 / +2,926 (was 2,034 at +808 /
++3,395), `2♥` on 2,443 at -432 / +3,133 (was 2,530 at -388 / +3,513), and `2♠`
+on 2,137 at +359 / +3,667 (was 2,212 at +497 / +4,147): 284 fewer boards, -537
+plain and -1,684 PD of net worth. Where the ladder wins plain most is
+unchanged: ladder `3NT` vs net pass (1,184, -1,062 / +2,529) and ladder `4♠` vs
+net pass (2,064, -738 / +1,850).
+
+Against BBA, pooled plain / PD scores are instinct -0.355 / -0.259 (was -0.367
+/ -0.277) and shipping -0.085 / +0.017 (unchanged at this rounding; 13 boards
+moved). By cell none / both, instinct is plain -0.3965 / -0.3132 and PD -0.2104
+/ -0.3082 (auction-divergent 87% / 86%); shipping is plain -0.0920 / -0.0781
+and PD +0.0244 / +0.0091 (divergent 84% / 83%). Instinct's BBA-facing buckets
+keep their order in net plain IMPs: #1 Constructive / book / opening -23,682
+(was -24,748), #2 Competitive / book / round-1 -16,935 (was -17,633), and #3
+Defensive / book / round-1 -16,500 (was -17,602). Shipping's top three are
+-9,900 (was -9,921), -8,055, and -7,567 (the last two unchanged).
+
+Worklist order does not change: three-level bids against a pass remain the
+largest plain worth over the ladder, and `X` against a pass remains
+PD-negative. Owed: the read of `balancing-double-over-raise-american` (pueue
+20), which decides whether `balancing_double_over_raise` stays on; the next
+anchor carries the outcome.

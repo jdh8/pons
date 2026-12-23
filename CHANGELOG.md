@@ -969,6 +969,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in [docs/ben-gap-campaign.md](docs/ben-gap-campaign.md); snapshot at
   `ab-results/ben-anchor/2026-12-18-3eea7fdd-declared-pre/`. User impact:
   none (a measurement).
+- **Recorded the seventeenth anchor worklist at `1a11529b` in
+  `docs/ml-opt-out/worklists.md` (2026-12-23).** Snapshot
+  `ab-results/anchor/2026-12-23-d19fad2b/` (carrying `d19fad2b`, the unsigned
+  twin of `1a11529b` on the same tree) ran via `scripts/anchor.sh` as pueue 19
+  (`anchor-balancing-flips`), 409,600 boards per arm (204,800 per cell, none
+  and both) on seed 1783375064. Covers five ladder-only flips across three
+  commits: `d27bf96f` (`overcall_raise_over_raise = Some(3)`,
+  `free_notrump_suit_rebid = Some(6)`), `6d2416cf`
+  (`balancing_overcall_over_notrump_vulnerable = Some(6)`,
+  `balancing_double_over_raise = Some(11)`), and `1a11529b`
+  (`opener_redouble = Some(19)`). Paired window against `2026-12-21-e77719c3`:
+  instinct moved on 911 boards at none and 1,203 at both, +0.0061 +-0.0013 /
+  +0.0080 +-0.0019 plain (`win` / `win`) and +0.0056 +-0.0015 / +0.0133
+  +-0.0025 PD (`win` / `win`); shipping moved on 10 / 3 boards (plain -0.0001
+  +-0.0002 / +0.0000 +-0.0001, PD +0.0001 +-0.0002 / +0.0001 +-0.0001,
+  non-inferior in all four, all answering the net's double of `(1M) - (2M) - -`,
+  with `balancing-double-over-raise-american` running on pueue 20). Net floor
+  worth over the ladder is +0.145 / +0.143 plain / PD (from +0.152 / +0.153;
+  62.8% / 69.2% of the `bc64fc7a` baseline closed, 83,588 divergent boards);
+  BBA-facing pooled scores are instinct -0.355 / -0.259 (from -0.367 / -0.277)
+  and shipping -0.085 / +0.017 (unchanged at this rounding; 13 boards moved).
+  User impact: none (a measurement record).
 - **Recorded the sixteenth anchor worklist at `f2627ded` in
   `docs/ml-opt-out/worklists.md` (2026-12-22).** Snapshot
   `ab-results/anchor/2026-12-21-e77719c3/` (carrying `e77719c3`, the unsigned
