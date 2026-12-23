@@ -889,8 +889,7 @@ ladder and bids `3♠` under `Some(4)`; `842.K943.Q84.852` bids `4♥` over
 
 Queued through `scripts/queue-ab.sh` with runner
 `scripts/ab-overcall-raise-over-cue.sh` (results in
-`ab-results/overcall-raise-over-cue`); the verdict is owed and is read with
-`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
+`ab-results/overcall-raise-over-cue`); the read is the next subsection. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
 fresh seed, 1,638,400 boards per arm per cell, four cells (none, ns, ew,
 both), arms `base` and `c4` (`Some(4)`). Plain DD is the verdict and PD the
 guard, delta 0.002 IMPs/board, a scorer's verdict is its worst cell; against
@@ -911,6 +910,132 @@ may replace it before the read; a flip is jdh8's and owes
   five cards) is offered as a follow-up on a fresh seed.
 - Otherwise: stays `None`, a recorded opt-in; a plain loss in any cell owes
   a trace of the worst boards by class first.
+
+### Read (2026-12-24): a plain loss in three cells; the knob stays `None`
+
+**Setup.** Pueue 24 `overcall-raise-over-cue`, queue snapshot `14cd95d2` (the
+unsigned twin of the authoring commit `cd442cda`), runner
+`scripts/ab-overcall-raise-over-cue.sh`, `SEED_BASE=1798036812396188605`.
+Ladder (`american_instinct()`) vs BBA, 1,638,400 boards per arm per cell, four
+cells, 3.1 hours. Arms: `base` (knob `None`: advancer passes over the cue-bid)
+and `c4` (`overcall_raise_over_cue = Some(4)`).
+
+**Read-first check.** Did not fully hold. Of 6,627 divergent boards, 6,533 part
+where `c4` makes the cheapest raise and `base` passes at advancer's first turn
+after `P* (opening) overcall (cue)`. On the other 94, `base` was not passing:
+it bid a new suit (or, rarely, another call) and the raise rule outranked it,
+e.g. `3♣` became `3♠` (21 boards), `3♦` became `4♣` (20), `3♦` became `3♠`
+(14), `3♥` became `3♠` (12), `3♠` became `4♦` (12). Those 94 are +146 / +138
+IMPs (plain / PD) and are excluded from the breakdowns.
+
+**Results.** IMPs/board with 95% half-widths (`+-`); tool verdicts at delta 0.002.
+
+| Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| none | 1,667 | -0.0006 +-0.0004 | -0.0011 +-0.0004 | -1,057 / -1,779 | loss / loss |
+| ns | 1,655 | -0.0020 +-0.0004 | -0.0027 +-0.0004 | -3,331 / -4,391 | loss / loss |
+| ew | 1,673 | -0.0000 +-0.0004 | -0.0005 +-0.0004 | -6 / -768 | non-inferior / loss |
+| both | 1,632 | -0.0017 +-0.0004 | -0.0022 +-0.0005 | -2,731 / -3,684 | loss / loss |
+
+Total: -7,125 / -10,622 IMPs on 6,627 fired boards. The prediction (upper bound
++0.0014 / +0.0010) was wrong in sign; fired was 0.10% of boards, twice the
+net's 0.05%.
+
+**Breakdown.** Four cells pooled on the 6,533 boards. By level of the raise and
+advancer's length (IMPs/board over the pooled 6,553,600 boards):
+
+| Raise level and length | Boards | IMPs (plain / PD) | Plain | PD |
+| --- | ---: | ---: | ---: | ---: |
+| Three level (over one-level overcall), 4 cards | 1,282 | +997 / +416 | +0.00015 +-0.00009 | +0.00006 +-0.00009 |
+| Three level, 5+ cards | 180 | +301 / +313 | +0.00005 +-0.00003 | +0.00005 +-0.00003 |
+| Four level (over two-level overcall), 4 cards | 4,439 | -8,949 / -11,524 | -0.00137 +-0.00017 | -0.00176 +-0.00017 |
+| Four level, 5+ cards | 632 | +380 / +35 | +0.00006 +-0.00006 | +0.00001 +-0.00006 |
+
+Three-level raise by cell (all lengths; IMPs/board over 1,638,400):
+
+| Cell | Fired | Plain | PD |
+| --- | ---: | ---: | ---: |
+| none | 357 | +0.00019 +-0.00016 | +0.00015 +-0.00017 |
+| ns | 367 | +0.00001 +-0.00018 | -0.00015 +-0.00019 |
+| ew | 370 | +0.00041 +-0.00020 | +0.00036 +-0.00021 |
+| both | 368 | +0.00019 +-0.00021 | +0.00008 +-0.00021 |
+
+Four-level raise on four cards by cell (IMPs/board over 1,638,400):
+
+| Cell | Fired | Plain | PD |
+| --- | ---: | ---: | ---: |
+| none | 1,122 | -0.00095 +-0.00030 | -0.00129 +-0.00030 |
+| ns | 1,110 | -0.00209 +-0.00035 | -0.00250 +-0.00035 |
+| ew | 1,117 | -0.00054 +-0.00034 | -0.00094 +-0.00035 |
+| both | 1,090 | -0.00188 +-0.00037 | -0.00230 +-0.00038 |
+
+Four-level raise on five or more cards by cell (plain): none +0.00008 +-0.00011
+(165 boards), ns +0.00003 +-0.00012 (154), ew +0.00011 +-0.00013 (162), both
++0.00001 +-0.00013 (151).
+
+By advancer's HCP (6,533 boards):
+
+| Advancer HCP | Boards | IMPs (plain / PD) |
+| --- | ---: | ---: |
+| 0-3 | 1,304 | -2,218 / -1,941 |
+| 4-5 | 1,508 | -2,162 / -3,155 |
+| 6-7 | 2,089 | -3,221 / -4,529 |
+| 8-9 | 1,228 | +13 / -1,162 |
+| 10+ | 404 | +317 / +27 |
+
+By strain and level (6,533 boards):
+
+| Strain and level | Boards | IMPs (plain / PD) |
+| --- | ---: | ---: |
+| Four of a major | 3,022 | -6,910 / -6,918 |
+| Four of a minor | 2,049 | -1,659 / -4,571 |
+| Three of a major | 1,382 | +1,098 / +543 |
+| Three of a minor | 80 | +200 / +186 |
+
+By how the `c4` auction ended (6,533 boards):
+
+| `c4` auction ending | Boards | IMPs (plain / PD) |
+| --- | ---: | ---: |
+| Our raise doubled | 2,868 | -7,485 / -11,247 |
+| Their game undoubled | 1,700 | +1,202 / +1,567 |
+| Their game doubled by us | 718 | -1,240 / +887 |
+| Their slam | 318 | -154 / +9 |
+| Our raise undoubled | 289 | +76 / -1,320 |
+| We bid higher and were doubled | 265 | -252 / -466 |
+| Their partscore | 213 | +265 / +168 |
+| We bid higher undoubled | 158 | +357 / -358 |
+| Their partscore doubled | 4 | -40 / 0 |
+
+**Mechanism.** On the four-card four-level raise (4,439 boards), the loss is
+the raise played doubled where `base` left them in a contract below game or in
+`3NT`:
+
+| `c4` outcome vs `base` contract (4-card 4-level) | Boards | IMPs (plain / PD) |
+| --- | ---: | ---: |
+| Raise doubled, `base` in their partscore (three-level or four of a minor) | 996 | -4,795 / -6,003 |
+| Raise doubled, `base` in their `3NT` | 469 | -3,261 / -3,513 |
+| Raise doubled, `base` in suit game or higher | 1,048 | -99 / -1,737 |
+| We go on to double their game after raising | 469 | -1,427 / +124 |
+
+Where `base` let them play a suit game or higher, the doubled raise is a plain
+wash (the sacrifice breaks even). The trace's net raised on hands it picked and
+its 78 two-level boards were +263 / +186 IMPs; the knob raises every four-card
+hand and BBA doubles. The cue-bid over a two-level overcall is at the three
+level, so BBA has often not committed to game; the four-level raise then goes
+for a penalty against a partscore.
+
+**Verdict.** By the pre-registered rule (third branch), the knob stays `None`,
+a recorded opt-in; the owed trace of the loss by class is the breakdown above.
+`Some(4)` as authored is a plain loss at none, ns and both. No decision for
+jdh8.
+
+**Follow-up.** Post hoc, so it needs a fresh seed: the split by level. The
+three-level raise over a one-level overcall on four or more cards is plain
+positive pooled (+0.00020 +-0.00009, PD +0.00011 +-0.00010), a win by its
+interval at none and ew, and inside its interval at ns and both. The four-level
+raise on five or more cards is flat to positive (+0.00006 +-0.00006). The knob
+takes one count for both levels, so the narrowed form needs a second knob for
+the four-level raise.
 
 ## The raise over their raised weak two: traced and authored (2026-12-23)
 

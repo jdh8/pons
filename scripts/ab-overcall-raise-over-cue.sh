@@ -48,6 +48,22 @@
 # major or minor, and by how the arm's auction ended (our raise undoubled /
 # doubled, ours higher, their partscore, their game, their slam).
 #
+# MEASURED 2026-12-24 at 14cd95d2 (the queue snapshot, unsigned twin of the
+# authoring commit cd442cda; pueue 24 `overcall-raise-over-cue`,
+# SEED_BASE=1798036812396188605, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair       cell  fired  plain DD          PD                verdicts
+#   c4 - base  none  1667   -0.0006 +-0.0004  -0.0011 +-0.0004  loss / loss
+#   c4 - base  ns    1655   -0.0020 +-0.0004  -0.0027 +-0.0004  loss / loss
+#   c4 - base  ew    1673   -0.0000 +-0.0004  -0.0005 +-0.0004  non-inf / loss
+#   c4 - base  both  1632   -0.0017 +-0.0004  -0.0022 +-0.0005  loss / loss
+# Read first did NOT fully hold: on 94 of 6,627 divergent boards base bid a
+# new suit and the raise outranked it (+146 / +138).  The knob stays `None`
+# (third branch).  The loss is the four-card raise to the four level over a
+# two-level overcall (4,439 boards, -8,949 / -11,524), doubled where base
+# left them in a partscore or 3NT; the three-level raise is +1,298 / +729
+# on 1,462 boards, the four-level raise on five or more +380 / +35 on 632.
+# Read block: docs/ml-opt-out/overcall-raise-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-raise-over-cue.sh RESULTS_DIR}

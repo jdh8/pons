@@ -424,7 +424,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     RHO's cue-bid on `n` cards whatever the points (`K943.842.Q84.852` bids
     `3♠` after `(1♥) 1♠ (2♠)` under `Some(4)`). Anchor: 196 boards,
     +588 / +403 plain / PD (four cards 128, +341 / +231; five or more 62,
-    +179 / +109; three 6, +68 / +63).
+    +179 / +109; three 6, +68 / +63). Read 2026-12-24 (A/B
+    `overcall-raise-over-cue`, ladder vs BBA, 1,638,400 boards a cell):
+    `Some(4)` loses plain at none, ns and both (-0.0006 / -0.0020 / -0.0000
+    / -0.0017 +-0.0004 at none / ns / ew / both) and stays `None`; the loss
+    is the four-card raise to the four level over a two-level overcall, the
+    three-level raise over a one-level overcall is plain positive
+    (+0.00020 +-0.00009 pooled).
   - `decision.instinct.overcall_raise_over_weak_two_raise: Option<u8>`
     (default `None`; CLI
     `bba-gen --ns-overcall-raise-over-weak-two-raise <CARDS>`): `Some(n)`
