@@ -22,8 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **`decision.instinct.overcall_raise_over_rebid` added, default `Some(4)`
-  (2026-12-23; narrowing approved by jdh8, the four-card form the agent's
-  choice).** Sets the cards advancer needs to raise partner's
+  (jdh8, 2026-12-23; the four-card form proposed by the agent and
+  confirmed).** Sets the cards advancer needs to raise partner's
   two-level overcall to three when RHO's two of the opening suit is opener's
   rebid, e.g. `(1♠) - (1NT) 2♥ (2♠) 3♥` (inert while `overcall_raise_over_raise`
   is `None`; `None` never raises over opener's rebid, `Some(3)` restores the

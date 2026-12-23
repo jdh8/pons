@@ -828,8 +828,8 @@ bound -0.0004, well above -delta = -0.002) and no win; PD gains in every cell
 as a non-inferior change with the PD guard improved, plain gain not
 established, a recorded trade-off. The approval was worded as dropping the
 whole form; `None` is also non-inferior but gives up the four-card raise, which
-is positive on plain in every cell, so `Some(4)` was authored as the default
-and `None` left one setting away for the maintainer to choose.
+is positive on plain in every cell, so `Some(4)` was authored as the default,
+and jdh8 confirmed it the same evening; `None` stays one setting away.
 
 Owed: the ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` should not. Identity run `smoke-raise-over-rebid`
