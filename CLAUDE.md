@@ -90,6 +90,8 @@ Paths are under `docs/` unless they start with `src/` or `.claude/`.
 | Competitive book (we open, they interfere) | [competitive-book.md](docs/competitive-book.md) |
 | Defensive round 1 (they open, we act) | [defensive-overcalls.md](docs/defensive-overcalls.md), then [takeout-double-layers.md](docs/takeout-double-layers.md) |
 | Pass/double inversion | [pdi.md](docs/pdi.md); `grep '.penalty()'` is the live trigger inventory |
+| **Card play** | |
+| A card-play engine, the play arena, seating an outside engine at the table | [play-engine-plan.md](docs/play-engine-plan.md); the candidates in [play-engine-research.md](docs/play-engine-research.md) |
 | **Valuation** (DD censuses over ~102M deals: take numbers from the docs, not from memory) | |
 | Hand valuation, point counts | [binky-points.md](docs/binky-points.md) |
 | A game gate (4M, 5m, 3NT; a 9th trump; 5m vs 3NT) | [major-game-threshold.md](docs/major-game-threshold.md), [minor-game-threshold.md](docs/minor-game-threshold.md), [notrump-game-threshold.md](docs/notrump-game-threshold.md) |

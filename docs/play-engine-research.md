@@ -4,7 +4,7 @@ Survey taken 2026-12-24/25; every claim is cited to the source that owns it, and
 
 ## Short answer
 
-- **BBA (EPBot):** Yes, plays opening lead, declarer, and defence inside the EPBot library itself. Symbol-level evidence indicates it delegates DD solves to an external `bcalconsole` process over pipes and applies role-specific rules and carding (exact split NOT VERIFIED). Closed binaries, no licence grant: yardstick/opponent only, opaque as a reference.
+- **BBA (EPBot):** Yes, plays opening lead, declarer, and defence inside the EPBot library itself. Symbol-level evidence indicates it delegates DD solves to an external `bcalconsole` process over pipes and applies role-specific rules and carding (exact split NOT VERIFIED). Closed binaries under an emailed non-commercial grant ([`docs/ai-bidder/plan.md`](ai-bidder/plan.md), "Permission provenance"), not an open-source licence: yardstick/opponent only, opaque as a reference.
 - **BEN:** Yes, plays all three roles via neural priors (lead net + 8 role×strain play nets) filtering and weighting PIMC worlds for batch DD IMP/MP scoring, blended with BGADLL PIMC and a SuitC single-suit override, plus optional ACE, αμ, and cardbot backends; no defensive signals. GPL-3.0 Python: not embeddable, but the best-documented open reference for world weighting by auction, lead, and play history.
 - **Best embed candidates:** Only [`bgadll-cpp`](https://github.com/randalburns/bgadll-cpp) (C++17, Apache-2.0 OR MIT, C ABI) is a permissively licensed PIMC library linkable from Rust, and it duplicates [`src/single_dummy.rs`](../src/single_dummy.rs) with a cruder world model plus a defence mode. [`bridge-rulebot`](https://github.com/bridge-craftwork/bridge-rulebot) (Rust, Unlicense) is the only Rust player covering all three roles, but is purely rule-based.
 - **Best design references:** [GIB's JAIR paper](https://arxiv.org/abs/1106.0669) (Bayes play-history weighting, signal adjustments, lattice search), [BEN](https://github.com/lorserker/ben) (pipeline architecture, IMP/MP scoring, SuitC override), [`cardbot-framework`](https://github.com/frigoow/cardbot-framework) / [`bridge-bot`](https://github.com/ThorvaldAagaard/bridge-bot) (exact DP sampling and belief-weighting ablation), [αμ](https://arxiv.org/abs/1911.07960) / [Optimizing αμ](https://arxiv.org/abs/2101.12639) (strategy fusion at M=2), and [Micro Bridge](https://github.com/ThorvaldAagaard/Micro-bridge) (if its MIT release holds).
@@ -16,7 +16,7 @@ Survey taken 2026-12-24/25; every claim is cited to the source that owns it, and
 
 | Engine | Language | Licence | Plays (L/D/F) | Method | Auction-constrained sampling | Signals | Embed from Rust | Last activity |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [BBA / EPBot](https://github.com/EdwardPiwowar/BBA) | .NET, closed binaries | None stated (no source) | L/D/F | `bcalconsole` DD + rule/carding layer (split NOT VERIFIED) | NOT VERIFIED | Count, attitude, Lavinthal | No (no licence; needs Windows `bcalconsole`) | 2026-11-28 |
+| [BBA / EPBot](https://github.com/EdwardPiwowar/BBA) | .NET, closed binaries | None in the repository; emailed non-commercial grant (no source) | L/D/F | `bcalconsole` DD + rule/carding layer (split NOT VERIFIED) | NOT VERIFIED | Count, attitude, Lavinthal | No (non-commercial grant; play needs an external `bcalconsole`) | 2026-11-28 |
 | [BEN](https://github.com/lorserker/ben) | Python + native | GPL-3.0 (cardbot weights discrepancy) | L/D/F | Neural-filtered PIMC + DD IMP/MP + BGADLL + SuitC | Yes (info + bidding nets) | Leads only; no signals | No (GPL-3.0, Python, ML) | 2026-12-21 |
 | [bgadll-cpp](https://github.com/randalburns/bgadll-cpp) | C++17 | Apache-2.0 OR MIT | D/F | PIMC over `ddfast` / DDS | Caller HCP/length ranges | None | Yes (C ABI, 61 `bga_*` fns) | 2026-11-21 |
 | [BGA / BGADLL](https://github.com/ThorvaldAagaard/BGA) | C# (.NET AOT) | MIT | D/F | PIMC + strategy-fusion heuristic | Caller HCP/length ranges | None | Awkward (.NET NativeAOT C ABI) | 2026-12-04 |
@@ -43,7 +43,7 @@ Survey taken 2026-12-24/25; every claim is cited to the source that owns it, and
 
 **Documented behaviour and tooling.** The [BBA Playing page](https://sites.google.com/view/bbaenglish/program-description/playing) states that leads are calculated by [Bridge Calculator](https://bcalc.w8.pl/) (Piotr Beling; licence **NOT VERIFIED** — site refused connection), claims (self-reported) BBA robots play "about 3-4 times faster than other robots" (64 boards in ~8 + 8 minutes), and tracks "TG vs DD" (mean trick deviation vs DD). Documented carding covers lead tables with/without honours (even/odd count leads), discards, count signals, attitude signals (low encourages), and Lavinthal on tricks 1–5. Play works with external robots (Lia and Ben require Play selected before launch). Local `unzip -l` of `BBA.zip` shows bundled `bcalconsole.exe`, 32-/64-bit `libbcalcdds.dll`, plus GIB (`bridge.exe`, `gib.ini`, `GIB.bbsa`). [BBA](https://sites.google.com/view/bbaenglish) also acts as a two-room table manager for any mix of BBA and external bots.
 
-**Verdict.** Binaries only (Windows, Linux, macOS, WASM), no source; the [GitHub README](https://github.com/EdwardPiwowar/BBA) states "No explicit license is currently provided in this repository" and tells commercial users to contact the owner. Although `pons` already drives `libEPBot.so` for bidding, the lack of a licence grant and the external Windows `bcalconsole` dependency make BBA an opponent/yardstick only, and opaque as a design reference.
+**Verdict.** Binaries only (Windows, Linux, macOS, WASM), no source; the [GitHub README](https://github.com/EdwardPiwowar/BBA) states "No explicit license is currently provided in this repository" and tells commercial users to contact the owner. `pons` already drives `libEPBot.so` for bidding under Edward Piwowar's emailed grant of 2026-06-14/15 (free non-commercial use and redistribution, recorded in [`docs/ai-bidder/plan.md`](ai-bidder/plan.md)), which is not an open-source licence, and card play needs an external `bcalconsole`. BBA is therefore an opponent/yardstick only, and opaque as a design reference. **Corrected 2026-12-25**: this paragraph first said there was no licence grant and that play needed the Windows `bcalconsole`; a native Linux build exists and EPBot played complete boards with it on zoo ([`docs/play-engine-plan.md`](play-engine-plan.md)).
 
 ## BEN
 
@@ -114,7 +114,7 @@ Today [`src/single_dummy.rs`](../src/single_dummy.rs) implements `single_dummy()
 ## Could not verify
 
 - Exact division of labour inside EPBot between `bcalconsole` and its own rules (symbol-level evidence only).
-- Bridge Calculator's licence (`https://bcalc.w8.pl/` refused connection).
+- Bridge Calculator's licence (`https://bcalc.w8.pl/` refused connection). Resolved 2026-12-25 over plain HTTP: "freeware for private and non-commercial use" ([`docs/play-engine-plan.md`](play-engine-plan.md)).
 - GIB source availability; card-play methods of Jack, Q-plus, Shark Bridge, Bridge Baron, and NukkAI Nook.
 - JCBL's own announcement of Micro Bridge's MIT release (only the port's README was read).
 - That `nutte2/alphamju` is the source of BEN's `alphamju.exe`.
@@ -124,6 +124,8 @@ Today [`src/single_dummy.rs`](../src/single_dummy.rs) implements `single_dummy()
 - Primary specification of the Seat Robot API / Brill Bridge Challenge; any successor to the World Computer-Bridge Championship.
 
 ## Open questions
+
+[`docs/play-engine-plan.md`](play-engine-plan.md) answers or schedules these.
 
 1. Is `pons::play` meant primarily as a stronger scorer for bidding A/Bs (a played-out arm beside DD and perfect-defence), or as a full robot playing against others? The first needs only fallible defenders and play-history weighting; the second adds carding, claim, time control, and a table protocol.
 2. Does the "no learned weights" rule extend to card play? If yes, `bridge-bot`, `cardbot`, and BEN's nets remain references only, and play-history likelihoods must be authored.

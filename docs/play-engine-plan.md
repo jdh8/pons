@@ -1,0 +1,121 @@
+# Play engine plan: build the arena, let the tournament decide make or use
+
+Adopted 2026-12-25 with jdh8's four decisions (last section); nothing is built, and phase 0a is the next chunk. This follows the survey [play-engine-research.md](play-engine-research.md), which found that every open engine is perfect-information Monte Carlo (PIMC) over a double-dummy solver, which [src/single_dummy.rs](../src/single_dummy.rs) already is. Everything dated 2026-12-25 below was measured on zoo (16 threads) while the A/B queue ran at a load of about 20, so the timings are upper bounds.
+
+## Short answer
+
+- Build the arena first: an information-hygienic table driver in the crate and a duplicate card-play match harness in `examples/`. Both branches of make-or-use need it, so it is the no-regret step.
+- Seat every candidate in it and run a round-robin tournament through the `pueue` queue. Five candidates run on zoo as of 2026-12-25 (table below); EPBot and BEN were each driven through complete 52-card playouts.
+- "Use" means three different things:
+  - **Ship inside pons**: only `bgadll-cpp` and `bridge-rulebot` qualify.
+  - **Dev-only yardstick**: EPBot and BEN, as they already are for bidding (EPBot is loaded by dev-only examples; BEN sits behind HTTP).
+  - **First played-out scorer for bidding A/Bs**: nothing ships, so the licence does not bind and any seated engine can hold that role until ours calibrates better.
+- The tournament has three readouts: strength (paired IMPs), where each engine gives tricks away (the regret table), and calibration (make-rates against Pavlicek's table with one engine in all four seats). Together they pick the yardstick and the interim scorer, and test whether a shippable outsider beats our own playout. If one does, port its mechanism or link it; if none does, extend our own engine rung by rung, each rung measured in the same arena.
+- Prior, not a result: the expected verdict for the shipped engine is "make". The only shippable PIMC library is the same algorithm with a cruder world model, the only shippable rule engine calls itself weak, and neither can price our own disclosures, which the measurement use needs. For the interim scorer, "use" is plausible (EPBot, if it calibrates).
+
+## What the engine is for
+
+Three uses, in this order (decision 1):
+
+1. **Measuring instrument**: a played-out scoring arm beside plain double dummy, perfect defence and the single-dummy brackets of [measurement.md](measurement.md). In the end it must read each arm's own agreements (`Inferences`). An outside engine reads our auction through its own system: EPBot through the `.bbsa` card we disclose to it, BEN through its nets. That is good enough for a first played-out arm, and not for pricing a change in what a call discloses.
+2. **Product**: `web/` and `tauri/` practise bidding only today; a player lets them play the hand out. The browser build cannot use the C++ solver, so this use needs pure Rust over `pons-dds`.
+3. **Competitor** in robot matches.
+
+Shipping constraints: pons is Apache-2.0, so GPL code and code without an open licence stay out of the crate (BEN behind HTTP, EPBot loaded only by dev-only examples and shims); KR2's "no learned weights" ratchet ([ml-opt-out.md](ml-opt-out.md)) covers card play, so nets stay out while authored tables, censused frequencies and scalar knobs are allowed as they are in bidding (this reading is an assumption; jdh8 may overrule it); and the browser needs pure Rust.
+
+## Candidates, verified 2026-12-25
+
+| Engine | Roles (L/D/F = opening lead / declarer / defence) | Licence and nets | How it is seated on zoo | Cost | Can ship in pons? |
+| --- | --- | --- | --- | --- | --- |
+| pons PIMC ([src/single_dummy.rs](../src/single_dummy.rs)) | L, D today; defenders play double dummy on the actual deal (omniscient), so F is phase 0's work | Ours, no nets | In process | 0.30 s wall, 0.85 CPU-seconds / board (declarer only, 16 worlds, 4 threads) | Yes |
+| `bgadll-cpp` (commit `c1a1c2cf`) | D, F; no opening lead, no signals | Apache-2.0 OR MIT (keep BGA's MIT notice), no nets | Load `BGADLL.so`; builds on zoo once static-libstdc++ flags are dropped from `build.sh` | 2,065 ms / decision (1 thread, 200 playouts, BEN's `libdds.so`) | Natively only; never in the browser |
+| `bridge-rulebot` (commit `10f5b6bd`) | L, D, F (deterministic rules) | Unlicense, no nets | Rust dependency pinned by git revision (neither it nor `bridge-types` is on crates.io) | Microseconds | Only if vendored or published; docs say it "does not aim to be strong" |
+| EPBot (vendored `libEPBot.so`, upstream `2969bbf9`) | L, D, F | Closed binary under emailed grant, no nets | Bridge Calculator's native Linux `bcalconsole` + POSIX stand-in for `kernel32.dll` pipe and process calls | 2.4 to 2.8 s / board, all 4 seats on 2 CPUs (opening lead 0.04 to 0.29 s) | No |
+| BEN v0.8.8.4 (`~/ben`, stock `BEN-21GF.conf`) | L, D, F | GPL-3.0, neural nets | HTTP: `GET /lead` and `GET /play` | 79 s / board, all 4 seats on 4 cores (lead 3.0 s; 40 `/play` calls: 0.20 / 1.50 / 5.79 s min / median / max) | No |
+
+- **pons PIMC**: on `probe-sd-calibration`, 110 declarer playouts at 16 worlds per decision added 33 s of wall time and 93 CPU-seconds on 4 solver threads (2026-11-30 release binary; playout code last changed 2026-10-19).
+- **`bgadll-cpp`**: its own `bench_bga` ran 30 random positions (early tricks 3 to 6 s, last four tricks 6 to 63 ms); the README's 19.6 ms on 12 threads with `ddfast` was not reproduced. There is no C header (declarations come from `src/ffi.cpp`, 62 `bga_*` symbols). Hidden hands are constrained only by minimum and maximum suit lengths and HCP; earlier tricks do not inform sampling, and impossible constraints are silently relaxed. It returns one `(tricks, weight)` pair per sample per card, with no make probability and no IMP score. It needs a shared `libddfast.so` or `libdds.so` at run time; the DDS statically linked into `ddss` does not satisfy it.
+- **`bridge-rulebot`**: API is `choose_opening_lead(&LeadContext, &SignalConfig)` and `choose_card(&PlayContext, &SignalConfig)` (standard or upside-down attitude and count). Declarer cashes a master on lead, wins cheaply when following, and otherwise plays low: no trump drawing, no finesse.
+- **EPBot**: `epbot_get_lead` returns the next card for any trick and is non-blocking (poll while error 202); every instance is told every card with `epbot_set_lead`, and dummy with `epbot_set_dummy` after the opening lead; declarer's instance chooses dummy's cards. Nine boards played 52 legal cards each, and two repeated deals played identically. The stand-in is 41 lines of C and must turn LF into CRLF on reads. `bcalconsole` comes from `bcalc.w8.pl` (plain HTTP only, `bcalc19080_linux_x86-64.tar.gz`, 1.1 MB), "freeware for private and non-commercial use". Caution: logs show about two sampled layouts solved per decision, and setting `playing_skills` and `defensive_skills` to 0, 2 or 5 changed nothing on one board, so its strength is unmeasured and may be modest. EPBot's FFI is not thread-safe ([ai-bidder/plan.md](ai-bidder/plan.md)), so it is one process per table.
+- **BEN**: stateless requests (the board is rebuilt from `played`); for dummy's turn send declarer's seat and hand. Every native part loads without `dotnet` (`_dds3.so`, `BGADLL.so` with `libdds.so`, `libEPBot.so`, SuitC). The Tier-F config changes bidding keys only and does not speed up card play. Its PIMC is clock-limited (`pimc_wait = 3` s), so strength depends on box load: BEN servers must run with the queue otherwise idle. `/play` does not validate that a played card was held.
+- **Also visible but not pulled**: container image `ghcr.io/lorserker/ben-cardbot` (tags `0.9.0.7` to `0.9.0.10`, 146 MB compressed, GPL-3.0, HTTP on port 8085), BEN's newer learned card player (decision 4).
+- **Probe scripts**: kept untracked on zoo under `ab-results/play-feasibility/`.
+
+**Correction to the survey.** [play-engine-research.md](play-engine-research.md) called EPBot unlicensed. [ai-bidder/plan.md](ai-bidder/plan.md) records Edward Piwowar's emailed grant of 2026-06-14/15: free non-commercial use and redistribution, and permission to publish aggregate comparison numbers with credit. That makes EPBot a legitimate yardstick and still not something an Apache-2.0 crate can embed. The survey also said play needs a Windows `bcalconsole`; a native Linux build exists. The survey is corrected in the same change.
+
+## Phase 0: the arena
+
+Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for one seat, a `View` is what that seat may legally see, and a `Table` owns the deal, asks the strategies and applies their cards, so information hygiene holds by construction.
+
+| Chunk | What | Gate |
+| --- | --- | --- |
+| `0a` | `src/play.rs`: `View` (own hand, dummy once exposed, auction, contract, cards played, the seat's own `Inferences`), `Strategy`, `Table`. Move the bookkeeping now private to `Playout` in [src/single_dummy.rs](../src/single_dummy.rs) (remaining and played cards, show-outs, current trick, sequence collapsing) into `Table`. No solver dependency, so it builds without the `dd` feature. | Property test: a `View` never exposes a hidden card. `single_dummy_playout*` and `single_dummy_leads*`, re-expressed over `Table`, return identical results for identical seeds on a fixed corpus, because the single-dummy brackets and sd-blend λ in [measurement.md](measurement.md) were calibrated on today's playout. |
+| `0b` | PIMC defender. Generalise `sample_defender_remnants` from (LHO, RHO) to any two hidden seats under show-outs and readings, so a defender samples declarer and partner with dummy in view. With the existing blind lead and declarer, pons PIMC plays all three roles. | `probe-sd-calibration` gains an all-four-fallible column. Today's playout is a pessimist because the defence is perfect: at the six level its make-rate haircut is −0.49 log-odds against Pavlicek's after-lead −0.334 ([measurement.md](measurement.md), "Known biases"); record where the new column lands against Pavlicek's actual make-rates. |
+| `0c` | `examples/play-arena`: plays one deal and contract at two tables with lineups swapped (team X declares at one table and defends at the other). Deals are a pure function of `(seed, board)`; boards come from `american()` self-play or an aligned dump's table A. Logs every card and reports paired IMPs per board with a 95% interval, mean tricks and a regret table. | Self-checks: a homogeneous deterministic field prints exactly `0.000 ± 0.000`; one seed twice gives an identical report; an oracle against an oracle reproduces the double-dummy trick count on every board. |
+
+**Regret table.** `Solver::analyse_plays` prices every logged card against double dummy, summing the tricks given up by engine, role (opening lead, declarer, defence) and trick number. This is the figure BBA tracks as "TG vs DD" and turns a ranking into a work list, as anchor-report buckets do for bidding.
+
+**Scoring.** Arms reach the same contract and differ only in cards played, so perfect-defence scoring adds no independent signal ([measurement.md](measurement.md), "Identical contracts"). The arena scores plain only.
+
+**Standing gates.** Phase 0 changes no bidding code and still owes what every `src/` change owes: the `scripts/smoke-identity.sh` identity, which must read identical, and the `web/` tests for the new public API.
+
+## Phase 1: the tournament
+
+**Adapters.** One adapter, not four. A `ShimStrategy` spawns a command and exchanges one JSON line per decision: the request carries what the seat may see, the answer is a card. This is `hearts-engine`'s `CfrShim` pattern, keeping every foreign engine out of the pons process and `Cargo.toml`. `Table` checks every returned card and aborts the match on an illegal one, so rules disagreements cannot skew a result. Shims live under `scripts/play-shims/`: `ben` (HTTP), `epbot` (`ctypes` with the `kernel32` stand-in), `bga` (`ctypes` on `BGADLL.so`, opening leads supplied by the pons blind lead), `rulebot` (a small Rust binary in its own workspace so the git dependency stays out of pons). Each starts from its 2026-12-25 probe. Each shim is one well-specified chunk for a subagent; the seam, the arena and the reading of results stay in the main loop.
+
+**Format.** Duplicate, card play only, fixed auction. Each engine reads the auction in its own way: pons through `TableReader::view`, EPBot by replaying the calls under the card we disclose to BBA, BEN through its nets. The two PIMC entrants run at one world count, 16 per decision (the playout's validated setting), so that pairing compares world models, not budgets. BEN runs its stock config and EPBot its defaults.
+
+- **Stage 1**: a round robin of the five entrants over 256 boards, on `american()` self-play auctions.
+- **Stage 2**: the top three over 1,024 boards under the same conditions.
+- **Corpus check**: the top pairing replayed over 1,024 boards from table A of the BBA anchor dump, where EPBot bid half the calls. Self-play auctions are pons's home ground, so a ranking flip on the second corpus says reading matters more than play.
+- Nobody vulnerable throughout: vulnerability changes the IMP weights, not the card problems.
+- **Calibration readout**: each affordable entrant (pons PIMC, EPBot) also plays all four seats of about 3,000 self-play contracts, and its make-rate per level is set against Pavlicek's actual table, as `probe-sd-calibration` does for today's brackets. BEN is too slow for this.
+
+**Size.** Play-only swings have a standard deviation of about 3.8 IMPs per board (derived from BEN's release note: +0.28 IMPs per board at t = 1.49 over 400 boards), giving 95% half-widths of about ±0.47 IMPs per board at 256 boards, ±0.23 at 1,024 and ±0.12 at 4,096. Stage 1 separates engines differing by half an IMP a board; the tournament's own standard deviation then sizes later A/Bs and fixes the non-inferiority margin for play.
+
+**Cost and queueing.** BEN dominates. Its four stage-1 pairings are 2,048 playouts with BEN on one side, about 40 s each on 4 cores, or about 23 server-hours: roughly 8 hours of wall time on three servers of four threads each (estimate). The other six pairings are an estimated two to three hours together. Stage 2 costs about 15 hours more if BEN is in the top three (two pairings, 4,096 playouts), and the corpus check about 8 hours if BEN is in the top pairing (estimates); without BEN both are short. EPBot's calibration run is about two hours. Queue one `pueue` task per stage via `scripts/queue-ab.sh` from a frozen worktree, with one fresh `SEED_BASE` per stage shared across all its pairings; nobody waits on it, and the verdict is read from the queue afterwards.
+
+**Decision rule.**
+
+- Shipping candidates are `bgadll-cpp`, `bridge-rulebot` and pons PIMC. If an outsider beats pons PIMC with its 95% lower bound above zero, read the regret table to name the mechanism. Port it when small (both licences allow it, with notice); otherwise link the library—for `bgadll-cpp`, behind a native-only feature since it cannot reach the browser.
+- If neither beats pons PIMC, the answer is "make": go to phase 2.
+- The stronger of EPBot and BEN becomes the north star of the play campaign. If EPBot is within reach of BEN, it becomes the everyday anchor because it is at least thirty times cheaper per board.
+- Interim scorer: the affordable entrant whose four-seat make-rates sit closest to Pavlicek's becomes the first played-out arm (phase 3). An outside engine may hold that role, dev-only, until pons PIMC calibrates at least as well.
+- Record the table, seeds and decision in this document.
+
+## Phase 2: the native ladder
+
+Runs only on a "make" verdict. Each rung is an arena A/B against the previous pons PIMC on one seed, and the yardstick match re-runs after each batch of wins, as bidding anchors do. The order below follows the survey's evidence and is re-sorted by the regret table.
+
+| Rung | Change | Why |
+| --- | --- | --- |
+| `R1` | Score-aware choice: maximise expected contract score instead of mean tricks, in all three roles. | Mean tricks risks the contract for an overtrick. `DeclarerObjective::Make` already exists and has never been measured on a harness. |
+| `R2` | Authored play-history world weights: weight each sampled world by the likelihood of the cards seen, under the lead convention and under "this player would not have erred double-dummy in this world", with one temperature knob. | GIB's Bayes weighting without nets. The survey's largest reported lever: `bridge-bot` credits +0.93 IMPs per board (self-reported) to learned policy and belief nets over bare PIMC. |
+| `R3` | Carding as agreements: authored rules for leads, count, attitude and suit preference with readings consumed by partner's and declarer's samplers; knobs per system. | The play-side twin of the alert-and-reading rule for calls, and what a product needs. |
+| `R4` | Strategy fusion: single-suit override from jdh8's `suit-combination` crate when declarer first attacks a suit of six or more combined cards; αμ at M = 2 after that. | BEN does the same with SuitC because double dummy "always finds the queen". |
+| `R5` | World count under a time budget, and a claim when every world agrees. | Needed by the product and by any timed match. |
+
+Stop when pons PIMC is non-inferior to the north star, or when two consecutive rungs fail to win.
+
+## Phase 3: the uses
+
+- **Played-out scorer (`ab-dump-play`)**: one engine in all four seats prices each arm's contract on the divergent boards. The first holder is whichever entrant the calibration readout picks; EPBot at 2.6 s per board prices a few thousand divergent boards in hours. pons PIMC takes over when a holdout puts its make-rates within 2 percentage points of Pavlicek's actual table in the aligned cells, the way the sd-blend was validated, because only it reads each arm's disclosures. Either holder earns its row in [measurement.md](measurement.md) only with its calibration recorded there. Plain double dummy stays the verdict until jdh8 says otherwise.
+- **Browser and desktop play**: `View`, `Strategy` and `Table` need no solver. The Monte Carlo strategy takes its solver through one seam, `ddss` natively and `pons-dds` in `web/`.
+- **Robot matches**: the Blue Chip table manager stays deferred ([ben-gen-design.md](ben-gen-design.md)); it buys only WBridge5, GIB and the other protocol-only engines.
+
+## Not doing
+
+- No nets in the engine.
+- No GPL or closed code in the crate; outside engines run as shims.
+- No table manager until a yardstick needs one.
+- No new double-dummy solver.
+- No imperfect-information search (IS-MCTS, a true single-dummy solver) until PIMC with world weights stops paying.
+
+## Decisions (jdh8, 2026-12-25)
+
+jdh8 took each default as proposed.
+
+1. **Order of uses**: instrument, then product, then robot matches. Decided: that order. It makes calibration against Pavlicek, not raw strength, the first gate after the tournament.
+2. **EPBot as a card-play yardstick**: requires Bridge Calculator's Linux `bcalconsole` installed on zoo (freeware for private and non-commercial use, fetched over plain HTTP) and our `kernel32` stand-in kept as dev-only source. Decided: yes, with the binary outside the repository.
+3. **If `bgadll-cpp` beats pons PIMC**: port its mechanism, or link it behind a native-only feature. Decided: port.
+4. **The `ben-cardbot` image** as a second BEN-family yardstick (GPL, nets, run as a container). Decided: stage 2 only, and only if stock BEN tops stage 1.
