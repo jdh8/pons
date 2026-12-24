@@ -1396,8 +1396,12 @@ The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` is expected not to move (a ladder rule with no reading
 change). Identity run `smoke-preempt-flips` (`scripts/smoke-identity.sh
 1ab2ef51 ab-results/smoke-preempt-flips 400000 default`, seed 1, both
-2026-12-24 flips on together) is queued, read owed; if it reports MOVED, an
-`american()` pair is owed.
+2026-12-24 flips on together; pueue 30, read 2026-12-24) reported MOVED on
+168 of 400,000 auctions, none of them in this auction: all 168 part at the
+advancer's first call over the net's own double of `P* (2x) - -`, the
+give-back of the other flip (`balancing_double_over_weak_two`; see
+[balancing-double.md](balancing-double.md)). This flip did not move
+`american()` and owes no pair.
 
 ## The raise to four over RHO's four-level bid: traced and authored (2026-12-24)
 

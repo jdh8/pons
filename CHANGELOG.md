@@ -57,9 +57,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `balancing-double-over-three-short`). In `bba-gen`,
   `--ns-overcall-raise-over-weak-two-raise 0` and
   `--ns-balancing-double-over-weak-two 0` now turn the knobs off. Identity run
-  `smoke-preempt-flips` is queued (read owed; if MOVED, an `american()` pair is
-  owed). User impact: none on `american()` unless the identity run reports
-  MOVED; the ladder arms change as above.
+  `smoke-preempt-flips` (`default`, 400,000 boards, seed 1, read 2026-12-24)
+  returned MOVED on 168 `american()` auctions, all at the advancer's first
+  call over the net's own double of `(2x) - -`: the give-back replaces a jump
+  to four of a major (146) or `3NT` (22) with two of the major (57), a pass
+  of the double (55), three of the major (27), a three-level minor (28) or
+  `2NT` (1). Nothing moved in the raise over their raised weak two. User
+  impact: `american()` changes on about 0.04% of auctions; its pair vs BBA is
+  owed and the default stays `Some(10)` until it is read. The ladder arms
+  change as above.
 - **`decision.instinct.overcall_raise_over_rebid` added, default `Some(4)`
   (jdh8, 2026-12-23; the four-card form proposed by the agent and
   confirmed).** Sets the cards advancer needs to raise partner's

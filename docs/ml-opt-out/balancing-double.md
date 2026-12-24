@@ -1043,12 +1043,30 @@ was the hands with a void or singleton in their suit (591 boards,
 seed (A/B `balancing-double-over-three-short`).
 
 The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
-design. `american()` may also move: the advancer's give-back keys on the
-auction and binds on the net's own double of `(2x) - -`, as it did for the
-raise double on 2026-12-23. Identity run `smoke-preempt-flips`
+design. `american()` also moves: the advancer's give-back keys on the auction
+and binds on the net's own double of `(2x) - -`, as it did for the raise
+double on 2026-12-23. Identity run `smoke-preempt-flips`
 (`scripts/smoke-identity.sh 1ab2ef51 ab-results/smoke-preempt-flips 400000
-default`, seed 1, both 2026-12-24 flips on together) is queued, read owed; if
-it reports MOVED, an `american()` pair is owed.
+default`, seed 1, both 2026-12-24 flips on together; pueue 30, read
+2026-12-24) reported **MOVED on 168 of 400,000** `american()` auctions
+(0.042%). All 168 part at the advancer's first call over the net's own double
+of `P* (2x) - -` (their `2♦` 62, `2♠` 57, `2♥` 49); none at the double (the
+give-back only), and none in the auction of the other 2026-12-24 flip
+(`overcall_raise_over_weak_two_raise`, the raise over their raised weak two),
+which therefore did not move `american()`.
+
+On 146 of the 168 the control jumped to four of a major and on 22 it bid
+`3NT`; the candidate bids two of the major (57), passes the double (55), bids
+three of the major (27), a three-level minor (28: 21 of them from `3NT`), or
+`2NT` (1). The final contract is unchanged on 38 of the 168, and their weak two is
+doubled and passed out on 50.
+On the ladder the same give-back class (671 boards over doubles both arms
+made) was -283 / +704 plain / PD, with the leave-in (game -> pass) its
+gaining part (146 boards, +679 / +845). Owed: the `american()` pair vs BBA,
+with `--ns-balancing-double-over-weak-two 0` as the old-default arm through
+`scripts/ab-default-flip-american.sh` (the form of
+`balancing-double-over-raise-american`). The default stays `Some(10)` until
+it is read and jdh8 decides.
 
 ### The three-level double narrowed to a short hand: authored and queued (2026-12-24)
 
