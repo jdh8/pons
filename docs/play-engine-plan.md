@@ -1,6 +1,6 @@
 # Play engine plan: build the arena, let the tournament decide make or use
 
-Adopted 2026-12-25 with jdh8's four decisions (last section); nothing is built, and phase 0a is the next chunk. This follows the survey [play-engine-research.md](play-engine-research.md), which found that every open engine is perfect-information Monte Carlo (PIMC) over a double-dummy solver, which [src/single_dummy.rs](../src/single_dummy.rs) already is. Everything dated 2026-12-25 below was measured on zoo (16 threads) while the A/B queue ran at a load of about 20, so the timings are upper bounds.
+Adopted 2026-12-25 with jdh8's five decisions (last section); nothing is built, and phase 0a is the next chunk. This follows the survey [play-engine-research.md](play-engine-research.md), which found that every open engine is perfect-information Monte Carlo (PIMC) over a double-dummy solver, which [src/single_dummy.rs](../src/single_dummy.rs) already is. Everything dated 2026-12-25 below was measured on zoo (16 threads) while the A/B queue ran at a load of about 20, so the timings are upper bounds.
 
 ## Short answer
 
@@ -81,6 +81,7 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
 - If neither beats pons PIMC, the answer is "make": go to phase 2.
 - The stronger of EPBot and BEN becomes the north star of the play campaign. If EPBot is within reach of BEN, it becomes the everyday anchor because it is at least thirty times cheaper per board.
 - Interim scorer: the affordable entrant whose four-seat make-rates sit closest to Pavlicek's becomes the first played-out arm (phase 3). An outside engine may hold that role, dev-only, until pons PIMC calibrates at least as well.
+- **Ties**: Engines tie on strength when the 95% interval of their paired IMP difference contains zero at their last shared stage, and on calibration when their distances from Pavlicek's make-rates differ by less than the sampling error of that difference. Across every pick (stage-2 cut, north star, interim scorer), ties favour the easiest engine to seat and run on plain Linux: fewest moving parts, no compatibility layer (Wine, emulator), container, separate server or hand-fetched binary. Order, most ergonomic first: pons PIMC (in process); `bridge-rulebot` (git-pinned Rust dependency); `bgadll-cpp` (shared library we build, runtime `libdds.so`); EPBot (hand-fetched freeware `bcalconsole`, our `kernel32` stand-in, one process per table); BEN (neural-net HTTP servers, 79 s per board, idle queue); then `ben-cardbot` (container image) if added. Wine engines rank below native ones.
 - Record the table, seeds and decision in this document.
 
 ## Phase 2: the native ladder
@@ -113,9 +114,10 @@ Stop when pons PIMC is non-inferior to the north star, or when two consecutive r
 
 ## Decisions (jdh8, 2026-12-25)
 
-jdh8 took each default as proposed.
+jdh8 took each of the first four defaults as proposed and added the fifth.
 
 1. **Order of uses**: instrument, then product, then robot matches. Decided: that order. It makes calibration against Pavlicek, not raw strength, the first gate after the tournament.
 2. **EPBot as a card-play yardstick**: requires Bridge Calculator's Linux `bcalconsole` installed on zoo (freeware for private and non-commercial use, fetched over plain HTTP) and our `kernel32` stand-in kept as dev-only source. Decided: yes, with the binary outside the repository.
 3. **If `bgadll-cpp` beats pons PIMC**: port its mechanism, or link it behind a native-only feature. Decided: port.
 4. **The `ben-cardbot` image** as a second BEN-family yardstick (GPL, nets, run as a container). Decided: stage 2 only, and only if stock BEN tops stage 1.
+5. **Ties**: how to resolve tied entrants (added by jdh8 after accepting the four defaults above). Decided: pick the most ergonomic engine on plain Linux, penalising compatibility layers such as Wine (an example only; no current entrant needs Wine, as EPBot runs through a native Linux `bcalconsole`).
