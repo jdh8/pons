@@ -652,8 +652,8 @@ doubles (11 HCP, or 4333) it was never priced apart.
 
 - **A/B**: `balancing-double-give-back` queued 2026-12-23 through
   `scripts/queue-ab.sh`; runner `scripts/ab-balancing-double-give-back.sh`,
-  results in `ab-results/balancing-double-give-back`, verdict owed, read with
-  `/pueue`. Ladder vs BBA, arms `base` and `nogb`, 1,638,400 boards per arm
+  results in `ab-results/balancing-double-give-back`; read 2026-12-24
+  (below). Ladder vs BBA, arms `base` and `nogb`, 1,638,400 boards per arm
   per cell, four cells, one fresh seed.
 
 - **Prediction**: `nogb` plain-positive over the old shape doubles, sign open
@@ -670,6 +670,97 @@ doubles (11 HCP, or 4333) it was never priced apart.
 - **Related**: `balancing_double_over_weak_two` (pueue 26, `w10`) carries the
   same give-back on a 10-HCP double, so read its give-back boards apart with
   this result in mind.
+
+### A/B `balancing-double-give-back`: read 2026-12-24
+
+**Setup.** pueue 27 `balancing-double-give-back`, runner
+`scripts/ab-balancing-double-give-back.sh`, queue snapshot `229999f9` (the
+unsigned twin of the authoring commit `233d0cf0`),
+`SEED_BASE=1798083066368958790`. Ladder (`american_instinct()`) vs BBA,
+1,638,400 boards per arm per cell, four cells, 3.5 hours. Arms: `base`
+(default: the double on 11 HCP, give-back on) and `nogb`
+(`--ns-no-balancing-double-over-raise-give-back`). Every number below is
+`nogb - base`, plain DD / perfect defense (PD), so negative favours the
+give-back.
+
+**Read-first check.** Held. All 339 divergent boards (87 deals; the cells
+share the seed) part at advancer's first call over our double of
+`P* (1M) - (2M) - -`: `nogb` jumps to four of the other major on every one,
+and `base` bids lower (two or three of the other major 206, three of a minor
+133). No `3NT` board, none at the double, none elsewhere. 82 to 87 fired a
+cell, inside the predicted 50 to 150.
+
+**Results.** IMPs/board +- 95% half-width, total IMPs plain/PD, and tool
+verdicts at delta 0.002 (plain/PD):
+
+Cell | Fired | Plain | PD | IMPs (P/PD) | Verdict (P/PD)
+--- | ---: | ---: | ---: | ---: | ---
+none | 84 | -0.000044 +-0.000061 | -0.000161 +-0.000084 | -72/-264 | non-inferior/loss
+ns | 87 | -0.000085 +-0.000087 | -0.000219 +-0.000109 | -140/-359 | non-inferior/loss
+ew | 82 | -0.000048 +-0.000061 | -0.000184 +-0.000095 | -79/-302 | non-inferior/loss
+both | 86 | -0.000065 +-0.000081 | -0.000178 +-0.000109 | -106/-292 | non-inferior/loss
+
+Total -397 / -1,217; clustered by deal -397 +-446 plain, -1,217 +-598 PD. No
+cell's plain interval lies wholly below 0 (ns is the closest, upper bound
++0.000002); the PD interval is below 0 in every cell.
+
+**Breakdown.** Counts are boards; totals are plain / PD.
+
+Over | `nogb` -> `base` | Boards | Plain | PD
+--- | --- | ---: | ---: | ---:
+1♠ | 4♥ -> 3♥ | 120 | -38 | -269
+1♠ | 4♥ -> 3♦ | 32 | +22 | -72
+1♠ | 4♥ -> 3♣ | 30 | +16 | -7
+1♥ | 4♠ -> 2♠ | 86 | -181 | -457
+1♥ | 4♠ -> 3♣ | 41 | -106 | -230
+1♥ | 4♠ -> 3♦ | 30 | -110 | -182
+
+- Their major: `1♥` 157 (-397/-869); `1♠` 182 (0/-348).
+- Doubler's class: 11 HCP not 4333: 119 (-152/-434); 4333 under 15 HCP: 172
+  (-239/-662); old 12-HCP shape double: 48 (-6/-121). Every class splits
+  about evenly across the four cells (4333: 42, 45, 41, 44; 11 HCP: 30, 30,
+  29, 30; old: 12 each) with the same sign in each.
+- Class by major: 4333 over `1♥` 85 (-275/-505), over `1♠` 87 (+36/-157);
+  11 HCP over `1♥` 60 (-129/-344), over `1♠` 59 (-23/-90); old over `1♥` 12
+  (+7/-20), over `1♠` 36 (-13/-101).
+- Doubler's HCP: 11: 211 (-479/-1,036); 12: 78 (-14/-168); 13: 33 (+34/+1);
+  14: 17 (+62/-14).
+- Doubler's cards in the other major (advancer's suit): 4: 151 (+105/-239);
+  3: 176 (-422/-854); 2: 12 (-80/-124).
+- Advancer's HCP: 9: 8 (+67/+30); 10: 128 (+101/-167); 11: 199 (-517/-1,052);
+  12: 4 (-48/-28).
+- Advancer's cards in the other major: four 271 (-575/-1,255); five 68
+  (+178/+38).
+- Who bought it (`nogb` -> `base`): us->us 155 (-364/-725); us->them 135
+  (-185/-810); them->them 45 (+179/+338); them->us 4 (-27/-20).
+
+**Mechanism.** The sign is the opposite of the `american()` pair's (pueue 20:
+the give-back cost -385 / -204 on 148 boards there). There the double is the
+net's own; here 291 of the 339 boards face a double the knob itself added (11
+HCP or a flat 4333), and those are where the game jump fails: the loss sits
+on the 11-HCP doubler (-479 of -397 plain) and where the doubler holds only
+three cards in advancer's major (-422), i.e. a 4-3 fit at the four level.
+Facing four-card support, or with five cards in advancer's hand, the jump is
+plain-positive. Over the old 12-HCP shape doubles the give-back is flat plain
+(-6 on 48 boards; the earlier ladder slice priced the give-back at
+-99 +-112 on 58 boards, also flat). So on the ladder the
+give-back pays for the doubles the knob adds, and the prediction
+"plain-positive over the old shape doubles" did not hold: flat.
+
+**Verdict.** Second branch of the pre-registered rule: the pooled plain sum
+is not above 0 (-397 +-446), though `nogb` is plain non-inferior 4/4 and no
+cell loses plain outright. The give-back stays on the ladder;
+`balancing_double_over_raise_give_back` stays `true`. PD loss 4/4 is recorded
+(against BBA, no veto) and points the same way. jdh8's choice remains between
+keeping `balancing_double_over_raise = Some(11)` with the recorded
+`american()` loss (0.00006 IMPs/board pooled) and `None`.
+
+**What is owed.** jdh8's keep-or-revert. Post hoc, not authored: a give-back
+that binds only when it can matter (a jump to four of the other major asks
+five cards, or the give-back binds only on a four-card suit) might keep the
+ladder's gain; on `american()` it would need its own pair, because there the
+loss was concentrated where the doubler held four cards in advancer's suit
+(105 boards, -400 / -283), the opposite slice. No run is queued for it.
 
 ## The double after their preempt is passed out: traced and authored (2026-12-23)
 

@@ -476,8 +476,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   16 (`AQ93.842.K93.Q84` answers `(1♥) - (2♥) - - X -` with `4♠`, not `2♠`).
   Authored because the `american()` pair of `balancing_double_over_raise`
   traced its small loss (-385 plain / -204 PD IMPs on 148 boards of 6,553,600)
-  to the give-back alone. User impact: none until flipped; A/B
-  `balancing-double-give-back` is queued.
+  to the give-back alone. User impact: none; the default stays `true`. Read
+  2026-12-24 (A/B `balancing-double-give-back`, ladder vs BBA, 1,638,400
+  boards a cell, four cells): dropping the give-back is plain non-inferior
+  4/4 but -397 +-446 IMPs pooled by deal on 339 boards, PD -1,217 +-598
+  (loss 4/4). The sign is the opposite of `american()`'s: on the ladder 291
+  of the 339 boards face a double the knob added (11 HCP or a flat 4333).
 - **Four opt-in ladder knobs traced at the anchor `1a11529b` (2026-12-23),
   all `decision.instinct.*: Option<u8>`, default `None`.** The defaults are
   byte-identical on both arms.

@@ -48,6 +48,21 @@
 # and shape (11 HCP / 4333 / the old shape double), by advancer's HCP, and by
 # who bought it.  Pool the interval by deal: the cells share the seed.
 #
+# MEASURED 2026-12-24 at 229999f9 (the queue snapshot, unsigned twin of the
+# authoring commit 233d0cf0; pueue 27 `balancing-double-give-back`,
+# SEED_BASE=1798083066368958790, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair         cell  fired  plain DD              PD                    verdicts
+#   nogb - base  none  84     -0.000044 +-0.000061  -0.000161 +-0.000084  non-inf / loss
+#   nogb - base  ns    87     -0.000085 +-0.000087  -0.000219 +-0.000109  non-inf / loss
+#   nogb - base  ew    82     -0.000048 +-0.000061  -0.000184 +-0.000095  non-inf / loss
+#   nogb - base  both  86     -0.000065 +-0.000081  -0.000178 +-0.000109  non-inf / loss
+# Read first held (339 boards on 87 deals, all at advancer's first call).
+# Pooled by deal: -397 +-446 plain, -1217 +-598 PD.  Second branch: the
+# pooled plain sum is not above 0, so the give-back stays on the ladder.  The
+# loss sits on the doubles the knob added (291 boards, -391 plain); over the
+# old 12-HCP shape doubles it is flat (48 boards, -6).  Read block:
+# docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-double-give-back.sh RESULTS_DIR}
