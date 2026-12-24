@@ -51,6 +51,21 @@
 # singleton, and by how the arm's auction ended (ours at each level, theirs
 # higher, their preempt doubled and passed out).
 #
+# MEASURED 2026-12-24 at 93214370 (the queue snapshot, unsigned twin of the
+# authoring commit 2e3b172b; pueue 31 `balancing-double-over-three-short`,
+# SEED_BASE=1798113852920842832, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair         cell  fired  plain DD            PD                  verdicts
+#   t12s - base  none  173    +0.00033 +-0.00010  +0.00001 +-0.00009  win / non-inf
+#   t12s - base  ns    175    +0.00025 +-0.00011  -0.00006 +-0.00012  win / non-inf
+#   t12s - base  ew    171    +0.00034 +-0.00012  +0.00001 +-0.00011  win / non-inf
+#   t12s - base  both  167    +0.00030 +-0.00012  -0.00006 +-0.00012  win / non-inf
+# Read first held (686 boards on 241 deals, all the double where base
+# passes, 12 to 14 HCP, void or singleton).  Pooled by deal: +1994 +-622
+# plain, -176 +-540 PD.  First branch: `Some(12)` with the shortness at 1 is
+# proposed to jdh8.  Their preempt doubled and passed out 205, +793 / +0;
+# theirs higher 175, +724 / +747; ours at the three level 120, -52 / -645.
+# Read block: docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-double-over-three-short.sh RESULTS_DIR}

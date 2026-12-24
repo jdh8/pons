@@ -557,7 +557,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     most cards in their suit for the lighter double, so `Some(12)` on the
     parent now doubles `(3♦) - -` on `AQ84.AJ83.9.Q532` and passes
     `AQ84.AJ83.92.Q53`; `2` restores the measured form. A/B
-    `balancing-double-over-three-short` is queued, read owed.
+    `balancing-double-over-three-short` read 2026-12-24 (1,638,400 boards
+    a cell): the short form wins plain 4/4 (+0.00033 / +0.00025 / +0.00034
+    / +0.00030 IMPs/board at none / ns / ew / both) with PD non-inferior
+    4/4 (+1,994 / -176 IMPs on 686 boards), so `Some(12)` is proposed; the
+    default stays `None` until jdh8 decides.
   A/Bs `overcall-raise-over-cue`, `overcall-raise-over-weak-two-raise` and
   `balancing-double-over-preempt` are read (2026-12-24). User impact: none
   at the defaults.

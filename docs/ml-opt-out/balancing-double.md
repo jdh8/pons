@@ -1111,4 +1111,76 @@ it before the read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with
 - Otherwise the knob stays `None` and the lane closes; a plain loss in any cell
   owes a trace of the worst boards by class first.
 
-The verdict is owed and is read with `/pueue`.
+Read 2026-12-24 (below).
+
+### A/B `balancing-double-over-three-short`: read 2026-12-24
+
+**Setup.** pueue 31 `balancing-double-over-three-short`, runner
+`scripts/ab-balancing-double-over-three-short.sh`, queue snapshot `93214370`
+(the unsigned twin of the authoring commit `2e3b172b`),
+`SEED_BASE=1798113852920842832`. Ladder (`american_instinct()`) vs BBA,
+1,638,400 boards per arm per cell, four cells, 3.1 hours. Arms: `base`
+(`balancing_double_over_three = None`: 15 HCP) and `t12s` (`Some(12)`,
+`balancing_double_over_three_shortness` at its default 1). Numbers are
+`t12s - base`, plain DD / perfect defense (PD).
+
+**Read-first check.** Held. All 686 divergent boards (241 deals; the cells
+share the seed) part at the double in the pass-out seat after `P* (3x) - -`,
+where `base` passes; every doubler holds 12 to 14 HCP and a void or singleton
+in their suit. No other class. 167 to 175 fired a cell against about 150
+predicted.
+
+**Results.** IMPs/board +- 95% half-width; tool verdicts at delta 0.002.
+
+| Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| none | 173 | +0.00033 +-0.00010 | +0.00001 +-0.00009 | +538 / +9 | win / non-inferior |
+| ns | 175 | +0.00025 +-0.00011 | -0.00006 +-0.00012 | +404 / -101 | win / non-inferior |
+| ew | 171 | +0.00034 +-0.00012 | +0.00001 +-0.00011 | +562 / +12 | win / non-inferior |
+| both | 167 | +0.00030 +-0.00012 | -0.00006 +-0.00012 | +490 / -96 | win / non-inferior |
+
+Total +1,994 / -176 IMPs on 686 boards; clustered by deal +1,994 +-622 plain,
+-176 +-540 PD. The post hoc split of the first run replicated on a fresh
+seed: it read +0.00025 / +0.00025 / +0.00026 / +0.00025 plain there (591
+boards, +1,664 / -194), and the prediction (+0.0002 plain, -0.0000 PD) held.
+
+**Breakdown.** Four cells pooled; boards and IMPs (plain / PD).
+
+| Slice | Bucket | Boards | IMPs (plain / PD) |
+| --- | --- | ---: | ---: |
+| Cards in their suit | void | 69 | +408 / +49 |
+| Cards in their suit | singleton | 617 | +1,586 / -225 |
+| Their suit | 3♠ | 243 | +587 / -387 |
+| Their suit | 3♥ | 172 | +659 / -191 |
+| Their suit | 3♦ | 191 | +468 / +278 |
+| Their suit | 3♣ | 80 | +280 / +124 |
+| HCP | 12 | 271 | +695 / -33 |
+| HCP | 13 | 223 | +622 / -36 |
+| HCP | 14 | 192 | +677 / -107 |
+| Ending | their preempt doubled and passed out | 205 | +793 / +0 |
+| Ending | ours at the three level | 120 | -52 / -645 |
+| Ending | ours at the four level | 178 | +545 / -235 |
+| Ending | ours at the five level or higher | 8 | -16 / -43 |
+| Ending | theirs higher | 175 | +724 / +747 |
+
+Of ours at the three level, 3 are doubled; at the four level, 11
+(-145 / -154); of theirs higher, 86 are doubled (+558 / +491). Singleton by
+cell (boards, plain / PD): none 159 (+433 / -15), ns 156 (+299 / -118), ew
+153 (+465 / +2), both 149 (+389 / -94). Void by cell: 14 / 19 / 18 / 18
+boards, +105 / +105 / +97 / +101 plain.
+
+40% of the plain gain (793 of 1,994) is partner passing the double for
+penalties, where PD reads +0 by construction; the PD drag is our three-level
+contracts; pushing them higher gains on both scorers. Every HCP band and every suit is plain-positive.
+
+**Verdict.** First branch of the pre-registered rule: `t12s` wins plain 4/4,
+so `balancing_double_over_three = Some(12)` (with the shortness at 1) is
+proposed to jdh8. PD is non-inferior 4/4 (flat, -176 +-540 pooled), so unlike
+the first run's any-shape form there is no PD loss to record. The flip is
+jdh8's and owes `scripts/smoke-identity.sh` with `default`. The rule adds no
+give-back and changes no reading, so `american()` is expected IDENTICAL, but
+the same was expected of the 2026-12-23 and 2026-12-24 flips whose smoke then
+moved, so the smoke decides.
+
+**What is owed.** jdh8's decision; if flipped, the smoke, and the next BBA
+anchor carries it.
