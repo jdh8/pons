@@ -24,6 +24,7 @@ pub mod gib;
 /// Compact binary DD database format (`.pdd`)
 #[cfg(feature = "dd")]
 pub mod pdd;
+pub mod play;
 pub mod scoring;
 /// Single-dummy trick estimation by Monte-Carlo double-dummy
 #[cfg(feature = "dd")]
@@ -41,10 +42,10 @@ pub use bidding::{
 };
 #[cfg(feature = "dd")]
 pub use single_dummy::{
-    DeclarerObjective, LeadQuestion, single_dummy, single_dummy_declarer_tricks,
-    single_dummy_declarer_tricks_with_stats, single_dummy_lead_tricks, single_dummy_leads,
-    single_dummy_leads_with_stats, single_dummy_playout, single_dummy_playout_with,
-    single_dummy_playout_with_stats,
+    DeclarerObjective, DoubleDummy, LeadQuestion, MonteCarlo, single_dummy,
+    single_dummy_declarer_tricks, single_dummy_declarer_tricks_with_stats,
+    single_dummy_lead_tricks, single_dummy_leads, single_dummy_leads_with_stats,
+    single_dummy_playout, single_dummy_playout_with, single_dummy_playout_with_stats,
 };
 #[cfg(feature = "dd")]
 pub use stats::{Accumulator, Statistics};

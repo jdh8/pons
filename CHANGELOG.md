@@ -464,6 +464,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`pons::play`: card-play table (play-engine plan, phase 0a; 2026-12-25).**
+  Added `pons::play` with `Table` (owns a deal and the play so far, checking
+  and applying each card against the rules), `View` (what one seat may legally
+  see: its hand, dummy once the opening lead is faced, the bidding, every card
+  played, show-outs, and its own `Inferences`), and `Strategy` (decides for
+  one seat from its `View` alone; declarer's strategy plays dummy). It needs
+  no double-dummy solver, builds without the `dd` feature, and is reachable
+  from `web/`. `pons::Table` remains the bidding table; `pons::play::Table` is
+  not re-exported at the crate root. `single_dummy` gains `MonteCarlo` (blind
+  opening lead and declarer's line, matching `single_dummy_leads` and
+  `single_dummy_playout`) and `DoubleDummy` (omniscient oracle handed the deal
+  out of band); `single_dummy_playout*` now runs both strategies over a
+  `Table`, deleting its private bookkeeping struct. User impact: no existing
+  result changes. Running `probe-sd-calibration --rows` (new flag, one line
+  per reached contract) on the binary before and after across 500 self-play
+  boards, 16 worlds, seed 20261225 gave byte-identical output over 494 blind
+  leads and 159 playouts (CPU 720 s before, 717 s after).
+
 - **Three opt-in `decision.instinct` ladder knobs (`Option<u8>`, default
   `None`, byte-identical; 2026-12-24).** No user impact at the defaults; each
   is a ladder rule with no reading change.

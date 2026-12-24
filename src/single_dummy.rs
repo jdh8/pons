@@ -42,11 +42,11 @@
 use crate::bidding::{
     Inferences, SampleStats, sample_defender_remnants_with_stats, sample_layouts_with_stats,
 };
+use crate::play::{Strategy, Table, View};
 use crate::stats::HistogramTable;
 use contract_bridge::deal::PartialDeal;
 use contract_bridge::deck::fill_deals;
-use contract_bridge::hand::{Holding, Rank};
-use contract_bridge::{Builder, Card, FullDeal, Hand, Seat, Strain, Suit};
+use contract_bridge::{Builder, Card, FullDeal, Hand, Seat, Strain};
 use ddss::{
     Board, CurrentTrick, FoundPlays, NonEmptyStrainFlags, Objective, Play, Solver, Target,
     TrickCount,
@@ -238,22 +238,7 @@ pub fn single_dummy_leads_with_stats(
         .zip(found.chunks_exact(n + 1))
         .map(|(question, chunk)| {
             let (actual, worlds) = chunk.split_last().expect("chunks are n + 1 long");
-            // Total defensive tricks per candidate lead across the sampled
-            // worlds.  Every card of the leader's hand is legal at trick one,
-            // so each solve scores all of them; `max_by_key` keeps a
-            // deterministic tie-break (the last maximum in the hand's fixed
-            // iteration order).
-            let hand = question.deal[question.declarer.lho()];
-            let mut totals: Vec<(Card, u64)> = hand.into_iter().map(|card| (card, 0)).collect();
-            for world in worlds {
-                for (card, total) in &mut totals {
-                    *total += score_of(&world.plays, *card);
-                }
-            }
-            let (lead, _) = totals
-                .into_iter()
-                .max_by_key(|&(_, total)| total)
-                .expect("the leader holds thirteen cards");
+            let lead = pick_lead(question.deal[question.declarer.lho()], worlds);
 
             // SAFETY: a defensive trick count is at most 13, so the
             // subtraction and the conversion back cannot fail.
@@ -266,25 +251,20 @@ pub fn single_dummy_leads_with_stats(
     (answers, sampling)
 }
 
-/// One lead question's trick-one [`Target::Legal`] solves: `n` sampled worlds
-/// then the actual deal
+/// `n` worlds for a blind opening lead from `hand` at `leader`
 ///
-/// A legal-solve score is the tricks the *defense* takes after that lead with
-/// perfect play thereafter.  The lead is chosen from the sampled worlds only
-/// (no peeking at the real layout), and the actual deal's entry converts the
-/// chosen lead into declarer tricks as `13 − defensive tricks`.
-fn lead_objectives(
-    question: &LeadQuestion,
+/// Worlds come from inside `inferences`, the auction read from the leader's
+/// seat.  A tight or jointly infeasible reading is topped up unconstrained,
+/// so the lead is still chosen over `n` worlds.
+fn lead_worlds(
+    hand: Hand,
+    leader: Seat,
+    inferences: &Inferences,
     rng: &mut impl Rng,
     n: usize,
-) -> (Vec<Objective>, SampleStats) {
-    let leader = question.declarer.lho();
-    let hand = question.deal[leader];
-    let (mut worlds, mut stats) =
-        sample_layouts_with_stats(hand, leader, &question.inferences, rng, n);
+) -> (Vec<FullDeal>, SampleStats) {
+    let (mut worlds, mut stats) = sample_layouts_with_stats(hand, leader, inferences, rng, n);
     if worlds.len() < n {
-        // Tight or jointly-infeasible reading: top up unconstrained so the
-        // lead is still chosen over `n` worlds.
         let mut builder = Builder::new();
         builder[leader] = hand;
         let partial = builder
@@ -294,14 +274,58 @@ fn lead_objectives(
         stats.fallback_draws = stats.fallback;
         worlds.extend(fill_deals(rng, partial).take(stats.fallback));
     }
+    (worlds, stats)
+}
+
+/// The trick-one [`Target::Legal`] solve of `world` with `leader` on lead
+///
+/// A legal-solve score is the tricks the *defense* takes after that lead with
+/// perfect play thereafter.
+fn lead_objective(world: FullDeal, strain: Strain, leader: Seat) -> Objective {
+    Objective {
+        board: Board::try_new(world.into(), CurrentTrick::new(strain, leader))
+            .expect("a full deal at trick one is a valid board"),
+        target: Target::Legal,
+    }
+}
+
+/// The lead of `hand` with the most defensive tricks summed over `worlds`
+///
+/// Every card of the leader's hand is legal at trick one, so each solve scores
+/// all of them.  `max_by_key` keeps a deterministic tie-break: the last
+/// maximum in the hand's fixed iteration order.
+fn pick_lead(hand: Hand, worlds: &[FoundPlays]) -> Card {
+    let mut totals: Vec<(Card, u64)> = hand.into_iter().map(|card| (card, 0)).collect();
+    for world in worlds {
+        for (card, total) in &mut totals {
+            *total += score_of(&world.plays, *card);
+        }
+    }
+    totals
+        .into_iter()
+        .max_by_key(|&(_, total)| total)
+        .expect("the leader holds thirteen cards")
+        .0
+}
+
+/// One lead question's trick-one solves: `n` sampled worlds, then the actual
+/// deal
+///
+/// The lead is chosen from the sampled worlds only (no peeking at the real
+/// layout), and the actual deal's entry converts the chosen lead into
+/// declarer tricks as `13 − defensive tricks`.
+fn lead_objectives(
+    question: &LeadQuestion,
+    rng: &mut impl Rng,
+    n: usize,
+) -> (Vec<Objective>, SampleStats) {
+    let leader = question.declarer.lho();
+    let (mut worlds, stats) =
+        lead_worlds(question.deal[leader], leader, &question.inferences, rng, n);
     worlds.push(question.deal);
     let objectives = worlds
         .into_iter()
-        .map(|world| Objective {
-            board: Board::try_new(world.into(), CurrentTrick::new(question.strain, leader))
-                .expect("a full deal at trick one is a valid board"),
-            target: Target::Legal,
-        })
+        .map(|world| lead_objective(world, question.strain, leader))
         .collect();
     (objectives, stats)
 }
@@ -319,59 +343,6 @@ fn score_of(plays: &[Play], card: Card) -> u64 {
                 && (card.rank == play.card.rank || play.equals.contains(card.rank))
         })
         .map_or(0, |play| u64::from(u8::from(play.score)))
-}
-
-/// Legal plays collapsed to one representative per sequence
-///
-/// Two legal cards are equivalent iff they share a suit and every rank
-/// between them is in the mover's own remaining `hand` or already `seen`
-/// (played to a **completed** trick — a rank sitting in the current trick
-/// still separates the cards above it from the cards below) — DDS's
-/// "equals" rule.  Each
-/// sequence's highest card represents it.  `led` is the suit led to the
-/// current trick, if any; a hand with that suit must follow.
-fn distinct_plays(hand: Hand, led: Option<Suit>, seen: Hand) -> Vec<Card> {
-    let mut out = Vec::new();
-    let mut push_suit = |suit: Suit| {
-        let own = hand[suit];
-        let covered = own | seen[suit];
-        let mut in_sequence = false;
-        for rank in (2..=14).rev().map(Rank::new) {
-            if own.contains(rank) {
-                if !in_sequence {
-                    out.push(Card { suit, rank });
-                }
-                in_sequence = true;
-            } else if !covered.contains(rank) {
-                in_sequence = false;
-            }
-        }
-    };
-    match led.filter(|&suit| !hand[suit].is_empty()) {
-        Some(suit) => push_suit(suit),
-        None => Suit::ASC.into_iter().for_each(push_suit),
-    }
-    out
-}
-
-/// Winner of a completed trick led by `leader`
-fn trick_winner(leader: Seat, trick: &[Card], trump: Option<Suit>) -> Seat {
-    let mut winner = leader;
-    let mut best = trick[0];
-    let mut seat = leader;
-    for &card in &trick[1..] {
-        seat = seat.lho();
-        let beats = if card.suit == best.suit {
-            card.rank > best.rank
-        } else {
-            Some(card.suit) == trump
-        };
-        if beats {
-            winner = seat;
-            best = card;
-        }
-    }
-    winner
 }
 
 /// What the single-dummy declarer optimizes at each decision
@@ -442,98 +413,161 @@ fn pick_declarer_card(
     }
 }
 
-/// Card-by-card playout state for [`single_dummy_playout`]
-struct Playout<'a> {
-    solver: Solver,
-    strain: Strain,
-    trump: Option<Suit>,
-    declarer: Seat,
-    /// What declarer's single-dummy choices optimize
-    objective: DeclarerObjective,
-    /// The auction read from **declarer's** perspective
-    inferences: &'a Inferences,
-    /// Unplayed cards per seat
-    remaining: Builder,
-    /// Played cards per seat (including the current trick)
-    played: Builder,
-    /// Cards each defender may still hold (show-outs remembered)
-    may: Builder,
-    /// All played cards, for sequence collapsing
-    seen: Hand,
-    leader: Seat,
-    /// Cards played to the current trick, in playing order
-    trick: Vec<Card>,
-    declarer_tricks: u8,
+/// The trick in progress as the solver sees it
+fn current_trick(view: &View<'_>) -> CurrentTrick {
+    CurrentTrick::from_slice(view.strain(), view.leader(), view.trick())
+        .expect("a tracked trick holds at most three distinct cards")
 }
 
-impl Playout<'_> {
-    /// Seat to play the next card
-    fn mover(&self) -> Seat {
-        self.trick.iter().fold(self.leader, |seat, _| seat.lho())
-    }
+/// The omniscient player: the double-dummy best card of the actual deal
+///
+/// It is handed the full deal out of band and reads only the cards played
+/// from its [`View`], so the cheating is its caller's stated choice, not a
+/// leak of the [`Table`].  Seated in all four chairs it reproduces the
+/// double-dummy trick count.
+pub struct DoubleDummy<'a> {
+    solver: &'a Solver,
+    deal: FullDeal,
+}
 
-    /// The current trick as the solver sees it
-    fn current_trick(&self) -> CurrentTrick {
-        CurrentTrick::from_slice(self.strain, self.leader, &self.trick)
-            .expect("a tracked trick holds at most three distinct cards")
+impl<'a> DoubleDummy<'a> {
+    /// An oracle for the table playing `deal`
+    #[must_use]
+    pub const fn new(solver: &'a Solver, deal: FullDeal) -> Self {
+        Self { solver, deal }
     }
+}
 
-    /// Choose the mover's card: forced plays free, declarer's side over `k`
-    /// sampled worlds (their sampling folded into `stats`), defenders
-    /// double-dummy on the actual position
-    fn choose(&self, rng: &mut impl Rng, k: usize, stats: &mut SampleStats) -> Card {
-        let mover = self.mover();
-        let led = self.trick.first().map(|card| card.suit);
-        // Cards in the current trick are committed but still contest THIS
-        // trick — holding 8-6 behind a led 7, the 8 wins and the 6 does not,
-        // so they are no sequence.  Collapse only across ranks gone in
-        // completed tricks.
-        let mut gone = self.seen;
-        for &card in &self.trick {
-            gone.remove(card);
+impl Strategy for DoubleDummy<'_> {
+    fn play_card(&mut self, view: &View<'_>) -> Card {
+        // Forced (a single sequence): play it without solving.  Also
+        // load-bearing: DDS mode-0 answers a single-choice position with the
+        // sentinel score −2, which ddss rejects as invalid.
+        if let [only] = view.distinct_plays()[..] {
+            return only;
         }
-        let candidates = distinct_plays(self.remaining[mover], led, gone);
-        match candidates[..] {
-            // Forced (a single sequence): play it without solving.  Also
-            // load-bearing: DDS mode-0 answers a single-choice position with
-            // the sentinel score −2, which ddss rejects as invalid.
-            [only] => only,
-            _ if mover == self.declarer || mover == self.declarer.partner() => {
-                self.declarer_choice(&candidates, rng, k, stats)
-            }
-            _ => self.defender_choice(),
+        let mut remaining = Builder::from(PartialDeal::from(self.deal));
+        for seat in Seat::ALL {
+            remaining[seat] -= view.played(seat);
         }
+        let board = Board::try_new(
+            remaining
+                .build_partial()
+                .expect("the tracked position is a valid partial deal"),
+            current_trick(view),
+        )
+        .expect("the tracked position is a valid board");
+        let found = self.solver.solve_board(&Objective {
+            board,
+            target: Target::Legal,
+        });
+        // Target::Legal sorts plays by score descending: the first is the
+        // double-dummy best for the side to move.
+        found
+            .plays
+            .first()
+            .expect("a position with a choice has legal plays")
+            .card
     }
+}
 
-    /// Declarer's single-dummy pick: best outcome under `self.objective`
-    /// over `k` worlds consistent with declarer's view
-    fn declarer_choice(
-        &self,
-        candidates: &[Card],
-        rng: &mut impl Rng,
-        k: usize,
-        stats: &mut SampleStats,
-    ) -> Card {
-        let (lho, rho) = (self.declarer.lho(), self.declarer.rho());
-        let pool = self.remaining[lho] | self.remaining[rho];
-        let (worlds, sampled) = sample_defender_remnants_with_stats(
-            pool,
-            self.played[lho],
-            self.played[rho],
-            self.may[lho],
-            self.may[rho],
-            self.inferences,
+/// The Monte-Carlo double-dummy player: the opening leader and declarer
+///
+/// At each decision it samples `worlds` layouts of the cards its [`View`]
+/// cannot locate, inside the seat's reading of the auction
+/// ([`View::inferences`]), solves each double-dummy and plays the card with
+/// the best outcome over them.  It never sees a hidden card.
+///
+/// - **The opening lead** maximizes mean defensive tricks, as
+///   [`single_dummy_leads`] does: same worlds, same card for the same `rng`.
+/// - **Declarer and dummy turns** maximize the [`DeclarerObjective`], as
+///   [`single_dummy_playout`] does.
+/// - **Forced turns** (one legal sequence) are played without solving.
+///
+/// A defender's turn after the opening lead is not implemented yet and
+/// panics; seat [`DoubleDummy`] there.
+pub struct MonteCarlo<'a, R> {
+    solver: &'a Solver,
+    rng: &'a mut R,
+    worlds: usize,
+    objective: DeclarerObjective,
+    stats: SampleStats,
+}
+
+impl<'a, R: Rng> MonteCarlo<'a, R> {
+    /// A player that samples `worlds` layouts per decision from `rng`
+    ///
+    /// # Panics
+    ///
+    /// Panics if `worlds == 0`: a card cannot be chosen over zero worlds.
+    #[must_use]
+    pub fn new(solver: &'a Solver, rng: &'a mut R, worlds: usize) -> Self {
+        assert!(worlds > 0, "a decision needs at least one sampled world");
+        Self {
+            solver,
             rng,
-            k,
+            worlds,
+            objective: DeclarerObjective::default(),
+            stats: SampleStats::default(),
+        }
+    }
+
+    /// Set what declarer's choices optimize (default: mean tricks)
+    #[must_use]
+    pub const fn objective(mut self, objective: DeclarerObjective) -> Self {
+        self.objective = objective;
+        self
+    }
+
+    /// The sampling of every non-forced decision so far, summed
+    /// ([`requested`][SampleStats::requested] is `worlds` per decision;
+    /// [`fallback`][SampleStats::fallback] counts the worlds topped up
+    /// because the auction reading starved)
+    #[must_use]
+    pub const fn stats(&self) -> SampleStats {
+        self.stats
+    }
+
+    /// The blind opening lead over `self.worlds` worlds
+    fn lead(&mut self, view: &View<'_>, inferences: &Inferences) -> Card {
+        let (hand, leader) = (view.hand(), view.seat());
+        let (worlds, sampled) = lead_worlds(hand, leader, inferences, self.rng, self.worlds);
+        self.stats += sampled;
+        let objectives: Vec<Objective> = worlds
+            .into_iter()
+            .map(|world| lead_objective(world, view.strain(), leader))
+            .collect();
+        pick_lead(hand, &self.solver.solve_boards(&objectives))
+    }
+
+    /// Declarer's pick among `candidates`: best outcome under
+    /// `self.objective` over `self.worlds` worlds consistent with the view
+    fn line(&mut self, view: &View<'_>, inferences: &Inferences, candidates: &[Card]) -> Card {
+        let declarer = view.seat();
+        assert!(
+            declarer == view.declarer(),
+            "the Monte-Carlo player does not defend after the opening lead yet"
         );
-        *stats += sampled;
-        let trick = self.current_trick();
+        let dummy = view.dummy().expect("dummy is exposed after the lead");
+        let (lho, rho) = (declarer.lho(), declarer.rho());
+        let (worlds, sampled) = sample_defender_remnants_with_stats(
+            view.unseen(),
+            view.played(lho),
+            view.played(rho),
+            view.may_hold(lho),
+            view.may_hold(rho),
+            inferences,
+            self.rng,
+            self.worlds,
+        );
+        self.stats += sampled;
+        let trick = current_trick(view);
         let objectives: Vec<Objective> = worlds
             .into_iter()
             .map(|(left, right)| {
                 let mut builder = Builder::default();
-                builder[self.declarer] = self.remaining[self.declarer];
-                builder[self.declarer.partner()] = self.remaining[self.declarer.partner()];
+                builder[declarer] = view.hand();
+                builder[declarer.partner()] = dummy;
                 builder[lho] = left;
                 builder[rho] = right;
                 Objective {
@@ -553,57 +587,27 @@ impl Playout<'_> {
             candidates,
             &self.solver.solve_boards(&objectives),
             self.objective,
-            self.declarer_tricks,
+            view.declarer_tricks(),
         )
     }
+}
 
-    /// A defender's double-dummy best card on the actual position
-    fn defender_choice(&self) -> Card {
-        let board = Board::try_new(
-            self.remaining
-                .build_partial()
-                .expect("the tracked position is a valid partial deal"),
-            self.current_trick(),
-        )
-        .expect("the tracked position is a valid board");
-        let found = self.solver.solve_board(&Objective {
-            board,
-            target: Target::Legal,
-        });
-        // Target::Legal sorts plays by score descending: the first is the
-        // double-dummy best for the side to move.
-        found
-            .plays
-            .first()
-            .expect("a position with a choice has legal plays")
-            .card
-    }
-
-    /// Play `card` for the mover: record show-outs, advance the trick, and
-    /// score it when it completes
-    fn apply(&mut self, card: Card) {
-        let mover = self.mover();
-        if let Some(led) = self.trick.first().map(|card| card.suit)
-            && card.suit != led
-        {
-            // Shown out: everyone saw this seat holds no more of the suit.
-            let mut gone = Hand::EMPTY;
-            gone[led] = Holding::ALL;
-            self.may[mover] -= gone;
+impl<R: Rng> Strategy for MonteCarlo<'_, R> {
+    /// # Panics
+    ///
+    /// Panics if the table gave this seat no reading
+    /// ([`Table::with_inferences`]): a silent default would change what the
+    /// worlds are sampled from without saying so.
+    fn play_card(&mut self, view: &View<'_>) -> Card {
+        let inferences = view
+            .inferences()
+            .expect("the Monte-Carlo player needs its seat's reading of the auction");
+        if view.dummy().is_none() {
+            return self.lead(view, inferences);
         }
-        assert!(
-            self.remaining[mover].remove(card),
-            "a chosen card must come from the mover's hand"
-        );
-        self.played[mover].insert(card);
-        self.seen.insert(card);
-        self.trick.push(card);
-        if self.trick.len() == 4 {
-            let winner = trick_winner(self.leader, &self.trick, self.trump);
-            self.declarer_tricks +=
-                u8::from(winner == self.declarer || winner == self.declarer.partner());
-            self.leader = winner;
-            self.trick.clear();
+        match view.distinct_plays()[..] {
+            [only] => only,
+            ref candidates => self.line(view, inferences, candidates),
         }
     }
 }
@@ -731,34 +735,20 @@ pub fn single_dummy_playout_with_stats(
         deal[declarer.lho()].contains(lead),
         "the opening lead must come from the leader's hand"
     );
-    let mut may = Builder::default();
-    for seat in [Seat::North, Seat::East, Seat::South, Seat::West] {
-        may[seat] = Hand::ALL;
-    }
-    let mut playout = Playout {
-        solver: crate::dd::solver(),
-        strain,
-        trump: Suit::try_from(strain).ok(),
-        declarer,
-        objective,
-        inferences,
-        remaining: Builder::from(PartialDeal::from(*deal)),
-        played: Builder::default(),
-        may,
-        seen: Hand::EMPTY,
-        leader: declarer.lho(),
-        trick: Vec::with_capacity(4),
-        declarer_tricks: 0,
-    };
-    playout.apply(lead);
-    let mut stats = SampleStats::default();
-    for _ in 1..52 {
-        let card = playout.choose(rng, k, &mut stats);
-        playout.apply(card);
-    }
+    let mut table =
+        Table::new(*deal, declarer, strain).with_inferences(declarer, inferences.clone());
+    table
+        .play(lead)
+        .expect("any card of the leader's hand is a legal opening lead");
+    let solver = crate::dd::solver();
+    let mut line = MonteCarlo::new(&solver, rng, k).objective(objective);
+    let mut defense = DoubleDummy::new(&solver, *deal);
+    let tricks = table
+        .run(&mut line, &mut defense)
+        .expect("both players choose among the legal plays");
     (
-        TrickCount::try_new(playout.declarer_tricks).expect("at most thirteen tricks"),
-        stats,
+        TrickCount::try_new(tricks).expect("at most thirteen tricks"),
+        line.stats(),
     )
 }
 

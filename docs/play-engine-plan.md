@@ -1,6 +1,6 @@
 # Play engine plan: build the arena, let the tournament decide make or use
 
-Adopted 2026-12-25 with jdh8's five decisions (last section); nothing is built, and phase 0a is the next chunk. This follows the survey [play-engine-research.md](play-engine-research.md), which found that every open engine is perfect-information Monte Carlo (PIMC) over a double-dummy solver, which [src/single_dummy.rs](../src/single_dummy.rs) already is. Everything dated 2026-12-25 below was measured on zoo (16 threads) while the A/B queue ran at a load of about 20, so the timings are upper bounds.
+Adopted 2026-12-25 with jdh8's five decisions (last section); what is built so far is listed under [Progress](#progress). This follows the survey [play-engine-research.md](play-engine-research.md), which found that every open engine is perfect-information Monte Carlo (PIMC) over a double-dummy solver, which [src/single_dummy.rs](../src/single_dummy.rs) already is. Everything dated 2026-12-25 below was measured on zoo (16 threads) while the A/B queue ran at a load of about 20, so the timings are upper bounds.
 
 ## Short answer
 
@@ -58,6 +58,20 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
 **Scoring.** Arms reach the same contract and differ only in cards played, so perfect-defence scoring adds no independent signal ([measurement.md](measurement.md), "Identical contracts"). The arena scores plain only.
 
 **Standing gates.** Phase 0 changes no bidding code and still owes what every `src/` change owes: the `scripts/smoke-identity.sh` identity, which must read identical, and the `web/` tests for the new public API.
+
+### Progress
+
+- **0a (done 2026-12-25).** Added `Table`, `View`, and `Strategy` in
+  `src/play.rs`; both gates passed. Gate 1: property test
+  `a_view_never_exposes_a_hidden_card` reshuffles a seat's unseen cards into
+  another deal where the same play is legal, replays it, and requires every
+  `View` accessor to answer the same. Gate 2: byte-identical output on 500
+  boards (494 leads, 159 playouts, seed 20261225; saved in
+  `ab-results/play-arena-0a/`), plus the existing golden pin
+  `mean_tricks_playout_is_pinned`. Two additions beyond the plan: `Table::run`
+  takes one strategy per side (declaring, defending), not per seat, since
+  declarer plays dummy; a strategy without its seat's reading panics instead
+  of sampling unconstrained.
 
 ## Phase 1: the tournament
 

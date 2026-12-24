@@ -377,6 +377,9 @@ on the readings only, replay on the authored rules relaxed by `MARGIN`
 - `single_dummy.rs` — MC-DD trick estimation; `single_dummy_leads` prices the
   blind opening lead (the known DD bias at 1NT); `Partnership::infer` attaches the
   trie so alerted conventions decode in the leader's sampling.
+- `play.rs` — the card-play table: `Table` drives, `View` is what a seat may
+  see, `Strategy` decides. No solver. The playout of `single_dummy.rs` runs on
+  it; plan in [play-engine-plan.md](play-engine-plan.md).
 
 ## Serving one decision: `Bidder`, `Context`, `DecisionCache`
 

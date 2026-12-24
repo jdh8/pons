@@ -78,6 +78,11 @@ struct Args {
     /// (`common::TableReader`)
     #[arg(long, default_value_t = false)]
     legacy_leader_reading: bool,
+    /// Print one line per reached contract (contract, declarer, lead and each
+    /// bracket's tricks) before the table: the per-board record a refactor of
+    /// the playout diffs for identity
+    #[arg(long, default_value_t = false)]
+    rows: bool,
 }
 
 /// One reached contract: its level and strain class, whether the bid was made
@@ -322,11 +327,18 @@ fn main() {
                     args.sd_worlds,
                 ))
             });
+            let dd = u8::from(table[contract.bid.strain].get(declarer));
+            if args.rows {
+                println!(
+                    "row {contract} {declarer} lead {lead} dd {dd} sd-lead {} sd-line {sd_line:?}",
+                    u8::from(lead_tricks),
+                );
+            }
             rows.push(Row {
                 level,
                 class,
                 need: 6 + level,
-                dd: u8::from(table[contract.bid.strain].get(declarer)),
+                dd,
                 sd_lead: u8::from(lead_tricks),
                 sd_line,
             });

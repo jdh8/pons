@@ -1,5 +1,6 @@
 use super::*;
-use contract_bridge::{Bid, Level, Strain};
+use contract_bridge::hand::Rank;
+use contract_bridge::{Bid, Level, Strain, Suit};
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 
@@ -456,7 +457,7 @@ fn safety_play_ending() -> (Vec<Card>, Vec<FoundPlays>) {
         })
         .collect();
     // The ♠K is unseen, so it still separates the ace from the queen.
-    let candidates = distinct_plays(north, Some(Suit::Spades), Hand::EMPTY);
+    let candidates = vec![card(Suit::Spades, 14), card(Suit::Spades, 12)];
     (candidates, crate::dd::solver().solve_boards(&objectives))
 }
 
@@ -505,5 +506,54 @@ fn make_objective_breaks_ties_by_mean_tricks() {
             pick_declarer_card(&order, &solved, DeclarerObjective::Make(9), 9),
             queen,
         );
+    }
+}
+
+/// The Monte-Carlo player's opening lead is the batch scorer's: same worlds,
+/// same card for the same seed, through nothing but the leader's [`View`].
+#[test]
+fn monte_carlo_lead_matches_the_batch_lead() {
+    let deal = two_way_guess_deal();
+    let inferences = no_inferences();
+    let solver = crate::dd::solver();
+    for seed in 0..8 {
+        let table = Table::new(deal, Seat::North, Strain::Spades)
+            .with_inferences(Seat::East, inferences.clone());
+        let mut rng = StdRng::seed_from_u64(seed);
+        let mut leader = MonteCarlo::new(&solver, &mut rng, 6);
+        let lead = leader.play_card(&table.view(Seat::East));
+        assert_eq!(leader.stats().requested, 6);
+
+        let question = LeadQuestion {
+            deal,
+            strain: Strain::Spades,
+            declarer: Seat::North,
+            inferences: inferences.clone(),
+        };
+        let mut rng = StdRng::seed_from_u64(seed);
+        let objectives = lead_objectives(&question, &mut rng, 6).0;
+        let worlds = solver.solve_boards(&objectives[..6]);
+        assert_eq!(lead, pick_lead(deal[Seat::East], &worlds), "seed {seed}");
+    }
+}
+
+/// Four oracles reproduce the double-dummy trick count: every card is the
+/// best of the actual position for its side.
+#[test]
+fn four_oracles_play_to_the_double_dummy_result() {
+    use contract_bridge::deck::full_deal;
+    let solver = crate::dd::solver();
+    let mut rng = StdRng::seed_from_u64(11);
+    for board in 0..6 {
+        let deal = full_deal(&mut rng);
+        let declarer = Seat::ALL[board % 4];
+        let strain = Strain::ASC[board % 5];
+        let want = solver.solve_deals(&[deal], NonEmptyStrainFlags::ALL)[0][strain].get(declarer);
+        let mut table = Table::new(deal, declarer, strain);
+        let mut oracle = DoubleDummy::new(&solver, deal);
+        while table.actor().is_some() {
+            table.step(&mut oracle).expect("a legal card");
+        }
+        assert_eq!(table.declarer_tricks(), u8::from(want), "board {board}");
     }
 }
