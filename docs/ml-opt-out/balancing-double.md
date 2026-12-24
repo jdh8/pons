@@ -958,3 +958,48 @@ raise double on 2026-12-23. Identity run `smoke-preempt-flips`
 (`scripts/smoke-identity.sh 1ab2ef51 ab-results/smoke-preempt-flips 400000
 default`, seed 1, both 2026-12-24 flips on together) is queued, read owed; if
 it reports MOVED, an `american()` pair is owed.
+
+### The three-level double narrowed to a short hand: authored and queued (2026-12-24)
+
+A/B `balancing-double-over-preempt` (`balancing_double_over_three = Some(12)`)
+read as a plain win at none, ns, and ew, non-inferior at both, with a PD loss
+in all four cells larger than the plain gain (+2,129 / -3,749 on 1,698 boards).
+Split post hoc by cards in their suit: void or singleton was 591 boards at
++1,664 / -194 (plain per cell: +0.00025 +-0.00009 none, +0.00025 +-0.00012
+ns, +0.00026 +-0.00012 ew, +0.00025 +-0.00012 both); doubleton was 1,107
+boards at +465 / -3,555, with plain below zero at ns and both. jdh8 held the
+flip for the short form on 2026-12-24.
+
+Knob: `decision.instinct.balancing_double_over_three_shortness: u8` (default
+`1`), inert while `balancing_double_over_three` is `None`, so the default is
+byte-identical. With the parent on, the lighter floor applies after
+`P* (3x) - -` only to a hand with at most that many cards in their suit; a
+hand with more keeps `three_level_double_floor` (15). `2` restores the measured
+form (the three-level shape gate already bars three cards). Ladder-only, no
+reading change, no give-back. Under `Some(12)`, `AQ84.AJ83.9.Q532` (13 HCP,
+singleton diamond) doubles `(3♦) - -` and `AQ84.AJ83.92.Q53` (13 HCP, doubleton)
+passes. CLI: `bba-gen --ns-balancing-double-over-three-shortness <CARDS>`.
+Test: `balancing_double_over_a_preempt_borrows_from_partner`.
+
+A/B `balancing-double-over-three-short` is queued through `scripts/queue-ab.sh`
+(runner `scripts/ab-balancing-double-over-three-short.sh`, results in
+`ab-results/balancing-double-over-three-short`): ladder vs BBA, fresh seed,
+1,638,400 boards per arm per cell, four cells, arms `base` and `t12s`
+(`--ns-balancing-double-over-three 12`, shortness at its default). Because the
+split was chosen after seeing the numbers, the prediction is regressed toward
+zero: +0.0002 / -0.0000 IMPs/board, about 150 fired a cell, plain half-width
+about 0.0001.
+
+Pre-registered rule (in the runner's header, agent's proposal; jdh8 may replace
+it before the read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`):
+
+- `t12s` wins plain 4/4: `Some(12)` (shortness 1) is proposed.
+- Otherwise, `t12s` is plain non-inferior 4/4 and the plain interval of the two
+  runs pooled by cell (this run plus the void-or-singleton boards of the first
+  run's `diff.t12.vs.base.*.jsonl`) is above zero in every cell: still
+  proposed, as a recorded trade-off with both runs side by side.
+- Otherwise the knob stays `None` and the lane closes; a plain loss in any cell
+  owes a trace of the worst boards by class first.
+
+The verdict is owed and is read with `/pueue`.

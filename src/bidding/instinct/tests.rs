@@ -7317,6 +7317,24 @@ fn balancing_double_over_a_preempt_borrows_from_partner() {
     assert_eq!(ladder_call(&three(14), none, "3♦ P P", opening), Call::Pass);
     // The direct seat keeps the floor.
     assert_eq!(ladder_call(&three(12), none, "3♦", opening), Call::Pass);
+    // A doubleton in their suit (13 HCP, 4=4=2=3) keeps it too, unless
+    // `balancing_double_over_three_shortness` (default 1) is 2.
+    let doubleton = "AQ84.AJ83.92.Q53";
+    assert_eq!(
+        shipped
+            .decision
+            .instinct
+            .balancing_double_over_three_shortness,
+        1
+    );
+    assert_eq!(
+        ladder_call(&three(12), none, "3♦ P P", doubleton),
+        Call::Pass
+    );
+    let mut wide = three(12);
+    wide.decision.instinct.balancing_double_over_three_shortness = 2;
+    assert_eq!(ladder_call(&wide, none, "3♦ P P", doubleton), Call::Double);
+    assert_eq!(ladder_call(&wide, none, "3♦ P P", opening), Call::Double);
 }
 
 #[test]

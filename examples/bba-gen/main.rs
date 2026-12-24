@@ -1121,6 +1121,13 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_balancing_double_over_three: Option<u8>,
 
+    /// Most cards in their suit for that lighter double
+    /// (`InstinctProfile::balancing_double_over_three_shortness`, crate
+    /// default 1).  `2` with `--ns-balancing-double-over-three 12` is the
+    /// form `scripts/ab-balancing-double-over-preempt.sh` measured.
+    #[arg(long, value_name = "CARDS")]
+    ns_balancing_double_over_three_shortness: Option<u8>,
+
     /// HCP for opener's redouble after `1x - - (X)`
     /// (`InstinctProfile::opener_redouble`, crate default 19).  The arms of
     /// `scripts/ab-opener-redouble.sh` and `scripts/ab-opener-redouble-19.sh`.
@@ -4263,6 +4270,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_balancing_double_over_three.is_some() {
         agreements.decision.instinct.balancing_double_over_three =
             args.ns_balancing_double_over_three;
+    }
+    if let Some(most) = args.ns_balancing_double_over_three_shortness {
+        agreements
+            .decision
+            .instinct
+            .balancing_double_over_three_shortness = most;
     }
     if args.ns_opener_redouble.is_some() {
         agreements.decision.instinct.opener_redouble = args.ns_opener_redouble;

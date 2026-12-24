@@ -511,6 +511,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     non-inferior at both (+0.0005 / +0.0002 / +0.0005 / +0.0001), with a PD
     loss in every cell (-0.0004 to -0.0008); proposed with that flagged.
     The plain gain is the hands with a void or singleton in their suit.
+    Held by jdh8 for that short form: new knob
+    `decision.instinct.balancing_double_over_three_shortness: u8` (default
+    `1`, inert while the parent is `None`; CLI
+    `bba-gen --ns-balancing-double-over-three-shortness <CARDS>`) is the
+    most cards in their suit for the lighter double, so `Some(12)` on the
+    parent now doubles `(3♦) - -` on `AQ84.AJ83.9.Q532` and passes
+    `AQ84.AJ83.92.Q53`; `2` restores the measured form. A/B
+    `balancing-double-over-three-short` is queued, read owed.
   A/Bs `overcall-raise-over-cue`, `overcall-raise-over-weak-two-raise` and
   `balancing-double-over-preempt` are read (2026-12-24). User impact: none
   at the defaults.

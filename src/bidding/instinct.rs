@@ -1641,16 +1641,31 @@ pub struct InstinctProfile {
     /// HCP for the takeout double after their three-level opening is passed
     /// round to us
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-balancing-double-over-preempt.sh`):
+    /// **Default `None`** (A/B `balancing-double-over-preempt`, read
+    /// 2026-12-24: 12 HCP on any shape double won plain DD in three cells
+    /// of four and lost perfect defense in all four; the short form is owed
+    /// `scripts/ab-balancing-double-over-three-short.sh`):
     /// [`three_level_double_floor`][Self::three_level_double_floor] binds
     /// in every seat.  `Some(n)` puts `n` in its place after
-    /// `P* (3x) - -`; the shape double's own 12 HCP still bind.
+    /// `P* (3x) - -` on a hand with at most
+    /// [`balancing_double_over_three_shortness`][Self::balancing_double_over_three_shortness]
+    /// cards in their suit; the shape double's own 12 HCP still bind.
     /// `docs/ml-opt-out/balancing-double.md`: at the anchor `1a11529b` the
     /// net doubles there where the ladder passes on 100 boards of 409,600,
     /// +306 plain / +43 PD IMPs for the net; 58 are on 12 to 14 HCP (+218 /
     /// +34).
     pub balancing_double_over_three: Option<u8>,
+    /// Most cards in their suit for the lighter double of
+    /// [`balancing_double_over_three`][Self::balancing_double_over_three]
+    ///
+    /// **Default `1`**, inert while that knob is `None`.  A hand with more
+    /// cards in their suit keeps
+    /// [`three_level_double_floor`][Self::three_level_double_floor].  `2`
+    /// is the form A/B `balancing-double-over-preempt` measured (ladder vs
+    /// BBA, 1,638,400 boards a cell, four cells): there a void or singleton
+    /// was 591 boards, +1,664 plain / -194 PD IMPs, and a doubleton 1,107
+    /// boards, +465 / -3,555.  `docs/ml-opt-out/balancing-double.md`.
+    pub balancing_double_over_three_shortness: u8,
     /// HCP for opener's redouble when the opening is passed round to
     /// LHO's partner, who doubles
     ///
@@ -2105,6 +2120,7 @@ impl Default for InstinctProfile {
             balancing_double_over_raise_give_back: true,
             balancing_double_over_weak_two: Some(10),
             balancing_double_over_three: None,
+            balancing_double_over_three_shortness: 1,
             opener_redouble: Some(19),
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
@@ -2231,6 +2247,7 @@ impl InstinctProfile {
             balancing_double_over_raise_give_back: false,
             balancing_double_over_weak_two: None,
             balancing_double_over_three: Some(12),
+            balancing_double_over_three_shortness: 2,
             opener_redouble: None,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
@@ -3248,7 +3265,9 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 /// [`three_level_double_shortness`][InstinctProfile::three_level_double_shortness].
 /// In the pass-out seat over their three-level opening
 /// [`balancing_double_over_three`][InstinctProfile::balancing_double_over_three]
-/// takes that floor's place.
+/// takes that floor's place on a hand with at most
+/// [`balancing_double_over_three_shortness`][InstinctProfile::balancing_double_over_three_shortness]
+/// cards in their suit.
 fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
     pred(|hand: Hand, context: &Context<'_>| {
         let profile = pinned(context);
@@ -3324,7 +3343,13 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
             && three_level.is_none_or(|theirs| {
                 profile
                     .balancing_double_over_three
-                    .filter(|_| preempt_passed_out_seat(auction).is_some())
+                    .filter(|_| {
+                        preempt_passed_out_seat(auction).is_some()
+                            && theirs.strain.suit().is_some_and(|suit| {
+                                hand[suit].len()
+                                    <= usize::from(profile.balancing_double_over_three_shortness)
+                            })
+                    })
                     .or(profile.three_level_double_floor)
                     .is_none_or(|floor| raw_hcp(hand) >= floor)
                     && profile
