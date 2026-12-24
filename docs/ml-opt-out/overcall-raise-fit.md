@@ -1156,3 +1156,119 @@ may replace it before the read; a flip is jdh8's and owes
   vulnerability split is offered as a follow-up and the knob stays `None`.
 - Otherwise: stays `None`, a recorded opt-in; a plain loss in any cell owes
   a trace of the worst boards by class first.
+
+### Read (2026-12-24): `s4` wins plain 4/4; `Some(4)` is proposed
+
+**Setup.** Pueue 25 `overcall-raise-over-weak-two-raise`, queue snapshot
+`14cd95d2` (the unsigned twin of authoring commit `cd442cda`), runner
+`scripts/ab-overcall-raise-over-weak-two-raise.sh`,
+`SEED_BASE=1798048216001026349`. Ladder (`american_instinct()`) vs BBA;
+1,638,400 boards per arm per cell across four cells; 4.9 hours. Arms: `base`
+(knob `None`), `s4` (`overcall_raise_over_weak_two_raise = Some(4)`), `s3`
+(`Some(3)`). The step `s3 - s4` is the three-card raises.
+
+**Read-first check.** Held. All 952 (`s4`) and 2,463 (`s3`) divergent boards
+part where the arm bids three of partner's suit and `base` passes, at
+advancer's first turn after `P* (2x) 2y (3x)`; `base` never made another call
+there.
+
+**Results.** IMPs/board with 95% half-widths; tool verdicts at delta 0.002.
+Pairs written `a / b` are plain DD / perfect-defense (PD).
+
+| Pair | Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| s4 - base | none | 336 | +0.0005 +-0.0001 | +0.0002 +-0.0001 | +823 / +304 | win / win |
+| s4 - base | ns | 141 | +0.0002 +-0.0001 | -0.0001 +-0.0001 | +314 / -84 | win / non-inferior |
+| s4 - base | ew | 320 | +0.0004 +-0.0001 | +0.0001 +-0.0002 | +659 / +217 | win / non-inferior |
+| s4 - base | both | 155 | +0.0001 +-0.0001 | -0.0002 +-0.0001 | +206 / -286 | win / loss |
+| s3 - base | none | 832 | +0.0008 +-0.0002 | -0.0002 +-0.0002 | +1,253 / -303 | win / non-inferior |
+| s3 - base | ns | 401 | +0.0002 +-0.0002 | -0.0006 +-0.0002 | +257 / -1,044 | non-inferior / loss |
+| s3 - base | ew | 820 | +0.0007 +-0.0002 | -0.0001 +-0.0003 | +1,098 / -224 | win / non-inferior |
+| s3 - base | both | 410 | +0.0001 +-0.0002 | -0.0007 +-0.0002 | +190 / -1,125 | non-inferior / loss |
+| s3 - s4 | none | 496 | +0.0003 +-0.0002 | -0.0004 +-0.0002 | +430 / -607 | win / loss |
+| s3 - s4 | ns | 260 | -0.0000 +-0.0001 | -0.0006 +-0.0002 | -57 / -960 | non-inferior / loss |
+| s3 - s4 | ew | 500 | +0.0003 +-0.0002 | -0.0003 +-0.0002 | +439 / -441 | win / loss |
+| s3 - s4 | both | 255 | -0.0000 +-0.0001 | -0.0005 +-0.0002 | -16 / -839 | non-inferior / loss |
+
+Pooled over four cells (6,553,600 boards):
+
+| Pair | Fired | Plain | PD | IMPs (plain / PD) |
+| --- | ---: | ---: | ---: | ---: |
+| s4 - base | 952 | +0.00031 +-0.00006 | +0.00002 +-0.00007 | +2,002 / +151 |
+| s3 - base | 2,463 | +0.00043 +-0.00010 | -0.00041 +-0.00012 | +2,798 / -2,696 |
+| s3 - s4 | 1,511 | +0.00012 +-0.00008 | -0.00043 +-0.00009 | +796 / -2,847 |
+
+Against the upper-bound prediction (`s4` +0.0003 / +0.0001; step +0.0006 /
++0.0004), `s4` met it on plain; the step came in at a fifth of it on plain and
+with the opposite sign on PD. `s3` fired on 0.02% to 0.05% of boards a cell,
+against the net's 0.03%.
+
+**Breakdown.** Four cells pooled; IMPs are plain / PD.
+
+`s4 - base` (952 boards):
+
+- Not vulnerable (none, ew): 656 boards, +1,482 / +521 (+0.00045 +-0.00010 /
+  +0.00016 +-0.00010 over 3,276,800).
+- Vulnerable (ns, both): 296 boards, +520 / -370 (+0.00016 +-0.00008 /
+  -0.00011 +-0.00009).
+
+| Slice | Bucket | Boards | IMPs (plain / PD) |
+| --- | --- | ---: | ---: |
+| Length | Four cards | 852 | +1,780 / +89 |
+| Length | Five cards | 100 | +222 / +62 |
+| HCP | 0-4 | 125 | -77 / -419 |
+| HCP | 5-6 | 269 | +328 / -194 |
+| HCP | 7-8 | 406 | +1,336 / +567 |
+| HCP | 9+ | 152 | +415 / +197 |
+| Auction | `(2♥) 2♠ (3♥)` | 407 | +1,084 / +96 |
+| Auction | `(2♦) 2♠ (3♦)` | 308 | +402 / -131 |
+| Auction | `(2♦) 2♥ (3♦)` | 237 | +516 / +186 |
+| Ending | Three of suit undoubled | 80 | +221 / +35 |
+| Ending | Three of suit doubled | 3 | -10 / -19 |
+| Ending | Ours higher undoubled | 472 | +1,217 / -555 |
+| Ending | Ours higher doubled | 100 | -16 / -148 |
+| Ending | Their partscore | 131 | +216 / +302 |
+| Ending | Their game undoubled | 59 | +33 / +118 |
+| Ending | Their game doubled | 107 | +341 / +418 |
+
+The raise is rarely the final contract (83 of 952). On 572 boards we play
+higher, mostly partner's game, which is the plain gain and the PD cost; when
+they bid on, both scorers gain.
+
+Step `s3 - s4` (three-card raises, 1,511 boards):
+
+- Not vulnerable: 996 boards, +869 / -1,048 (+0.00027 +-0.00012 /
+  -0.00032 +-0.00014).
+- Vulnerable: 515 boards, -73 / -1,799 (-0.00002 +-0.00010 /
+  -0.00055 +-0.00013).
+
+| Slice | Bucket | Boards | IMPs (plain / PD) |
+| --- | --- | ---: | ---: |
+| HCP | 0-4 | 160 | -401 / -812 |
+| HCP | 5-6 | 399 | -222 / -1,291 |
+| HCP | 7-8 | 679 | +756 / -970 |
+| HCP | 9+ | 273 | +663 / +226 |
+| Auction | `(2♥) 2♠ (3♥)` | 678 | +387 / -1,425 |
+| Auction | `(2♦) 2♠ (3♦)` | 417 | +93 / -840 |
+| Auction | `(2♦) 2♥ (3♦)` | 416 | +316 / -582 |
+| Ending | Three of suit undoubled | 210 | +151 / -654 |
+| Ending | Three of suit doubled | 4 | -29 / -29 |
+| Ending | Ours higher undoubled | 674 | +615 / -2,402 |
+| Ending | Ours higher doubled | 197 | -908 / -1,059 |
+| Ending | Their partscore | 170 | +294 / +469 |
+| Ending | Their game undoubled | 109 | -240 / -148 |
+| Ending | Their game doubled | 147 | +913 / +976 |
+
+The three-card raise's plain gain is all at 7 HCP or more (952 boards, +1,419 /
+-744); under 7 HCP it loses on both scorers (559 boards, -623 / -2,103). This
+HCP split is post hoc.
+
+**Verdict.** Pre-registered rule, second branch. `s3` does not win plain 4/4
+(non-inferior at ns and both), so the first branch fails; `s4` wins plain 4/4,
+so `Some(4)` is proposed to jdh8. PD for `s4`: win at none, non-inferior at ns
+and ew, loss at both (-0.0002 +-0.0001); against BBA a PD loss is recorded and
+is no veto. The flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default` (a ladder rule with no reading change, so `american()` should not
+move). Recorded, not authored: a three-card raise limited to 7 HCP or more and
+to not vulnerable is a post hoc form (not vulnerable at 7+ HCP: 644 boards,
++1,067 / -106), owed a fresh seed if wanted.

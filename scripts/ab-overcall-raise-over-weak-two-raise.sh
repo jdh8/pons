@@ -50,6 +50,27 @@
 # partner's, and by how the arm's auction ended (three of the suit
 # undoubled / doubled, ours higher, their partscore, their game).
 #
+# MEASURED 2026-12-24 at 14cd95d2 (the queue snapshot, unsigned twin of the
+# authoring commit cd442cda; pueue 25 `overcall-raise-over-weak-two-raise`,
+# SEED_BASE=1798048216001026349, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair       cell  fired  plain DD          PD                verdicts
+#   s4 - base  none   336   +0.0005 +-0.0001  +0.0002 +-0.0001  win / win
+#   s4 - base  ns     141   +0.0002 +-0.0001  -0.0001 +-0.0001  win / non-inf
+#   s4 - base  ew     320   +0.0004 +-0.0001  +0.0001 +-0.0002  win / non-inf
+#   s4 - base  both   155   +0.0001 +-0.0001  -0.0002 +-0.0001  win / loss
+#   s3 - base  none   832   +0.0008 +-0.0002  -0.0002 +-0.0002  win / non-inf
+#   s3 - base  ns     401   +0.0002 +-0.0002  -0.0006 +-0.0002  non-inf / loss
+#   s3 - base  ew     820   +0.0007 +-0.0002  -0.0001 +-0.0003  win / non-inf
+#   s3 - base  both   410   +0.0001 +-0.0002  -0.0007 +-0.0002  non-inf / loss
+#   s3 - s4    none   496   +0.0003 +-0.0002  -0.0004 +-0.0002  win / loss
+#   s3 - s4    ns     260   -0.0000 +-0.0001  -0.0006 +-0.0002  non-inf / loss
+#   s3 - s4    ew     500   +0.0003 +-0.0002  -0.0003 +-0.0002  win / loss
+#   s3 - s4    both   255   -0.0000 +-0.0001  -0.0005 +-0.0002  non-inf / loss
+# Read first held on every divergent board.  Second branch: s3 is not a
+# plain win 4/4, s4 is, so `Some(4)` is proposed to jdh8 (PD loss at both
+# recorded).  The three-card raise gains plain only on 7 HCP or more and
+# loses PD under 9.  Read block: docs/ml-opt-out/overcall-raise-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-raise-over-weak-two-raise.sh RESULTS_DIR}

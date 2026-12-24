@@ -445,7 +445,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     weak two, partner's two-level overcall, and RHO's raise to three
     (`K94.Q843.84.J852` bids `3♠` after `(2♦) 2♠ (3♦)` under `Some(3)`).
     Anchor: 119 boards, +381 / +207 plain / PD (three cards 67, +253 / +169;
-    four 50, +126 / +44; five 2).
+    four 50, +126 / +44; five 2). Read 2026-12-24 (A/B
+    `overcall-raise-over-weak-two-raise`, ladder vs BBA, 1,638,400 boards a
+    cell): `Some(4)` wins plain 4/4 (+0.0005 / +0.0002 / +0.0004 / +0.0001
+    at none / ns / ew / both; PD a loss at both, -0.0002, recorded) and is
+    proposed; `Some(3)` wins plain only where we are not vulnerable and
+    loses PD where we are. The knob stays `None` until jdh8 flips it.
   - `decision.instinct.balancing_double_over_weak_two: Option<u8>` (default
     `None`; CLI `bba-gen --ns-balancing-double-over-weak-two <HCP>`):
     `Some(n)` doubles their passed-out weak two on `n` HCP with at most two
