@@ -1155,6 +1155,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in [docs/ben-gap-campaign.md](docs/ben-gap-campaign.md); snapshot at
   `ab-results/ben-anchor/2026-12-18-3eea7fdd-declared-pre/`. User impact:
   none (a measurement).
+- **Recorded the eighteenth anchor worklist at `2e3b172b` in
+  `docs/ml-opt-out/worklists.md` (2026-12-25).** Snapshot
+  `ab-results/anchor/2026-12-24-2e3b172b/` ran via `scripts/anchor.sh` as
+  pueue 32 (`anchor-preempt-flips`), 409,600 boards per arm (204,800 per
+  cell, none and both) on seed 1783375064. Covers three ladder-only changes
+  in two commits: `bcde58ee` (`overcall_raise_over_rebid = Some(4)`) and
+  `b4ee66cb` (`overcall_raise_over_weak_two_raise = Some(4)`,
+  `balancing_double_over_weak_two = Some(10)`). Paired window against
+  `2026-12-23-d19fad2b`: instinct moved on 314 boards at none and 292 at
+  both, +0.0018 +-0.0010 / +0.0011 +-0.0011 plain (`win` / `non-inferior`)
+  and +0.0002 +-0.0009 / -0.0003 +-0.0011 PD (`non-inferior` both); shipping
+  moved on 45 / 44 boards (plain +0.0002 +-0.0004 / +0.0003 +-0.0006, PD
+  +0.0004 +-0.0005 / +0.0005 +-0.0006, non-inferior in all four, the
+  advancer's answer to the net's double of `(2x) - -`; its own A/B
+  `balancing-double-over-weak-two-american` is queued). Net floor worth over
+  the ladder is +0.144 / +0.144 plain / PD (from +0.145 / +0.143; 63.1% /
+  69.1% of the `bc64fc7a` baseline closed, 83,599 divergent boards);
+  BBA-facing pooled scores are instinct -0.352 / -0.259 (from -0.355 /
+  -0.259) and shipping -0.085 / +0.018 (from -0.085 / +0.017; 89 boards
+  moved). User impact: none (a measurement record).
 - **Recorded the seventeenth anchor worklist at `1a11529b` in
   `docs/ml-opt-out/worklists.md` (2026-12-23).** Snapshot
   `ab-results/anchor/2026-12-23-d19fad2b/` (carrying `d19fad2b`, the unsigned

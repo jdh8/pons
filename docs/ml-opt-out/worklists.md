@@ -1217,3 +1217,99 @@ two-level reopening double. The eighteenth anchor is queued as
 `overcall_raise_over_rebid = Some(4)`,
 `overcall_raise_over_weak_two_raise = Some(4)`, and
 `balancing_double_over_weak_two = Some(10)`), read owed.
+
+## The eighteenth worklist (`2e3b172b`, read 2026-12-25)
+
+Snapshot `ab-results/anchor/2026-12-24-2e3b172b/` (a clean HEAD, so the
+directory carries the signed SHA itself) ran via `scripts/anchor.sh` as pueue
+32 (`anchor-preempt-flips`) on seed 1783375064: 409,600 boards per arm (cells
+none and both, 204,800 each), 100.00% replay, 0 mismatches, 35 minutes, and 23
+new DD tables. Since the seventeenth anchor `1a11529b`, three ladder-only
+defaults changed, in two commits: in `bcde58ee`,
+`overcall_raise_over_rebid = Some(4)` (the raise of partner's two-level
+overcall over opener's rebid of his suit now asks four cards, was three under
+`overcall_raise_over_raise`; e.g. `1♠ - 1NT 2♥ 2♠ 3♥` needs four hearts); in
+`b4ee66cb`, `overcall_raise_over_weak_two_raise = Some(4)` (advancer bids
+three of partner's suit on four cards over their raised weak two, e.g.
+`(2♦) 2♠ (3♦) 3♠`) and `balancing_double_over_weak_two = Some(10)` (the
+pass-out seat doubles `(2x) - -` on 10 HCP with at most two cards in their
+suit). On `american()` (the shipping arm), identity run
+`smoke-raise-over-rebid` read IDENTICAL; `smoke-preempt-flips` MOVED on 168 of
+400,000 boards, all the advancer's first call over the net's own double of
+`(2x) - -` (the give-back that `balancing_double_over_weak_two` turns on; none
+in the weak-two-raise auction), and the shipping arm's own A/B for that move,
+`balancing-double-over-weak-two-american`, is queued (pueue 36), read owed. In
+the paired window against `2026-12-23-d19fad2b` (`window.sh`, 95% CI),
+instinct (`american_instinct()`) moved on 314 boards (0.15%) at none and 292
+(0.14%) at both: plain +0.0018 +-0.0010 (+373 IMPs, `win`) / +0.0011 +-0.0011
+(+221 IMPs, `non-inferior`), PD +0.0002 +-0.0009 (+31 IMPs, `non-inferior`) /
+-0.0003 +-0.0011 (-62 IMPs, `non-inferior`), pooled +0.0015 plain / -0.0001
+PD. Shipping (`american()`) moved on 45 / 44 boards: plain +0.0002 +-0.0004
+(+34 IMPs) / +0.0003 +-0.0006 (+55 IMPs), PD +0.0004 +-0.0005 (+90) / +0.0005
++-0.0006 (+106), non-inferior in all four; all sixteen boards the window lists
+are the advancer's answer to the net's double of `(2x) - -`, a lower bid or a
+pass where it used to jump to game (e.g. `2♠ - - X - 3♥ - 4♥` against the old
+`4♥ - 4NT - 5♥ - 6♥`). The flips' own A/Bs read, plain at none / both, +0.0016
+/ +0.0011 for the weak-two double and +0.0005 / +0.0001 for the raise over
+their raised weak two, with the rebid narrowing priced flat plain off its
+parent's jsonl (no run of its own), summing to about +0.0021 / +0.0012; the
+window's +0.0018 +-0.0010 / +0.0011 +-0.0011 contains both sums, and the
+weak-two double's A/B also read a PD loss at ew and flat PD elsewhere while
+the window's PD is flat in both cells. The single worst window board for the
+change in both cells is the rebid narrowing no longer raising on three cards
+(`1♠ - 1NT 2♦ 2♠ - 4♠`, where the old `3♦` raise led to `5♦` doubled over
+`4♠`, -14 at none and -16 at both); the rest are mostly the new
+double of a weak two, e.g. `- 2♥ - - X - - -` and `2♠ - - X - - -` left in (-10 to -14; six of the eight worst at both, three at none).
+No class was traced.
+
+The net floor's paired worth over the ladder is +0.144 / +0.144 plain / PD
+(unrounded +0.1435 / +0.1440), from +0.145 / +0.143 (+0.1447 / +0.1433), on
+83,599 divergent boards (was 83,588; 11 more). By cell none / both, plain is
++0.1633 +-0.0115 at 21.75% fired (was +0.1649 at 21.77%) and +0.1237 +-0.0141
+at 19.07% (was +0.1245 at 19.04%); PD is +0.1273 +-0.0129 (was +0.1269) and
++0.1607 +-0.0158 (was +0.1597). Against the `bc64fc7a` baseline (+0.389 /
++0.466), 63.1% / 69.1% is closed (was 62.8% / 69.2%). Plain worth fell mainly because
+the ladder now doubles the weak two where the net did; PD worth did not fall.
+
+In `lanes.floor.txt` (net minus ladder, plain / PD IMPs), "net acts, ladder
+passes" is 35,980 boards at +41,979 / -1,127 (+0.1025 plain per board; was
+36,162 at +42,516 / -1,148), "net passes, ladder acts" is 25,846 at +6,054 /
++46,784 (was 25,676 at +6,186 / +46,748), and "net bids, ladder doubles" is
+3,991 at +5,970 / +5,718 (was 3,971 at +5,951 / +5,696). By phase, plain per
+board is defensive +0.0798 (was +0.0809) and competitive +0.0637 (unchanged,
+to the board). The largest net-call-vs-ladder-pass pairs (boards, plain / PD)
+are `X` 6,200 at +6,249 / -1,346 (was 6,338 at +6,635 / -1,407), `3♥` 4,441 at
++4,591 / -1,715 (was 4,444 at +4,636 / -1,678), `3♠` 2,810 at +4,420 / +20
+(was 2,841 at +4,500 / +36), `4♠` 1,556 at +4,323 / +3,041, `2♠` 2,666 at
++3,389 / +799, `3♦` 2,951 at +2,583 / -517, and `3♣` 1,972 at +1,967 / +97,
+alongside "net passes, ladder doubles" at 5,446 boards, +3,230 / +12,510 (was
+5,242 at +3,337 / +12,351). The weak-two double's footprint is those two
+double pairs: `X` against a pass loses 138 boards and -386 plain / +61 PD of
+net worth, and the ladder doubles where the net passes on 204 more boards
+(-107 / +159). `3♠` against a pass, 31 fewer boards and -80 plain, is consistent with the
+weak-two raise. Where the ladder wins plain most is unchanged: ladder
+`3NT` vs net pass (1,184, -1,062 / +2,529).
+
+Against BBA, pooled plain / PD is instinct -0.352 / -0.259 (was -0.355 /
+-0.259) and shipping -0.085 / +0.018 (was -0.085 / +0.017; 89 boards moved).
+By cell none / both, instinct reads plain -0.3926 / -0.3106 and PD -0.2098 /
+-0.3090 (auction-divergent 87% / 86%); shipping reads plain -0.0913 / -0.0780
+and PD +0.0255 / +0.0098 (divergent 84% / 83%). Instinct's BBA-facing buckets
+keep their order in net plain IMPs: #1 Constructive / book / opening -22,799
+(was -23,682), #2 Competitive / book / round-1 -16,935 (unchanged), and #3
+Defensive / book / round-1 -16,435 (was -16,500). Shipping's top three are
+-9,796 (was -9,900), -8,055 (unchanged), and -7,571 (was -7,567).
+
+The worklist order does not change: three-level bids against a pass remain the
+largest plain worth over the ladder, and `X` against a pass remains
+PD-negative. Read in the same harvest (2026-12-24/25), in
+[balancing-double.md](balancing-double.md) and
+[overcall-raise-fit.md](overcall-raise-fit.md), are
+`balancing-double-give-back` (the give-back facing the raise double stays on
+the ladder; keep-or-revert of `balancing_double_over_raise` is jdh8's),
+`overcall-raise-over-cue-three` (flat at ns, stays `None`), and
+`balancing-double-over-three-short` (plain win 4/4, `Some(12)` proposed).
+Three lanes off the seventeenth worklist are queued with verdicts owed:
+`overcall-raise-over-four`, `four-major-opening-double`, and
+`opener-reopening-double`. The next anchor carries whatever of these jdh8
+flips. No new trace was made at this anchor.
