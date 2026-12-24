@@ -1195,3 +1195,33 @@ moved, so the smoke decides.
 
 **What is owed.** jdh8's decision; if flipped, the smoke, and the next BBA
 anchor carries it.
+
+### The double after their three-level opening is passed out, flipped 2026-12-25
+
+On 2026-12-25 jdh8 ("Decisions as recommended") set
+`decision.instinct.balancing_double_over_three` to `Some(12)` (was `None`;
+`None` restores the old behavior, and in `bba-gen`,
+`--ns-balancing-double-over-three 0` now turns it off).
+`balancing_double_over_three_shortness` stays at its default 1. After
+`P* (3x) - -`, the pass-out seat's takeout double asks 12 HCP instead of the
+three-level floor of 15 when the hand has a void or singleton in their suit;
+a hand with two or more cards in their suit and the direct seat keep 15.
+Example: `AQ84.AJ83.9.Q532` (13 HCP, singleton diamond) doubles `(3♦) - -`;
+`AQ84.AJ83.92.Q53` still passes.
+
+Measured on `american_instinct()` against BBA (1,638,400 boards a cell, four
+cells) in A/B `balancing-double-over-three-short`, passed under the
+pre-registered rule's first branch: plain +0.00033 +-0.00010 /
++0.00025 +-0.00011 / +0.00034 +-0.00012 / +0.00030 +-0.00012 at none / ns /
+ew / both (win 4/4), PD +0.00001 / -0.00006 / +0.00001 / -0.00006
+(non-inferior 4/4); +1,994 / -176 IMPs (plain / PD) on 686 boards. No
+trade-off is recorded.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design. `american()` is expected not to move: the rule is a ladder rule,
+changes no reading, and turns on no give-back. The same was expected of
+earlier flips whose smoke then moved, so identity run
+`smoke-three-level-balancing-double` (`scripts/smoke-identity.sh` with
+`default`, 400,000 boards, seed 1, control the commit before the flip) is
+queued, read owed; if it reports MOVED, an `american()` pair is owed.
+The next BBA anchor carries the flip.

@@ -7260,9 +7260,13 @@ fn balancing_double_over_a_preempt_borrows_from_partner() {
         shipped.decision.instinct.balancing_double_over_weak_two,
         Some(10)
     );
-    assert_eq!(shipped.decision.instinct.balancing_double_over_three, None);
+    assert_eq!(
+        shipped.decision.instinct.balancing_double_over_three,
+        Some(12)
+    );
     let mut default = Agreements::default();
     default.decision.instinct.balancing_double_over_weak_two = None;
+    default.decision.instinct.balancing_double_over_three = None;
     let weak_two = |floor| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.balancing_double_over_weak_two = Some(floor);
@@ -7315,6 +7319,8 @@ fn balancing_double_over_a_preempt_borrows_from_partner() {
         Call::Double
     );
     assert_eq!(ladder_call(&three(14), none, "3♦ P P", opening), Call::Pass);
+    // The shipped 12 HCP.
+    assert_eq!(ladder_call(&shipped, none, "3♦ P P", opening), Call::Double);
     // The direct seat keeps the floor.
     assert_eq!(ladder_call(&three(12), none, "3♦", opening), Call::Pass);
     // A doubleton in their suit (13 HCP, 4=4=2=3) keeps it too, unless

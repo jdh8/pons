@@ -1116,7 +1116,8 @@ struct Args {
 
     /// HCP for the takeout double after their three-level opening is passed
     /// round to us
-    /// (`InstinctProfile::balancing_double_over_three`, crate default off).  An arm of
+    /// (`InstinctProfile::balancing_double_over_three`, crate default 12).  `0`
+    /// turns it off.  An arm of
     /// `scripts/ab-balancing-double-over-preempt.sh`.
     #[arg(long, value_name = "HCP")]
     ns_balancing_double_over_three: Option<u8>,
@@ -4287,9 +4288,8 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
         agreements.decision.instinct.balancing_double_over_weak_two =
             Some(count).filter(|&n| n > 0);
     }
-    if args.ns_balancing_double_over_three.is_some() {
-        agreements.decision.instinct.balancing_double_over_three =
-            args.ns_balancing_double_over_three;
+    if let Some(count) = args.ns_balancing_double_over_three {
+        agreements.decision.instinct.balancing_double_over_three = Some(count).filter(|&n| n > 0);
     }
     if let Some(most) = args.ns_balancing_double_over_three_shortness {
         agreements

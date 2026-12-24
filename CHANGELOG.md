@@ -21,6 +21,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`decision.instinct.balancing_double_over_three` turned on at 12 HCP
+  (jdh8, 2026-12-25).** `Some(12)` (was `None`; `None` restores the old
+  behavior, and `bba-gen --ns-balancing-double-over-three 0` now turns it
+  off): after `P* (3x) - -`, the pass-out seat's takeout double asks 12 HCP
+  instead of 15 on a hand with a void or singleton in their suit
+  (`balancing_double_over_three_shortness`, default `1`);
+  `AQ84.AJ83.9.Q532` doubles `(3♦) - -`, `AQ84.AJ83.92.Q53` still passes.
+  A/B `balancing-double-over-three-short` (ladder vs BBA, 1,638,400 boards a
+  cell, four cells): plain +0.00033 / +0.00025 / +0.00034 / +0.00030
+  IMPs/board at none / ns / ew / both (win 4/4), PD non-inferior 4/4,
+  +1,994 / -176 IMPs on 686 boards. User impact: `american_instinct()` and
+  `strawberry_instinct()` move by design; `american()` is expected
+  unchanged, identity run `smoke-three-level-balancing-double` is queued
+  (read owed; if MOVED, an `american()` pair is owed).
 - **Two `decision.instinct` ladder defaults turned on (jdh8, 2026-12-24).** Each
   was measured on `american_instinct()` against BBA (1,638,400 boards a cell,
   four cells) under its pre-registered rule; `None` restores the old behavior

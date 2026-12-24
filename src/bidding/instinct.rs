@@ -1659,10 +1659,13 @@ pub struct InstinctProfile {
     /// HCP for the takeout double after their three-level opening is passed
     /// round to us
     ///
-    /// **Default `None`** (A/B `balancing-double-over-preempt`, read
-    /// 2026-12-24: 12 HCP on any shape double won plain DD in three cells
-    /// of four and lost perfect defense in all four; the short form is owed
-    /// `scripts/ab-balancing-double-over-three-short.sh`):
+    /// **Default `Some(12)`** since 2026-12-25 (jdh8): with a void or
+    /// singleton in their suit it won plain DD vs BBA in all four cells
+    /// (+0.00033 / +0.00025 / +0.00034 / +0.00030 IMPs/board at none / ns /
+    /// ew / both, perfect defense non-inferior in all four;
+    /// `scripts/ab-balancing-double-over-three-short.sh`).  On any shape
+    /// double 12 HCP had won plain in three cells of four and lost perfect
+    /// defense in all four (A/B `balancing-double-over-preempt`).  `None`:
     /// [`three_level_double_floor`][Self::three_level_double_floor] binds
     /// in every seat.  `Some(n)` puts `n` in its place after
     /// `P* (3x) - -` on a hand with at most
@@ -2167,7 +2170,7 @@ impl Default for InstinctProfile {
             balancing_double_over_raise: Some(11),
             balancing_double_over_raise_give_back: true,
             balancing_double_over_weak_two: Some(10),
-            balancing_double_over_three: None,
+            balancing_double_over_three: Some(12),
             balancing_double_over_three_shortness: 1,
             four_major_opening_double: None,
             opener_reopening_double: None,
@@ -2297,7 +2300,7 @@ impl InstinctProfile {
             balancing_double_over_raise: None,
             balancing_double_over_raise_give_back: false,
             balancing_double_over_weak_two: None,
-            balancing_double_over_three: Some(12),
+            balancing_double_over_three: None,
             balancing_double_over_three_shortness: 2,
             four_major_opening_double: Some(15),
             opener_reopening_double: Some(2),
