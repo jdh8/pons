@@ -124,6 +124,29 @@
 #                                         down by their major, by base's
 #                                         call and by who bought it; report
 #                                         any board that parts elsewhere.
+# Queued 2026-12-24 (pueue `balancing-double-over-weak-two-american`,
+# 1638400 bd/arm/vul):
+#   --ns-balancing-double-over-weak-two 0 flipped to 10 on 2026-12-24 (jdh8,
+#                                         b4ee66cb) and the identity MOVED
+#                                         168 of 400,000
+#                                         (`smoke-preempt-flips`), so
+#                                         `flip` is the control here and the
+#                                         flip made is read as base - flip.
+#                                         The net's double of `(2x) - -` is
+#                                         in both arms; expect the
+#                                         advancer's first call to part:
+#                                         four of a major or `3NT` (flip)
+#                                         against two or three of the
+#                                         major, a pass of the double, or a
+#                                         three-level minor (base).  About
+#                                         650 fired a cell.  Break down by
+#                                         their suit, by base's call (the
+#                                         leave-in apart: it was the gaining
+#                                         part on the ladder, 146 boards,
+#                                         +679 / +845), by our
+#                                         vulnerability and by who bought
+#                                         it; report any board that parts
+#                                         elsewhere.
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the

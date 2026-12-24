@@ -1065,8 +1065,10 @@ made) was -283 / +704 plain / PD, with the leave-in (game -> pass) its
 gaining part (146 boards, +679 / +845). Owed: the `american()` pair vs BBA,
 with `--ns-balancing-double-over-weak-two 0` as the old-default arm through
 `scripts/ab-default-flip-american.sh` (the form of
-`balancing-double-over-raise-american`). The default stays `Some(10)` until
-it is read and jdh8 decides.
+`balancing-double-over-raise-american`); queued 2026-12-24 as
+`balancing-double-over-weak-two-american` (1,638,400 boards a cell, four
+cells, fresh seed), read owed with `/pueue`. The default stays `Some(10)`
+until it is read and jdh8 decides.
 
 ### The three-level double narrowed to a short hand: authored and queued (2026-12-24)
 
