@@ -1300,3 +1300,84 @@ change). Identity run `smoke-preempt-flips` (`scripts/smoke-identity.sh
 1ab2ef51 ab-results/smoke-preempt-flips 400000 default`, seed 1, both
 2026-12-24 flips on together) is queued, read owed; if it reports MOVED, an
 `american()` pair is owed.
+
+## The raise to four over RHO's four-level bid: traced and authored (2026-12-24)
+
+When they open, partner bids a major below the four level as our side's only
+action, RHO bids a suit at the four level, and four of partner's major is
+still open (`(1♥) 1♠ (4♥) ?`, `(1♦) 2♥ (4♦) ?`), the ladder's raise to four
+asks 13 points; `game_level_fit` (default 10) asks ten known trumps and bids
+only over their game. Picked off the seventeenth worklist's "left untraced"
+list, authored, and queued after jdh8 asked on 2026-12-24 to queue new tasks.
+
+### Anchor trace (`1a11529b`)
+
+Snapshot `ab-results/anchor/2026-12-23-d19fad2b` (the seventeenth anchor,
+`1a11529b`; the directory carries the unsigned twin `d19fad2b`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Where the net bids four of partner's major and the ladder
+passes: 126 boards, +630 / +477 (none 75, +357 / +273; both 51, +273 / +204).
+
+- Trump length: three cards 35 boards, +253 / +220; four 66, +293 / +219;
+  five or more 23, +94 / +59; two cards 2 boards.
+- RHO's bid: `4♥` 65 boards, +348 / +295; four of a minor 61, +282 / +182.
+- Partner's bid: one level 35 boards, +152 / +114; two level 49, +320 / +298;
+  three level 42, +158 / +65.
+- HCP: 0 to 6, 20 boards, +130 / +131; 7 to 9, 63, +295 / +217; 10 or more,
+  43, +205 / +129.
+- Caveat: `game_level_fit`'s own A/B (2026-12-09,
+  [bids-over-their-game.md](bids-over-their-game.md)) lost the ninth known
+  trump and lost the bid over their four of a minor on the Law alone; this
+  rule is narrower (a major, partner's single bid, our first turn), so it is
+  not that verdict re-run, but the four-of-a-minor slice is the one to read
+  first.
+- Not authored: the five-level raise over RHO's four-level bid,
+  `(1♠) 2♥ (4♠) 5♥` (67 boards with partner's single bid and a silent hand,
+  +178 / +142), which `game_level_fit`'s A/B priced as a loss below eleven
+  known trumps.
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.overcall_raise_over_four: Option<u8>`, default `None` and
+byte-identical while off. `Some(n)` bids four of partner's major on `n` cards
+of it, whatever the points, when they opened, partner's bid of the major
+below the four level is our side's only action, RHO's last call is a
+four-level suit bid, and four of the major is still a legal bid. A minor of
+ours, RHO's notrump, and a major they have bid are left alone. Rule weight
+118. Example: `QT4.732.83.AQ942` passes `(1♥) 1♠ (4♥)` on the ladder and bids
+`4♠` under `Some(3)`. It is a ladder rule with no reading change, so the net
+arm (`american()`) never runs it and cannot move.
+
+- CLI: `bba-gen --ns-overcall-raise-over-four <CARDS>`.
+- Test: `overcall_raise_over_four_bids_game_on_length`.
+
+### A/B `overcall-raise-over-four` (queued 2026-12-24)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-overcall-raise-over-four.sh` (results in
+`ab-results/overcall-raise-over-four`); the verdict is owed and is read with
+`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
+fresh seed, 1,638,400 boards per arm per cell, four cells (none, ns, ew,
+both), arms `base`, `s4` (`Some(4)`), and `s3` (`Some(3)`), with the step
+`s3 - s4` read as the three-card raises. Plain DD is the verdict and PD the
+guard, delta 0.002 IMPs/board, a scorer's verdict is its worst cell; against
+BBA a PD loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations; the knob acts on every hand of the class): `s4`
++0.0009 / +0.0007 IMPs/board, step `s3 - s4` +0.0006 / +0.0005; plain
+half-width about 0.0003.
+
+Pre-registered decision rule (in the runner's header, the agent's proposal;
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `s3` wins plain 4/4 and the step `s3 - s4` loses plain in no cell:
+  `Some(3)` is proposed.
+- Otherwise `s4` wins plain 4/4: `Some(4)` is proposed.
+- A win only where we are vulnerable or only where we are not: a
+  vulnerability split is offered as a follow-up and the knob stays `None`.
+- Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
+  any cell owes a trace of the worst boards by class first.

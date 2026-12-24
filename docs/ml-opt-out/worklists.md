@@ -1197,3 +1197,23 @@ lanes with one auction shape each were authored and queued, all default
 of their three- and four-level openings (`(3M) X` 161 boards, +312 / -394;
 `(4M) X` 76, +370 / +57), opener's reopening double, and the raises to game
 over RHO's raise to game.
+
+**Traced 2026-12-24.** The seventeenth worklist's untraced classes were read.
+Where the net bids and the ladder passes on raises to game over RHO's
+four-level bid: four level 326 boards, +1,209 / +800; five level over their
+four-level bid 284, +958 / +735; the slice with one auction shape (a silent
+hand raising partner's single bid of a major to four) is 126, +630 / +477.
+The direct double of `(4♥)` / `(4♠)` is 76 boards, +370 / +57. Opener's
+reopening double: one level 155 boards, +319 / +201; two level 297,
++166 / +134; three level 41, +74 / -114. Three lanes were authored and
+queued, all default `None`: `overcall_raise_over_four` in
+[overcall-raise-fit.md](overcall-raise-fit.md), `four_major_opening_double`
+in [high-level-pass.md](high-level-pass.md), and `opener_reopening_double` in
+[ladder-doubles.md](ladder-doubles.md). Left alone: the direct double of
+their three-level openings (161 boards over a major, +312 / -394;
+`three_level_double_floor` already priced it), the five-level raise, and the
+two-level reopening double. The eighteenth anchor is queued as
+`anchor-preempt-flips` at `2e3b172b` (carrying
+`overcall_raise_over_rebid = Some(4)`,
+`overcall_raise_over_weak_two_raise = Some(4)`, and
+`balancing_double_over_weak_two = Some(10)`), read owed.

@@ -1128,6 +1128,26 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_balancing_double_over_three_shortness: Option<u8>,
 
+    /// Cards of our own to raise partner's major-suit overcall to four over
+    /// RHO's four-level bid
+    /// (`InstinctProfile::overcall_raise_over_four`, crate default off).  The
+    /// arms of `scripts/ab-overcall-raise-over-four.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_overcall_raise_over_four: Option<u8>,
+
+    /// HCP for the direct double of their `4♥` or `4♠` opening
+    /// (`InstinctProfile::four_major_opening_double`, crate default off).
+    /// The arms of `scripts/ab-four-major-opening-double.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_four_major_opening_double: Option<u8>,
+
+    /// Most cards in LHO's suit for opener's reopening double of a one-level
+    /// overcall
+    /// (`InstinctProfile::opener_reopening_double`, crate default off).  The
+    /// arms of `scripts/ab-opener-reopening-double.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_opener_reopening_double: Option<u8>,
+
     /// HCP for opener's redouble after `1x - - (X)`
     /// (`InstinctProfile::opener_redouble`, crate default 19).  The arms of
     /// `scripts/ab-opener-redouble.sh` and `scripts/ab-opener-redouble-19.sh`.
@@ -4276,6 +4296,15 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .decision
             .instinct
             .balancing_double_over_three_shortness = most;
+    }
+    if args.ns_overcall_raise_over_four.is_some() {
+        agreements.decision.instinct.overcall_raise_over_four = args.ns_overcall_raise_over_four;
+    }
+    if args.ns_four_major_opening_double.is_some() {
+        agreements.decision.instinct.four_major_opening_double = args.ns_four_major_opening_double;
+    }
+    if args.ns_opener_reopening_double.is_some() {
+        agreements.decision.instinct.opener_reopening_double = args.ns_opener_reopening_double;
     }
     if args.ns_opener_redouble.is_some() {
         agreements.decision.instinct.opener_redouble = args.ns_opener_redouble;

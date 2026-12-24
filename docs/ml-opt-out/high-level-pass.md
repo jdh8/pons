@@ -723,3 +723,79 @@ win, and the gain is about 0.0001 IMPs/board for a second knob on one rule.
 +370; `game_level_fit` does not treat four of a minor as a game), over their
 five-level bid (100, +206 / +97), and the net's pass where the ladder doubles
 (1,201, +523 / +203).
+
+## The double of their four-major opening: traced and authored (2026-12-24)
+
+Over their four-major opening in the direct seat (`P* (4♥) ?` or
+`P* (4♠) ?`), the ladder's takeout doubles stop at the three level, and
+`high_level_double` (default 19) counts our HCP plus the HCP floor partner
+has shown, which is nothing yet, so the ladder doubles only on 19 HCP of its
+own. Picked off the seventeenth worklist's "left untraced" list, authored,
+and queued after jdh8 asked on 2026-12-24 to queue new tasks.
+
+### Anchor trace (`1a11529b`)
+
+Snapshot `ab-results/anchor/2026-12-23-d19fad2b` (the seventeenth anchor,
+`1a11529b`; the directory carries the unsigned twin `d19fad2b`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Where the net doubles and the ladder passes: 76 boards,
++370 / +57 (none 48, +223 / +27; both 28, +147 / +30), all on 13 to 18 HCP.
+
+- By opening: `(4♠)` 37 boards, +209 / +18; `(4♥)` 39, +161 / +39.
+- By HCP: 13 or 14 HCP 17 boards, +94 / +17; 15 or more 59, +276 / +40.
+- Length in their suit: at most two cards 58 boards, +272 / +92; three or
+  more 18, +98 / -35.
+- Partner's action: the net's partner passes the double out on 56 boards
+  (+258 / +0) and bids on 20 (+112 / +57). A plain gain with PD flat is what
+  a penalty double looks like; against BBA the plain figure is the verdict.
+- Not authored (same worklist): the direct double of their three-level
+  openings on 12 to 14 HCP, `(3♥) X` 85 boards (+187 / -123), `(3♠) X` 76
+  (+125 / -271), `(3♦) X` 64 (+166 / +70), `(3♣) X` 69 (+39 / -123);
+  `three_level_double_floor = Some(15)` was measured and shipped against
+  exactly these, and the major-suit ones lose PD.
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.four_major_opening_double: Option<u8>`, default `None` and
+byte-identical while off. `Some(n)` doubles `P* (4♥)` or `P* (4♠)` in the
+direct seat on `n` HCP, whatever the shape. Partner leaves it in: the
+ladder's advance of a double stops at the three level. Rule weight 85, the
+penalty double's. Their four of a minor, the pass-out seat, and a four-level
+overcall of our opening are left alone. Example: `K4.J872.AK87.KQ3` (16 HCP)
+passes `(4♠)` on the ladder and doubles under `Some(15)`. It is a ladder rule
+with no reading change, so the net arm (`american()`) never runs it and
+cannot move.
+
+- CLI: `bba-gen --ns-four-major-opening-double <HCP>`.
+- Test: `four_major_opening_double_doubles_on_points`.
+
+### A/B `four-major-opening-double` (queued 2026-12-24)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-four-major-opening-double.sh` (results in
+`ab-results/four-major-opening-double`); the verdict is owed and is read with
+`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
+fresh seed, 1,638,400 boards per arm per cell, four cells (none, ns, ew,
+both), arms `base`, `d15` (`Some(15)`), and `d13` (`Some(13)`), with the step
+`d13 - d15` read as the 13 and 14 HCP doubles. Plain DD is the verdict and PD
+the guard, delta 0.002 IMPs/board, a scorer's verdict is its worst cell;
+against BBA a PD loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations; the knob acts on every hand of the class): `d15`
++0.0007 / +0.0001 IMPs/board, step `d13 - d15` +0.0002 / +0.0000; plain
+half-width about 0.0003.
+
+Pre-registered decision rule (in the runner's header, the agent's proposal;
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `d13` wins plain 4/4 and the step `d13 - d15` loses plain in no cell:
+  `Some(13)` is proposed.
+- Otherwise `d15` wins plain 4/4: `Some(15)` is proposed.
+- A win only where we are vulnerable or only where we are not: a
+  vulnerability split is offered as a follow-up and the knob stays `None`.
+- Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
+  any cell owes a trace of the worst boards by class first.

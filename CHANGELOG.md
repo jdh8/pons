@@ -444,6 +444,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Three opt-in `decision.instinct` ladder knobs (`Option<u8>`, default
+  `None`, byte-identical; 2026-12-24).** No user impact at the defaults; each
+  is a ladder rule with no reading change.
+  - `overcall_raise_over_four` (CLI
+    `bba-gen --ns-overcall-raise-over-four <CARDS>`): `Some(n)` bids four of
+    partner's major on `n` cards over RHO's four-level suit bid when
+    partner's bid below four is our side's only action, whatever the points,
+    e.g. `(1♥) 1♠ (4♥) 4♠` (anchor `1a11529b`: 126 boards, +630 / +477
+    plain / PD).
+  - `four_major_opening_double` (CLI
+    `bba-gen --ns-four-major-opening-double <HCP>`): `Some(n)` doubles
+    `P* (4♥)` or `P* (4♠)` in the direct seat on `n` HCP, whatever the shape,
+    e.g. `(4♠) X` (anchor `1a11529b`: 76 boards, +370 / +57 plain / PD).
+  - `opener_reopening_double` (CLI
+    `bba-gen --ns-opener-reopening-double <CARDS>`): `Some(n)` doubles
+    `1x (1y) - -` on any hand we opened with at most `n` cards in LHO's suit
+    and three or more in each unbid suit, e.g. `1♥ (1♠) - - X` (anchor
+    `1a11529b`: 155 boards, +319 / +201 plain / PD).
+
+  A/Bs `overcall-raise-over-four`, `four-major-opening-double`, and
+  `opener-reopening-double` are queued (verdicts owed); documented in
+  `docs/ml-opt-out/overcall-raise-fit.md`,
+  `docs/ml-opt-out/high-level-pass.md`, and
+  `docs/ml-opt-out/ladder-doubles.md`.
 - **`decision.instinct.balancing_double_over_raise_give_back: bool` (default
   `true`, byte-identical; CLI
   `bba-gen --ns-no-balancing-double-over-raise-give-back`; 2026-12-23).**

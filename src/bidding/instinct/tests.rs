@@ -7370,3 +7370,121 @@ fn opener_redouble_shows_the_strong_opening() {
         ladder_call(&default, none, "1♦ X P P", strong)
     );
 }
+
+#[test]
+fn overcall_raise_over_four_bids_game_on_length() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.overcall_raise_over_four, None);
+    let on = |support| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.overcall_raise_over_four = Some(support);
+        agreements
+    };
+    // `(1♥) 1♠ (4♥) ?`: 8 HCP with three spades, then with two.
+    let three = "QT4.732.83.AQ942";
+    let two = "QT.732.843.AQ942";
+    let four_spades = call(4, Strain::Spades);
+    assert_eq!(ladder_call(&default, none, "1♥ 1♠ 4♥", three), Call::Pass);
+    assert_eq!(ladder_call(&on(3), none, "1♥ 1♠ 4♥", three), four_spades);
+    assert_eq!(ladder_call(&on(3), none, "P 1♥ 1♠ 4♥", three), four_spades);
+    assert_eq!(ladder_call(&on(4), none, "1♥ 1♠ 4♥", three), Call::Pass);
+    assert_eq!(ladder_call(&on(3), none, "1♥ 1♠ 4♥", two), Call::Pass);
+    // Their four of a minor and partner's weak jump overcall count too.
+    assert_eq!(ladder_call(&on(3), none, "1♦ 2♠ 4♦", three), four_spades);
+    // A minor of ours, RHO's notrump, RHO's three-level bid and four of
+    // the major already passed keep the old call.
+    for (auction, hand) in [
+        ("1♥ 2♣ 4♥", "QT4.732.83.AQ942"),
+        ("1♥ 1♠ 4NT", three),
+        ("1♥ 1♠ 3♥", three),
+        ("1♠ 2♥ 4♠", "732.QT4.83.AQ942"),
+    ] {
+        assert_eq!(
+            ladder_call(&on(3), none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn four_major_opening_double_doubles_on_points() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.four_major_opening_double, None);
+    let on = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.four_major_opening_double = Some(floor);
+        agreements
+    };
+    // `(4♠) ?` on a balanced 16 HCP.
+    let hand = "K4.J872.AK87.KQ3";
+    assert_eq!(ladder_call(&default, none, "4♠", hand), Call::Pass);
+    assert_eq!(ladder_call(&on(15), none, "4♠", hand), Call::Double);
+    assert_eq!(ladder_call(&on(15), none, "P P 4♥", hand), Call::Double);
+    assert_eq!(ladder_call(&on(17), none, "4♠", hand), Call::Pass);
+    // Their minor, the pass-out seat and a four-level overcall of our
+    // opening keep the old call.
+    for auction in ["4♦", "4♠ P P", "1♦ 4♠ P P"] {
+        assert_eq!(
+            ladder_call(&on(15), none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn opener_reopening_double_doubles_on_shortness() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.opener_reopening_double, None);
+    let on = |most| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.opener_reopening_double = Some(most);
+        agreements
+    };
+    // `1♥ (1♠) - - ?`: a 5-3-3-2 13 HCP with two spades, then an 11 HCP
+    // 1=5=3=4.
+    let doubleton = "97.AQT72.KT7.AQ6";
+    let singleton = "A.Q9653.J92.AQ64";
+    assert_eq!(
+        ladder_call(&default, none, "1♥ 1♠ P P", doubleton),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&default, none, "1♥ 1♠ P P", singleton),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on(2), none, "1♥ 1♠ P P", doubleton),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&on(1), none, "1♥ 1♠ P P", doubleton),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on(1), none, "1♥ 1♠ P P", singleton),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&on(1), none, "P 1♥ 1♠ P P", singleton),
+        Call::Double
+    );
+    // A doubleton in an unbid suit passes.
+    assert_eq!(
+        ladder_call(&on(2), none, "1♥ 1♠ P P", "97.AQT72.KT.AQ62"),
+        Call::Pass
+    );
+    // A two-level overcall, RHO's raise and the direct seat keep the old
+    // call.
+    for auction in ["1♥ 2♣ P P", "1♥ 1♠ P 2♠", "1♥ 1♠"] {
+        assert_eq!(
+            ladder_call(&on(2), none, auction, doubleton),
+            ladder_call(&default, none, auction, doubleton),
+            "{auction}"
+        );
+    }
+}

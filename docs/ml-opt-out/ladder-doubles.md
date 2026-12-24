@@ -696,3 +696,79 @@ design; `american()` should not. Identity run `smoke-opener-redouble-flip`
 flip alone, control `0d0ff24d`) read IDENTICAL on 2026-12-23: `american()`
 does not move. The BBA anchor `anchor-balancing-flips`
 was requeued behind it and now covers all five flips of 2026-12-23. `None` restores the old behavior.
+
+## Opener's reopening double at the one level: traced and authored (2026-12-24)
+
+In `1x (1y) - - ?`, we opened one of a suit, LHO overcalled a suit at the one
+level, and partner and RHO passed. The ladder holds opener's double here to
+the direct seat's takeout double: 12 HCP and the shape discipline that sends
+a 5-3-3-2 or a 4-4-3-2 under 14 HCP (and a 4-3-3-3 under 15) to a pass,
+though partner's pass over the overcall may be a trap pass. The three-level
+form of this seat is `reopening_double_floor` (above, 2026-12-18), which
+recorded this one-level class as "not authored". Picked off the seventeenth
+worklist's "left untraced" list, authored, and queued after jdh8 asked on
+2026-12-24 to queue new tasks.
+
+### Anchor trace (`1a11529b`)
+
+Snapshot `ab-results/anchor/2026-12-23-d19fad2b` (the seventeenth anchor,
+`1a11529b`; the directory carries the unsigned twin `d19fad2b`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Where the net doubles and the ladder passes: 155 boards,
++319 / +201; all but three hold three or more cards in each unbid suit.
+
+- Void or singleton in LHO's suit (with the unbid suits): 52 boards,
+  +173 / +60, of which 39 are on 11 HCP (+167 / +38).
+- Doubleton in LHO's suit: 70 boards, +48 / +74.
+- Three cards in LHO's suit: 30 boards, +78 / +38 (not authored: no
+  shortness).
+- With at most two cards in LHO's suit: none 60 boards, +124 / +84; both 64,
+  +112 / +74.
+- Not authored: the two-level form `1x (2y) - - X` (297 boards, +166 / +134).
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.opener_reopening_double: Option<u8>`, default `None` and
+byte-identical while off. `Some(n)` doubles `1x (1y) - -` on any hand we
+opened with at most `n` cards in LHO's suit and three or more in each unbid
+suit. Rule weight 90, the shape double's, under the same penalty latch. A
+two-level overcall, RHO's raise, and the direct seat are left alone.
+Examples: `A.Q9653.J92.AQ64` (11 HCP) and `97.AQT72.KT7.AQ6` (a 5-3-3-2 of
+13) both pass `1♥ (1♠) - -` on the ladder; the first doubles under `Some(1)`,
+both under `Some(2)`. It is a ladder rule with no reading change, so the net
+arm (`american()`) never runs it and cannot move.
+
+- CLI: `bba-gen --ns-opener-reopening-double <CARDS>`.
+- Test: `opener_reopening_double_doubles_on_shortness`.
+
+### A/B `opener-reopening-double` (queued 2026-12-24)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-opener-reopening-double.sh` (results in
+`ab-results/opener-reopening-double`); the verdict is owed and is read with
+`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
+fresh seed, 1,638,400 boards per arm per cell, four cells (none, ns, ew,
+both), arms `base`, `l1` (`Some(1)`), and `l2` (`Some(2)`), with the step
+`l2 - l1` read as the doubleton doubles. Plain DD is the verdict and PD the
+guard, delta 0.002 IMPs/board, a scorer's verdict is its worst cell; against
+BBA a PD loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands and plays its
+own continuations; the knob acts on every hand of the class): `l1`
++0.0004 / +0.0001 IMPs/board, step `l2 - l1` +0.0001 / +0.0002; plain
+half-width about 0.0002. Extra read-first check: a divergent board where
+`base` bids a suit or `1NT` would be a shadowing bug.
+
+Pre-registered decision rule (in the runner's header, the agent's proposal;
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `l2` wins plain 4/4 and the step `l2 - l1` loses plain in no cell:
+  `Some(2)` is proposed.
+- Otherwise `l1` wins plain 4/4: `Some(1)` is proposed.
+- A win only where we are vulnerable or only where we are not: a
+  vulnerability split is offered as a follow-up and the knob stays `None`.
+- Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
+  any cell owes a trace of the worst boards by class first.
