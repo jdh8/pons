@@ -1185,6 +1185,13 @@ measurable; (b) ns (we are vulnerable, they are not) is flat on both seeds
 at both levels, so a form that stands down at that vulnerability would be
 the next cut. Either needs a fresh seed.
 
+**Decided 2026-12-25.** jdh8 let the pre-registered rule stand ("Decisions as
+recommended"): `overcall_raise_over_cue` stays `None` and the lane is closed.
+The knob and `overcall_raise_over_cue_four` remain as opt-in knobs. The two
+post hoc cuts (the three-level raise alone; standing down when only we are
+vulnerable) are recorded, not authored and not queued; reopening either needs
+a fresh seed.
+
 ## The raise over their raised weak two: traced and authored (2026-12-23)
 
 When they open a weak two, partner overcalls at the two level, and RHO

@@ -488,6 +488,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   4/4 but -397 +-446 IMPs pooled by deal on 339 boards, PD -1,217 +-598
   (loss 4/4). The sign is the opposite of `american()`'s: on the ladder 291
   of the 339 boards face a double the knob added (11 HCP or a flat 4333).
+  Decided 2026-12-25 (jdh8): `balancing_double_over_raise = Some(11)` is
+  kept, with the `american()` loss (0.00006 IMPs/board pooled) a recorded
+  trade-off.
 - **Four opt-in ladder knobs traced at the anchor `1a11529b` (2026-12-23),
   all `decision.instinct.*: Option<u8>`, default `None`.** The defaults are
   byte-identical on both arms.
@@ -516,6 +519,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     +0.00005 +-0.00015 pooled with the first run), so by its
     pre-registered rule it stays `None`; the three-level raise carries the
     gain (+1,753 / +1,221 IMPs on 1,333 boards).
+    Decided 2026-12-25 (jdh8): the rule stands and the lane is closed.
   - `decision.instinct.overcall_raise_over_weak_two_raise: Option<u8>`
     (default `None`; CLI
     `bba-gen --ns-overcall-raise-over-weak-two-raise <CARDS>`): `Some(n)`

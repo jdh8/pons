@@ -762,6 +762,15 @@ ladder's gain; on `american()` it would need its own pair, because there the
 loss was concentrated where the doubler held four cards in advancer's suit
 (105 boards, -400 / -283), the opposite slice. No run is queued for it.
 
+**Decided 2026-12-25.** jdh8 keeps `balancing_double_over_raise = Some(11)`
+and `balancing_double_over_raise_give_back = true` ("Decisions as
+recommended"). Recorded trade-off: on `american()` the give-back over the
+net's own double costs 0.00006 IMPs/board pooled (-385 plain / -204 PD IMPs
+on 148 boards of 6,553,600, plain non-inferior 4/4, below zero at ns and ew),
+accepted for the ladder's gain (the double won plain at none and ew, +0.0007
+and +0.0008 IMPs/board, non-inferior at ns and both). The keep-or-revert
+question is closed.
+
 ## The double after their preempt is passed out: traced and authored (2026-12-23)
 
 When their weak two or three-level opening is passed round to us
