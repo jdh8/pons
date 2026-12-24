@@ -1101,13 +1101,15 @@ struct Args {
 
     /// Cards of our own to raise partner's two-level overcall of their weak
     /// two to three over RHO's raise
-    /// (`InstinctProfile::overcall_raise_over_weak_two_raise`, crate default off).  The arms of
+    /// (`InstinctProfile::overcall_raise_over_weak_two_raise`, crate default 4).  `0`
+    /// turns it off.  The arms of
     /// `scripts/ab-overcall-raise-over-weak-two-raise.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_overcall_raise_over_weak_two_raise: Option<u8>,
 
     /// HCP for the takeout double after their weak two is passed round to us
-    /// (`InstinctProfile::balancing_double_over_weak_two`, crate default off).  An arm of
+    /// (`InstinctProfile::balancing_double_over_weak_two`, crate default 10).  `0`
+    /// turns it off, the double and the advancer's give-back.  An arm of
     /// `scripts/ab-balancing-double-over-preempt.sh`.
     #[arg(long, value_name = "HCP")]
     ns_balancing_double_over_weak_two: Option<u8>,
@@ -4248,15 +4250,15 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if let Some(count) = args.ns_overcall_raise_over_cue_four {
         agreements.decision.instinct.overcall_raise_over_cue_four = Some(count).filter(|&n| n > 0);
     }
-    if args.ns_overcall_raise_over_weak_two_raise.is_some() {
+    if let Some(count) = args.ns_overcall_raise_over_weak_two_raise {
         agreements
             .decision
             .instinct
-            .overcall_raise_over_weak_two_raise = args.ns_overcall_raise_over_weak_two_raise;
+            .overcall_raise_over_weak_two_raise = Some(count).filter(|&n| n > 0);
     }
-    if args.ns_balancing_double_over_weak_two.is_some() {
+    if let Some(count) = args.ns_balancing_double_over_weak_two {
         agreements.decision.instinct.balancing_double_over_weak_two =
-            args.ns_balancing_double_over_weak_two;
+            Some(count).filter(|&n| n > 0);
     }
     if args.ns_balancing_double_over_three.is_some() {
         agreements.decision.instinct.balancing_double_over_three =

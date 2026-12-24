@@ -5563,9 +5563,12 @@ fn balancing_double_doubles_light_in_the_pass_out_seat() {
         Agreements::default().decision.instinct.balancing_double,
         Some(8)
     );
+    // `balancing_double_over_weak_two` (default 10) is its own knob, held
+    // off here.
     let with = |count| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.balancing_double = count;
+        agreements.decision.instinct.balancing_double_over_weak_two = None;
         agreements
     };
     let off = with(None);
@@ -7205,19 +7208,23 @@ fn overcall_raise_over_cue_bids_the_cheapest_raise() {
 #[test]
 fn overcall_raise_over_weak_two_raise_bids_three_on_length() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
     assert_eq!(
-        default.decision.instinct.overcall_raise_over_weak_two_raise,
-        None
+        Agreements::default()
+            .decision
+            .instinct
+            .overcall_raise_over_weak_two_raise,
+        Some(4)
     );
-    let on = |support| {
+    let with = |support| {
         let mut agreements = Agreements::default();
         agreements
             .decision
             .instinct
-            .overcall_raise_over_weak_two_raise = Some(support);
+            .overcall_raise_over_weak_two_raise = support;
         agreements
     };
+    let default = with(None);
+    let on = |support| with(Some(support));
     // `(2♦) 2♠ (3♦) ?`: 6 HCP with three spades, then with two.
     let three = "K94.Q843.84.J852";
     let two = "K9.Q843.842.J852";
@@ -7229,6 +7236,11 @@ fn overcall_raise_over_weak_two_raise_bids_three_on_length() {
         three_spades
     );
     assert_eq!(ladder_call(&on(4), none, "2♦ 2♠ 3♦", three), Call::Pass);
+    // The shipped four cards.
+    assert_eq!(
+        ladder_call(&Agreements::default(), none, "2♦ 2♠ 3♦", "K943.Q84.84.J852"),
+        three_spades
+    );
     assert_eq!(ladder_call(&on(3), none, "2♦ 2♠ 3♦", two), Call::Pass);
     // Their strong `2♣`, RHO's new suit and RHO's pass keep the old call.
     for auction in ["2♣ 2♠ 3♣", "2♦ 2♠ 3♥", "2♦ 2♠ P"] {
@@ -7243,12 +7255,14 @@ fn overcall_raise_over_weak_two_raise_bids_three_on_length() {
 #[test]
 fn balancing_double_over_a_preempt_borrows_from_partner() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
+    let shipped = Agreements::default();
     assert_eq!(
-        default.decision.instinct.balancing_double_over_weak_two,
-        None
+        shipped.decision.instinct.balancing_double_over_weak_two,
+        Some(10)
     );
-    assert_eq!(default.decision.instinct.balancing_double_over_three, None);
+    assert_eq!(shipped.decision.instinct.balancing_double_over_three, None);
+    let mut default = Agreements::default();
+    default.decision.instinct.balancing_double_over_weak_two = None;
     let weak_two = |floor| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.balancing_double_over_weak_two = Some(floor);

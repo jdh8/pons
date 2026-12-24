@@ -1272,3 +1272,31 @@ is no veto. The flip is jdh8's and owes `scripts/smoke-identity.sh` with
 move). Recorded, not authored: a three-card raise limited to 7 HCP or more and
 to not vulnerable is a post hoc form (not vulnerable at 7+ HCP: 644 boards,
 +1,067 / -106), owed a fresh seed if wanted.
+
+## The raise over their raised weak two, flipped 2026-12-24
+
+On 2026-12-24 jdh8 set `decision.instinct.overcall_raise_over_weak_two_raise`
+to `Some(4)` (was `None`; `None` restores the old behavior, and in `bba-gen`,
+`--ns-overcall-raise-over-weak-two-raise 0` turns it off). After
+`P* (2♦ / 2♥ / 2♠) 2y (three of their suit)`, advancer bids three of partner's
+suit on four cards of it whatever the points: `K943.Q84.84.J852` bids `3♠`
+after `(2♦) 2♠ (3♦)`, while with three spades (`K94.Q843.84.J852`) it still
+passes.
+
+Measured on `american_instinct()` against BBA (1,638,400 boards a cell, four
+cells) in A/B `overcall-raise-over-weak-two-raise`, `s4` passed under the
+pre-registered rule's second branch: plain +0.0005 +-0.0001 / +0.0002 +-0.0001
+/ +0.0004 +-0.0001 / +0.0001 +-0.0001 at none / ns / ew / both (win 4/4), PD
++0.0002 +-0.0001 / -0.0001 +-0.0001 / +0.0001 +-0.0002 / -0.0002 +-0.0001 (win
+at none, non-inferior at ns and ew, loss at both); +2,002 / +151 IMPs (plain /
+PD) on 952 boards. Recorded trade-off: the PD loss at both, no veto against
+BBA. Three cards (`Some(3)`) won plain only where we are not vulnerable and
+lost PD where we are; a three-card raise on 7 HCP or more is a recorded post
+hoc follow-up, not authored.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` is expected not to move (a ladder rule with no reading
+change). Identity run `smoke-preempt-flips` (`scripts/smoke-identity.sh
+1ab2ef51 ab-results/smoke-preempt-flips 400000 default`, seed 1, both
+2026-12-24 flips on together) is queued, read owed; if it reports MOVED, an
+`american()` pair is owed.

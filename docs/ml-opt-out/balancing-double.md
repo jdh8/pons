@@ -922,3 +922,39 @@ cells recorded. Flag for jdh8: PD is a loss in all four cells and exceeds the
 plain gain (+2,129 / -3,749 pooled). Recorded, not authored: a form asking a
 singleton or void in their suit (591 boards, +1,664 / -194), post hoc and owed
 a fresh seed.
+
+### The double after their weak two is passed out, flipped 2026-12-24
+
+On 2026-12-24 jdh8 set `decision.instinct.balancing_double_over_weak_two` to
+`Some(10)` (was `None`; `None` restores the old behavior, and in `bba-gen`,
+`--ns-balancing-double-over-weak-two 0` turns it off). After
+`P* (2♦ / 2♥ / 2♠) - -`, the pass-out seat doubles on 10 HCP with at most two
+cards in their suit and three or more in each other suit, and the advancer of
+any double in that seat gives a king back (four of a major on 14 points, `3NT`
+on 16 HCP); `KJ84.9.AT83.Q532` doubles `(2♥) - -`.
+
+Measured on `american_instinct()` against BBA (1,638,400 boards a cell, four
+cells) in A/B `balancing-double-over-preempt`, `w10` passed under the
+pre-registered rule's first branch: plain +0.0016 +-0.0003 / +0.0011 +-0.0003 /
++0.0015 +-0.0003 / +0.0011 +-0.0003 at none / ns / ew / both (win 4/4), PD
+-0.0001 +-0.0002 / +0.0002 +-0.0003 / -0.0006 +-0.0003 / -0.0003 +-0.0003
+(non-inferior at none, ns and both, loss at ew); +8,685 / -1,341 IMPs (plain /
+PD) on 6,867 boards. Recorded trade-offs: the PD loss at ew, no veto against
+BBA; the hands with a doubleton in their suit are +5,035 / -3,655 on 4,092
+boards; the give-back on doubles the old default already made costs plain where
+we are vulnerable (454 boards, -600 / +18).
+
+`balancing_double_over_three` was not flipped and stays `None`. `t12` won plain
+at none, ns and ew and was non-inferior at both, but lost PD in all four cells
+by more than the plain gain (+2,129 / -3,749 on 1,698 boards); the plain gain
+was the hands with a void or singleton in their suit (591 boards,
++1,664 / -194). jdh8 chose to hold it for a singleton-or-void form on a fresh
+seed (A/B `balancing-double-over-three-short`).
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design. `american()` may also move: the advancer's give-back keys on the
+auction and binds on the net's own double of `(2x) - -`, as it did for the
+raise double on 2026-12-23. Identity run `smoke-preempt-flips`
+(`scripts/smoke-identity.sh 1ab2ef51 ab-results/smoke-preempt-flips 400000
+default`, seed 1, both 2026-12-24 flips on together) is queued, read owed; if
+it reports MOVED, an `american()` pair is owed.

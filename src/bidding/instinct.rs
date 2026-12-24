@@ -1540,8 +1540,13 @@ pub struct InstinctProfile {
     /// Cards of our own to raise partner's two-level overcall of their weak
     /// two to three over RHO's raise
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-overcall-raise-over-weak-two-raise.sh`): the point-count
+    /// **Default `Some(4)`** since 2026-12-24 (jdh8): four cards won plain
+    /// DD vs BBA in all four cells (+0.0005 / +0.0002 / +0.0004 / +0.0001
+    /// IMPs/board at none / ns / ew / both, perfect defense +0.0002 /
+    /// -0.0001 / +0.0001 / -0.0002, a recorded loss at both;
+    /// `scripts/ab-overcall-raise-over-weak-two-raise.sh`); three cards won
+    /// plain only where we are not vulnerable and lost perfect defense
+    /// where we are.  `None`: the point-count
     /// raise asks 10 points and passes the rest.  `Some(n)` bids three of
     /// partner's suit on `n` cards of it, whatever the points, when they
     /// opened `2♦`, `2♥` or `2♠`, partner's two-level overcall is our
@@ -1617,8 +1622,12 @@ pub struct InstinctProfile {
     /// HCP for the takeout double after their weak two is passed round to
     /// us
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-balancing-double-over-preempt.sh`): the shape double
+    /// **Default `Some(10)`** since 2026-12-24 (jdh8): it won plain DD vs
+    /// BBA in all four cells (+0.0016 / +0.0011 / +0.0015 / +0.0011
+    /// IMPs/board at none / ns / ew / both, perfect defense -0.0001 /
+    /// +0.0002 / -0.0006 / -0.0003, a recorded loss at ew;
+    /// `scripts/ab-balancing-double-over-preempt.sh`).  `None`: the shape
+    /// double
     /// asks 12 HCP.  `Some(n)` doubles on `n` HCP with at most two cards in
     /// their suit and three or more in each other suit after
     /// `P* (2♦) - -`, `(2♥) - -` or `(2♠) - -`, and the advancer of any
@@ -2089,12 +2098,12 @@ impl Default for InstinctProfile {
             overcall_raise_over_rebid: Some(4),
             overcall_raise_over_cue: None,
             overcall_raise_over_cue_four: Some(5),
-            overcall_raise_over_weak_two_raise: None,
+            overcall_raise_over_weak_two_raise: Some(4),
             free_notrump_suit_rebid: Some(6),
             balancing_overcall_over_notrump_vulnerable: Some(6),
             balancing_double_over_raise: Some(11),
             balancing_double_over_raise_give_back: true,
-            balancing_double_over_weak_two: None,
+            balancing_double_over_weak_two: Some(10),
             balancing_double_over_three: None,
             opener_redouble: Some(19),
             four_level_overcall_five: Some(1),
@@ -2215,12 +2224,12 @@ impl InstinctProfile {
             overcall_raise_over_rebid: None,
             overcall_raise_over_cue: Some(4),
             overcall_raise_over_cue_four: None,
-            overcall_raise_over_weak_two_raise: Some(3),
+            overcall_raise_over_weak_two_raise: None,
             free_notrump_suit_rebid: None,
             balancing_overcall_over_notrump_vulnerable: None,
             balancing_double_over_raise: None,
             balancing_double_over_raise_give_back: false,
-            balancing_double_over_weak_two: Some(10),
+            balancing_double_over_weak_two: None,
             balancing_double_over_three: Some(12),
             opener_redouble: None,
             four_level_overcall_five: None,
@@ -8382,7 +8391,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // The raise over RHO's raise of their weak two
-        // (`overcall_raise_over_weak_two_raise`, default off), the same
+        // (`overcall_raise_over_weak_two_raise`, default 4), the same
         // raise a level up the opening.
         rules = rules.rule(
             Bid::new(3, strain),
@@ -10121,7 +10130,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     rules = rules.rule(Call::Double, 90, balancing_double_over_raise());
 
     // And once their weak two is passed round to us
-    // (`balancing_double_over_weak_two`, default off).
+    // (`balancing_double_over_weak_two`, default 10).
     rules = rules.rule(Call::Double, 90, balancing_double_over_weak_two());
 
     // Opener's redouble of the reopening double (`opener_redouble`, default

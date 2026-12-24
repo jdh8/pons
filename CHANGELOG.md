@@ -21,6 +21,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Two `decision.instinct` ladder defaults turned on (jdh8, 2026-12-24).** Each
+  was measured on `american_instinct()` against BBA (1,638,400 boards a cell,
+  four cells) under its pre-registered rule; `None` restores the old behavior
+  for each.
+  - `overcall_raise_over_weak_two_raise = Some(4)` (was `None`): after
+    `P* (2♦ / 2♥ / 2♠) 2y (three of their suit)`, advancer bids three of
+    partner's suit on four cards of it whatever the points (`K943.Q84.84.J852`
+    bids `3♠` after `(2♦) 2♠ (3♦)`; with three spades, `K94.Q843.84.J852`, it
+    still passes). A/B `overcall-raise-over-weak-two-raise` (`s4`), rule's
+    second branch: plain +0.0005 +-0.0001 / +0.0002 +-0.0001 /
+    +0.0004 +-0.0001 / +0.0001 +-0.0001 at none / ns / ew / both (win 4/4), PD
+    +0.0002 +-0.0001 / -0.0001 +-0.0001 / +0.0001 +-0.0002 / -0.0002 +-0.0001
+    (win at none, non-inferior at ns and ew, loss at both); +2,002 / +151 IMPs
+    (plain / PD) on 952 boards. Recorded trade-off: PD loss at both, no veto
+    against BBA.
+  - `balancing_double_over_weak_two = Some(10)` (was `None`): after
+    `P* (2♦ / 2♥ / 2♠) - -`, the pass-out seat doubles on 10 HCP with at most
+    two cards in their suit and three or more in each other suit, and advancer
+    of any double in that seat gives a king back (four of a major on 14 points,
+    `3NT` on 16 HCP; `KJ84.9.AT83.Q532` doubles `(2♥) - -`). A/B
+    `balancing-double-over-preempt` (`w10`), rule's first branch: plain
+    +0.0016 +-0.0003 / +0.0011 +-0.0003 / +0.0015 +-0.0003 / +0.0011 +-0.0003
+    at none / ns / ew / both (win 4/4), PD -0.0001 +-0.0002 / +0.0002 +-0.0003
+    / -0.0006 +-0.0003 / -0.0003 +-0.0003 (non-inferior at none, ns and both,
+    loss at ew); +8,685 / -1,341 IMPs on 6,867 boards. Recorded trade-offs: PD
+    loss at ew, no veto against BBA; hands with a doubleton in their suit are
+    +5,035 / -3,655 on 4,092 boards; the give-back on doubles the old default
+    already made costs plain where we are vulnerable (454 boards, -600 / +18).
+
+  `balancing_double_over_three` stays `None`: `t12` won plain at none, ns and
+  ew and was non-inferior at both, but lost PD in all four cells by more than
+  the plain gain (+2,129 / -3,749 on 1,698 boards) and is held for a
+  singleton-or-void form on a fresh seed (A/B
+  `balancing-double-over-three-short`). In `bba-gen`,
+  `--ns-overcall-raise-over-weak-two-raise 0` and
+  `--ns-balancing-double-over-weak-two 0` now turn the knobs off. Identity run
+  `smoke-preempt-flips` is queued (read owed; if MOVED, an `american()` pair is
+  owed). User impact: none on `american()` unless the identity run reports
+  MOVED; the ladder arms change as above.
 - **`decision.instinct.overcall_raise_over_rebid` added, default `Some(4)`
   (jdh8, 2026-12-23; the four-card form proposed by the agent and
   confirmed).** Sets the cards advancer needs to raise partner's
