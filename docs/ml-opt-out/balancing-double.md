@@ -773,3 +773,152 @@ owes `scripts/smoke-identity.sh` with `default`):
   is offered as a follow-up and the knob stays `None`.
 - Otherwise: stays `None`, a recorded opt-in; a plain loss at none or ew
   owes a trace of the worst boards by class first.
+
+### A/B `balancing-double-over-preempt`: read 2026-12-24
+
+**Setup.** Pueue 26 `balancing-double-over-preempt`, queue snapshot `14cd95d2`
+(the unsigned twin of the authoring commit `cd442cda`), runner
+`scripts/ab-balancing-double-over-preempt.sh`, `SEED_BASE=1798065978566990611`.
+Ladder (`american_instinct()`) vs BBA, 1,638,400 boards per arm per cell, four
+cells, 4.7 hours. Arms: `base` (both knobs `None`: 12 HCP over a weak two, 15
+over a three-level opening), `w10`
+(`balancing_double_over_weak_two = Some(10)`), `t12`
+(`balancing_double_over_three = Some(12)`), each read against `base`. Numbers
+"a / b" are plain DD / perfect-defense (PD).
+
+**Read-first check.** Held. `t12`: all 1,698 divergent boards part at the
+double in the pass-out seat after `P* (3x) - -`, where `base` passes. `w10`:
+6,196 of 6,867 part at the double after `P* (2x) - -` where `base` passes; the
+other 671 part at advancer's call over a double both arms make
+(`P* (2x) - - X -`), the give-back binding on `base`'s own doubles, and are
+reported apart. No other class.
+
+**Results.** IMPs/board, 95% half-widths, tool verdicts at delta 0.002.
+
+| Pair | Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| w10 - base | none | 1,560 | +0.0016 +-0.0003 | -0.0001 +-0.0002 | +2,658 / -112 | win / non-inferior |
+| w10 - base | ns | 1,805 | +0.0011 +-0.0003 | +0.0002 +-0.0003 | +1,804 / +267 | win / non-inferior |
+| w10 - base | ew | 1,682 | +0.0015 +-0.0003 | -0.0006 +-0.0003 | +2,447 / -1,006 | win / loss |
+| w10 - base | both | 1,820 | +0.0011 +-0.0003 | -0.0003 +-0.0003 | +1,776 / -490 | win / non-inferior |
+| t12 - base | none | 459 | +0.0005 +-0.0002 | -0.0004 +-0.0002 | +831 / -628 | win / loss |
+| t12 - base | ns | 410 | +0.0002 +-0.0002 | -0.0006 +-0.0002 | +319 / -917 | win / loss |
+| t12 - base | ew | 450 | +0.0005 +-0.0002 | -0.0006 +-0.0002 | +787 / -936 | win / loss |
+| t12 - base | both | 379 | +0.0001 +-0.0002 | -0.0008 +-0.0002 | +192 / -1,268 | non-inferior / loss |
+
+Pooled over four cells (6,553,600 boards): `w10` +8,685 / -1,341 IMPs on 6,867
+boards (+0.00133 +-0.00015 / -0.00020 +-0.00013); `t12` +2,129 / -3,749 IMPs
+on 1,698 boards (+0.00032 +-0.00009 / -0.00057 +-0.00010). Against the
+upper-bound prediction: `w10` (+0.0008 / -0.0002) came in above it on plain
+and on it on PD, firing on 0.10% to 0.11% of boards against the net's 0.03%;
+`t12` (+0.0005 / +0.0001) came in under it on plain and with the opposite sign
+on PD, firing on 0.02% to 0.03% against 0.014%.
+
+**Breakdown, `w10`.** Two classes, pooled:
+
+- The double (`base` passes): 6,196 boards, +8,968 / -2,045
+  (+0.00137 +-0.00014 / -0.00031 +-0.00011).
+- The give-back on `base`'s own doubles: 671 boards, -283 / +704
+  (-0.00004 +-0.00006 / +0.00011 +-0.00007).
+
+The double by cell (IMPs/board over 1,638,400); the double alone is a plain
+win in every cell:
+
+| Cell | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| none | 1,451 | +0.00157 +-0.00024 | -0.00023 +-0.00018 |
+| ns | 1,581 | +0.00135 +-0.00024 | +0.00022 +-0.00023 |
+| ew | 1,574 | +0.00135 +-0.00031 | -0.00087 +-0.00023 |
+| both | 1,590 | +0.00120 +-0.00029 | -0.00037 +-0.00026 |
+
+The double, slices (pooled, 6,196 boards):
+
+| Slice | Bucket | Boards | IMPs (plain / PD) |
+| --- | --- | ---: | ---: |
+| Their suit | `2♠` | 2,715 | +3,042 / -1,326 |
+| Their suit | `2♥` | 2,135 | +3,352 / -454 |
+| Their suit | `2♦` | 1,346 | +2,574 / -265 |
+| HCP | 10 | 3,003 | +4,437 / -710 |
+| HCP | 11 | 2,922 | +4,318 / -1,209 |
+| HCP | 12 (`base` did not double) | 271 | +213 / -126 |
+| Cards in their suit | void | 151 | +351 / +82 |
+| Cards in their suit | singleton | 1,953 | +3,582 / +1,528 |
+| Cards in their suit | doubleton | 4,092 | +5,035 / -3,655 |
+| Ending | their weak two doubled and passed out | 2,245 | +3,605 / +0 |
+| Ending | ours at the two level | 505 | +1,013 / -308 |
+| Ending | ours at the three level | 1,522 | +1,542 / -3,248 |
+| Ending | ours at the four level or higher | 485 | +995 / -1,422 |
+| Ending | theirs higher | 1,439 | +1,813 / +2,933 |
+
+The anchor trace had `2♦` flat; here it is the best per board. 40% of the
+plain gain is partner passing the double for penalties, on which PD reads
++0. The PD loss is the doubleton hands and our three-level contracts. The
+short hands (void or singleton, 2,104 boards, +3,933 / +1,610) gain on both
+scorers.
+
+The give-back (671 boards; `base` bid -> `w10` bid):
+
+| Slice | Bucket | Boards | IMPs (plain / PD) |
+| --- | --- | ---: | ---: |
+| Our vulnerability | not vulnerable | 217 | +317 / +686 |
+| Our vulnerability | vulnerable | 454 | -600 / +18 |
+| Call (`base` -> `w10`) | game -> pass (the double left in) | 146 | +679 / +845 |
+| Call (`base` -> `w10`) | game -> two of the same major | 208 | +136 / +647 |
+| Call (`base` -> `w10`) | `4♥` -> `3♥` | 158 | -505 / -291 |
+| Call (`base` -> `w10`) | `3NT` -> three of a minor | 86 | -503 / -500 |
+| Call (`base` -> `w10`) | game -> another suit | 73 | -90 / +3 |
+| Their suit | `2♠` | 275 | -516 / -132 |
+| Their suit | `2♥` | 209 | +68 / +384 |
+| Their suit | `2♦` | 187 | +165 / +452 |
+
+The give-back costs plain where we are vulnerable (-0.00018 +-0.00011 over
+3,276,800 boards), the same direction as on the raise double (pueue 27
+`balancing-double-give-back` prices that one; no switch exists for this one).
+
+**Breakdown, `t12`.** 1,698 boards, all the double:
+
+| Slice | Bucket | Boards | IMPs (plain / PD) |
+| --- | --- | ---: | ---: |
+| Our vulnerability | not vulnerable | 909 | +1,618 / -1,564 |
+| Our vulnerability | vulnerable | 789 | +511 / -2,185 |
+| Their suit | `3♣` | 266 | +521 / -41 |
+| Their suit | `3♦` | 436 | +195 / -828 |
+| Their suit | `3♥` | 432 | +340 / -1,491 |
+| Their suit | `3♠` | 564 | +1,073 / -1,389 |
+| HCP | 12 | 623 | +181 / -1,863 |
+| HCP | 13 | 521 | +1,014 / -668 |
+| HCP | 14 | 554 | +934 / -1,218 |
+| Cards in their suit | void | 77 | +114 / -28 |
+| Cards in their suit | singleton | 514 | +1,550 / -166 |
+| Cards in their suit | doubleton | 1,107 | +465 / -3,555 |
+| Ending | their preempt doubled and passed out | 233 | +683 / +0 |
+| Ending | ours at the three level | 583 | -156 / -3,049 |
+| Ending | ours at the four level or higher | 494 | -55 / -2,381 |
+| Ending | theirs higher undoubled | 152 | +243 / +375 |
+| Ending | theirs higher doubled | 236 | +1,414 / +1,306 |
+
+By our vulnerability (IMPs/board over 3,276,800): not vulnerable
++0.00049 +-0.00012 / -0.00048 +-0.00013; vulnerable +0.00016 +-0.00013 /
+-0.00067 +-0.00015. By cell (IMPs/board over 1,638,400): doubleton plain is
+none +0.00026 +-0.00012 (307), ns -0.00006 +-0.00014 (254),
+ew +0.00022 +-0.00014 (301), both -0.00014 +-0.00015 (245); void or singleton
+plain is none +0.00025 +-0.00009 (152), ns +0.00025 +-0.00012 (156),
+ew +0.00026 +-0.00012 (149), both +0.00025 +-0.00012 (134), with PD -0.00001,
++0.00001, -0.00007, -0.00005 (all within +-0.00012). The plain gain is the
+short hands (591 boards, +1,664 / -194), a plain win in every cell with PD
+flat; the doubleton hands carry the whole PD loss and no plain gain where we
+are vulnerable. This split is post hoc.
+
+**Verdict.** `w10`: plain win 4/4, the rule's first branch:
+`balancing_double_over_weak_two = Some(10)` is proposed to jdh8. PD is
+non-inferior at none, ns and both and a loss at ew (-0.0006 +-0.0003); against
+BBA a PD loss is recorded and is no veto. A flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default` and, if it reports MOVED, the
+`american()` pair (the give-back binds on the net's own double).
+
+`t12`: plain win at none, ns and ew, non-inferior at both; the rule's second
+branch: `balancing_double_over_three = Some(12)` is proposed, the vulnerable
+cells recorded. Flag for jdh8: PD is a loss in all four cells and exceeds the
+plain gain (+2,129 / -3,749 pooled). Recorded, not authored: a form asking a
+singleton or void in their suit (591 boards, +1,664 / -194), post hoc and owed
+a fresh seed.

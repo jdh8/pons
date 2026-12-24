@@ -457,16 +457,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     cards in their suit and three or more in each other suit, with advancer
     giving a king back on game jumps (`KJ84.9.AT83.Q532` doubles `(2♥) - -`
     under `Some(10)`). Anchor: 134 boards on 10 or 11 HCP with the shape,
-    +330 / -86 plain / PD (none 83, +241 / -52; both 51, +89 / -34).
+    +330 / -86 plain / PD (none 83, +241 / -52; both 51, +89 / -34). Read
+    2026-12-24 (A/B `balancing-double-over-preempt`, ladder vs BBA,
+    1,638,400 boards a cell): `Some(10)` wins plain 4/4 (+0.0016 / +0.0011
+    / +0.0015 / +0.0011 at none / ns / ew / both; PD a loss at ew, -0.0006,
+    recorded) and is proposed. The knob stays `None` until jdh8 flips it.
   - `decision.instinct.balancing_double_over_three: Option<u8>` (default
     `None`; CLI `bba-gen --ns-balancing-double-over-three <HCP>`): `Some(n)`
     puts `n` in the place of `three_level_double_floor` after their
     passed-out three-level opening (`AQ84.AJ83.9.Q532` doubles `(3♦) - -`
     under `Some(12)`). Anchor: 58 boards on 12 to 14 HCP, +218 / +34
-    plain / PD (none 35, +124 / +10; both 23, +94 / +24).
+    plain / PD (none 35, +124 / +10; both 23, +94 / +24). Read 2026-12-24
+    (the same A/B): `Some(12)` wins plain at none, ns and ew and is
+    non-inferior at both (+0.0005 / +0.0002 / +0.0005 / +0.0001), with a PD
+    loss in every cell (-0.0004 to -0.0008); proposed with that flagged.
+    The plain gain is the hands with a void or singleton in their suit.
   A/Bs `overcall-raise-over-cue`, `overcall-raise-over-weak-two-raise` and
-  `balancing-double-over-preempt` are queued; verdicts owed. User impact:
-  none at the defaults.
+  `balancing-double-over-preempt` are read (2026-12-24). User impact: none
+  at the defaults.
 - **Five opt-in ladder knobs traced at the anchor `f2627ded` (2026-12-22).**
   All five live on `InstinctProfile` as default-`None` ladder rules with no
   reading changes (so `american()` never runs them) and are queued for

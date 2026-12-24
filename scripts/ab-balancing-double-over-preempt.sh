@@ -68,6 +68,25 @@
 # suit, and by how the arm's auction ended (ours at each level, theirs
 # higher, their preempt doubled and passed out).
 #
+# MEASURED 2026-12-24 at 14cd95d2 (the queue snapshot, unsigned twin of the
+# authoring commit cd442cda; pueue 26 `balancing-double-over-preempt`,
+# SEED_BASE=1798065978566990611, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD          PD                verdicts
+#   w10 - base  none  1560   +0.0016 +-0.0003  -0.0001 +-0.0002  win / non-inf
+#   w10 - base  ns    1805   +0.0011 +-0.0003  +0.0002 +-0.0003  win / non-inf
+#   w10 - base  ew    1682   +0.0015 +-0.0003  -0.0006 +-0.0003  win / loss
+#   w10 - base  both  1820   +0.0011 +-0.0003  -0.0003 +-0.0003  win / non-inf
+#   t12 - base  none   459   +0.0005 +-0.0002  -0.0004 +-0.0002  win / loss
+#   t12 - base  ns     410   +0.0002 +-0.0002  -0.0006 +-0.0002  win / loss
+#   t12 - base  ew     450   +0.0005 +-0.0002  -0.0006 +-0.0002  win / loss
+#   t12 - base  both   379   +0.0001 +-0.0002  -0.0008 +-0.0002  non-inf / loss
+# Read first held.  w10: first branch, `Some(10)` is proposed; the double
+# is +8,968 / -2,045 IMPs on 6,196 boards, the give-back on base's own
+# doubles -283 / +704 on 671 (vulnerable 454, -600 / +18).  t12: second
+# branch, `Some(12)` is proposed with the PD loss 4/4 flagged (+2,129 /
+# -3,749 on 1,698); its plain gain is the void or singleton hands (591,
+# +1,664 / -194).  Read block: docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-double-over-preempt.sh RESULTS_DIR}
