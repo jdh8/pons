@@ -503,8 +503,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `bba-gen --ns-overcall-raise-over-cue-four <CARDS>`, `0` = never) is the
     count for four of the suit over a two-level overcall, so `Some(4)` on
     the parent now means four cards at the three level and five at the four
-    level; `Some(4)` on both restores the measured form. A/B
-    `overcall-raise-over-cue-three` is queued, read owed.
+    level; `Some(4)` on both restores the measured form. Read 2026-12-24
+    (A/B `overcall-raise-over-cue-three`, 1,638,400 boards a cell): the
+    narrowed form wins plain at none, ew and both (+0.00034 / +0.00055 /
+    +0.00024 IMPs/board) but is flat at ns (+0.00006 +-0.00020, and
+    +0.00005 +-0.00015 pooled with the first run), so by its
+    pre-registered rule it stays `None`; the three-level raise carries the
+    gain (+1,753 / +1,221 IMPs on 1,333 boards).
   - `decision.instinct.overcall_raise_over_weak_two_raise: Option<u8>`
     (default `None`; CLI
     `bba-gen --ns-overcall-raise-over-weak-two-raise <CARDS>`): `Some(n)`

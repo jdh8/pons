@@ -1066,7 +1066,7 @@ earlier wording is left as written; this paragraph is the correction.
 
 A/B `overcall-raise-over-cue-three` is queued through `scripts/queue-ab.sh`,
 runner `scripts/ab-overcall-raise-over-cue-three.sh`, results in
-`ab-results/overcall-raise-over-cue-three`, read owed with `/pueue`. Ladder vs
+`ab-results/overcall-raise-over-cue-three`, read 2026-12-24 (below). Ladder vs
 BBA (`--our-floor american-instinct` on both arms), one fresh seed, 1,638,400
 boards per arm per cell, four cells, arms `base` and `c45`
 (`--ns-overcall-raise-over-cue 4`, four-level count at its default five). No
@@ -1086,6 +1086,104 @@ decides; a flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`):
   `Some(4)` is offered as a recorded trade-off with both runs side by side.
 - Otherwise the knob stays `None` and the lane closes; a plain loss in any cell
   owes a trace of the worst boards by class first.
+
+### Read (2026-12-24): `c45` wins plain in three cells, flat at ns; the knob stays `None`
+
+**Setup.** pueue 28 `overcall-raise-over-cue-three`, runner
+`scripts/ab-overcall-raise-over-cue-three.sh`, queue snapshot `718d9ea1`
+(the unsigned twin of the authoring commit `d790c6ef`),
+`SEED_BASE=1798095704710122724`. Ladder (`american_instinct()`) vs BBA,
+1,638,400 boards per arm per cell, four cells, 3.2 hours. Arms: `base`
+(`overcall_raise_over_cue = None`) and `c45` (`Some(4)`, with
+`overcall_raise_over_cue_four` at its default `Some(5)`). Numbers are
+`c45 - base`, plain DD / perfect defense (PD).
+
+**Read-first check.** Held but for 26 boards. Of 2,029 divergent boards,
+2,003 part where `c45` makes the cheapest raise and `base` passes at
+advancer's first turn after `P* (opening) overcall (cue)`. On the other 26,
+`base` bid a new suit and the raise outranked it (`3♣` became `3♠` 18,
+`3♦` became `3♠` 4, `3♣` became `3♥` 4); they sum to -23 / -20 IMPs and are
+left out of the breakdowns. 503 to 514 fired a cell against about 500
+predicted.
+
+**Results.** IMPs/board +- 95% half-width; tool verdicts at delta 0.002.
+
+| Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| none | 503 | +0.00034 +-0.00019 | +0.00025 +-0.00019 | +554 / +402 | win / win |
+| ns | 506 | +0.00006 +-0.00020 | -0.00017 +-0.00020 | +101 / -277 | non-inferior / non-inferior |
+| ew | 514 | +0.00055 +-0.00023 | +0.00045 +-0.00024 | +899 / +737 | win / win |
+| both | 506 | +0.00024 +-0.00023 | +0.00004 +-0.00024 | +385 / +72 | win / non-inferior |
+
+Total +1,939 / +934 IMPs on 2,029 boards; clustered by deal (548 deals; the
+cells share the seed): +1,939 +-1,323 plain, +934 +-1,338 PD. The prediction
+(+0.0002 / +0.0001, no 4/4 win expected) held.
+
+**Pooled with the first run.** The rule's second branch. The first run's same
+split is its three-level raises plus its four-level raises on five or more
+cards, from `ab-results/overcall-raise-over-cue/diff.c4.vs.base.*.jsonl`,
+seed `1798036812396188605`. Pooled IMPs/board over 3,276,800 boards a cell.
+
+| Cell | First run boards | First run IMPs (plain / PD) | Pooled plain | Pooled PD |
+| --- | ---: | ---: | ---: | ---: |
+| none | 522 | +442 / +295 | +0.00030 +-0.00014 | +0.00021 +-0.00014 |
+| ns | 521 | +65 / -311 | +0.00005 +-0.00015 | -0.00018 +-0.00015 |
+| ew | 532 | +853 / +735 | +0.00054 +-0.00017 | +0.00045 +-0.00017 |
+| both | 519 | +318 / +45 | +0.00022 +-0.00017 | +0.00004 +-0.00017 |
+
+The two seeds agree cell by cell: ew is the largest, ns is flat on both, and
+the pooled ns PD interval lies below 0.
+
+**Breakdown.** Four cells pooled, the 2,003 boards; IMPs plain / PD; plain
+95% half-width by board in IMPs.
+
+| Raise | Boards | IMPs (plain / PD) | Plain +- |
+| --- | ---: | ---: | ---: |
+| Three level (over a one-level overcall), all | 1,333 | +1,753 / +1,221 | 581 |
+| Three level, 4 cards | 1,179 | +1,455 / +961 | 548 |
+| Three level, 5 cards | 150 | +292 / +280 | 192 |
+| Three level, 6+ cards | 4 | +6 / -20 | 8 |
+| Four level (over a two-level overcall), all | 670 | +209 / -267 | 388 |
+| Four level, 5 cards | 631 | +162 / -321 | 373 |
+| Four level, 6+ cards | 39 | +47 / +54 | 107 |
+
+The four-level boards price `overcall_raise_over_cue_four = Some(5)` against
+`None`: flat plain, PD negative but inside its noise.
+
+- Level by cell (boards, plain / PD): three level: none 325 (+426 / +349),
+  ns 336 (+125 / -103), ew 333 (+768 / +699), both 339 (+434 / +276). Four
+  level: none 172 (+126 / +52), ns 164 (-23 / -173), ew 174 (+138 / +40),
+  both 160 (-32 / -186).
+- By advancer's HCP: three level 0-5: 720 (+421 / +260); 6-9: 613
+  (+1,332 / +961). Four level 6-9: 601 (-25 / -491); 10-12: 69 (+234 / +224).
+  (No three-level board above 9 HCP, no four-level board under 6: the weaker
+  five-card hands already bid game on an older rule.)
+- By suit: three level major 1,281 (+1,637 / +1,093), minor 52 (+116 / +128);
+  four level major 405 (+66 / +201), minor 265 (+143 / -468).
+- How `c45`'s auction ended, three level: they play a game or higher 830
+  (+1,162 / +1,553), of which doubled 115; we play our suit at the three
+  level 131 (+230 / -81), of which doubled 100; we play it at the four level
+  372 (+361 / -251), of which doubled 271. Four level: they play a game or
+  higher 330 (-102 / +316), of which doubled 143 (-294 / +106); we play four
+  of our suit 340 (+311 / -583), of which doubled 289.
+
+**Verdict.** Third branch of the pre-registered rule. `c45` is plain
+non-inferior 4/4 and wins plain at none, ew, and both, but not 4/4 (ns
++0.00006 +-0.00020), and pooled with the first run ns still does not win
+(+0.00005 +-0.00015). The knob stays `None` and by the rule the lane closes.
+No cell loses plain, so no trace is owed. This is the rule as the agent
+pre-registered it; jdh8 may overrule it, since the sum over the four cells
+is plain-positive on both seeds.
+
+**What is owed.** Nothing by the rule. Post hoc and not authored, for jdh8
+if the lane is reopened: (a) the three-level raise alone
+(`overcall_raise_over_cue = Some(4)` with
+`overcall_raise_over_cue_four = None`, already expressible, CLI
+`--ns-overcall-raise-over-cue-four 0`) carries the whole gain,
++1,753 / +1,221 on 1,333 boards, and the four-level raise adds nothing
+measurable; (b) ns (we are vulnerable, they are not) is flat on both seeds
+at both levels, so a form that stands down at that vulnerability would be
+the next cut. Either needs a fresh seed.
 
 ## The raise over their raised weak two: traced and authored (2026-12-23)
 

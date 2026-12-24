@@ -50,6 +50,21 @@
 # arm), by our length, by HCP band, by major or minor, and by how the arm's
 # auction ended.
 #
+# MEASURED 2026-12-24 at 718d9ea1 (the queue snapshot, unsigned twin of the
+# authoring commit d790c6ef; pueue 28 `overcall-raise-over-cue-three`,
+# SEED_BASE=1798095704710122724, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD            PD                  verdicts
+#   c45 - base  none  503    +0.00034 +-0.00019  +0.00025 +-0.00019  win / win
+#   c45 - base  ns    506    +0.00006 +-0.00020  -0.00017 +-0.00020  non-inf / non-inf
+#   c45 - base  ew    514    +0.00055 +-0.00023  +0.00045 +-0.00024  win / win
+#   c45 - base  both  506    +0.00024 +-0.00023  +0.00004 +-0.00024  win / non-inf
+# Read first held but for 26 boards where base bid a new suit (-23 / -20).
+# Pooled with the first run's same split, plain: none +0.00030 +-0.00014,
+# ns +0.00005 +-0.00015, ew +0.00054 +-0.00017, both +0.00022 +-0.00017.
+# Third branch: no 4/4 plain win and ns does not win pooled, so the knob
+# stays `None`.  Three level 1,333 boards +1,753 / +1,221; four level 670,
+# +209 / -267.  Read block: docs/ml-opt-out/overcall-raise-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-raise-over-cue-three.sh RESULTS_DIR}
