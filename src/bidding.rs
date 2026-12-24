@@ -81,8 +81,8 @@ pub use instinct::instinct;
 pub use map::Map;
 pub use rules::{Alert, Rules};
 pub use sampler::{
-    SampleStats, sample_defender_remnants, sample_defender_remnants_with_stats, sample_layouts,
-    sample_layouts_with_stats,
+    HiddenHand, SampleStats, sample_hidden_remnants, sample_hidden_remnants_with_stats,
+    sample_layouts, sample_layouts_with_stats,
 };
 pub use strawberry::{strawberry, strawberry_book, strawberry_instinct};
 pub use table::Table;

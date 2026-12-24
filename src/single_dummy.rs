@@ -40,7 +40,8 @@
 //! the answer.
 
 use crate::bidding::{
-    Inferences, SampleStats, sample_defender_remnants_with_stats, sample_layouts_with_stats,
+    HiddenHand, Inferences, Relative, SampleStats, sample_hidden_remnants_with_stats,
+    sample_layouts_with_stats,
 };
 use crate::play::{Strategy, Table, View};
 use crate::stats::HistogramTable;
@@ -471,21 +472,25 @@ impl Strategy for DoubleDummy<'_> {
     }
 }
 
-/// The Monte-Carlo double-dummy player: the opening leader and declarer
+/// The Monte-Carlo double-dummy player, for any seat
 ///
 /// At each decision it samples `worlds` layouts of the cards its [`View`]
 /// cannot locate, inside the seat's reading of the auction
-/// ([`View::inferences`]), solves each double-dummy and plays the card with
-/// the best outcome over them.  It never sees a hidden card.
+/// ([`View::inferences`]) and the show-outs so far, solves each double-dummy
+/// and plays the card with the best outcome over them.  It never sees a
+/// hidden card.
 ///
 /// - **The opening lead** maximizes mean defensive tricks, as
 ///   [`single_dummy_leads`] does: same worlds, same card for the same `rng`.
 /// - **Declarer and dummy turns** maximize the [`DeclarerObjective`], as
 ///   [`single_dummy_playout`] does.
+/// - **A defender's later turns** maximize mean defensive tricks over worlds
+///   that deal declarer's and partner's unseen cards
+///   ([`sample_hidden_remnants`][crate::bidding::sample_hidden_remnants]).
 /// - **Forced turns** (one legal sequence) are played without solving.
 ///
-/// A defender's turn after the opening lead is not implemented yet and
-/// panics; seat [`DoubleDummy`] there.
+/// One player can sit in every seat of a [`Table`]: it keeps nothing between
+/// decisions but its `rng` and its [`stats`][Self::stats].
 pub struct MonteCarlo<'a, R> {
     solver: &'a Solver,
     rng: &'a mut R,
@@ -540,22 +545,38 @@ impl<'a, R: Rng> MonteCarlo<'a, R> {
         pick_lead(hand, &self.solver.solve_boards(&objectives))
     }
 
-    /// Declarer's pick among `candidates`: best outcome under
-    /// `self.objective` over `self.worlds` worlds consistent with the view
+    /// The pick among `candidates` after the opening lead: best outcome over
+    /// `self.worlds` worlds consistent with the view
+    ///
+    /// Declarer and dummy turns optimize `self.objective`.  A defender
+    /// maximizes its side's mean tricks.
     fn line(&mut self, view: &View<'_>, inferences: &Inferences, candidates: &[Card]) -> Card {
-        let declarer = view.seat();
-        assert!(
-            declarer == view.declarer(),
-            "the Monte-Carlo player does not defend after the opening lead yet"
-        );
+        let seat = view.seat();
+        let dummy_seat = view.dummy_seat();
         let dummy = view.dummy().expect("dummy is exposed after the lead");
-        let (lho, rho) = (declarer.lho(), declarer.rho());
-        let (worlds, sampled) = sample_defender_remnants_with_stats(
+        // The two hands this seat cannot see, clockwise from its left: both
+        // defenders for declarer, declarer and partner for a defender.
+        let (lho, partner, rho) = (
+            (seat.lho(), Relative::Lho),
+            (seat.partner(), Relative::Partner),
+            (seat.rho(), Relative::Rho),
+        );
+        let [(first, first_is), (second, second_is)] = if partner.0 == dummy_seat {
+            [lho, rho]
+        } else if lho.0 == dummy_seat {
+            [partner, rho]
+        } else {
+            [lho, partner]
+        };
+        let hidden = |seat, who| HiddenHand {
+            who,
+            played: view.played(seat),
+            may: view.may_hold(seat),
+        };
+        let (worlds, sampled) = sample_hidden_remnants_with_stats(
             view.unseen(),
-            view.played(lho),
-            view.played(rho),
-            view.may_hold(lho),
-            view.may_hold(rho),
+            hidden(first, first_is),
+            hidden(second, second_is),
             inferences,
             self.rng,
             self.worlds,
@@ -564,12 +585,12 @@ impl<'a, R: Rng> MonteCarlo<'a, R> {
         let trick = current_trick(view);
         let objectives: Vec<Objective> = worlds
             .into_iter()
-            .map(|(left, right)| {
+            .map(|(one, other)| {
                 let mut builder = Builder::default();
-                builder[declarer] = view.hand();
-                builder[declarer.partner()] = dummy;
-                builder[lho] = left;
-                builder[rho] = right;
+                builder[seat] = view.hand();
+                builder[dummy_seat] = dummy;
+                builder[first] = one;
+                builder[second] = other;
                 Objective {
                     board: Board::try_new(
                         builder
@@ -583,10 +604,17 @@ impl<'a, R: Rng> MonteCarlo<'a, R> {
             })
             .collect();
 
+        // A legal-solve score is the tricks of the side to move, so the same
+        // maximum serves either side.
+        let objective = if seat == view.declarer() {
+            self.objective
+        } else {
+            DeclarerObjective::MeanTricks
+        };
         pick_declarer_card(
             candidates,
             &self.solver.solve_boards(&objectives),
-            self.objective,
+            objective,
             view.declarer_tricks(),
         )
     }
@@ -628,7 +656,7 @@ impl<R: Rng> Strategy for MonteCarlo<'_, R> {
 ///   with declarer's view — the defenders' unseen cards split at their
 ///   remaining sizes, hard-constrained by remembered show-outs and
 ///   soft-constrained by the auction reading
-///   ([`sample_defender_remnants`][crate::bidding::sample_defender_remnants])
+///   ([`sample_hidden_remnants`][crate::bidding::sample_hidden_remnants])
 ///   — are solved double-dummy, and the candidate with the best mean
 ///   declarer outcome is played on the **actual** deal.  This objective is
 ///   contract-blind: it will risk the contract for an overtrick whenever the

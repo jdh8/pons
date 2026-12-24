@@ -27,7 +27,7 @@ Shipping constraints: pons is Apache-2.0, so GPL code and code without an open l
 
 | Engine | Roles (L/D/F = opening lead / declarer / defence) | Licence and nets | How it is seated on zoo | Cost | Can ship in pons? |
 | --- | --- | --- | --- | --- | --- |
-| pons PIMC ([src/single_dummy.rs](../src/single_dummy.rs)) | L, D today; defenders play double dummy on the actual deal (omniscient), so F is phase 0's work | Ours, no nets | In process | 0.30 s wall, 0.85 CPU-seconds / board (declarer only, 16 worlds, 4 threads) | Yes |
+| pons PIMC ([src/single_dummy.rs](../src/single_dummy.rs)) | L, D, F (F since phase 0b; the cost column is the declarer-only playout) | Ours, no nets | In process | 0.30 s wall, 0.85 CPU-seconds / board (declarer only, 16 worlds, 4 threads) | Yes |
 | `bgadll-cpp` (commit `c1a1c2cf`) | D, F; no opening lead, no signals | Apache-2.0 OR MIT (keep BGA's MIT notice), no nets | Load `BGADLL.so`; builds on zoo once static-libstdc++ flags are dropped from `build.sh` | 2,065 ms / decision (1 thread, 200 playouts, BEN's `libdds.so`) | Natively only; never in the browser |
 | `bridge-rulebot` (commit `10f5b6bd`) | L, D, F (deterministic rules) | Unlicense, no nets | Rust dependency pinned by git revision (neither it nor `bridge-types` is on crates.io) | Microseconds | Only if vendored or published; docs say it "does not aim to be strong" |
 | EPBot (vendored `libEPBot.so`, upstream `2969bbf9`) | L, D, F | Closed binary under emailed grant, no nets | Bridge Calculator's native Linux `bcalconsole` + POSIX stand-in for `kernel32.dll` pipe and process calls | 2.4 to 2.8 s / board, all 4 seats on 2 CPUs (opening lead 0.04 to 0.29 s) | No |
@@ -72,6 +72,20 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   takes one strategy per side (declaring, defending), not per seat, since
   declarer plays dummy; a strategy without its seat's reading panics instead
   of sampling unconstrained.
+- **0b (code done 2026-12-25; calibration queued).** Generalized the mid-play
+  sampler to `sample_hidden_remnants` taking two `HiddenHand`s, added
+  post-lead defense to `single_dummy::MonteCarlo` (all four seats), and added
+  `probe-sd-calibration --all-four`. Tests pass
+  (`hidden_remnants_read_each_hand_as_its_own_seat`,
+  `monte_carlo_plays_every_seat`, `monte_carlo_defender_cashes_its_winners`);
+  old `probe-sd-calibration` columns stayed byte-identical on the 0a corpus. A
+  12-playouts-per-cell trial ran end to end but is far too small to read. The
+  gate is owed: where `all mk%` lands against Pavlicek's actual make-rates in
+  queued run `play-all-four-calibration` (20,000 boards a batch, 500 playouts
+  a cell, 16 worlds, seed 1798153000, log
+  `ab-results/play-all-four-calibration.log`). Limit: the defender maximizes
+  mean tricks and ignores the contract level; score-aware choice is rung R1 of
+  phase 2.
 
 ## Phase 1: the tournament
 

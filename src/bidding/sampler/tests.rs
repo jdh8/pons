@@ -457,26 +457,15 @@ fn remnant_stats_split_soft_from_hard_only() {
         let inf = inferences(auction);
         let mut rng_a = StdRng::seed_from_u64(9);
         let mut rng_b = StdRng::seed_from_u64(9);
-        let plain = sample_defender_remnants(
-            pool,
-            Hand::EMPTY,
-            Hand::EMPTY,
-            Hand::ALL,
-            Hand::ALL,
-            &inf,
-            &mut rng_a,
-            4,
-        );
-        let (worlds, stats) = sample_defender_remnants_with_stats(
-            pool,
-            Hand::EMPTY,
-            Hand::EMPTY,
-            Hand::ALL,
-            Hand::ALL,
-            &inf,
-            &mut rng_b,
-            4,
-        );
+        let hidden = |who| HiddenHand {
+            who,
+            played: Hand::EMPTY,
+            may: Hand::ALL,
+        };
+        let (lho, rho) = (hidden(Relative::Lho), hidden(Relative::Rho));
+        let plain = sample_hidden_remnants(pool, lho, rho, &inf, &mut rng_a, 4);
+        let (worlds, stats) =
+            sample_hidden_remnants_with_stats(pool, lho, rho, &inf, &mut rng_b, 4);
         assert_eq!(plain, worlds);
         assert_eq!(
             rand::Rng::next_u64(&mut rng_a),
@@ -491,9 +480,50 @@ fn remnant_stats_split_soft_from_hard_only() {
         let draws = if accepted == 4 {
             4
         } else {
-            4 * DEFENDER_ATTEMPTS_PER_WORLD
+            4 * HIDDEN_ATTEMPTS_PER_WORLD
         };
         assert_eq!(stats.draws, draws);
+    }
+}
+
+/// A defender's sample: partner opened `1♥` and RHO, who passed, declares.  The reading is
+/// applied to the hand it names, so every world gives partner the hearts and
+/// respects RHO's shown-out suit.
+#[test]
+fn hidden_remnants_read_each_hand_as_its_own_seat() {
+    // The sampling defender and dummy hold four hearts and no honor.
+    let own: Hand = "5432.32.432.5432".parse().expect("valid test hand");
+    let dummy: Hand = "876.54.8765.9876".parse().expect("valid test hand");
+    let pool = Hand::ALL - own - dummy;
+    // Partner opened 1♥ and RHO passed: partner is two calls back.
+    let inf = inferences(&[bid(1, Strain::Hearts), Call::Pass]);
+    let mut no_clubs = Hand::ALL;
+    no_clubs[Suit::Clubs] = contract_bridge::hand::Holding::EMPTY;
+    let partner = HiddenHand {
+        who: Relative::Partner,
+        played: Hand::EMPTY,
+        may: Hand::ALL,
+    };
+    let declarer = HiddenHand {
+        who: Relative::Rho,
+        played: Hand::EMPTY,
+        may: no_clubs,
+    };
+
+    let mut rng = StdRng::seed_from_u64(4);
+    let (worlds, stats) =
+        sample_hidden_remnants_with_stats(pool, partner, declarer, &inf, &mut rng, 16);
+    assert_eq!(worlds.len(), 16);
+    assert_eq!(stats.accepted, 16, "the reading is satisfiable");
+    let min_hearts = usize::from(inf.partner().lengths[Suit::Hearts as usize].min);
+    assert!(min_hearts >= 4, "an opening shows the suit");
+    for (theirs, his) in worlds {
+        assert_eq!((theirs.len(), his.len()), (13, 13));
+        assert_eq!(theirs | his, pool);
+        assert!(theirs[Suit::Hearts].len() >= min_hearts);
+        assert!(inf.admits(Relative::Partner, theirs));
+        assert!(inf.admits(Relative::Rho, his));
+        assert!(his[Suit::Clubs].is_empty());
     }
 }
 

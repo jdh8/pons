@@ -21,6 +21,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`pons::bidding` generalizes its mid-play sampler (2026-12-25).** For
+  play-engine plan phase 0b, `sample_defender_remnants` and
+  `sample_defender_remnants_with_stats` are renamed `sample_hidden_remnants`
+  and `sample_hidden_remnants_with_stats`, taking two
+  `HiddenHand { who: Relative, played, may }` values instead of fixed LHO/RHO
+  arguments. The sampler now deals any two hidden hands (both defenders for
+  declarer, or declarer and partner for a defender), applying the auction
+  reading to each hand as the seat `who` names. User impact: callers must
+  rename and wrap four hand arguments in two `HiddenHand`s. With
+  `Relative::Lho` then `Relative::Rho`, it draws the same worlds from the same
+  RNG; the 0a identity corpus (500 boards, seed 20261225, 494 leads, 159
+  playouts) stays byte-identical.
 - **`decision.instinct.balancing_double_over_three` turned on at 12 HCP
   (jdh8, 2026-12-25).** `Some(12)` (was `None`; `None` restores the old
   behavior, and `bba-gen --ns-balancing-double-over-three 0` now turns it
@@ -481,7 +493,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   per reached contract) on the binary before and after across 500 self-play
   boards, 16 worlds, seed 20261225 gave byte-identical output over 494 blind
   leads and 159 playouts (CPU 720 s before, 717 s after).
-
+- **`single_dummy::MonteCarlo` now defends after the opening lead
+  (2026-12-25).** In play-engine plan phase 0b, a defender samples declarer's
+  and partner's unseen cards under show-outs and its own auction reading, with
+  dummy in view, and plays the card maximizing mean defensive tricks. With
+  phase 0a's blind lead and declarer's line, one `MonteCarlo` can sit in all
+  four seats of a `play::Table`. `probe-sd-calibration --all-four` adds an
+  `all mk%` column replaying each playout-subsample contract from the same
+  blind lead with `MonteCarlo` in every seat, plus a haircut block against
+  Pavlicek's after-lead shift, on a separate RNG stream so existing columns
+  do not move. User impact: none on existing results; the calibration run
+  (pueue label `play-all-four-calibration`, seed 1798153000) is queued and its
+  numbers are not in yet.
 - **Three opt-in `decision.instinct` ladder knobs (`Option<u8>`, default
   `None`, byte-identical; 2026-12-24).** No user impact at the defaults; each
   is a ladder rule with no reading change.

@@ -30,8 +30,9 @@ use contract_bridge::deck::full_deal;
 use contract_bridge::{AbsoluteVulnerability, Contract, FullDeal, Seat, Strain};
 use ddss::NonEmptyStrainFlags;
 use pons::american;
+use pons::play::Table;
 use pons::scoring::final_contract;
-use pons::single_dummy::{LeadQuestion, single_dummy_leads, single_dummy_playout};
+use pons::single_dummy::{LeadQuestion, MonteCarlo, single_dummy_leads, single_dummy_playout};
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 use rayon::prelude::*;
@@ -83,6 +84,12 @@ struct Args {
     /// the playout diffs for identity
     #[arg(long, default_value_t = false)]
     rows: bool,
+    /// Also play each playout-subsample contract with the Monte-Carlo player
+    /// in all four seats (fallible defenders too) from the same blind lead:
+    /// the `all mk%` column and the haircut block.  Its worlds come from a
+    /// stream of their own, so the other columns do not move
+    #[arg(long, default_value_t = false)]
+    all_four: bool,
 }
 
 /// One reached contract: its level and strain class, whether the bid was made
@@ -94,6 +101,7 @@ struct Row {
     dd: u8,
     sd_lead: u8,
     sd_line: Option<u8>,
+    sd_all: Option<u8>,
 }
 
 /// The strain class λ is bucketed in, alongside level: minor, major, notrump.
@@ -161,6 +169,7 @@ const PAVLICEK_AFTER_LEAD: [[(f64, f64, u32); 3]; 8] = [
 
 /// Make-rates of one cell: every contract in it (`dd`, `lead`) and the
 /// playout subsample (`*_sub`), in percent.
+#[derive(Clone, Copy)]
 struct Stats {
     n: usize,
     dd: f64,
@@ -169,6 +178,8 @@ struct Stats {
     dd_sub: f64,
     lead_sub: f64,
     line_sub: f64,
+    /// All four seats fallible; `NaN` without `--all-four`
+    all_sub: f64,
 }
 
 impl Stats {
@@ -191,6 +202,11 @@ impl Stats {
             dd_sub: made(&lined, |row| row.dd),
             lead_sub: made(&lined, |row| row.sd_lead),
             line_sub: made(&lined, |row| row.sd_line.expect("filtered Some")),
+            all_sub: if lined.iter().all(|row| row.sd_all.is_some()) {
+                made(&lined, |row| row.sd_all.expect("checked Some"))
+            } else {
+                f64::NAN
+            },
         }
     }
 
@@ -214,6 +230,7 @@ impl Stats {
             dd_sub: mean(|cell| cell.dd_sub),
             lead_sub: mean(|cell| cell.lead_sub),
             line_sub: mean(|cell| cell.line_sub),
+            all_sub: mean(|cell| cell.all_sub),
         }
     }
 }
@@ -291,6 +308,7 @@ fn main() {
         // All blind leads in one pooled solve (straggler-bound otherwise),
         // then the expensive playouts only on the per-level subsample.
         let mut rng = StdRng::seed_from_u64(args.seed ^ 0x5dca_11b8 ^ batch as u64);
+        let mut rng_all = StdRng::seed_from_u64(args.seed ^ 0xa11f_0a11 ^ batch as u64);
         let view = |auction: &Auction, dealer: Seat, seat: Seat| {
             reader.view(auction, dealer, seat, args.vulnerability)
         };
@@ -327,12 +345,31 @@ fn main() {
                     args.sd_worlds,
                 ))
             });
+            // The same contract and lead with every seat fallible: one
+            // Monte-Carlo player, each decision from that seat's own view.
+            let sd_all = (args.all_four && sd_line.is_some()).then(|| {
+                let mut play = Table::new(deal, declarer, contract.bid.strain);
+                for seat in [declarer, declarer.lho(), declarer.rho()] {
+                    play = play.with_inferences(seat, view(&auction, dealer, seat));
+                }
+                play.play(lead).expect("the blind lead is the leader's");
+                let solver = pons::dd::solver();
+                let mut player = MonteCarlo::new(&solver, &mut rng_all, args.sd_worlds);
+                while play.actor().is_some() {
+                    play.step(&mut player).expect("a legal card");
+                }
+                play.declarer_tricks()
+            });
             let dd = u8::from(table[contract.bid.strain].get(declarer));
             if args.rows {
-                println!(
+                print!(
                     "row {contract} {declarer} lead {lead} dd {dd} sd-lead {} sd-line {sd_line:?}",
                     u8::from(lead_tricks),
                 );
+                if args.all_four {
+                    print!(" sd-all {sd_all:?}");
+                }
+                println!();
             }
             rows.push(Row {
                 level,
@@ -341,6 +378,7 @@ fn main() {
                 dd,
                 sd_lead: u8::from(lead_tricks),
                 sd_line,
+                sd_all,
             });
         }
 
@@ -386,7 +424,7 @@ fn main() {
          Δguess = playout − sd-lead, the pure misguess haircut; Δtable = playout − DD, the \
          full table-proxy shift.)"
     );
-    let mut fit: Vec<(String, u8, Option<usize>, usize, f64, f64)> = Vec::new();
+    let mut fit: Vec<(String, u8, Option<usize>, Stats)> = Vec::new();
     for level in 1..=7u8 {
         let mut cells: Vec<(usize, Stats)> = Vec::new();
         for class in 0..3 {
@@ -424,14 +462,7 @@ fn main() {
                 stats.line_sub - stats.lead_sub,
                 stats.line_sub - stats.dd_sub,
             );
-            fit.push((
-                label,
-                level,
-                class,
-                stats.n_line,
-                stats.lead_sub,
-                stats.line_sub,
-            ));
+            fit.push((label, level, class, *stats));
         }
     }
 
@@ -468,7 +499,8 @@ fn main() {
          Pavlicek's own cell count: under ~500 the target is noise.  `·` rows are the \
          level pooled.)"
     );
-    for (label, level, class, n, lead, line) in fit {
+    for &(ref label, level, class, stats) in &fit {
+        let (n, lead, line) = (stats.n_line, stats.lead_sub, stats.line_sub);
         let (actual, dd_after_lead, pav_n) = pavlicek(level, class);
         let shift = logit(actual) - logit(dd_after_lead);
         let align = lead - dd_after_lead;
@@ -487,6 +519,45 @@ fn main() {
         println!(
             "{label:>6} {n:>6} {pav_n:>7} | {lead:>7.1}% {dd_after_lead:>7.2}% {align:>+6.1}pp \
              {shift:>+7.3} | {target:>7.2}% {blend:>7.2}% {actual:>7.2}% | {lambda:>6.3}",
+        );
+    }
+    if !args.all_four {
+        return;
+    }
+    // Where the fallible-defence playout lands.  The perfect-defence playout
+    // overshoots Pavlicek's declarer haircut (its defenders never err); with
+    // every seat fallible the haircut should shrink towards his.
+    println!("\n-- all four fallible vs Pavlicek after-lead (playout subsample) --");
+    println!(
+        "{:>6} {:>6} | {:>8} {:>8} {:>8} | {:>8} {:>8} {:>8} | {:>8} {:>8}",
+        "cell",
+        "n",
+        "lead mk%",
+        "line mk%",
+        "all mk%",
+        "line cut",
+        "all cut",
+        "pav cut",
+        "target%",
+        "pav act",
+    );
+    println!(
+        "(`line` = fallible declarer against double-dummy defence; `all` = the Monte-Carlo \
+         player in every seat.  A cut is `logit(make) − logit(lead mk%)`, the haircut on top \
+         of the blind lead; `pav cut` is Pavlicek's `logit(actual) − logit(DD after lead)`, \
+         and `target%` applies it to `lead mk%`.  `all mk%` against `target%` is the \
+         calibration distance.)"
+    );
+    for &(ref label, level, class, stats) in &fit {
+        let (n, lead, line, all) = (stats.n_line, stats.lead_sub, stats.line_sub, stats.all_sub);
+        let (actual, dd_after_lead, _) = pavlicek(level, class);
+        let shift = logit(actual) - logit(dd_after_lead);
+        println!(
+            "{label:>6} {n:>6} | {lead:>7.1}% {line:>7.1}% {all:>7.1}% | {:>+8.3} {:>+8.3} \
+             {shift:>+8.3} | {:>7.2}% {actual:>7.2}%",
+            logit(line) - logit(lead),
+            logit(all) - logit(lead),
+            sigmoid_pct(logit(lead) + shift),
         );
     }
 }

@@ -143,7 +143,7 @@ The wording that called replay "the self-play posterior" was corrected
 
 **Instrumented 2026-10-16 (`fe2fdc41`).** `SampleStats` (requested, draws,
 accepted, fallback draws, fallback) comes back from `*_with_stats` siblings
-of `sample_layouts`, `sample_defender_remnants`, `ev_all`,
+of `sample_layouts`, `sample_hidden_remnants` (then `sample_defender_remnants`), `ev_all`,
 `single_dummy_leads`, `single_dummy_playout` and
 `single_dummy_declarer_tricks`; the plain functions are wrappers with the
 same worlds and RNG stream. `ab-dump-sd` prints a `Sampling` line per arm. On
@@ -157,7 +157,7 @@ The original finding:
 [single_dummy.rs](../src/single_dummy.rs), `single_dummy_leads`, fills a short
 range sample with unconstrained worlds. [ev.rs](../src/bidding/ev.rs),
 `ev_all`, tops up replay with range-only worlds. Mid-play
-`sample_defender_remnants` in [sampler.rs](../src/bidding/sampler.rs) can drop
+`sample_hidden_remnants` in [sampler.rs](../src/bidding/sampler.rs) can drop
 soft auction readings while preserving hard play constraints.
 
 Reading tightness or inconsistency can therefore change both information and

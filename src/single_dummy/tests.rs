@@ -557,3 +557,55 @@ fn four_oracles_play_to_the_double_dummy_result() {
         assert_eq!(table.declarer_tricks(), u8::from(want), "board {board}");
     }
 }
+
+/// One Monte-Carlo player in all four seats, each seeing only its own view:
+/// every card is legal, the lock still takes thirteen, and the two-way guess
+/// costs at most the guess.
+#[test]
+fn monte_carlo_plays_every_seat() {
+    let inferences = no_inferences();
+    let solver = crate::dd::solver();
+    let play = |deal: FullDeal, seed: u64| {
+        let mut table = Table::new(deal, Seat::North, Strain::Spades);
+        for seat in [Seat::North, Seat::East, Seat::West] {
+            table = table.with_inferences(seat, inferences.clone());
+        }
+        let mut rng = StdRng::seed_from_u64(seed);
+        let mut player = MonteCarlo::new(&solver, &mut rng, 6);
+        while table.actor().is_some() {
+            table.step(&mut player).expect("a legal card");
+        }
+        assert_eq!(table.tricks().len(), 13);
+        assert!(player.stats().requested > 0);
+        table.declarer_tricks()
+    };
+    assert_eq!(play(unbeatable_deal(), 1), 13);
+    for seed in 0..4 {
+        let tricks = play(two_way_guess_deal(), seed);
+        assert!((12..=13).contains(&tricks), "seed {seed}: {tricks} tricks");
+    }
+}
+
+/// A Monte-Carlo defender cashes what its own cards and dummy's prove: West
+/// holds the ♠AK behind a notrump grand and takes them in every world.
+#[test]
+fn monte_carlo_defender_cashes_its_winners() {
+    let mut builder = Builder::new();
+    builder[Seat::North] = "QJT.AKQ.AKQ2.AKQ".parse().expect("valid test hand");
+    builder[Seat::South] = "987.JT9.JT9.JT98".parse().expect("valid test hand");
+    builder[Seat::West] = "AK2.8765.876.765".parse().expect("valid test hand");
+    builder[Seat::East] = "6543.432.543.432".parse().expect("valid test hand");
+    let deal = builder.build_full().expect("52 disjoint cards");
+    let inferences = no_inferences();
+    let solver = crate::dd::solver();
+    let mut table = Table::new(deal, Seat::South, Strain::Notrump);
+    for seat in [Seat::South, Seat::West, Seat::East] {
+        table = table.with_inferences(seat, inferences.clone());
+    }
+    let mut rng = StdRng::seed_from_u64(2);
+    let mut player = MonteCarlo::new(&solver, &mut rng, 8);
+    while table.actor().is_some() {
+        table.step(&mut player).expect("a legal card");
+    }
+    assert_eq!(table.declarer_tricks(), 11);
+}

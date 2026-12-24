@@ -58,13 +58,13 @@ use rand::seq::SliceRandom;
 /// ([`Inferences`] soundness).
 const MAX_ATTEMPTS_PER_LAYOUT: usize = 4096;
 
-/// Random splits tried per requested defender world, before topping up hard-only
+/// Random splits tried per requested mid-play world, before topping up hard-only
 ///
-/// The mid-play sampler ([`sample_defender_remnants`]) keeps the old, tighter
-/// budget: it runs at every declarer turn of every single-dummy playout, and a
-/// starved draw there degrades gracefully (the hard masks still hold) rather
-/// than shortening the population.
-const DEFENDER_ATTEMPTS_PER_WORLD: usize = 256;
+/// The mid-play sampler ([`sample_hidden_remnants`]) keeps the old, tighter
+/// budget: it runs at every turn of every Monte-Carlo playout, and a starved
+/// draw there degrades gracefully (the hard masks still hold) rather than
+/// shortening the population.
+const HIDDEN_ATTEMPTS_PER_WORLD: usize = 256;
 
 /// Total random deals the *replay* sampler will draw for one request — a generous
 /// ceiling (~10-20 s, in tempo for a human bid), since a deal is a ~0.3 µs shuffle
@@ -103,7 +103,7 @@ const MARGIN: f32 = 0.0;
 /// the reading starves it, either returns short or **tops up** from a looser
 /// tier — unconstrained deals ([`single_dummy_leads`][crate::single_dummy_leads]),
 /// range-only deals after rule replay ([`ev_all`][crate::bidding::ev_all]), or
-/// hard-only splits mid-play ([`sample_defender_remnants`]).  The worlds alone
+/// hard-only splits mid-play ([`sample_hidden_remnants`]).  The worlds alone
 /// do not say which tier dealt them; this does, so a scorer can report how
 /// much of a verdict rests on the fallback rather than on the reading.
 ///
@@ -416,97 +416,101 @@ fn made_plausibly(
     *logits.0.get(made) >= best - MARGIN
 }
 
-/// Deal exactly `n` mid-play defender worlds consistent with declarer's view
+/// One of the two hands a mid-play sampler deals: who holds it and what the
+/// play has shown of it
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HiddenHand {
+    /// The holder, relative to the seat whose reading is applied
+    pub who: Relative,
+    /// The cards it has played
+    pub played: Hand,
+    /// The cards it can still hold: a hand that showed out of a suit holds
+    /// none of it, and everyone saw that
+    pub may: Hand,
+}
+
+/// Deal exactly `n` mid-play worlds consistent with one seat's view
 ///
-/// The single-dummy playout ([`single_dummy_playout`][crate::single_dummy_playout])
-/// asks, at each of declarer's turns: how might the cards declarer *cannot*
-/// see — `pool`, both defenders' unplayed cards — lie?  Each world splits
-/// `pool` between the two defenders at their remaining hand sizes (derived
-/// from `lho_played`/`rho_played`: a defender's remnant is thirteen minus
-/// what they have played), subject to two layers of constraint:
+/// A Monte-Carlo card player ([`MonteCarlo`][crate::single_dummy::MonteCarlo])
+/// asks, at each of its turns: how might the cards it *cannot* see lie?
+/// `pool` is those cards, the unplayed cards of the two hidden hands: both
+/// defenders for declarer, declarer and partner for a defender.  Each world
+/// splits `pool` between `first` and `second` at their remaining hand sizes
+/// (thirteen minus what each has played), subject to two layers of
+/// constraint:
 ///
-/// - **Hard** — `lho_may`/`rho_may`, the cards each defender can still hold
-///   (a defender who showed out of a suit holds none of it; declarer saw
-///   that).  Satisfied *constructively*: cards only one defender may hold are
-///   forced there and the rest split at random, so every world respects the
-///   masks — a violating world would be an impossible layout (and a revoke
-///   waiting to happen at the solver's door).
-/// - **Soft** — the shown ranges of `inferences`, read from **declarer's**
-///   perspective and applied to each defender's reconstructed *original*
-///   hand (remnant ∪ played).  Rejection-sampled; when the reading is too
-///   tight to fill within the attempt budget, the remainder is topped up
-///   hard-only (a weak signal, not an error — the playout must price its
-///   candidates over *some* population, and the lead scorer tops up the same
-///   way), so this function always returns exactly `n` worlds.
+/// - **Hard** — each hand's [`may`][HiddenHand::may].  Satisfied
+///   *constructively*: cards only one hand may hold are forced there and the
+///   rest split at random, so every world respects the masks — a violating
+///   world would be an impossible layout (and a revoke waiting to happen at
+///   the solver's door).
+/// - **Soft** — the shown ranges of `inferences`, read from the **sampling
+///   seat's** perspective and applied to each hand's reconstructed
+///   *original* thirteen (remnant ∪ played).  Rejection-sampled; when the
+///   reading is too tight to fill within the attempt budget, the remainder
+///   is topped up hard-only (a weak signal, not an error — the player must
+///   price its candidates over *some* population, and the lead scorer tops
+///   up the same way), so this function always returns exactly `n` worlds.
+///
+/// Each world is `(first's remnant, second's remnant)`.
 ///
 /// # Panics
 ///
-/// Panics if the inputs do not reconstruct two thirteen-card defenders
-/// (`pool.len() + lho_played.len() + rho_played.len() == 26` with `pool`
-/// disjoint from both), or if the masks make the true layout impossible
-/// (a pool card neither defender may hold, or more forced cards than a
-/// remnant has room for) — the caller tracks the play, so either is a
+/// Panics if the inputs do not reconstruct two thirteen-card hands
+/// (`pool.len() + first.played.len() + second.played.len() == 26` with
+/// `pool` disjoint from both), or if the masks make the true layout
+/// impossible (a pool card neither hand may hold, or more forced cards than
+/// a remnant has room for) — the caller tracks the play, so either is a
 /// bookkeeping bug.
 #[must_use]
-// Each argument is a distinct fact of the position, as in `sample_layouts_replay`.
-#[allow(clippy::too_many_arguments)]
-pub fn sample_defender_remnants(
+pub fn sample_hidden_remnants(
     pool: Hand,
-    lho_played: Hand,
-    rho_played: Hand,
-    lho_may: Hand,
-    rho_may: Hand,
+    first: HiddenHand,
+    second: HiddenHand,
     inferences: &Inferences,
     rng: &mut impl Rng,
     n: usize,
 ) -> Vec<(Hand, Hand)> {
-    sample_defender_remnants_with_stats(
-        pool, lho_played, rho_played, lho_may, rho_may, inferences, rng, n,
-    )
-    .0
+    sample_hidden_remnants_with_stats(pool, first, second, inferences, rng, n).0
 }
 
-/// [`sample_defender_remnants`] with its [`SampleStats`]: the same worlds for
+/// [`sample_hidden_remnants`] with its [`SampleStats`]: the same worlds for
 /// the same `rng`, plus how many satisfied the soft auction reading and how
 /// many were topped up hard-only ([`fallback`][SampleStats::fallback])
 ///
 /// # Panics
 ///
-/// As [`sample_defender_remnants`].
+/// As [`sample_hidden_remnants`].
 #[must_use]
-// Each argument is a distinct fact of the position, as in `sample_layouts_replay`.
-#[allow(clippy::too_many_arguments)]
-pub fn sample_defender_remnants_with_stats(
+pub fn sample_hidden_remnants_with_stats(
     pool: Hand,
-    lho_played: Hand,
-    rho_played: Hand,
-    lho_may: Hand,
-    rho_may: Hand,
+    first: HiddenHand,
+    second: HiddenHand,
     inferences: &Inferences,
     rng: &mut impl Rng,
     n: usize,
 ) -> (Vec<(Hand, Hand)>, SampleStats) {
     assert!(
-        pool & (lho_played | rho_played) == Hand::EMPTY
-            && pool.len() + lho_played.len() + rho_played.len() == 26,
-        "pool and played cards must reconstruct two thirteen-card defenders"
+        pool & (first.played | second.played) == Hand::EMPTY
+            && pool.len() + first.played.len() + second.played.len() == 26,
+        "pool and played cards must reconstruct two thirteen-card hands"
     );
-    // Cards only one defender may hold are forced; the rest split at random.
-    let lho_forced = pool - rho_may;
-    let rho_forced = pool - lho_may;
-    let lho_len = 13 - lho_played.len();
+    // Cards only one hand may hold are forced; the rest split at random.
+    let first_forced = pool - second.may;
+    let second_forced = pool - first.may;
+    let first_len = 13 - first.played.len();
     assert!(
-        lho_forced & rho_forced == Hand::EMPTY
-            && lho_forced.len() <= lho_len
-            && rho_forced.len() <= pool.len() - lho_len,
+        first_forced & second_forced == Hand::EMPTY
+            && first_forced.len() <= first_len
+            && second_forced.len() <= pool.len() - first_len,
         "hard masks must admit the true layout"
     );
-    let mut free: Vec<Card> = (pool - lho_forced - rho_forced).into_iter().collect();
-    let lho_free = lho_len - lho_forced.len();
+    let mut free: Vec<Card> = (pool - first_forced - second_forced).into_iter().collect();
+    let first_free = first_len - first_forced.len();
     let mut split = move |rng: &mut _| {
-        let (drawn, _) = free.partial_shuffle(rng, lho_free);
-        let lho = lho_forced | drawn.iter().copied().collect();
-        (lho, pool - lho)
+        let (drawn, _) = free.partial_shuffle(rng, first_free);
+        let dealt = first_forced | drawn.iter().copied().collect();
+        (dealt, pool - dealt)
     };
 
     let mut out = Vec::with_capacity(n);
@@ -514,16 +518,16 @@ pub fn sample_defender_remnants_with_stats(
         requested: n,
         ..SampleStats::default()
     };
-    for _ in 0..n.saturating_mul(DEFENDER_ATTEMPTS_PER_WORLD) {
+    for _ in 0..n.saturating_mul(HIDDEN_ATTEMPTS_PER_WORLD) {
         if out.len() == n {
             break;
         }
         stats.draws += 1;
-        let (lho, rho) = split(rng);
-        if inferences.admits(Relative::Lho, lho | lho_played)
-            && inferences.admits(Relative::Rho, rho | rho_played)
+        let (one, other) = split(rng);
+        if inferences.admits(first.who, one | first.played)
+            && inferences.admits(second.who, other | second.played)
         {
-            out.push((lho, rho));
+            out.push((one, other));
         }
     }
     stats.accepted = out.len();
