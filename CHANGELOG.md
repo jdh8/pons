@@ -505,6 +505,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   do not move. User impact: none on existing results; the calibration run
   (pueue label `play-all-four-calibration`, seed 1798153000) is queued and its
   numbers are not in yet.
+- **Added the `play-arena` example for play-engine plan phase 0c
+  (2026-12-25).** It runs a duplicate card-play match between two engines:
+  each board plays one deal and contract at two tables with swapped lineups (X
+  declares at table 1, defends at table 2), differing only in play. Boards
+  come from `american()` self-play (deal `i` is a pure function of `(seed,
+  i)`) or table A of an aligned dump (`--dump`). Engines: `monte-carlo`
+  (pons's Monte-Carlo player in all three roles), `double-dummy` (oracle), and
+  `first` (first legal card floor); outside engines arrive as shims in phase
+  1. Reports list every card played, paired IMPs per board (95% interval),
+  mean declarer tricks, and a regret table of double-dummy tricks lost by role
+  (opening lead, declarer, defence) and trick number via
+  `Solver::analyse_play`. A refused card aborts; plain scoring only. Run:
+  `cargo run --release --features serde --example play-arena -- --x
+  monte-carlo --y double-dummy --count 256 --seed 1`. User impact: none on
+  bidding or scoring; dev-only harness.
 - **Three opt-in `decision.instinct` ladder knobs (`Option<u8>`, default
   `None`, byte-identical; 2026-12-24).** No user impact at the defaults; each
   is a ladder rule with no reading change.

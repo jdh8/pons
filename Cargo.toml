@@ -86,6 +86,14 @@ required-features = ["bench-internals"]
 # The BBA reference anchor (AI-bidder Side-track S.1), split into a single-thread
 # EPBot *generator* and a parallel-DD *scorer* that exchange a JSON board `Dump`.
 # Both (de)serialize it via serde, so they build only with the `serde` feature.
+# The card-play arena (docs/play-engine-plan.md, phase 0c).  `serde` is for
+# `--dump`; `test = true` runs its self-checks.
+[[example]]
+name = "play-arena"
+path = "examples/play-arena/main.rs"
+required-features = ["serde"]
+test = true
+
 [[example]]
 name = "bba-gen"
 path = "examples/bba-gen/main.rs"

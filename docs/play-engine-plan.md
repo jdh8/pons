@@ -86,6 +86,25 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   `ab-results/play-all-four-calibration.log`). Limit: the defender maximizes
   mean tricks and ignores the contract level; score-aware choice is rung R1 of
   phase 2.
+- **0c (done 2026-12-25).** Built `examples/play-arena`. Unit tests
+  (`the_arena_checks_itself`) run the three self-checks: a homogeneous
+  Monte-Carlo field scores exactly `0.000 ± 0.000` (sampling keyed on `(seed,
+  board, role)`, not engine or table), repeating a seed gives an identical
+  report, and oracle vs oracle reproduces double-dummy tricks on every board
+  with zero regret. A fourth checks X-signed swing and regret and reconciles
+  lost tricks with results. Found while building: `Solver::analyse_play`
+  returns 49 values, not 53, stopping before the forced thirteenth trick (no
+  regret). First reading (not a gate): `monte-carlo` vs `double-dummy` on 255
+  contracts from 256 self-play boards (16 worlds, seed 1798160000, dev build)
+  yields X minus Y = -2.345 ± 0.449 IMPs/board; Monte-Carlo double-dummy
+  regret/board is 0.298 opening lead, 0.286 declarer, 0.227 defence. This
+  implies ~3.7 IMPs/board SD for play-only swings vs 3.8 assumed when sizing
+  the tournament; output in `ab-results/play-arena-0c/`. `--dump` reads
+  auctions via the default book and does not rebuild the dump's floor or
+  knobs. The latest anchor dump (`2026-12-24-2e3b172b`) was bid with
+  `--our-floor american-instinct`, so phase 1's corpus check must wire the
+  generating book in first. Phase 0 still owes the
+  smoke identity, queued as `smoke-play-phase-0` against control 246be6a2.
 
 ## Phase 1: the tournament
 
