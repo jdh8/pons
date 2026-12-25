@@ -775,8 +775,8 @@ cannot move.
 
 Queued through `scripts/queue-ab.sh` with runner
 `scripts/ab-four-major-opening-double.sh` (results in
-`ab-results/four-major-opening-double`); the verdict is owed and is read with
-`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
+`ab-results/four-major-opening-double`); read 2026-12-25, in the next
+section. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
 fresh seed, 1,638,400 boards per arm per cell, four cells (none, ns, ew,
 both), arms `base`, `d15` (`Some(15)`), and `d13` (`Some(13)`), with the step
 `d13 - d15` read as the 13 and 14 HCP doubles. Plain DD is the verdict and PD
@@ -799,3 +799,129 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
   vulnerability split is offered as a follow-up and the knob stays `None`.
 - Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
   any cell owes a trace of the worst boards by class first.
+
+### Read (2026-12-25): `d15` wins plain 4/4; `Some(15)` is proposed
+
+**Setup.** Pueue 34 `four-major-opening-double`, queue snapshot `d193998a`
+(the unsigned twin of authoring commit `3f48f274`), runner
+`scripts/ab-four-major-opening-double.sh`, `SEED_BASE=1798146941827930159`.
+Ladder (`american_instinct()`) vs BBA; 1,638,400 boards per arm per cell
+across four cells; 5.1 hours. Arms: `base` (knob `None`), `d15`
+(`four_major_opening_double = Some(15)`), `d13` (`Some(13)`). The step
+`d13 - d15` is the 13 and 14 HCP doubles.
+
+**Read-first check.** Held with no exception. All 1,843 (`d15`) and 3,460
+(`d13`) divergent rows part where the arm doubles and `base` passes, directly
+over `P* (4♥)` or `P* (4♠)`. The arm fires about half as often in the two
+cells where we are vulnerable (316 and 323 against 601 and 603) because BBA
+opens four of a major less often there: of the 601 deals that part at none,
+600 also part at ew, but only 287 at ns. On a deal checked, BBA opened `3♠`
+at ns where it opened `4♠` at none.
+
+**Results.** IMPs/board with half-widths. Pairs written `a / b` are
+plain / PD.
+
+| Pair | Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| d15 - base | none | 601 | +0.0008 +-0.0002 | -0.0000 +-0.0000 | +1,319 / -54 | win / non-inferior |
+| d15 - base | ns | 316 | +0.0001 +-0.0001 | -0.0001 +-0.0000 | +221 / -104 | win / loss |
+| d15 - base | ew | 603 | +0.0013 +-0.0002 | +0.0000 +-0.0001 | +2,066 / +77 | win / non-inferior |
+| d15 - base | both | 323 | +0.0003 +-0.0002 | -0.0000 +-0.0000 | +536 / -74 | win / loss |
+| d13 - base | none | 1,138 | +0.0010 +-0.0002 | -0.0000 +-0.0001 | +1,613 / -79 | win / non-inferior |
+| d13 - base | ns | 586 | +0.0001 +-0.0002 | -0.0001 +-0.0001 | +226 / -150 | non-inferior / loss |
+| d13 - base | ew | 1,142 | +0.0017 +-0.0003 | +0.0001 +-0.0001 | +2,734 / +91 | win / non-inferior |
+| d13 - base | both | 594 | +0.0004 +-0.0002 | -0.0001 +-0.0001 | +701 / -123 | win / loss |
+| d13 - d15 | none | 537 | +0.0002 +-0.0002 | -0.0000 +-0.0000 | +294 / -25 | win / non-inferior |
+| d13 - d15 | ns | 270 | +0.0000 +-0.0001 | -0.0000 +-0.0000 | +5 / -46 | non-inferior / non-inferior |
+| d13 - d15 | ew | 539 | +0.0004 +-0.0002 | +0.0000 +-0.0001 | +668 / +14 | win / non-inferior |
+| d13 - d15 | both | 271 | +0.0001 +-0.0001 | -0.0000 +-0.0000 | +165 / -49 | non-inferior / non-inferior |
+
+Pooled by deal over four cells (6,553,600 boards; a deal index is shared
+across cells, half-widths from per-deal sums):
+
+| Pair | Fired (deals) | Plain | PD | IMPs (plain / PD) |
+| --- | ---: | ---: | ---: | ---: |
+| d15 - base | 1,843 (633) | +0.00063 +-0.00015 | -0.00002 +-0.00004 | +4,142 +-974 / -155 +-253 |
+| d13 - base | 3,460 (1,187) | +0.00080 +-0.00021 | -0.00004 +-0.00005 | +5,274 +-1,346 / -261 +-341 |
+| d13 - d15 | 1,617 (554) | +0.00017 +-0.00014 | -0.00002 +-0.00003 | +1,132 +-929 / -106 +-229 |
+
+The run landed on the upper-bound prediction (`d15` +0.0007 / +0.0001, step
++0.0002 / +0.0000; observed pooled `d15` +0.0006 / -0.0000, step +0.0002 /
+-0.0000). A plain gain with PD flat is what a penalty double looks like, as
+the runner's header said beforehand. The PD loss verdicts for `d15` at ns and
+both are intervals just below zero at -0.00006 and -0.00005 IMPs/board (-104
+and -74 IMPs); against BBA a PD loss is recorded and is no veto.
+
+**Breakdown, `d15 - base`.** Four cells pooled (1,843 boards); IMPs are plain
+/ PD. "Their suit" and "Other major" are our lengths in those suits (5+ means
+five or more). "Passes before" is the count before their opening (0 = they
+dealt and we are in second seat). "Down" and "made" are double dummy.
+
+| Slice | Bucket | Boards | IMPs (plain / PD) | Per board (plain / PD) |
+| --- | --- | ---: | ---: | ---: |
+| Suit | `4♠` | 968 | +2,629 / -6 | +2.72 / -0.01 |
+| Suit | `4♥` | 875 | +1,513 / -149 | +1.73 / -0.17 |
+| HCP | 15-16 | 1,165 | +2,095 / -217 | +1.80 / -0.19 |
+| HCP | 17-18 | 678 | +2,047 / +62 | +3.02 / +0.09 |
+| Their suit | 0-1 | 634 | +842 / -137 | +1.33 / -0.22 |
+| Their suit | 2 | 765 | +1,582 / -114 | +2.07 / -0.15 |
+| Their suit | 3+ | 444 | +1,718 / +96 | +3.87 / +0.22 |
+| Other major | 0-1 | 121 | +370 / +34 | +3.06 / +0.28 |
+| Other major | 2 | 291 | +552 / +4 | +1.90 / +0.01 |
+| Other major | 3 | 521 | +1,104 / -118 | +2.12 / -0.23 |
+| Other major | 4 | 545 | +1,433 / -25 | +2.63 / -0.05 |
+| Other major | 5+ | 365 | +683 / -50 | +1.87 / -0.14 |
+| Ending | Passed out, down | 1,292 | +7,469 / +252 | +5.78 / +0.20 |
+| Ending | Passed out, made | 526 | -3,141 / -418 | -5.97 / -0.79 |
+| Ending | Passed out, tie | 3 | +0 / +0 | +0.00 / +0.00 |
+| Ending | More calls, still their four of the major | 22 | -186 / +11 | -8.45 / +0.50 |
+| Passes before | 0 | 955 | +2,640 / -108 | +2.76 / -0.11 |
+| Passes before | 1 | 569 | +860 / -53 | +1.51 / -0.09 |
+| Passes before | 2 | 319 | +642 / +6 | +2.01 / +0.02 |
+
+Every HCP band, every length bucket, and both suits are positive on plain in
+the pooled table. The gain grows with our length in their suit (3+ cards
++3.87 IMPs/board against +1.33 with a singleton or void), as a penalty double
+should. The double was passed out on all but 22 boards; they never ran to
+another contract and we never ended as declarer. Per-cell plain exceptions
+are both at ns: `(4♥)` is flat (+0 on 164 boards), and two cards in the other
+major is negative (-13 on 49 boards).
+
+**Breakdown, step `d13 - d15`.** Four cells pooled (13-14 HCP, 1,617 boards;
++1,132 / -106 IMPs, +0.70 / -0.07 per board).
+
+| Slice | Bucket | Boards | IMPs (plain / PD) | Per board (plain / PD) |
+| --- | --- | ---: | ---: | ---: |
+| Suit | `4♠` | 925 | +997 / -34 | +1.08 / -0.04 |
+| Suit | `4♥` | 692 | +135 / -72 | +0.20 / -0.10 |
+| Their suit | 0-1 | 613 | -284 / -85 | -0.46 / -0.14 |
+| Their suit | 2 | 635 | +239 / -1 | +0.38 / -0.00 |
+| Their suit | 3+ | 369 | +1,177 / -20 | +3.19 / -0.05 |
+| Other major | 0-1 | 90 | +157 / +62 | +1.74 / +0.69 |
+| Other major | 2 | 250 | +277 / +24 | +1.11 / +0.10 |
+| Other major | 3 | 449 | +148 / -170 | +0.33 / -0.38 |
+| Other major | 4 | 470 | +290 / -34 | +0.62 / -0.07 |
+| Other major | 5+ | 358 | +260 / +12 | +0.73 / +0.03 |
+| Ending | Passed out, down | 976 | +5,335 / +174 | +5.47 / +0.18 |
+| Ending | Passed out, made | 586 | -3,660 / -284 | -6.25 / -0.48 |
+| Ending | More calls, still their four of the major | 55 | -543 / +4 | -9.87 / +0.07 |
+| Passes before | 0 | 877 | +1,425 / +37 | +1.62 / +0.04 |
+| Passes before | 1 | 570 | -458 / -108 | -0.80 / -0.19 |
+| Passes before | 2 | 170 | +165 / -35 | +0.97 / -0.21 |
+
+In the step, short hands lose (0-1 cards in their suit -284 on 613 boards,
+negative at none -46, ns -162, and both -128, positive only at ew +52 on 195)
+and the gain is all three-plus cards (+1,177 on 369 boards, positive in all
+four cells). One pass before their opening loses in all four cells (-458 /
+-108). Other per-cell plain sign flips are all at ns: `(4♥)` (-52 on 118),
+0-1 cards in the other major (-10 on 13), 3 cards in the other major (-33 on
+71), and 2 passes before their opening (-14 on 36).
+
+**Verdict.** Pre-registered rule, second branch. `d13` does not win plain 4/4
+(non-inferior at ns: +0.00014 +-0.0002), so the first branch fails; `d15`
+wins plain 4/4, so `Some(15)` is proposed to jdh8. PD is non-inferior at none
+and ew and a hair below zero at ns and both, recorded. The flip is jdh8's and
+owes `scripts/smoke-identity.sh ... default`; the rule is a ladder rule with
+no reading change, so `american()` is expected IDENTICAL. Not measured and
+offered only as a note: a 13 HCP floor with three or more cards in their suit
+(post-hoc slice of the step, +1,177 / -20 on 369 boards).

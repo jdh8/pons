@@ -50,6 +50,27 @@
 # our length in the other major, and by how the arm's auction ended (the
 # double passed out and made / down, they ran, we bid on).
 #
+# MEASURED 2026-12-25 at d193998a (the queue snapshot, unsigned twin of the
+# authoring commit 3f48f274; pueue 34 `four-major-opening-double`,
+# SEED_BASE=1798146941827930159, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD           PD                 verdicts
+#   d15 - base  none  601    +0.00081 +-0.0002  -0.00003 +-0.0000  win / non-inf
+#   d15 - base  ns    316    +0.00013 +-0.0001  -0.00006 +-0.0000  win / loss
+#   d15 - base  ew    603    +0.00126 +-0.0002  +0.00005 +-0.0001  win / non-inf
+#   d15 - base  both  323    +0.00033 +-0.0002  -0.00005 +-0.0000  win / loss
+#   d13 - base  none  1138   +0.00098 +-0.0002  -0.00005 +-0.0001  win / non-inf
+#   d13 - base  ns    586    +0.00014 +-0.0002  -0.00009 +-0.0001  non-inf / loss
+#   d13 - base  ew    1142   +0.00167 +-0.0003  +0.00006 +-0.0001  win / non-inf
+#   d13 - base  both  594    +0.00043 +-0.0002  -0.00008 +-0.0001  win / loss
+#   d13 - d15   none  537    +0.00018 +-0.0002  -0.00002 +-0.0000  win / non-inf
+#   d13 - d15   ns    270    +0.00000 +-0.0001  -0.00003 +-0.0000  non-inf / non-inf
+#   d13 - d15   ew    539    +0.00041 +-0.0002  +0.00001 +-0.0001  win / non-inf
+#   d13 - d15   both  271    +0.00010 +-0.0001  -0.00003 +-0.0000  non-inf / non-inf
+# Read first held on every board; the double is passed out on all but 22.
+# Second branch: `d13` is non-inferior at ns, `d15` wins plain 4/4 (pooled
+# by deal +4,142 +-974 IMPs, PD -155 +-253), so `Some(15)` is proposed.
+# Read block: docs/ml-opt-out/high-level-pass.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-four-major-opening-double.sh RESULTS_DIR}

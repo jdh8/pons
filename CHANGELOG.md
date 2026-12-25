@@ -537,6 +537,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `bba-gen --ns-four-major-opening-double <HCP>`): `Some(n)` doubles
     `P* (4♥)` or `P* (4♠)` in the direct seat on `n` HCP, whatever the shape,
     e.g. `(4♠) X` (anchor `1a11529b`: 76 boards, +370 / +57 plain / PD).
+    Read 2026-12-25 (A/B `four-major-opening-double`, ladder vs BBA,
+    1,638,400 boards a cell): `Some(15)` wins plain 4/4, +0.0008 / +0.0001 /
+    +0.0013 / +0.0003 IMPs/board at none / ns / ew / both, PD flat (-0.00003
+    / -0.00006 / +0.00005 / -0.00005). `Some(15)` is proposed; the default
+    stays `None` until jdh8 flips it.
   - `opener_reopening_double` (CLI
     `bba-gen --ns-opener-reopening-double <CARDS>`): `Some(n)` doubles
     `1x (1y) - -` on any hand we opened with at most `n` cards in LHO's suit

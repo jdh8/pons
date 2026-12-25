@@ -1311,6 +1311,7 @@ the ladder; keep-or-revert of `balancing_double_over_raise` is jdh8's),
 `balancing-double-over-three-short` (plain win 4/4, `Some(12)` proposed).
 Three lanes off the seventeenth worklist were queued:
 `overcall-raise-over-four` (read 2026-12-25: a plain win only where we are
-not vulnerable, stays `None`), and `four-major-opening-double` and
-`opener-reopening-double`, verdicts owed. The next anchor carries whatever of these jdh8
+not vulnerable, stays `None`), `four-major-opening-double` (read
+2026-12-25: `d15` wins plain 4/4, `Some(15)` proposed), and
+`opener-reopening-double`, verdict owed. The next anchor carries whatever of these jdh8
 flips. No new trace was made at this anchor.
