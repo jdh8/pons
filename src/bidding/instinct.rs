@@ -1675,6 +1675,19 @@ pub struct InstinctProfile {
     /// plain / -46 PD IMPs for the net; 134 have this shape on 10 or 11
     /// HCP (+330 / -86).
     pub balancing_double_over_weak_two: Option<u8>,
+    /// The advancer gives a king back in notrump facing the pass-out double
+    /// of their weak two
+    ///
+    /// **Default `true`**, byte-identical.  Facing a double after
+    /// `P* (2♦) - -`, `(2♥) - -` or `(2♠) - -` with
+    /// [`balancing_double_over_weak_two`][Self::balancing_double_over_weak_two]
+    /// on, `3NT` asks 16 HCP instead of 13.  `false` keeps the give-back on
+    /// four of a major and drops it on `3NT`: under 16 the advancer has no
+    /// notrump invitation and falls to a three-level minor.
+    /// `docs/ml-opt-out/balancing-double.md`: `3NT` given up for three of a
+    /// minor lost 769 plain / 658 PD IMPs on 207 boards of 6,553,600 on
+    /// `american()` and 503 / 500 on 86 on the ladder.
+    pub balancing_double_over_weak_two_notrump_give_back: bool,
     /// HCP for the takeout double after their three-level opening is passed
     /// round to us
     ///
@@ -2198,6 +2211,7 @@ impl Default for InstinctProfile {
             balancing_double_over_raise: Some(11),
             balancing_double_over_raise_give_back: true,
             balancing_double_over_weak_two: Some(10),
+            balancing_double_over_weak_two_notrump_give_back: true,
             balancing_double_over_three: Some(12),
             balancing_double_over_three_shortness: 1,
             four_major_opening_double: Some(15),
@@ -2329,6 +2343,7 @@ impl InstinctProfile {
             balancing_double_over_raise: None,
             balancing_double_over_raise_give_back: false,
             balancing_double_over_weak_two: None,
+            balancing_double_over_weak_two_notrump_give_back: false,
             balancing_double_over_three: None,
             balancing_double_over_three_shortness: 2,
             four_major_opening_double: None,
@@ -4171,8 +4186,12 @@ fn balancing_double() -> Cons<impl Constraint + Clone> {
 /// Partner's live double was a
 /// [`balancing_double`][InstinctProfile::balancing_double], so our jumps
 /// give back the king he borrowed
-fn advancing_a_balancing_double() -> Cons<impl Constraint + Clone> {
-    pred(|_: Hand, context: &Context<'_>| {
+///
+/// `notrump` asks for the `3NT` half, which
+/// [`balancing_double_over_weak_two_notrump_give_back`][InstinctProfile::balancing_double_over_weak_two_notrump_give_back]
+/// can drop facing the double of their weak two.
+fn advancing_a_balancing_double(notrump: bool) -> Cons<impl Constraint + Clone> {
+    pred(move |_: Hand, context: &Context<'_>| {
         let auction = context.auction();
         let profile = pinned(context);
         auction
@@ -4185,6 +4204,7 @@ fn advancing_a_balancing_double() -> Cons<impl Constraint + Clone> {
                         && profile.balancing_double_over_raise.is_some()
                         && raise_passed_out_seat(before).is_some()
                     || profile.balancing_double_over_weak_two.is_some()
+                        && (!notrump || profile.balancing_double_over_weak_two_notrump_give_back)
                         && preempt_passed_out_seat(before)
                             .is_some_and(|opening| opening.level.get() == 2)
             })
@@ -8439,7 +8459,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             130,
             advancing_a_double()
                 & hcp(13..)
-                & (hcp(16..) | !advancing_a_balancing_double())
+                & (hcp(16..) | !advancing_a_balancing_double(true))
                 & stopper_in_their_suits()
                 & level_available(3, Strain::Notrump),
         )
@@ -8460,7 +8480,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             advancing_a_double()
                 & len(major, 4..)
                 & points(11..)
-                & (points(14..) | !advancing_a_balancing_double())
+                & (points(14..) | !advancing_a_balancing_double(false))
                 & level_available(4, strain)
                 & !they_bid(strain),
         );

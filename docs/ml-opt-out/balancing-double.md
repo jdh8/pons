@@ -1180,6 +1180,54 @@ both arms; both A/Bs agree it is the losing part. If it wins, the weak-two
 give-back would keep only its major half, and the vulnerable major half could
 then be re-read on the same runs.
 
+### The notrump give-back facing the double of their weak two: knob authored and queued (2026-12-26)
+
+The `american()` pair read 2026-12-26 (section above) split the weak-two
+give-back in two. The major half pays: the leave-in is +789 / +1,547 plain /
+PD on 418 boards. The notrump half loses: `3NT` given up for a three-level
+minor is -769 / -658 on 207 boards (13 HCP 92 boards -266 plain, 14 HCP 113
+boards -499; a loss at either vulnerability). The ladder A/B
+`balancing-double-over-preempt` had the same class at -503 / -500 on 86
+boards, on an independent seed. Under 16 HCP the advancer holds a stopper and
+has no notrump invitation, so the hand falls to three of a minor. Neither run
+priced this half apart.
+
+Knob: `decision.instinct.balancing_double_over_weak_two_notrump_give_back`
+(`bool`, default `true`), inert while `balancing_double_over_weak_two` is
+`None`, so the default is byte-identical. With the parent on, `false` drops
+the give-back on `3NT` only (13 HCP and a stopper, as facing any takeout
+double) facing a double of `P* (2♦ / 2♥ / 2♠) - -`; four of a major still
+asks 14 points, the give-backs facing the one-level balancing double and the
+double of their raise are untouched, and there is no reading change. Example:
+`K93.KJ4.AQ93.J42` (14 HCP, heart stopper) answers `(2♥) - - X -` with `3NT`
+under `false`, a minor under the default; `AQ93.842.K93.Q84` still bids `2♠`.
+CLI: `bba-gen --ns-no-balancing-double-over-weak-two-notrump-give-back`.
+Test: `balancing_double_over_a_preempt_borrows_from_partner`.
+
+A/B `weak-two-notrump-give-back` is queued through `scripts/queue-ab.sh`
+(runner `scripts/ab-weak-two-notrump-give-back.sh`, results in
+`ab-results/weak-two-notrump-give-back`): both arms vs BBA in one run on one
+fresh seed, 819,200 boards per arm per cell, four cells; arms `abase` /
+`anong` on `american()` and `lbase` / `lnong` on the ladder
+(`--our-floor american-instinct`). Prediction: `nong` plain-positive on both
+arms at every vulnerability; about 25 fired a cell on `american()` and about
+10 on the ladder, so single cells will not resolve and the pooled sum decides.
+
+Pre-registered rule (in the runner's header, agent's proposal; jdh8 may
+replace it before the read; a flip is jdh8's; `american()` moves by design
+under a flip and this run is its A/B, so the identity run would be a record
+of how many boards move, not a gate). Per arm, `nong - base`, interval of the
+pooled sum clustered by deal:
+
+- Both arms plain non-inferior 4/4, no cell's plain interval wholly below 0,
+  pooled plain interval above 0: `false` is proposed.
+- One arm so, the other with a pooled plain interval that holds 0: `false` is
+  proposed with that arm's wash recorded as a trade-off.
+- Otherwise (either arm's pooled plain sum below 0 with its interval
+  excluding 0, or a cell lost): the knob stays `true`, opt-in.
+
+Read owed with `/pueue`.
+
 ### The three-level double narrowed to a short hand: authored and queued (2026-12-24)
 
 A/B `balancing-double-over-preempt` (`balancing_double_over_three = Some(12)`)

@@ -1084,6 +1084,15 @@ struct Args {
     #[arg(long)]
     ns_no_balancing_double_over_raise_give_back: bool,
 
+    /// Advancer bids `3NT` facing the double after their weak two as facing
+    /// any takeout double, with no king given back; four of a major keeps
+    /// the give-back
+    /// (`InstinctProfile::balancing_double_over_weak_two_notrump_give_back`,
+    /// crate default on).  An arm of
+    /// `scripts/ab-weak-two-notrump-give-back.sh`.
+    #[arg(long)]
+    ns_no_balancing_double_over_weak_two_notrump_give_back: bool,
+
     /// Cards of our own for the cheapest raise of partner's overcall over
     /// RHO's cue-bid of it
     /// (`InstinctProfile::overcall_raise_over_cue`, crate default off).  The arms of
@@ -4283,6 +4292,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .decision
             .instinct
             .balancing_double_over_raise_give_back = false;
+    }
+    if args.ns_no_balancing_double_over_weak_two_notrump_give_back {
+        agreements
+            .decision
+            .instinct
+            .balancing_double_over_weak_two_notrump_give_back = false;
     }
     if args.ns_overcall_raise_over_cue.is_some() {
         agreements.decision.instinct.overcall_raise_over_cue = args.ns_overcall_raise_over_cue;

@@ -7308,6 +7308,31 @@ fn balancing_double_over_a_preempt_borrows_from_partner() {
         ladder_call(&weak_two(10), none, doubled, advancer),
         call(2, Strain::Spades)
     );
+    // In notrump too: 14 HCP and a heart stopper bid a minor, not `3NT`,
+    // unless `balancing_double_over_weak_two_notrump_give_back` is off.
+    let stopper = "K93.KJ4.AQ93.J42";
+    let three_notrump = call(3, Strain::Notrump);
+    assert_eq!(ladder_call(&default, none, doubled, stopper), three_notrump);
+    assert_ne!(
+        ladder_call(&weak_two(10), none, doubled, stopper),
+        three_notrump
+    );
+    let mut kept = weak_two(10);
+    assert!(
+        kept.decision
+            .instinct
+            .balancing_double_over_weak_two_notrump_give_back
+    );
+    kept.decision
+        .instinct
+        .balancing_double_over_weak_two_notrump_give_back = false;
+    assert_eq!(ladder_call(&kept, none, doubled, stopper), three_notrump);
+    // The major half and the double itself stay.
+    assert_eq!(
+        ladder_call(&kept, none, doubled, advancer),
+        call(2, Strain::Spades)
+    );
+    assert_eq!(ladder_call(&kept, none, passed, light), Call::Double);
     // `(3♦) - - ?`: 13 HCP, 4=4=1=4, under the three-level floor of 15.
     let three = |floor| {
         let mut agreements = Agreements::default();

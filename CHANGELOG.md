@@ -604,6 +604,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `docs/ml-opt-out/overcall-raise-fit.md`,
   `docs/ml-opt-out/high-level-pass.md`, and
   `docs/ml-opt-out/ladder-doubles.md`.
+- **`decision.instinct.balancing_double_over_weak_two_notrump_give_back`
+  (`bool`, default `true`, byte-identical; CLI
+  `bba-gen --ns-no-balancing-double-over-weak-two-notrump-give-back`;
+  2026-12-26).** `false` drops the give-back on `3NT` only (13 HCP and a
+  stopper, as facing any takeout double) facing a double of
+  `P* (2♦ / 2♥ / 2♠) - -` while `balancing_double_over_weak_two` is on (inert
+  while `None`); four of a major still asks 14 points, the give-backs facing
+  the one-level balancing double and the double of their raise are untouched,
+  and there is no reading change (`K93.KJ4.AQ93.J42`, 14 HCP with a heart
+  stopper, answers `(2♥) - - X -` with `3NT` under `false` and a minor under
+  the default; `AQ93.842.K93.Q84` still bids `2♠`). Authored because giving
+  up `3NT` for a three-level minor was -769 / -658 plain / PD on 207 boards
+  in the `american()` pair read 2026-12-26 (13 HCP 92 boards -266 plain, 14
+  HCP 113 boards -499; a loss at either vulnerability) and -503 / -500 on 86
+  boards in the ladder A/B `balancing-double-over-preempt` on an independent
+  seed (while the major half paid +789 / +1,547 on 418 boards). A/B
+  `weak-two-notrump-give-back` is queued (819,200 boards per arm per cell,
+  four cells, both `american()` and ladder arms vs BBA on one fresh seed),
+  read owed. User impact: none until the knob is set.
 - **`decision.instinct.balancing_double_over_raise_give_back: bool` (default
   `true`, byte-identical; CLI
   `bba-gen --ns-no-balancing-double-over-raise-give-back`; 2026-12-23).**
