@@ -33,6 +33,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Relative::Lho` then `Relative::Rho`, it draws the same worlds from the same
   RNG; the 0a identity corpus (500 boards, seed 20261225, 494 leads, 159
   playouts) stays byte-identical.
+- **Two `decision.instinct` ladder doubles turned on (jdh8, 2026-12-26).**
+  Each won plain DD in all four cells on the ladder vs BBA (1,638,400 boards
+  a cell); `None` restores the old behavior.
+  - `four_major_opening_double = Some(15)` (was `None`;
+    `bba-gen --ns-four-major-opening-double 0` now turns it off): the direct
+    seat doubles `P* (4♥)` or `P* (4♠)` on 15 HCP, whatever the shape, where
+    only 19 HCP doubled before; `K4.J872.AK87.KQ3` doubles `(4♠)`. A/B
+    `four-major-opening-double`: plain +0.00081 / +0.00013 / +0.00126 /
+    +0.00033 IMPs/board at none / ns / ew / both, PD flat (-0.00003 /
+    -0.00006 / +0.00005 / -0.00005), +4,142 / -155 IMPs on 1,843 boards.
+  - `opener_reopening_double = Some(2)` (was `None`; new
+    `bba-gen --ns-no-opener-reopening-double` turns it off): after
+    `1x (1y) - -` opener doubles on at most two cards in LHO's suit and
+    three or more in each unbid suit, whatever the points;
+    `97.AQT72.KT7.AQ6` doubles `1♥ (1♠) - -`. A/B
+    `opener-reopening-double`: plain +0.00041 / +0.00046 / +0.00031 /
+    +0.00036, PD +0.00026 / +0.00032 / +0.00014 / +0.00020, +2,520 / +1,498
+    IMPs on 2,010 boards.
+
+  User impact: `american_instinct()` and `strawberry_instinct()` move by
+  design; `american()` is expected unchanged, identity run
+  `smoke-ladder-double-flips` is queued (read owed; if MOVED, an
+  `american()` pair is owed).
 - **`decision.instinct.balancing_double_over_three` turned on at 12 HCP
   (jdh8, 2026-12-25).** `Some(12)` (was `None`; `None` restores the old
   behavior, and `bba-gen --ns-balancing-double-over-three 0` now turns it

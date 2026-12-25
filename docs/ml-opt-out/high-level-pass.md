@@ -925,3 +925,35 @@ owes `scripts/smoke-identity.sh ... default`; the rule is a ladder rule with
 no reading change, so `american()` is expected IDENTICAL. Not measured and
 offered only as a note: a 13 HCP floor with three or more cards in their suit
 (post-hoc slice of the step, +1,177 / -20 on 369 boards).
+
+### The double of their four-major opening, flipped 2026-12-26
+
+On 2026-12-26 jdh8 ("All decisions as suggested") set
+`decision.instinct.four_major_opening_double` to `Some(15)` (was `None`;
+`None` restores the old behavior, and in `bba-gen`,
+`--ns-four-major-opening-double 0` now turns it off). In the direct seat over
+`P* (4♥)` or `P* (4♠)` the ladder doubles on 15 HCP, whatever the shape;
+before, only `high_level_double`'s 19 HCP doubled. Partner leaves it in. The
+four-level overcall (`four_level_overcall`, default 10 points) keeps its
+place: `AKJ6532.J.A7.Q42` still bids `4♠` over `(4♥)`. Example:
+`K4.J872.AK87.KQ3` (16 HCP) doubles `(4♠)`; their four of a minor, the
+pass-out seat and a four-level overcall of our opening are unchanged.
+
+Measured on `american_instinct()` against BBA (1,638,400 boards a cell, four
+cells) in A/B `four-major-opening-double`, passed under the pre-registered
+rule's second branch (`Some(13)` was only non-inferior at ns): plain
++0.00081 / +0.00013 / +0.00126 / +0.00033 at none / ns / ew / both (win 4/4),
+PD -0.00003 / -0.00006 / +0.00005 / -0.00005 (non-inferior at none and ew, a
+tool loss at ns and both by that hair, recorded, no veto against BBA); pooled
+by deal +4,142 +-974 / -155 +-253 IMPs (plain / PD) on 1,843 boards. No
+trade-off is recorded beyond the PD note.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design. `american()` is expected not to move: the rule is a ladder rule,
+changes no reading, and turns on no give-back. Earlier flips with the same
+expectation did move, so identity run `smoke-ladder-double-flips`
+(`scripts/smoke-identity.sh` with `default`, 400,000 boards, seed 1, control
+the commit before the flip, shared with the reopening-double flip made in the
+same commit) is queued, read owed; if it reports MOVED, the boards are
+classed by auction and an `american()` pair is owed for the knob that moved.
+The next BBA anchor carries the flip.

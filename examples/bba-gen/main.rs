@@ -1137,17 +1137,23 @@ struct Args {
     ns_overcall_raise_over_four: Option<u8>,
 
     /// HCP for the direct double of their `4♥` or `4♠` opening
-    /// (`InstinctProfile::four_major_opening_double`, crate default off).
+    /// (`InstinctProfile::four_major_opening_double`, crate default 15).  `0`
+    /// turns it off.
     /// The arms of `scripts/ab-four-major-opening-double.sh`.
     #[arg(long, value_name = "HCP")]
     ns_four_major_opening_double: Option<u8>,
 
     /// Most cards in LHO's suit for opener's reopening double of a one-level
     /// overcall
-    /// (`InstinctProfile::opener_reopening_double`, crate default off).  The
+    /// (`InstinctProfile::opener_reopening_double`, crate default 2).  The
     /// arms of `scripts/ab-opener-reopening-double.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_opener_reopening_double: Option<u8>,
+
+    /// Turn OFF opener's reopening double on shortness
+    /// (`InstinctProfile::opener_reopening_double = None`).
+    #[arg(long, conflicts_with = "ns_opener_reopening_double")]
+    ns_no_opener_reopening_double: bool,
 
     /// HCP for opener's redouble after `1x - - (X)`
     /// (`InstinctProfile::opener_redouble`, crate default 19).  The arms of
@@ -4300,11 +4306,14 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_overcall_raise_over_four.is_some() {
         agreements.decision.instinct.overcall_raise_over_four = args.ns_overcall_raise_over_four;
     }
-    if args.ns_four_major_opening_double.is_some() {
-        agreements.decision.instinct.four_major_opening_double = args.ns_four_major_opening_double;
+    if let Some(floor) = args.ns_four_major_opening_double {
+        agreements.decision.instinct.four_major_opening_double = Some(floor).filter(|&n| n > 0);
     }
     if args.ns_opener_reopening_double.is_some() {
         agreements.decision.instinct.opener_reopening_double = args.ns_opener_reopening_double;
+    }
+    if args.ns_no_opener_reopening_double {
+        agreements.decision.instinct.opener_reopening_double = None;
     }
     if args.ns_opener_redouble.is_some() {
         agreements.decision.instinct.opener_redouble = args.ns_opener_redouble;

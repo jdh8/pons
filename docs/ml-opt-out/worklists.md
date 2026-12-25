@@ -1314,5 +1314,5 @@ Three lanes off the seventeenth worklist were queued:
 not vulnerable, stays `None`), `four-major-opening-double` (read
 2026-12-25: `d15` wins plain 4/4, `Some(15)` proposed), and
 `opener-reopening-double` (read 2026-12-25: `l2` wins plain 4/4,
-`Some(2)` proposed). The next anchor carries whatever of these jdh8
+`Some(2)` proposed). jdh8 flipped both proposed defaults on 2026-12-26. The next anchor carries whatever of these jdh8
 flips. No new trace was made at this anchor.

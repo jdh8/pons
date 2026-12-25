@@ -1689,8 +1689,12 @@ pub struct InstinctProfile {
     pub balancing_double_over_three_shortness: u8,
     /// HCP for the direct double of their `4♥` or `4♠` opening
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-four-major-opening-double.sh`): the takeout doubles stop
+    /// **Default `Some(15)`** since 2026-12-26 (jdh8): it won plain DD vs
+    /// BBA in all four cells (+0.00081 / +0.00013 / +0.00126 / +0.00033
+    /// IMPs/board at none / ns / ew / both, perfect defense flat at -0.00003
+    /// / -0.00006 / +0.00005 / -0.00005;
+    /// `scripts/ab-four-major-opening-double.sh`); `Some(13)` was
+    /// non-inferior at ns.  `None`: the takeout doubles stop
     /// at the three level and the penalty double of a four-level bid
     /// ([`high_level_double`][Self::high_level_double]) counts 19 HCP
     /// between our hand and what partner has shown, which is nothing yet.
@@ -1705,8 +1709,12 @@ pub struct InstinctProfile {
     /// Most cards in LHO's suit for opener's reopening double of a
     /// one-level overcall
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-opener-reopening-double.sh`): opener's double of
+    /// **Default `Some(2)`** since 2026-12-26 (jdh8): it won plain DD vs
+    /// BBA in all four cells (+0.00041 / +0.00046 / +0.00031 / +0.00036
+    /// IMPs/board at none / ns / ew / both, perfect defense +0.00026 /
+    /// +0.00032 / +0.00014 / +0.00020), and the doubleton over `Some(1)`
+    /// lost plain in no cell (`scripts/ab-opener-reopening-double.sh`).
+    /// `None`: opener's double of
     /// `1x (1y) - -` is the direct seat's takeout double, 12 HCP and the
     /// shape discipline that sends a 5-3-3-2 or 4-4-3-2 under 14 HCP to a
     /// pass.  `Some(n)` doubles there on any hand we opened with at most
@@ -2172,8 +2180,8 @@ impl Default for InstinctProfile {
             balancing_double_over_weak_two: Some(10),
             balancing_double_over_three: Some(12),
             balancing_double_over_three_shortness: 1,
-            four_major_opening_double: None,
-            opener_reopening_double: None,
+            four_major_opening_double: Some(15),
+            opener_reopening_double: Some(2),
             opener_redouble: Some(19),
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
@@ -2302,8 +2310,8 @@ impl InstinctProfile {
             balancing_double_over_weak_two: None,
             balancing_double_over_three: None,
             balancing_double_over_three_shortness: 2,
-            four_major_opening_double: Some(15),
-            opener_reopening_double: Some(2),
+            four_major_opening_double: None,
+            opener_reopening_double: None,
             opener_redouble: None,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
@@ -10306,12 +10314,12 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     rules = rules.rule(Call::Double, 90, balancing_double_over_weak_two());
 
     // The direct double of their `4♥` or `4♠` opening
-    // (`four_major_opening_double`, default off), at the penalty double's
+    // (`four_major_opening_double`, default 15), at the penalty double's
     // weight.
     rules = rules.rule(Call::Double, 85, four_major_opening_double());
 
     // Opener's reopening double of a one-level overcall on shortness
-    // (`opener_reopening_double`, default off), at the shape double's
+    // (`opener_reopening_double`, default 2), at the shape double's
     // weight and under the same latch.
     rules = rules.rule(
         Call::Double,

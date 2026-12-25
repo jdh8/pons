@@ -5757,6 +5757,8 @@ fn four_level_overcall_bids_a_long_major_over_their_four_level_bid() {
     let mut off = Agreements::default();
     off.decision.instinct.four_level_overcall = None;
     off.decision.instinct.four_level_overcall_five = None;
+    // The direct double of `(4♥)` is its own knob.
+    off.decision.instinct.four_major_opening_double = None;
     let on = |points, five| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.four_level_overcall = Some(points);
@@ -7417,8 +7419,13 @@ fn overcall_raise_over_four_bids_game_on_length() {
 #[test]
 fn four_major_opening_double_doubles_on_points() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.four_major_opening_double, None);
+    let shipped = Agreements::default();
+    assert_eq!(
+        shipped.decision.instinct.four_major_opening_double,
+        Some(15)
+    );
+    let mut default = Agreements::default();
+    default.decision.instinct.four_major_opening_double = None;
     let on = |floor| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.four_major_opening_double = Some(floor);
@@ -7428,6 +7435,7 @@ fn four_major_opening_double_doubles_on_points() {
     let hand = "K4.J872.AK87.KQ3";
     assert_eq!(ladder_call(&default, none, "4♠", hand), Call::Pass);
     assert_eq!(ladder_call(&on(15), none, "4♠", hand), Call::Double);
+    assert_eq!(ladder_call(&shipped, none, "4♠", hand), Call::Double);
     assert_eq!(ladder_call(&on(15), none, "P P 4♥", hand), Call::Double);
     assert_eq!(ladder_call(&on(17), none, "4♠", hand), Call::Pass);
     // Their minor, the pass-out seat and a four-level overcall of our
@@ -7444,8 +7452,10 @@ fn four_major_opening_double_doubles_on_points() {
 #[test]
 fn opener_reopening_double_doubles_on_shortness() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.opener_reopening_double, None);
+    let shipped = Agreements::default();
+    assert_eq!(shipped.decision.instinct.opener_reopening_double, Some(2));
+    let mut default = Agreements::default();
+    default.decision.instinct.opener_reopening_double = None;
     let on = |most| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.opener_reopening_double = Some(most);
@@ -7465,6 +7475,10 @@ fn opener_reopening_double_doubles_on_shortness() {
     );
     assert_eq!(
         ladder_call(&on(2), none, "1♥ 1♠ P P", doubleton),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&shipped, none, "1♥ 1♠ P P", doubleton),
         Call::Double
     );
     assert_eq!(

@@ -879,3 +879,39 @@ hand short in their suit, which is `l1`; the doubleton step is smaller (+785
 `scripts/smoke-identity.sh ... default`; it is a ladder rule with no reading
 change, so `american()` is expected IDENTICAL. `Some(1)` is the conservative
 alternative if jdh8 prefers it.
+
+### Opener's reopening double at the one level, flipped 2026-12-26
+
+On 2026-12-26 jdh8 ("All decisions as suggested") set
+`decision.instinct.opener_reopening_double` to `Some(2)` (was `None`; `None`
+restores the old behavior, and `bba-gen` gains
+`--ns-no-opener-reopening-double` to turn it off;
+`--ns-opener-reopening-double 1` is the singleton-or-void form). After
+`P* 1x (1y) - -` opener doubles on any hand he opened with at most two cards
+in LHO's suit and three or more in each unbid suit; before, the direct seat's
+takeout rule applied (12 HCP, and a 5-3-3-2 or 4-4-3-2 under 14 HCP passed).
+Examples: `A.Q9653.J92.AQ64` (11 HCP, 1=5=3=4) and `97.AQT72.KT7.AQ6`
+(13 HCP, 5-3-3-2) both double `1♥ (1♠) - -`; `97.AQT72.KT.AQ62` (a doubleton
+in an unbid suit) still passes; a two-level overcall, RHO's raise and the
+direct seat are unchanged.
+
+Measured on `american_instinct()` against BBA (1,638,400 boards a cell, four
+cells) in A/B `opener-reopening-double`, passed under the pre-registered
+rule's first branch: `l2` plain +0.00041 / +0.00046 / +0.00031 / +0.00036 at
+none / ns / ew / both (win 4/4), PD +0.00026 / +0.00032 / +0.00014 / +0.00020
+(win at none, ns, both; non-inferior at ew); the doubleton step over
+`Some(1)` plain +0.00015 / +0.00018 / +0.00007 / +0.00008, below zero in no
+cell; pooled by deal +2,520 +-990 / +1,498 +-874 IMPs (plain / PD) on 2,010
+boards. Recorded soft spot, not a trade-off under the rule: the doubleton
+hands over `1♥ (1♠)` are -119 / +90 on 196 boards. Open flag: no 4-4-3-2 hand
+parted in the run though the rule admits one; untraced.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design. `american()` is expected not to move: the rule is a ladder rule,
+changes no reading, and turns on no give-back. Earlier flips with the same
+expectation did move, so identity run `smoke-ladder-double-flips`
+(`scripts/smoke-identity.sh` with `default`, 400,000 boards, seed 1, control
+the commit before the flip, shared with the four-major double flip made in
+the same commit) is queued, read owed; if it reports MOVED, the boards are
+classed by auction and an `american()` pair is owed for the knob that moved.
+The next BBA anchor carries the flip.
