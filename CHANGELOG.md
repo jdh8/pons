@@ -53,9 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     IMPs on 2,010 boards.
 
   User impact: `american_instinct()` and `strawberry_instinct()` move by
-  design; `american()` is expected unchanged, identity run
-  `smoke-ladder-double-flips` is queued (read owed; if MOVED, an
-  `american()` pair is owed).
+  design; `american()` is unchanged (identity run
+  `smoke-ladder-double-flips`: IDENTICAL on 400,000 boards, seed 1).
 - **`decision.instinct.balancing_double_over_three` turned on at 12 HCP
   (jdh8, 2026-12-25).** `Some(12)` (was `None`; `None` restores the old
   behavior, and `bba-gen --ns-balancing-double-over-three 0` now turns it

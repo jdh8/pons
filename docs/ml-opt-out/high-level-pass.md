@@ -954,6 +954,6 @@ changes no reading, and turns on no give-back. Earlier flips with the same
 expectation did move, so identity run `smoke-ladder-double-flips`
 (`scripts/smoke-identity.sh` with `default`, 400,000 boards, seed 1, control
 the commit before the flip, shared with the reopening-double flip made in the
-same commit) is queued, read owed; if it reports MOVED, the boards are
-classed by auction and an `american()` pair is owed for the knob that moved.
+same commit) was read 2026-12-26: `american()` IDENTICAL on 400,000 boards (pueue 43,
+control `7ff2d32b`), so no `american()` pair is owed.
 The next BBA anchor carries the flip.
