@@ -7398,6 +7398,16 @@ fn overcall_raise_over_four_bids_game_on_length() {
     assert_eq!(ladder_call(&on(3), none, "P 1♥ 1♠ 4♥", three), four_spades);
     assert_eq!(ladder_call(&on(4), none, "1♥ 1♠ 4♥", three), Call::Pass);
     assert_eq!(ladder_call(&on(3), none, "1♥ 1♠ 4♥", two), Call::Pass);
+    // The HCP floor (`overcall_raise_over_four_hcp`, default 0): 8 HCP
+    // clears 8 and not 9.
+    assert_eq!(default.decision.instinct.overcall_raise_over_four_hcp, 0);
+    let floor = |hcp| {
+        let mut agreements = on(3);
+        agreements.decision.instinct.overcall_raise_over_four_hcp = hcp;
+        agreements
+    };
+    assert_eq!(ladder_call(&floor(8), none, "1♥ 1♠ 4♥", three), four_spades);
+    assert_eq!(ladder_call(&floor(9), none, "1♥ 1♠ 4♥", three), Call::Pass);
     // Their four of a minor and partner's weak jump overcall count too.
     assert_eq!(ladder_call(&on(3), none, "1♦ 2♠ 4♦", three), four_spades);
     // A minor of ours, RHO's notrump, RHO's three-level bid and four of

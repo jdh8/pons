@@ -543,6 +543,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `cargo run --release --features serde --example play-arena -- --x
   monte-carlo --y double-dummy --count 256 --seed 1`. User impact: none on
   bidding or scoring; dev-only harness.
+- **`decision.instinct.overcall_raise_over_four_hcp: u8` (default `0`,
+  byte-identical; CLI `bba-gen --ns-overcall-raise-over-four-hcp <HCP>`;
+  2026-12-26).** An HCP floor under `overcall_raise_over_four`, inert while
+  that knob is `None`: a hand with fewer HCP keeps the old call
+  (`QT4.732.83.AQ942` bids `(1♥) 1♠ (4♥) 4♠` under `Some(3)` with the floor
+  at 8, not at 9). In A/B `overcall-raise-over-four` the raise on 0 to 6
+  HCP lost 4,615 plain IMPs on 2,784 boards and on 7 or more won 6,349 on
+  2,610, a post-hoc slice. No user impact at the defaults; A/B
+  `overcall-raise-over-four-hcp` is queued (verdict owed).
 - **Three opt-in `decision.instinct` ladder knobs (`Option<u8>`, default
   `None`, byte-identical; 2026-12-24).** No user impact at the defaults; each
   is a ladder rule with no reading change.

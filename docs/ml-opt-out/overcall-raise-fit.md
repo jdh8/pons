@@ -1619,3 +1619,58 @@ vulnerable (this run's none + ew: +4,246 / +2,267 on 2,728 boards); (b) a 7
 HCP floor at any vulnerability (post-hoc slice: +6,349 / +3,872 on 2,610
 boards, positive plain in every cell, PD flat at ns). A post-hoc slice owes
 a fresh seed. `Some(3)` is closed.
+
+## The raise to four over RHO's four-level bid, with an HCP floor: authored (2026-12-26)
+
+### Why
+
+A/B `overcall-raise-over-four` (read 2026-12-25, the section above) took its
+rule's third branch. `s4` won plain only where we are not vulnerable, and the
+vulnerability split was offered as the follow-up. The trace put the loss in
+one class: the raise on 0 to 6 HCP that ends in four of the major doubled
+(1,422 boards, -6,371 / -7,042 plain / PD). The four-card-or-longer raise on
+7 HCP or more was 2,610 boards, +6,349 / +3,872, positive on plain in every
+cell (none +1,770, ns +598, ew +2,497, both +1,484). That slice is post hoc
+and owes a fresh seed. The report offered jdh8 two forms without recommending
+one: the rule only when not vulnerable, or a 7 HCP floor at any vulnerability.
+On 2026-12-26 he answered "All decisions as suggested". The agent read that as
+taking the follow-up and measures both forms in one run. This reading is the
+agent's, flagged.
+
+### Knob authored
+
+The knob is `decision.instinct.overcall_raise_over_four_hcp: u8`, default `0`
+(no floor). It is inert while `overcall_raise_over_four` is `None`, so it is
+byte-identical at the defaults. With the parent on, a hand with fewer HCP than
+the floor keeps the old call. Under `Some(3)`, `QT4.732.83.AQ942` (8 HCP) bids
+`4♠` over `(1♥) 1♠ (4♥)` with the floor at 8 and passes with it at 9. The CLI
+flag is `bba-gen --ns-overcall-raise-over-four-hcp <HCP>`. The test is
+`overcall_raise_over_four_bids_game_on_length` (extended). No vulnerability
+gate is authored yet: off it would be `base` and on it would be `s4`'s none
+and ew cells, so it needs no arm of its own.
+
+### A/B `overcall-raise-over-four-hcp` (queued 2026-12-26)
+
+The run is queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-overcall-raise-over-four-hcp.sh` (results in
+`ab-results/overcall-raise-over-four-hcp`). The verdict is owed, read with
+`/pueue`. It runs Ladder vs BBA (`--our-floor american-instinct` on every
+arm), one fresh seed, 1,638,400 boards per arm per cell, four cells. The arms
+are `base`, `s4` (`Some(4)`, floor 0; its none and ew cells replicate the
+not-vulnerable form), and `h7` (`Some(4)`, floor 7). Plain DD is the verdict,
+PD is the guard, delta is 0.002 IMPs/board, and a scorer's verdict is its
+worst cell. Against BBA a PD loss is recorded and is no veto.
+
+Prediction from the post-hoc slice: `h7` plain +0.0011 / +0.0004 / +0.0015 /
++0.0009 at none / ns / ew / both, pooled +0.0010 / +0.0006 plain / PD. Plain
+half-width is about +-0.0003, so ns is the cell in doubt.
+
+The pre-registered rule is in the runner's header as the agent's proposal
+(jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `h7` wins plain 4/4: `Some(4)` with the floor at 7 is proposed.
+- Otherwise `s4` wins plain at none and at ew again: the not-vulnerable form
+  is proposed. A vulnerability gate is then owed authoring, with the floor at
+  7 under it if `h7 - s4` wins plain at none and ew, and at 0 otherwise.
+- Otherwise both knobs stay off, recorded opt-ins, and the lane closes.

@@ -1562,8 +1562,14 @@ pub struct InstinctProfile {
     /// Cards of our own to raise partner's major-suit overcall to four
     /// over RHO's four-level bid
     ///
-    /// **Default `None`** (A/B owed,
-    /// `scripts/ab-overcall-raise-over-four.sh`): the point-count raise to
+    /// **Default `None`** (A/B `overcall-raise-over-four`, read
+    /// 2026-12-25: `Some(4)` won plain DD vs BBA only where we are not
+    /// vulnerable, +0.0008 / -0.0011 / +0.0018 / -0.0001 IMPs/board at
+    /// none / ns / ew / both, and `Some(3)` lost; the loss was the raise
+    /// on 0 to 6 HCP doubled in four of the major, hence
+    /// [`overcall_raise_over_four_hcp`][Self::overcall_raise_over_four_hcp],
+    /// A/B owed, `scripts/ab-overcall-raise-over-four-hcp.sh`): the
+    /// point-count raise to
     /// four asks 13 points and the known fit
     /// ([`game_level_fit`][Self::game_level_fit]) ten trumps over their
     /// game only.  `Some(n)` bids four of partner's major on `n` cards of
@@ -1577,6 +1583,19 @@ pub struct InstinctProfile {
     /// of them (+253 / +220), four 66 (+293 / +219) and five or more 23
     /// (+94 / +59).
     pub overcall_raise_over_four: Option<u8>,
+    /// HCP floor for the raise of
+    /// [`overcall_raise_over_four`][Self::overcall_raise_over_four]
+    ///
+    /// **Default `0`** (no floor), inert while that knob is `None`.  A
+    /// hand with fewer HCP keeps the old call.  In A/B
+    /// `overcall-raise-over-four` (ladder vs BBA, 1,638,400 boards a cell,
+    /// four cells) the four-card raise on 0 to 6 HCP was 2,784 boards,
+    /// -4,615 plain / -6,068 PD IMPs, and on 7 HCP or more 2,610 boards,
+    /// +6,349 / +3,872, positive on plain DD in every cell: a post-hoc
+    /// slice, so `7` is owed its own A/B
+    /// (`scripts/ab-overcall-raise-over-four-hcp.sh`).
+    /// `docs/ml-opt-out/overcall-raise-fit.md`.
+    pub overcall_raise_over_four_hcp: u8,
     /// Length of opener's own suit to rebid it at the two level over
     /// responder's free `1NT`
     ///
@@ -2173,6 +2192,7 @@ impl Default for InstinctProfile {
             overcall_raise_over_cue_four: Some(5),
             overcall_raise_over_weak_two_raise: Some(4),
             overcall_raise_over_four: None,
+            overcall_raise_over_four_hcp: 0,
             free_notrump_suit_rebid: Some(6),
             balancing_overcall_over_notrump_vulnerable: Some(6),
             balancing_double_over_raise: Some(11),
@@ -2303,6 +2323,7 @@ impl InstinctProfile {
             overcall_raise_over_cue_four: None,
             overcall_raise_over_weak_two_raise: None,
             overcall_raise_over_four: Some(4),
+            overcall_raise_over_four_hcp: 7,
             free_notrump_suit_rebid: None,
             balancing_overcall_over_notrump_vulnerable: None,
             balancing_double_over_raise: None,
@@ -3718,6 +3739,7 @@ fn overcall_raise_over_four_now(suit: Suit, hand: Hand, context: &Context<'_>) -
         && !context.they_bid(strain)
         && seat_calls(auction, 0).all(|call| call == Call::Pass)
         && hand[suit].len() >= usize::from(support)
+        && raw_hcp(hand) >= pinned(context).overcall_raise_over_four_hcp
 }
 
 /// The direct double of their `4♥` or `4♠` opening

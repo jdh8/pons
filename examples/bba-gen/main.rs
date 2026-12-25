@@ -1136,6 +1136,12 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_overcall_raise_over_four: Option<u8>,
 
+    /// HCP floor for that raise
+    /// (`InstinctProfile::overcall_raise_over_four_hcp`, crate default 0).
+    /// The `h7` arm of `scripts/ab-overcall-raise-over-four-hcp.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_overcall_raise_over_four_hcp: Option<u8>,
+
     /// HCP for the direct double of their `4♥` or `4♠` opening
     /// (`InstinctProfile::four_major_opening_double`, crate default 15).  `0`
     /// turns it off.
@@ -4305,6 +4311,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_overcall_raise_over_four.is_some() {
         agreements.decision.instinct.overcall_raise_over_four = args.ns_overcall_raise_over_four;
+    }
+    if let Some(floor) = args.ns_overcall_raise_over_four_hcp {
+        agreements.decision.instinct.overcall_raise_over_four_hcp = floor;
     }
     if let Some(floor) = args.ns_four_major_opening_double {
         agreements.decision.instinct.four_major_opening_double = Some(floor).filter(|&n| n > 0);
