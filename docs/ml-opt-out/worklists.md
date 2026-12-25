@@ -1313,5 +1313,6 @@ Three lanes off the seventeenth worklist were queued:
 `overcall-raise-over-four` (read 2026-12-25: a plain win only where we are
 not vulnerable, stays `None`), `four-major-opening-double` (read
 2026-12-25: `d15` wins plain 4/4, `Some(15)` proposed), and
-`opener-reopening-double`, verdict owed. The next anchor carries whatever of these jdh8
+`opener-reopening-double` (read 2026-12-25: `l2` wins plain 4/4,
+`Some(2)` proposed). The next anchor carries whatever of these jdh8
 flips. No new trace was made at this anchor.

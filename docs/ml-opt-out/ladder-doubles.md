@@ -747,8 +747,8 @@ arm (`american()`) never runs it and cannot move.
 
 Queued through `scripts/queue-ab.sh` with runner
 `scripts/ab-opener-reopening-double.sh` (results in
-`ab-results/opener-reopening-double`); the verdict is owed and is read with
-`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
+`ab-results/opener-reopening-double`); read 2026-12-25, in the next
+section. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
 fresh seed, 1,638,400 boards per arm per cell, four cells (none, ns, ew,
 both), arms `base`, `l1` (`Some(1)`), and `l2` (`Some(2)`), with the step
 `l2 - l1` read as the doubleton doubles. Plain DD is the verdict and PD the
@@ -772,3 +772,110 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
   vulnerability split is offered as a follow-up and the knob stays `None`.
 - Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
   any cell owes a trace of the worst boards by class first.
+
+### Read (2026-12-25): `l2` wins plain 4/4 and the step loses nowhere; `Some(2)` is proposed
+
+**Setup.** Pueue 35 `opener-reopening-double`, queue snapshot `d193998a` (the
+unsigned twin of authoring commit `3f48f274`), runner
+`scripts/ab-opener-reopening-double.sh`, `SEED_BASE=1798165173247007941`.
+Ladder (`american_instinct()`) vs BBA; 1,638,400 boards per arm per cell,
+four cells; 4.8 hours. Arms: `base` (knob `None`), `l1`
+(`opener_reopening_double = Some(1)`, a void or singleton in LHO's suit),
+`l2` (`Some(2)`). The step `l2 - l1` is the doubleton hands.
+
+**Read-first check.** Held with no exception. All 881 (`l1`) and 2,010 (`l2`)
+divergent rows part where the arm doubles and `base` passes, in opener's seat
+after `P* 1x (1y) - -`. `base` never bid a suit or `1NT` on a divergent
+board, so there is no shadowing. Every doubleton board is a 5-3-3-2 (1,129 of
+1,129), and no 4-4-3-2 parted in any cell although the rule admits one
+(opened suit four, their suit two, unbid suits 4-3); that absence is not
+traced and is flagged for jdh8.
+
+**Results.** IMPs/board with half-widths. Pairs `a / b` are plain / PD.
+
+| Pair | Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| l1 - base | none | 218 | +0.0003 +-0.0001 | +0.0002 +-0.0001 | +437 / +289 | win / win |
+| l1 - base | ns | 228 | +0.0003 +-0.0001 | +0.0002 +-0.0001 | +464 / +321 | win / win |
+| l1 - base | ew | 212 | +0.0002 +-0.0001 | +0.0001 +-0.0001 | +387 / +216 | win / win |
+| l1 - base | both | 223 | +0.0003 +-0.0001 | +0.0001 +-0.0001 | +447 / +240 | win / win |
+| l2 - base | none | 498 | +0.0004 +-0.0001 | +0.0003 +-0.0001 | +677 / +418 | win / win |
+| l2 - base | ns | 518 | +0.0005 +-0.0001 | +0.0003 +-0.0001 | +754 / +527 | win / win |
+| l2 - base | ew | 488 | +0.0003 +-0.0002 | +0.0001 +-0.0002 | +503 / +232 | win / non-inferior |
+| l2 - base | both | 506 | +0.0004 +-0.0002 | +0.0002 +-0.0002 | +586 / +321 | win / win |
+| l2 - l1 | none | 280 | +0.0001 +-0.0001 | +0.0001 +-0.0001 | +240 / +129 | win / non-inferior |
+| l2 - l1 | ns | 290 | +0.0002 +-0.0001 | +0.0001 +-0.0001 | +290 / +206 | win / win |
+| l2 - l1 | ew | 276 | +0.0001 +-0.0001 | +0.0000 +-0.0001 | +116 / +16 | non-inferior / non-inferior |
+| l2 - l1 | both | 283 | +0.0001 +-0.0001 | +0.0000 +-0.0001 | +139 / +81 | non-inferior / non-inferior |
+
+Pooled by deal over four cells (6,553,600 boards; a deal index is shared
+across cells, half-widths from per-deal sums):
+
+| Pair | Rows (deals) | Plain | PD | IMPs (plain / PD) |
+| --- | ---: | ---: | ---: | ---: |
+| l1 - base | 881 (229) | +0.00026 +-0.00011 | +0.00016 +-0.00009 | +1,735 +-712 / +1,066 +-601 |
+| l2 - base | 2,010 (521) | +0.00038 +-0.00015 | +0.00023 +-0.00013 | +2,520 +-990 / +1,498 +-874 |
+| l2 - l1 | 1,129 (292) | +0.00012 +-0.00011 | +0.00007 +-0.00010 | +785 +-688 / +432 +-635 |
+
+Nearly the same deals part in every cell (a one-level auction hardly
+depends on vulnerability), so the four cells are close to one sample of 521
+deals scored four ways; the pooled-by-deal interval is the honest one. Unrounded per-cell plain
+for `l2 - l1` is +0.00015 / +0.00018 / +0.00007 / +0.00008 at none / ns /
+ew / both (win, win, non-inferior, non-inferior; none below zero). Against
+the upper-bound prediction (`l1` +0.0004 / +0.0001; step +0.0001 / +0.0002),
+observed pooled values are `l1` +0.0003 / +0.0002 and step +0.0001 / +0.0001.
+
+**Breakdown of `l2 - base` by length and HCP.** Four cells pooled (2,010
+boards, +2,520 / +1,498).
+
+| Slice | Bucket | Boards | IMPs (plain / PD) | Per board (plain / PD) |
+| --- | --- | ---: | ---: | ---: |
+| Length in LHO's suit | 0-1 | 881 | +1,735 / +1,066 | +1.97 / +1.21 |
+| Length in LHO's suit | 2 | 1,129 | +785 / +432 | +0.70 / +0.38 |
+| Length 0-1 by HCP | 10 or fewer | 4 | +22 / +28 | |
+| Length 0-1 by HCP | 11 | 582 | +1,719 / +788 | +2.95 / +1.35 |
+| Length 0-1 by HCP | 12-13 | 138 | -22 / +106 | |
+| Length 0-1 by HCP | 14+ | 157 | +16 / +144 | |
+| Length 2 by HCP | 11 | 4 | +0 / +0 | |
+| Length 2 by HCP | 12-13 | 1,029 | +743 / +234 | +0.72 / +0.23 |
+| Length 2 by HCP | 14+ | 96 | +42 / +198 | |
+
+Pattern aligns exactly with length: 5-3-3-2 is the doubleton row (1,129),
+other is the 0-1 row (881), and 4-4-3-2 is absent. Per cell, both length rows
+are positive on plain and PD in every cell (the `l1 - base` and `l2 - l1`
+rows above). By HCP per cell on plain (none / ns / ew / both), 11 HCP is the
+gain in every cell (+424, +445, +393, +457); 12-13 is +235, +280, +94, +112;
+14+ is +13, +24, +10, +11.
+
+**Breakdown of `l2 - base` by suits and ending.** Four cells pooled; suits
+are our opening followed by their overcall.
+
+| Slice | Bucket | Boards | IMPs (plain / PD) |
+| --- | --- | ---: | ---: |
+| Suits | `1♣ (1♦)` | 252 | +760 / +244 |
+| Suits | `1♣ (1♥)` | 185 | +308 / +122 |
+| Suits | `1♣ (1♠)` | 395 | +474 / +199 |
+| Suits | `1♦ (1♥)` | 245 | +573 / +275 |
+| Suits | `1♦ (1♠)` | 408 | +366 / +254 |
+| Suits | `1♥ (1♠)` | 525 | +39 / +404 |
+| Ending | Double passed out | 371 | +840 / +0 |
+| Ending | Ours at the two level, undoubled | 111 | +265 / +17 |
+| Ending | Ours at the two level, doubled | 20 | -128 / -146 |
+| Ending | Ours at the three level or higher | 250 | +1,454 / +590 |
+| Ending | They bid on, undoubled | 1,208 | +178 / +1,004 |
+| Ending | They bid on, doubled | 50 | -89 / +33 |
+
+`1♥ (1♠)` is the one flat pair on plain: short hands are +158 on 329 boards
+over four cells, while doubletons are -119 on 196, negative in every cell
+(-22, -16, -45, -36 at none / ns / ew / both) with PD positive in every cell
+(+12, +33, +5, +40). No board ended in our one-level contract; all 20 boards
+ending in our doubled two-level contract are doubleton hands.
+
+**Verdict.** Pre-registered rule, first branch. `l2` wins plain 4/4 and the
+step `l2 - l1` loses plain in no cell, so `Some(2)` is proposed to jdh8. PD
+wins in three cells and is non-inferior at ew. Most of the gain is the 11 HCP
+hand short in their suit, which is `l1`; the doubleton step is smaller (+785
++-688 pooled) and its one soft spot is `1♥ (1♠)`. The flip is jdh8's and owes
+`scripts/smoke-identity.sh ... default`; it is a ladder rule with no reading
+change, so `american()` is expected IDENTICAL. `Some(1)` is the conservative
+alternative if jdh8 prefers it.

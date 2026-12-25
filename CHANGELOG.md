@@ -546,10 +546,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `bba-gen --ns-opener-reopening-double <CARDS>`): `Some(n)` doubles
     `1x (1y) - -` on any hand we opened with at most `n` cards in LHO's suit
     and three or more in each unbid suit, e.g. `1♥ (1♠) - - X` (anchor
-    `1a11529b`: 155 boards, +319 / +201 plain / PD).
+    `1a11529b`: 155 boards, +319 / +201 plain / PD). Read 2026-12-25 (A/B
+    `opener-reopening-double`, ladder vs BBA, 1,638,400 boards a cell):
+    `Some(2)` wins plain 4/4, +0.0004 / +0.0005 / +0.0003 / +0.0004
+    IMPs/board at none / ns / ew / both (PD +0.0003 / +0.0003 / +0.0001 /
+    +0.0002), and the doubleton step loses in no cell. `Some(2)` is
+    proposed; the default stays `None` until jdh8 flips it.
 
   A/Bs `overcall-raise-over-four`, `four-major-opening-double`, and
-  `opener-reopening-double` are queued (verdicts owed); documented in
+  `opener-reopening-double` were read 2026-12-25; documented in
   `docs/ml-opt-out/overcall-raise-fit.md`,
   `docs/ml-opt-out/high-level-pass.md`, and
   `docs/ml-opt-out/ladder-doubles.md`.

@@ -52,6 +52,28 @@
 # auction ended (the double passed out, partner's suit at the one or two
 # level, they bid on).
 #
+# MEASURED 2026-12-25 at d193998a (the queue snapshot, unsigned twin of the
+# authoring commit 3f48f274; pueue 35 `opener-reopening-double`,
+# SEED_BASE=1798165173247007941, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD           PD                 verdicts
+#   l1 - base   none  218    +0.00027 +-0.0001  +0.00018 +-0.0001  win / win
+#   l1 - base   ns    228    +0.00028 +-0.0001  +0.00020 +-0.0001  win / win
+#   l1 - base   ew    212    +0.00024 +-0.0001  +0.00013 +-0.0001  win / win
+#   l1 - base   both  223    +0.00027 +-0.0001  +0.00015 +-0.0001  win / win
+#   l2 - base   none  498    +0.00041 +-0.0001  +0.00026 +-0.0001  win / win
+#   l2 - base   ns    518    +0.00046 +-0.0001  +0.00032 +-0.0001  win / win
+#   l2 - base   ew    488    +0.00031 +-0.0002  +0.00014 +-0.0002  win / non-inf
+#   l2 - base   both  506    +0.00036 +-0.0002  +0.00020 +-0.0002  win / win
+#   l2 - l1     none  280    +0.00015 +-0.0001  +0.00008 +-0.0001  win / non-inf
+#   l2 - l1     ns    290    +0.00018 +-0.0001  +0.00013 +-0.0001  win / win
+#   l2 - l1     ew    276    +0.00007 +-0.0001  +0.00001 +-0.0001  non-inf / non-inf
+#   l2 - l1     both  283    +0.00008 +-0.0001  +0.00005 +-0.0001  non-inf / non-inf
+# Read first held on every board, no shadowing (base always passes).
+# First branch: `l2` wins plain 4/4 and the step loses nowhere, so
+# `Some(2)` is proposed.  Pooled by deal: l2 +2,520 +-990 / +1,498 +-874
+# IMPs, the step +785 +-688 / +432 +-635.  Read block:
+# docs/ml-opt-out/ladder-doubles.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-opener-reopening-double.sh RESULTS_DIR}
