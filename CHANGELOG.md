@@ -67,8 +67,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   IMPs/board at none / ns / ew / both (win 4/4), PD non-inferior 4/4,
   +1,994 / -176 IMPs on 686 boards. User impact: `american_instinct()` and
   `strawberry_instinct()` move by design; `american()` is expected
-  unchanged, identity run `smoke-three-level-balancing-double` is queued
-  (read owed; if MOVED, an `american()` pair is owed).
+  unchanged: identity run `smoke-three-level-balancing-double` read
+  IDENTICAL on 400,000 boards (2026-12-26).
 - **Two `decision.instinct` ladder defaults turned on (jdh8, 2026-12-24).** Each
   was measured on `american_instinct()` against BBA (1,638,400 boards a cell,
   four cells) under its pre-registered rule; `None` restores the old behavior

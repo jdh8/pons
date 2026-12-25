@@ -1323,6 +1323,7 @@ design. `american()` is expected not to move: the rule is a ladder rule,
 changes no reading, and turns on no give-back. The same was expected of
 earlier flips whose smoke then moved, so identity run
 `smoke-three-level-balancing-double` (`scripts/smoke-identity.sh` with
-`default`, 400,000 boards, seed 1, control the commit before the flip) is
-queued, read owed; if it reports MOVED, an `american()` pair is owed.
+`default`, 400,000 boards, seed 1, control the commit before the flip) was
+read 2026-12-26: **IDENTICAL**, so `american()` does not move and no
+`american()` pair is owed.
 The next BBA anchor carries the flip.
