@@ -1466,8 +1466,8 @@ arm (`american()`) never runs it and cannot move.
 
 Queued through `scripts/queue-ab.sh` with runner
 `scripts/ab-overcall-raise-over-four.sh` (results in
-`ab-results/overcall-raise-over-four`); the verdict is owed and is read with
-`/pueue`. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
+`ab-results/overcall-raise-over-four`); read 2026-12-25, in the next
+section. Ladder vs BBA (`--our-floor american-instinct` on every arm), one
 fresh seed, 1,638,400 boards per arm per cell, four cells (none, ns, ew,
 both), arms `base`, `s4` (`Some(4)`), and `s3` (`Some(3)`), with the step
 `s3 - s4` read as the three-card raises. Plain DD is the verdict and PD the
@@ -1490,3 +1490,132 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
   vulnerability split is offered as a follow-up and the knob stays `None`.
 - Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
   any cell owes a trace of the worst boards by class first.
+
+### Read (2026-12-25): `s4` wins plain only where we are not vulnerable; stays `None`
+
+**Setup.** Pueue 33 `overcall-raise-over-four`, queue snapshot `d193998a`
+(the unsigned twin of authoring commit `3f48f274`), runner
+`scripts/ab-overcall-raise-over-four.sh`, `SEED_BASE=1798127309243419677`.
+Ladder (`american_instinct()`) vs BBA; 1,638,400 boards per arm per cell
+across four cells; 5.4 hours. Arms: `base` (knob `None`), `s4`
+(`overcall_raise_over_four = Some(4)`), `s3` (`Some(3)`). The step `s3 - s4`
+is the three-card raises.
+
+**Read-first check.** Held with one exception. Of the 5,489 `s4 - base`
+divergent rows across four cells, 5,394 part where the arm bids four of
+partner's major and `base` passes, at advancer's first turn (our side's only
+earlier action is partner's one bid) over RHO's four-level suit bid. The
+other 95 part at the same turn where `base` doubled and the arm bids four
+(the rule outranks the ladder's double there): +511 / +220 plain / PD. In
+`s3 - s4`, 10,272 of 10,338 are the pass class (all three-card raises) and
+66 are the double class (+373 / +224). RHO's bid is `4♥` or four of a minor
+only (over `4♠`, four of a major is not legal).
+
+**Results.** IMPs/board with half-widths; pairs written `a / b` are plain /
+PD.
+
+| Pair | Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| s4 - base | none | 1,347 | +0.0008 +-0.0003 | +0.0003 +-0.0003 | +1,313 / +543 | win / win |
+| s4 - base | ns | 1,334 | -0.0011 +-0.0004 | -0.0018 +-0.0004 | -1,815 / -2,871 | loss / loss |
+| s4 - base | ew | 1,381 | +0.0018 +-0.0004 | +0.0011 +-0.0004 | +2,933 / +1,724 | win / win |
+| s4 - base | both | 1,427 | -0.0001 +-0.0004 | -0.0008 +-0.0004 | -186 / -1,372 | non-inferior / loss |
+| s3 - base | none | 4,014 | -0.0025 +-0.0006 | -0.0039 +-0.0006 | -4,026 / -6,391 | loss / loss |
+| s3 - base | ns | 3,739 | -0.0069 +-0.0007 | -0.0086 +-0.0007 | -11,262 / -14,038 | loss / loss |
+| s3 - base | ew | 4,176 | +0.0004 +-0.0007 | -0.0016 +-0.0007 | +591 / -2,694 | non-inferior / loss |
+| s3 - base | both | 3,898 | -0.0050 +-0.0007 | -0.0067 +-0.0007 | -8,239 / -11,005 | loss / loss |
+| s3 - s4 | none | 2,667 | -0.0033 +-0.0005 | -0.0042 +-0.0005 | -5,339 / -6,934 | loss / loss |
+| s3 - s4 | ns | 2,405 | -0.0058 +-0.0006 | -0.0068 +-0.0006 | -9,447 / -11,167 | loss / loss |
+| s3 - s4 | ew | 2,795 | -0.0014 +-0.0006 | -0.0027 +-0.0006 | -2,342 / -4,418 | loss / loss |
+| s3 - s4 | both | 2,471 | -0.0049 +-0.0006 | -0.0059 +-0.0006 | -8,053 / -9,633 | loss / loss |
+
+Pooled by deal over four cells (6,553,600 boards; a deal index is shared
+across cells, half-widths from per-deal sums):
+
+| Pair | Rows (deals) | Plain | PD | IMPs (plain / PD) |
+| --- | ---: | ---: | ---: | ---: |
+| s4 - base | 5,489 (1,901) | +0.00034 +-0.00033 | -0.00030 +-0.00032 | +2,245 +-2,172 / -1,976 +-2,121 |
+| s3 - base | 15,827 (5,058) | -0.00350 +-0.00062 | -0.00521 +-0.00062 | -22,936 +-4,032 / -34,128 +-4,074 |
+| s3 - s4 | 10,338 (3,157) | -0.00384 +-0.00052 | -0.00491 +-0.00053 | -25,181 +-3,396 / -32,152 +-3,479 |
+
+Against the upper-bound prediction (`s4` +0.0009 / +0.0007; step +0.0006 /
++0.0005), `s4` came in at +0.0003 / -0.0003 pooled and the step is a loss in
+every cell. `s4` fires on 0.08% of boards against the net's 0.03%.
+
+**Breakdown (`s4 - base`, pass class).** 5,394 boards, +1,734 / -2,196 IMPs
+(plain / PD). By cell and HCP band (boards, plain / PD IMPs; 7+ HCP is a
+post-hoc slice, not a measured arm):
+
+| Cell | 0-6 HCP | 7-9 HCP | 10+ HCP | 7+ HCP (post-hoc) |
+| --- | ---: | ---: | ---: | ---: |
+| none | 675 (-572 / -871) | 510 (+1,272 / +979) | 136 (+498 / +383) | 646 (+1,770 / +1,362) |
+| ns | 696 (-2,503 / -2,940) | 501 (+70 / -387) | 122 (+528 / +424) | 623 (+598 / +37) |
+| ew | 687 (+297 / -118) | 523 (+1,854 / +1,360) | 141 (+643 / +433) | 664 (+2,497 / +1,793) |
+| both | 726 (-1,837 / -2,139) | 532 (+846 / +240) | 145 (+638 / +440) | 677 (+1,484 / +680) |
+| all | 2,784 (-4,615 / -6,068) | 2,066 (+4,042 / +2,192) | 544 (+2,307 / +1,680) | 2,610 (+6,349 / +3,872) |
+
+Four cells pooled by length, RHO's bid, partner's bid level, and ending:
+
+| Slice | Bucket | Boards | IMPs (plain / PD) |
+| --- | --- | ---: | ---: |
+| Length | Four cards | 4,906 | -316 / -3,476 |
+| Length | Five or more | 488 | +2,050 / +1,280 |
+| RHO's bid | Their `4♥` game | 2,425 | +846 / +296 |
+| RHO's bid | Four of a minor | 2,969 | +888 / -2,492 |
+| Partner's bid | One level | 2,034 | +219 / -559 |
+| Partner's bid | Two level | 2,011 | -1,747 / -3,039 |
+| Partner's bid | Three level | 1,349 | +3,262 / +1,402 |
+| Ending | Four of major undoubled | 647 | +2,721 / -109 |
+| Ending | Four of major doubled | 2,317 | -6,534 / -8,037 |
+| Ending | Ours higher undoubled | 54 | +170 / +4 |
+| Ending | Ours higher doubled | 99 | -376 / -499 |
+| Ending | Theirs at five level undoubled | 983 | +859 / +1,381 |
+| Ending | Theirs at five level doubled | 1,230 | +4,730 / +4,913 |
+| Ending | Theirs lower | 64 | +164 / +151 |
+
+Per-cell detail for the pooled slices:
+
+- Length: four cards gives none 1,190 (+700 / +145), ns 1,219
+  (-2,226 / -3,094), ew 1,212 (+2,133 / +1,246), and both 1,285
+  (-923 / -1,773). Five or more is positive in every cell (none +498 / +346,
+  ns +321 / +191, ew +661 / +429, both +570 / +314).
+- RHO's bid: their `4♥` game gives none 591 (+480 / +404), ns 613
+  (-1,081 / -1,289), ew 596 (+1,496 / +1,354), and both 625 (-49 / -173).
+  Four of a minor gives none 730 (+718 / +87), ns 706 (-824 / -1,614),
+  ew 755 (+1,298 / +321), and both 778 (-304 / -1,286). The minor slice
+  (flagged to read first, where `game_level_fit`'s A/B lost) is not worse
+  than the game slice on plain; it is worse on PD.
+- Partner's bid level: the three level (partner's weak jump) is positive in
+  every cell (none +886 / +403, ns +516 / +128, ew +1,138 / +541, both
+  +722 / +330). The two level loses at ns (526, -1,603 / -2,014) and both
+  (582, -1,026 / -1,541).
+- Four of the major doubled: none 501 (-802 / -1,138), ns 620
+  (-3,241 / -3,580), ew 574 (-43 / -520), and both 622 (-2,448 / -2,799).
+
+**Loss trace.** Tracing the losing cells in the `s4 - base` pass class,
+0-6 HCP ending in four of the major doubled gives none 305 (-1,030 / -1,188),
+ns 366 (-2,631 / -2,783), ew 366 (-497 / -716), and both 385
+(-2,213 / -2,355). Everything else in the pass class is positive on plain in
+every cell except 7+ HCP ending in four of the major doubled at ns (254,
+-610 / -797) and both (237, -235 / -444). Among the worst boards,
+`J64.Q63.Q42.9842` bids `4♠` over `(1♦) - (1♥) 1♠ (4♥)` and goes for -18 or
+-19 in every cell.
+
+**Step `s3 - s4` (pass class).** 10,272 three-card raises, -25,554 / -32,376
+IMPs; loses plain in all four cells. By HCP: 0-6 HCP 5,784 (-23,295 /
+-25,400), 7-9 HCP 3,509 (-4,079 / -7,565), and 10+ HCP 979 (+1,820 / +589).
+Ending in four of the major doubled: 5,635 boards, -37,058 / -39,989. `s3`'s
+worst boards are three-card raises on a near-yarborough doubled.
+
+**Verdict.** Pre-registered rule, third branch. `s3` does not win and `s4`
+does not win 4/4: `s4` wins plain where we are not vulnerable (none and ew;
+PD wins too), loses at ns, and is non-inferior below zero at both (PD is a
+loss at both vulnerable cells). The knob stays `None`; the split by
+vulnerability is offered as a follow-up. The trace of the losing cells shows
+the cost is the sacrifice on a hand with no defence or offence: 0-6 HCP
+going down doubled, expensive when vulnerable. Two candidate forms for the
+follow-up, jdh8's pick, neither measured: (a) the rule only when not
+vulnerable (this run's none + ew: +4,246 / +2,267 on 2,728 boards); (b) a 7
+HCP floor at any vulnerability (post-hoc slice: +6,349 / +3,872 on 2,610
+boards, positive plain in every cell, PD flat at ns). A post-hoc slice owes
+a fresh seed. `Some(3)` is closed.

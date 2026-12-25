@@ -528,7 +528,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     partner's major on `n` cards over RHO's four-level suit bid when
     partner's bid below four is our side's only action, whatever the points,
     e.g. `(1♥) 1♠ (4♥) 4♠` (anchor `1a11529b`: 126 boards, +630 / +477
-    plain / PD).
+    plain / PD). Read 2026-12-25 (A/B `overcall-raise-over-four`, ladder vs
+    BBA, 1,638,400 boards a cell): `Some(4)` scores plain +0.0008 / -0.0011 /
+    +0.0018 / -0.0001 IMPs/board at none / ns / ew / both (PD +0.0003 /
+    -0.0018 / +0.0011 / -0.0008), a win only where we are not vulnerable;
+    `Some(3)` loses. Stays `None`.
   - `four_major_opening_double` (CLI
     `bba-gen --ns-four-major-opening-double <HCP>`): `Some(n)` doubles
     `P* (4♥)` or `P* (4♠)` in the direct seat on `n` HCP, whatever the shape,

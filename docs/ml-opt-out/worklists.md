@@ -1309,7 +1309,8 @@ PD-negative. Read in the same harvest (2026-12-24/25), in
 the ladder; keep-or-revert of `balancing_double_over_raise` is jdh8's),
 `overcall-raise-over-cue-three` (flat at ns, stays `None`), and
 `balancing-double-over-three-short` (plain win 4/4, `Some(12)` proposed).
-Three lanes off the seventeenth worklist are queued with verdicts owed:
-`overcall-raise-over-four`, `four-major-opening-double`, and
-`opener-reopening-double`. The next anchor carries whatever of these jdh8
+Three lanes off the seventeenth worklist were queued:
+`overcall-raise-over-four` (read 2026-12-25: a plain win only where we are
+not vulnerable, stays `None`), and `four-major-opening-double` and
+`opener-reopening-double`, verdicts owed. The next anchor carries whatever of these jdh8
 flips. No new trace was made at this anchor.

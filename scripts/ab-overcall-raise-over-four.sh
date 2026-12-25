@@ -56,6 +56,29 @@
 # undoubled / doubled, theirs at the five level undoubled / doubled, ours
 # higher).
 #
+# MEASURED 2026-12-25 at d193998a (the queue snapshot, unsigned twin of the
+# authoring commit 3f48f274; pueue 33 `overcall-raise-over-four`,
+# SEED_BASE=1798127309243419677, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD           PD                 verdicts
+#   s4 - base   none  1347   +0.00080 +-0.0003  +0.00033 +-0.0003  win / win
+#   s4 - base   ns    1334   -0.00111 +-0.0004  -0.00175 +-0.0004  loss / loss
+#   s4 - base   ew    1381   +0.00179 +-0.0004  +0.00105 +-0.0004  win / win
+#   s4 - base   both  1427   -0.00011 +-0.0004  -0.00084 +-0.0004  non-inf / loss
+#   s3 - base   none  4014   -0.00246 +-0.0006  -0.00390 +-0.0006  loss / loss
+#   s3 - base   ns    3739   -0.00687 +-0.0007  -0.00857 +-0.0007  loss / loss
+#   s3 - base   ew    4176   +0.00036 +-0.0007  -0.00164 +-0.0007  non-inf / loss
+#   s3 - base   both  3898   -0.00503 +-0.0007  -0.00672 +-0.0007  loss / loss
+#   s3 - s4     none  2667   -0.00326 +-0.0005  -0.00423 +-0.0005  loss / loss
+#   s3 - s4     ns    2405   -0.00577 +-0.0006  -0.00682 +-0.0006  loss / loss
+#   s3 - s4     ew    2795   -0.00143 +-0.0006  -0.00270 +-0.0006  loss / loss
+#   s3 - s4     both  2471   -0.00492 +-0.0006  -0.00588 +-0.0006  loss / loss
+# Read first held but for 95 `s4` boards where base doubled (+511 / +220).
+# Third branch: `s4` wins plain only where we are not vulnerable, so the
+# knob stays `None` and the vulnerability split is offered.  The loss is
+# 0 to 6 HCP ending in four of the major doubled (1,422 boards, -6,371 /
+# -7,042); 7 HCP or more is +6,349 / +3,872 on 2,610 (post hoc).  Read
+# block: docs/ml-opt-out/overcall-raise-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-raise-over-four.sh RESULTS_DIR}
