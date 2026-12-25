@@ -117,7 +117,10 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   mean tricks and ignores the contract level; score-aware choice is rung R1 of
   phase 2. The six-level miss is declarer's (making the defense fallible gave
   declarer almost nothing back there), which points at declarer's slam play, a phase 2
-  rung.
+  rung. First step queued 2026-12-26: `probe-sd-calibration --all-four --make`
+  (declarer plays `DeclarerObjective::Make`, R1's declarer half) as run
+  `play-all-four-make` on the same seed, so its `all mk%` pairs with the table
+  above; read owed.
 - **0c (done 2026-12-25).** Built `examples/play-arena`. Unit tests
   (`the_arena_checks_itself`) run the three self-checks: a homogeneous
   Monte-Carlo field scores exactly `0.000 ± 0.000` (sampling keyed on `(seed,

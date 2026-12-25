@@ -530,6 +530,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -2.1 / -2.2 points at levels 1 to 5 and -6.7 at the six level (64.2%
   against 70.9%), where the old declarer-only playout was -7.8; table in
   docs/play-engine-plan.md, phase 0 progress.
+- **`probe-sd-calibration --all-four --make` is new (2026-12-26).** With it,
+  declarer in the all-four playout plays `DeclarerObjective::Make(6 + level)`,
+  the share of sampled worlds in which the contract makes with mean tricks as
+  the tie-break, instead of mean tricks; defenders and every other column are
+  unchanged, so a run on the same seed pairs with one without the flag
+  (checked on a 39-contract run: every other column identical). Authored
+  because run `play-all-four-calibration` left the six level 6.7 points under
+  the Pavlicek target with the miss on declarer's side, and a mean-tricks
+  declarer risks the contract for an overtrick; this is the first measurement
+  of rung R1 of the play-engine plan, declarer's half only. Run
+  `play-all-four-make` is queued on the same seed (1798153000), read owed.
+  User impact: none without the flag.
 - **Added the `play-arena` example for play-engine plan phase 0c
   (2026-12-25).** It runs a duplicate card-play match between two engines:
   each board plays one deal and contract at two tables with swapped lineups (X

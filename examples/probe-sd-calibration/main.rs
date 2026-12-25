@@ -32,7 +32,9 @@ use ddss::NonEmptyStrainFlags;
 use pons::american;
 use pons::play::Table;
 use pons::scoring::final_contract;
-use pons::single_dummy::{LeadQuestion, MonteCarlo, single_dummy_leads, single_dummy_playout};
+use pons::single_dummy::{
+    DeclarerObjective, LeadQuestion, MonteCarlo, single_dummy_leads, single_dummy_playout,
+};
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 use rayon::prelude::*;
@@ -90,6 +92,12 @@ struct Args {
     /// stream of their own, so the other columns do not move
     #[arg(long, default_value_t = false)]
     all_four: bool,
+    /// With `--all-four`: declarer plays to make the contract
+    /// (`DeclarerObjective::Make`) instead of for mean tricks.  The defenders
+    /// and every other column are unchanged, so a run on the same seed pairs
+    /// with one without the flag
+    #[arg(long, default_value_t = false, requires = "all_four")]
+    make: bool,
 }
 
 /// One reached contract: its level and strain class, whether the bid was made
@@ -354,7 +362,13 @@ fn main() {
                 }
                 play.play(lead).expect("the blind lead is the leader's");
                 let solver = pons::dd::solver();
-                let mut player = MonteCarlo::new(&solver, &mut rng_all, args.sd_worlds);
+                let objective = if args.make {
+                    DeclarerObjective::Make(6 + level)
+                } else {
+                    DeclarerObjective::MeanTricks
+                };
+                let mut player =
+                    MonteCarlo::new(&solver, &mut rng_all, args.sd_worlds).objective(objective);
                 while play.actor().is_some() {
                     play.step(&mut player).expect("a legal card");
                 }
