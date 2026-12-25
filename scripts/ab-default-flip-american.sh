@@ -350,6 +350,26 @@
 # on 75 (-267 / -41).  The leak is the give-back, not the double.
 # Breakdowns: docs/ml-opt-out/balancing-double.md.
 #
+# MEASURED 2026-12-26 at a3b75ffe (the queue snapshot; pueue 36
+# `balancing-double-over-weak-two-american`,
+# --ns-balancing-double-over-weak-two 0, SEED_BASE=1798182309945885194,
+# 1638400 bd/arm/vul).  `flip` is the OLD default, so this is base - flip,
+# total IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                     PD
+#   none   314     +384 (+0.000234 +-0.000134)  +928 (+0.000566 +-0.000153)
+#   ns     489     -697 (-0.000425 +-0.000223)  +55  (+0.000034 +-0.000248)
+#   ew     245     +442 (+0.000270 +-0.000147)  +794 (+0.000485 +-0.000157)
+#   both   382     -319 (-0.000195 +-0.000202)  +110 (+0.000067 +-0.000220)
+# Plain a win at none and ew, a loss at ns, non-inferior at both; no cell
+# void: the "anything else" branch.  Keep or revert is jdh8's.  Pooled by
+# deal (703): -190 +-910 plain, +1887 +-1004 PD.  All 1430 boards part at
+# the advancer's first call over the net's double of `P* (2x) - -`.  The
+# plain loss is `3NT` given up for a three-level minor (207 boards,
+# -769 / -658, a loss at either vulnerability); the leave-in is the gain
+# (418, +789 / +1547); the major game given up for a bid is -210 / +998 on
+# 805.  We not vulnerable 559 (+826 / +1722), vulnerable 871
+# (-1016 / +165).  Breakdowns: docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

@@ -1288,7 +1288,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   moved on 45 / 44 boards (plain +0.0002 +-0.0004 / +0.0003 +-0.0006, PD
   +0.0004 +-0.0005 / +0.0005 +-0.0006, non-inferior in all four, the
   advancer's answer to the net's double of `(2x) - -`; its own A/B
-  `balancing-double-over-weak-two-american` is queued). Net floor worth over
+  `balancing-double-over-weak-two-american` was read 2026-12-26: `base -
+  flip` plain +0.00023 / -0.00043 / +0.00027 / -0.00020 IMPs/board at none /
+  ns / ew / both, PD +0.00057 / +0.00003 / +0.00049 / +0.00007, pooled
+  -190 +-910 / +1,887 +-1,004 IMPs on 1,430 boards; the plain loss is `3NT`
+  given up for a three-level minor, 207 boards, -769; keep-or-revert of
+  `Some(10)` is jdh8's). Net floor worth over
   the ladder is +0.144 / +0.144 plain / PD (from +0.145 / +0.143; 63.1% /
   69.1% of the `bc64fc7a` baseline closed, 83,599 divergent boards);
   BBA-facing pooled scores are instinct -0.352 / -0.259 (from -0.355 /

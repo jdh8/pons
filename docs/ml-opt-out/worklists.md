@@ -1238,7 +1238,10 @@ suit). On `american()` (the shipping arm), identity run
 400,000 boards, all the advancer's first call over the net's own double of
 `(2x) - -` (the give-back that `balancing_double_over_weak_two` turns on; none
 in the weak-two-raise auction), and the shipping arm's own A/B for that move,
-`balancing-double-over-weak-two-american`, is queued (pueue 36), read owed. In
+`balancing-double-over-weak-two-american` (pueue 36), was read 2026-12-26:
+`base - flip` -190 +-910 plain / +1,887 +-1,004 PD IMPs pooled by deal on
+1,430 boards, a plain win where we are not vulnerable and a loss at ns
+([read block](balancing-double.md#ab-balancing-double-over-weak-two-american-read-2026-12-26)). In
 the paired window against `2026-12-23-d19fad2b` (`window.sh`, 95% CI),
 instinct (`american_instinct()`) moved on 314 boards (0.15%) at none and 292
 (0.14%) at both: plain +0.0018 +-0.0010 (+373 IMPs, `win`) / +0.0011 +-0.0011

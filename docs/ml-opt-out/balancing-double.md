@@ -1076,8 +1076,109 @@ with `--ns-balancing-double-over-weak-two 0` as the old-default arm through
 `scripts/ab-default-flip-american.sh` (the form of
 `balancing-double-over-raise-american`); queued 2026-12-24 as
 `balancing-double-over-weak-two-american` (1,638,400 boards a cell, four
-cells, fresh seed), read owed with `/pueue`. The default stays `Some(10)`
-until it is read and jdh8 decides.
+cells, fresh seed), read 2026-12-26 in the next section. The default stays
+`Some(10)` until jdh8 decides.
+
+### A/B `balancing-double-over-weak-two-american`: read 2026-12-26
+
+**Setup.** pueue 36, runner `scripts/ab-default-flip-american.sh` with
+`--ns-balancing-double-over-weak-two 0`, queue snapshot `a3b75ffe`,
+`SEED_BASE=1798182309945885194`, `american()` (net floor) vs BBA, 1,638,400
+boards per arm per cell across four cells. `flip` is the old default (`None`),
+`base` the shipped `Some(10)`; every number below is `base - flip`, so
+positive favours the flip made on 2026-12-24.
+
+**Read-first check.** All 1,430 divergent boards (703 deals; the cells share
+the seed) part at advancer's first call over the net's own double of
+`P* (2x) - -` (their `2♦` 510, `2♠` 467, `2♥` 453); none elsewhere, none at
+the double. `flip` bids a game (`4♥` 643, `4♠` 580, `3NT` 207); `base` passes
+the double (418), bids two of a major (441), `3♥` (233), a three-level minor
+(336), or `2NT` (2). 245 to 489 fired a cell against about 650 predicted.
+Final contract is unchanged on 58.
+
+**Results.** IMPs/board +- 95% half-width, total IMPs plain/PD, and 95%
+interval sign:
+
+Cell | Fired | Plain | PD | IMPs (P/PD) | 95% CI
+--- | ---: | ---: | ---: | ---: | ---
+none | 314 | +0.000234 +-0.000134 | +0.000566 +-0.000153 | +384/+928 | win/win
+ns | 489 | -0.000425 +-0.000223 | +0.000034 +-0.000248 | -697/+55 | loss/flat
+ew | 245 | +0.000270 +-0.000147 | +0.000485 +-0.000157 | +442/+794 | win/win
+both | 382 | -0.000195 +-0.000202 | +0.000067 +-0.000220 | -319/+110 | flat/flat
+
+Total -190 / +1,887; clustered by deal, -190 +-910 plain and +1,887 +-1,004
+PD. Every plain lower bound is above -0.00065, above -delta (0.002): at delta
+0.002 the diff tool reads `flip - base` as plain `loss` at `none`, `win` at
+`ns`, `loss` at `ew`, and `non-inferior` at `both`, so `base - flip` is a
+plain win at `none` and `ew`, a loss at `ns` (interval wholly below 0), and
+non-inferior at `both`. The sign follows our vulnerability: not vulnerable
+(`none`, `ew`) 559 boards (+826 / +1,722); vulnerable (`ns`, `both`) 871
+boards (-1,016 / +165).
+
+**Breakdown.** Counts are boards; totals are plain / PD.
+
+Their suit (not vulnerable, then vulnerable): `2♦` 210 (+418/+707), 300
+(-307/+109); `2♥` 177 (+204/+563), 276 (-235/+142); `2♠` 172 (+204/+452),
+295 (-474/-86).
+
+`flip` -> `base` | Boards | Plain | PD
+--- | ---: | ---: | ---:
+`4♠` -> `pass` | 210 | +460 | +881
+`4♥` -> `pass` | 208 | +329 | +666
+`4♠` -> `2♠` | 297 | -34 | +580
+`4♥` -> `3♥` | 233 | -2 | +331
+`4♥` -> `2♥` | 136 | +49 | +266
+`4♠` -> `3♣` | 49 | -13 | -15
+`4♥` -> `3♣` | 29 | -6 | +27
+`4♥` -> `3♦` | 29 | -45 | -41
+`4♠` -> `3♦` | 24 | -179 | -174
+`4♥` -> `2♠` | 8 | +20 | +24
+`3NT` -> `3♣` | 119 | -474 | -396
+`3NT` -> `3♦` | 86 | -291 | -252
+`3NT` -> `2NT` | 2 | -4 | -10
+
+- The leave-in (game -> `pass`, 418 boards, +789 / +1,547) is the gaining
+  part, as on the ladder: not vulnerable 222 (+788 / +1,207), vulnerable 196
+  (+1 / +340). Advancer holds four cards of their suit on 344 (+337 / +999)
+  and five on 74 (+452 / +548).
+- The major game given up for a bid (805 boards): -210 plain / +998 PD.
+- `3NT` given up (207 boards, -769 / -658): advancer 13 HCP 92 (-266 / -207),
+  14 HCP 113 (-499 / -441), 15 HCP 2 (-4 / -10); not vulnerable 72
+  (-313 / -322), vulnerable 135 (-456 / -336). It loses in every slice, on
+  both scorings.
+- Without the `3NT` boards the knob is +579 plain / +2,545 PD on 1,223.
+- Who bought it (`flip` -> `base`): us->us 878 (-750 / +99); us->them 529
+  (+802 / +2,027); them->them 18 (-178 / -175); them->us 5 (-64 / -64).
+- Major-game jumps by advancer HCP, not vulnerable: 10: 24 (+146/+180);
+  11: 195 (+528/+942); 12: 149 (+319/+579); 13: 119 (+146/+343). Vulnerable:
+  9: 23 (-74/-50); 10: 109 (-100/+8); 11: 311 (-62/+426); 12: 169 (+25/+264);
+  13: 124 (-349/-147).
+
+**Mechanism.** With `balancing_double_over_weak_two` on, advancer of any
+double in the pass-out seat after their weak two gives a king back: four of a
+major asks 14 points instead of 11, `3NT` 16 HCP instead of 13. In
+`american()` the double is the net's own, so the knob changes only the
+give-back. Two halves carry opposite signs. Over the major jump the give-back
+is right when not vulnerable (the leave-in collects and a thin game gains
+little) and about flat to negative when vulnerable, where the
+game bonus pays for the thin game. Over `3NT` it is wrong everywhere: the
+hand has 13 or 14 HCP and a stopper, no invitation exists (`2NT` 2 boards),
+and the fallback is a three-level minor on what may be four cards. The ladder
+A/B (`balancing-double-over-preempt`, independent seed) priced the same class
+the same way: `3NT` -> three of a minor 86 boards, -503 / -500, inside a
+give-back that was -283 / +704 on 671 boards, vulnerable 454 (-600 / +18).
+
+**Verdict.** By the runner's pre-registered rule this is the "anything else"
+branch (neither plain win 4/4, nor plain non-inferior 4/4 with PD win 4/4). By
+that letter the default goes back; keep-or-revert is jdh8's and the default
+stays `Some(10)` until then. The pooled cost of keeping it on `american()` is
+0.00003 IMPs/board plain, inside its interval, against a PD gain of 0.00029.
+
+**What is owed.** Price the notrump half apart: a knob for the `3NT`
+threshold facing this double (16 HCP today; 13 is no give-back), measured on
+both arms; both A/Bs agree it is the losing part. If it wins, the weak-two
+give-back would keep only its major half, and the vulnerable major half could
+then be re-read on the same runs.
 
 ### The three-level double narrowed to a short hand: authored and queued (2026-12-24)
 
