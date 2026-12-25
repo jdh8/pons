@@ -72,20 +72,52 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   takes one strategy per side (declaring, defending), not per seat, since
   declarer plays dummy; a strategy without its seat's reading panics instead
   of sampling unconstrained.
-- **0b (code done 2026-12-25; calibration queued).** Generalized the mid-play
-  sampler to `sample_hidden_remnants` taking two `HiddenHand`s, added
-  post-lead defense to `single_dummy::MonteCarlo` (all four seats), and added
+- **0b (done 2026-12-26).** Generalized the mid-play sampler to
+  `sample_hidden_remnants` taking two `HiddenHand`s, added post-lead defense
+  to `single_dummy::MonteCarlo` (all four seats), and added
   `probe-sd-calibration --all-four`. Tests pass
   (`hidden_remnants_read_each_hand_as_its_own_seat`,
   `monte_carlo_plays_every_seat`, `monte_carlo_defender_cashes_its_winners`);
-  old `probe-sd-calibration` columns stayed byte-identical on the 0a corpus. A
-  12-playouts-per-cell trial ran end to end but is far too small to read. The
-  gate is owed: where `all mk%` lands against Pavlicek's actual make-rates in
-  queued run `play-all-four-calibration` (20,000 boards a batch, 500 playouts
-  a cell, 16 worlds, seed 1798153000, log
-  `ab-results/play-all-four-calibration.log`). Limit: the defender maximizes
+  old `probe-sd-calibration` columns stayed byte-identical on the 0a corpus.
+  Calibration gate (a record, not a threshold) read from
+  `play-all-four-calibration` (pueue 41, 2026-12-26; 19,805 self-play
+  contracts, nobody vulnerable, up to 500 playouts a cell, 16 worlds, seed
+  1798153000, log `ab-results/play-all-four-calibration.log`). Columns:
+  `lead mk%` = double-dummy play after the blind lead; `line mk%` = fallible
+  declarer against double-dummy defense (the old playout); `all mk%` =
+  Monte-Carlo in every seat; `target%` = Pavlicek's after-lead haircut applied
+  to our `lead mk%` (the like-for-like target, since his corpus holds
+  different hands); cuts are log-odds against `lead mk%`.
+
+  | Level | n | lead mk% | line mk% | all mk% | target% | all - target | line cut | all cut | Pavlicek cut |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | 1· | 1,152 | 71.1 | 60.3 | 72.3 | 70.3 | +2.0 | -0.480 | +0.060 | -0.037 |
+  | 2· | 1,360 | 68.6 | 61.1 | 69.0 | 66.5 | +2.5 | -0.330 | +0.020 | -0.095 |
+  | 3· | 1,500 | 70.2 | 59.1 | 65.9 | 67.3 | -1.4 | -0.492 | -0.199 | -0.135 |
+  | 4· | 1,030 | 76.2 | 66.1 | 70.2 | 72.3 | -2.1 | -0.495 | -0.309 | -0.204 |
+  | 5· | 741 | 52.0 | 45.1 | 46.7 | 48.9 | -2.2 | -0.276 | -0.211 | -0.121 |
+  | 6· | 828 | 77.3 | 63.1 | 64.2 | 70.9 | -6.7 | -0.691 | -0.639 | -0.334 |
+  | 7· | 46 | 67.4 | 52.2 | 65.2 | 59.6 | +5.6 | -0.639 | -0.097 | -0.339 |
+
+  Reading: a fallible defense closes most of the old playout's pessimism at
+  levels 1 to 5 (line cut -0.28 to -0.50 becomes +0.06 to -0.31, against
+  Pavlicek's -0.04 to -0.20), and `all mk%` sits within 2.5 points of target
+  there, about the sampling error of one level (95% half-width about 2.5 to
+  3.6 points at these n). The sign of the miss turns with the level: at levels
+  1 and 2 the defense gives away more than a table does (cut above zero: the
+  all-four table makes more often than double dummy after the lead); from
+  level 3 up declarer is still the weaker side. At the six level nothing
+  closed: 64.2% against 70.9%, cut -0.639 against -0.334 (line -0.691); by
+  cell, 6M is 63.4% against 73.0% (500 playouts, all cut -0.788, worse than
+  line -0.718), 6m 61.4% against 65.7% (145), 6NT 68.9% against 68.0% (183).
+  Level 7 is 46 contracts, too thin to read. Worst game-level cells: 3NT 73.2%
+  against 77.8% (500), 4M 71.4% against 73.8% (500). So pons PIMC does not yet
+  meet the played-out scorer's bar (within 2 points in the aligned cells) at
+  the six level, and sits at its edge below. Limit: the defender maximizes
   mean tricks and ignores the contract level; score-aware choice is rung R1 of
-  phase 2.
+  phase 2. The six-level miss is declarer's (making the defense fallible gave
+  declarer almost nothing back there), which points at declarer's slam play, a phase 2
+  rung.
 - **0c (done 2026-12-25).** Built `examples/play-arena`. Unit tests
   (`the_arena_checks_itself`) run the three self-checks: a homogeneous
   Monte-Carlo field scores exactly `0.000 ± 0.000` (sampling keyed on `(seed,

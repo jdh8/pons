@@ -524,9 +524,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `all mk%` column replaying each playout-subsample contract from the same
   blind lead with `MonteCarlo` in every seat, plus a haircut block against
   Pavlicek's after-lead shift, on a separate RNG stream so existing columns
-  do not move. User impact: none on existing results; the calibration run
-  (pueue label `play-all-four-calibration`, seed 1798153000) is queued and its
-  numbers are not in yet.
+  do not move. User impact: none on existing results. Calibration run
+  `play-all-four-calibration` (seed 1798153000, 19,805 contracts, read
+  2026-12-26): `all mk%` minus the Pavlicek target is +2.0 / +2.5 / -1.4 /
+  -2.1 / -2.2 points at levels 1 to 5 and -6.7 at the six level (64.2%
+  against 70.9%), where the old declarer-only playout was -7.8; table in
+  docs/play-engine-plan.md, phase 0 progress.
 - **Added the `play-arena` example for play-engine plan phase 0c
   (2026-12-25).** It runs a duplicate card-play match between two engines:
   each board plays one deal and contract at two tables with swapped lineups (X
