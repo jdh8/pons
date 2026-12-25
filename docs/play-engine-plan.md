@@ -135,8 +135,10 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   auctions via the default book and does not rebuild the dump's floor or
   knobs. The latest anchor dump (`2026-12-24-2e3b172b`) was bid with
   `--our-floor american-instinct`, so phase 1's corpus check must wire the
-  generating book in first. Phase 0 still owes the
-  smoke identity, queued as `smoke-play-phase-0` against control 246be6a2.
+  generating book in first. Phase 0's smoke
+  identity, `smoke-play-phase-0` against control 246be6a2 (400,000 boards,
+  seed 1), read 2026-12-26: IDENTICAL on both arms (`default` and
+  `instinct`).
 
 ## Phase 1: the tournament
 
