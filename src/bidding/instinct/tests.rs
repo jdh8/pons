@@ -7308,25 +7308,28 @@ fn balancing_double_over_a_preempt_borrows_from_partner() {
         ladder_call(&weak_two(10), none, doubled, advancer),
         call(2, Strain::Spades)
     );
-    // In notrump too: 14 HCP and a heart stopper bid a minor, not `3NT`,
-    // unless `balancing_double_over_weak_two_notrump_give_back` is off.
+    // Not in notrump: 14 HCP and a heart stopper still bid `3NT`, and a
+    // minor only with `balancing_double_over_weak_two_notrump_give_back` on.
     let stopper = "K93.KJ4.AQ93.J42";
     let three_notrump = call(3, Strain::Notrump);
     assert_eq!(ladder_call(&default, none, doubled, stopper), three_notrump);
-    assert_ne!(
-        ladder_call(&weak_two(10), none, doubled, stopper),
-        three_notrump
-    );
-    let mut kept = weak_two(10);
+    let kept = weak_two(10);
     assert!(
-        kept.decision
+        !kept
+            .decision
             .instinct
             .balancing_double_over_weak_two_notrump_give_back
     );
-    kept.decision
-        .instinct
-        .balancing_double_over_weak_two_notrump_give_back = false;
     assert_eq!(ladder_call(&kept, none, doubled, stopper), three_notrump);
+    let mut given_back = weak_two(10);
+    given_back
+        .decision
+        .instinct
+        .balancing_double_over_weak_two_notrump_give_back = true;
+    assert_ne!(
+        ladder_call(&given_back, none, doubled, stopper),
+        three_notrump
+    );
     // The major half and the double itself stay.
     assert_eq!(
         ladder_call(&kept, none, doubled, advancer),

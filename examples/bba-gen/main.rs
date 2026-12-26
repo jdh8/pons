@@ -1088,10 +1088,19 @@ struct Args {
     /// any takeout double, with no king given back; four of a major keeps
     /// the give-back
     /// (`InstinctProfile::balancing_double_over_weak_two_notrump_give_back`,
-    /// crate default on).  An arm of
-    /// `scripts/ab-weak-two-notrump-give-back.sh`.
+    /// crate default off since 2026-12-26, so this is now a no-op kept for
+    /// `scripts/ab-weak-two-notrump-give-back.sh`).
     #[arg(long)]
     ns_no_balancing_double_over_weak_two_notrump_give_back: bool,
+
+    /// Advancer gives a king back on `3NT` too facing the double after
+    /// their weak two: `3NT` asks 16 HCP, not 13 (the crate default until
+    /// 2026-12-26).
+    #[arg(
+        long,
+        conflicts_with = "ns_no_balancing_double_over_weak_two_notrump_give_back"
+    )]
+    ns_balancing_double_over_weak_two_notrump_give_back: bool,
 
     /// Cards of our own for the cheapest raise of partner's overcall over
     /// RHO's cue-bid of it
@@ -4298,6 +4307,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .decision
             .instinct
             .balancing_double_over_weak_two_notrump_give_back = false;
+    }
+    if args.ns_balancing_double_over_weak_two_notrump_give_back {
+        agreements
+            .decision
+            .instinct
+            .balancing_double_over_weak_two_notrump_give_back = true;
     }
     if args.ns_overcall_raise_over_cue.is_some() {
         agreements.decision.instinct.overcall_raise_over_cue = args.ns_overcall_raise_over_cue;

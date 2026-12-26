@@ -1320,6 +1320,38 @@ notrump half off, `american()` recovers +136 +-251 plain of it in this run,
 still inside the noise. The agent's recommendation: keep `Some(10)` and turn
 the notrump half off.
 
+### The notrump give-back facing the double of their weak two, turned off 2026-12-26
+
+On 2026-12-26 jdh8 ("Both as recommended") set
+`decision.instinct.balancing_double_over_weak_two_notrump_give_back` to
+`false` (was `true`; `true` restores the old behavior). In `bba-gen`, the new
+`--ns-balancing-double-over-weak-two-notrump-give-back` turns it back on,
+while `--ns-no-balancing-double-over-weak-two-notrump-give-back` is now a
+no-op kept for the A/B's runner. Facing the double of `P* (2♦ / 2♥ / 2♠) - -`,
+the advancer bids `3NT` on 13 HCP and a stopper as facing any takeout double,
+where it asked 16: `K93.KJ4.AQ93.J42` (14 HCP, heart stopper) answers
+`(2♥) - - X -` with `3NT`, not a minor. Four of a major still gives the king
+back (14 points): `AQ93.842.K93.Q84` still bids `2♠`.
+
+A/B `weak-two-notrump-give-back` (read 2026-12-26, the block above; vs BBA,
+819,200 boards a cell, four cells), `false` against `true`, pooled by deal:
+ladder +708 +-343 / +528 +-380 IMPs (plain / PD) on 197 boards, plain positive
+in every cell; `american()` +136 +-251 / -51 +-299 on 128 boards. Rule's
+second branch; the recorded trade-off is `american()`'s wash. In the same
+answer jdh8 kept `balancing_double_over_weak_two = Some(10)`, the decision he
+had hung on this read: the ladder won its A/B (+0.0016 / +0.0011 plain at none
+/ both), and on `american()` both its pair (`base - flip` -190 +-910 plain /
++1,887 +-1,004 PD) and this run are inside the noise. That lane is closed.
+
+Both arms move by design: the ladder arms through the ladder's advance, and
+`american()` because the knob is read by the advancer facing the net's own
+double. This A/B is `american()`'s pair, so identity run
+`smoke-weak-two-notrump-give-back-flip` (`scripts/smoke-identity.sh` against
+the parent commit, 400,000 boards, seed 1, arm `default`) is queued only as a
+count of moved boards, read owed. The twentieth re-anchor
+(`anchor-notrump-give-back`) is queued behind it and carries this flip and the
+four-level overcall raise flipped the same day.
+
 ### The three-level double narrowed to a short hand: authored and queued (2026-12-24)
 
 A/B `balancing-double-over-preempt` (`balancing_double_over_three = Some(12)`)

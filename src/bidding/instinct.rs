@@ -1682,15 +1682,17 @@ pub struct InstinctProfile {
     /// The advancer gives a king back in notrump facing the pass-out double
     /// of their weak two
     ///
-    /// **Default `true`**, byte-identical.  Facing a double after
-    /// `P* (2♦) - -`, `(2♥) - -` or `(2♠) - -` with
+    /// **Default `false`** since 2026-12-26 (jdh8): against `true` it
+    /// scored +708 +-343 plain DD / +528 +-380 perfect-defense IMPs on 197
+    /// boards on the ladder vs BBA, plain positive in every cell, and +136
+    /// +-251 / -51 +-299 on 128 boards on `american()`, a wash and the
+    /// recorded trade-off (`scripts/ab-weak-two-notrump-give-back.sh`).
+    /// Facing a double after `P* (2♦) - -`, `(2♥) - -` or `(2♠) - -` with
     /// [`balancing_double_over_weak_two`][Self::balancing_double_over_weak_two]
-    /// on, `3NT` asks 16 HCP instead of 13.  `false` keeps the give-back on
-    /// four of a major and drops it on `3NT`: under 16 the advancer has no
-    /// notrump invitation and falls to a three-level minor.
-    /// `docs/ml-opt-out/balancing-double.md`: `3NT` given up for three of a
-    /// minor lost 769 plain / 658 PD IMPs on 207 boards of 6,553,600 on
-    /// `american()` and 503 / 500 on 86 on the ladder.
+    /// on, `true` makes `3NT` ask 16 HCP instead of 13.  `false` keeps the
+    /// give-back on four of a major and drops it on `3NT`: under 16 the
+    /// advancer has no notrump invitation and fell to a three-level minor.
+    /// `docs/ml-opt-out/balancing-double.md`.
     pub balancing_double_over_weak_two_notrump_give_back: bool,
     /// HCP for the takeout double after their three-level opening is passed
     /// round to us
@@ -2215,7 +2217,7 @@ impl Default for InstinctProfile {
             balancing_double_over_raise: Some(11),
             balancing_double_over_raise_give_back: true,
             balancing_double_over_weak_two: Some(10),
-            balancing_double_over_weak_two_notrump_give_back: true,
+            balancing_double_over_weak_two_notrump_give_back: false,
             balancing_double_over_three: Some(12),
             balancing_double_over_three_shortness: 1,
             four_major_opening_double: Some(15),
@@ -2347,7 +2349,7 @@ impl InstinctProfile {
             balancing_double_over_raise: None,
             balancing_double_over_raise_give_back: false,
             balancing_double_over_weak_two: None,
-            balancing_double_over_weak_two_notrump_give_back: false,
+            balancing_double_over_weak_two_notrump_give_back: true,
             balancing_double_over_three: None,
             balancing_double_over_three_shortness: 2,
             four_major_opening_double: None,

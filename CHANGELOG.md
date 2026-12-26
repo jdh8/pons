@@ -33,6 +33,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Relative::Lho` then `Relative::Rho`, it draws the same worlds from the same
   RNG; the 0a identity corpus (500 boards, seed 20261225, 494 leads, 159
   playouts) stays byte-identical.
+- **The notrump give-back facing the double of their weak two turned off
+  (jdh8, 2026-12-26).**
+  `decision.instinct.balancing_double_over_weak_two_notrump_give_back =
+  false` (was `true`): facing the double of `P* (2♦ / 2♥ / 2♠) - -` the
+  advancer bids `3NT` on 13 HCP and a stopper, where it asked 16;
+  `K93.KJ4.AQ93.J42` answers `(2♥) - - X -` with `3NT`, not a minor. Four of
+  a major still gives the king back. New
+  `bba-gen --ns-balancing-double-over-weak-two-notrump-give-back` turns it
+  back on. A/B `weak-two-notrump-give-back` (vs BBA, 819,200 boards a cell,
+  four cells), pooled by deal: ladder +708 +-343 plain / +528 +-380 PD IMPs
+  on 197 boards; `american()` +136 +-251 / -51 +-299 on 128 boards, a wash
+  and the recorded trade-off. User impact: both `american()` and the ladder
+  arms bid `3NT` there (identity run
+  `smoke-weak-two-notrump-give-back-flip` queued as a count of moved
+  boards). `balancing_double_over_weak_two = Some(10)` is kept.
 - **The four-level raise of partner's major-suit overcall turned on (jdh8,
   2026-12-26).** `decision.instinct.overcall_raise_over_four = Some(4)` (was
   `None`) with `overcall_raise_over_four_hcp = 7` (was `0`): when they
