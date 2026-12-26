@@ -1843,5 +1843,6 @@ The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
 design; `american()` is expected not to move (a ladder rule with no reading
 change). Identity run `smoke-overcall-raise-over-four-flip`
 (`scripts/smoke-identity.sh` against the parent commit, 400,000 boards, seed
-1, arm `default`) is queued, read owed; MOVED owes an `american()` pair. The
-next re-anchor carries the flip.
+1, arm `default`) was read 2026-12-26 (pueue 48, control `42b96417`):
+**IDENTICAL**, so `american()` does not move and no `american()` pair is
+owed. The next re-anchor carries the flip.

@@ -46,8 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   2,888 boards; a win in three cells and non-inferior at ns, the recorded
   trade-off. User impact: the ladder arms (`american_instinct()`,
   `strawberry_instinct()`) compete to four of the major there; `american()`
-  is expected unchanged (identity run `smoke-overcall-raise-over-four-flip`
-  queued, read owed).
+  is unchanged (identity run `smoke-overcall-raise-over-four-flip` read
+  2026-12-26: IDENTICAL on 400,000 boards).
 - **Two `decision.instinct` ladder doubles turned on (jdh8, 2026-12-26).**
   Each won plain DD in all four cells on the ladder vs BBA (1,638,400 boards
   a cell); `None` restores the old behavior.
