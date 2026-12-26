@@ -540,7 +540,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the Pavlicek target with the miss on declarer's side, and a mean-tricks
   declarer risks the contract for an overtrick; this is the first measurement
   of rung R1 of the play-engine plan, declarer's half only. Run
-  `play-all-four-make` is queued on the same seed (1798153000), read owed.
+  `play-all-four-make` on the same seed (1798153000), read 2026-12-26:
+  `all mk%` minus the Pavlicek target is +2.5 / +2.2 / +2.2 / -0.5 / +1.0
+  points at levels 1 to 5 and -4.1 at the six level (66.8% against 70.9%;
+  mean tricks was 64.2%), so the objective lifts declarer from level 3 up
+  and narrows the six-level miss without closing it; table in
+  docs/play-engine-plan.md, phase 0 progress.
   User impact: none without the flag.
 - **Added the `play-arena` example for play-engine plan phase 0c
   (2026-12-25).** It runs a duplicate card-play match between two engines:

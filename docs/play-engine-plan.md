@@ -120,7 +120,37 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   rung. First step queued 2026-12-26: `probe-sd-calibration --all-four --make`
   (declarer plays `DeclarerObjective::Make`, R1's declarer half) as run
   `play-all-four-make` on the same seed, so its `all mk%` pairs with the table
-  above; read owed.
+  above; read below.
+
+  Run `play-all-four-make` (pueue 46, read 2026-12-26;
+  `probe-sd-calibration --all-four --make --seed 1798153000`, log
+  `ab-results/play-all-four-make.log`) uses the same seed and contracts as
+  the table above, with declarer on `DeclarerObjective::Make` (maximizing
+  the share of sampled worlds in which the contract makes) instead of mean
+  tricks and defenders unchanged, so only `all mk%` and `all cut` move
+  (every other column is identical):
+
+  | Level | n | all mk% (mean tricks) | all mk% (Make) | target% | Make - target | all cut (Make) | Pavlicek cut |
+  | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | 1· | 1,152 | 72.3 | 72.8 | 70.3 | +2.5 | +0.086 | -0.037 |
+  | 2· | 1,360 | 69.0 | 68.7 | 66.5 | +2.2 | +0.006 | -0.095 |
+  | 3· | 1,500 | 65.9 | 69.5 | 67.3 | +2.2 | -0.033 | -0.135 |
+  | 4· | 1,030 | 70.2 | 71.8 | 72.3 | -0.5 | -0.231 | -0.204 |
+  | 5· | 741 | 46.7 | 49.9 | 48.9 | +1.0 | -0.081 | -0.121 |
+  | 6· | 828 | 64.2 | 66.8 | 70.9 | -4.1 | -0.527 | -0.334 |
+  | 7· | 46 | 65.2 | 65.2 | 59.6 | +5.6 | -0.097 | -0.339 |
+
+  `Make` lifts declarer at levels 3-6 (+3.6, +1.6, +3.2, +2.6 points) and
+  leaves 1-2 flat (+0.5, -0.3). Levels 1-5 now sit within 2.5 points of
+  target; game cells closed: 3NT 78.2% vs. 77.8% (was 73.2%), 4M 73.0% vs.
+  73.8% (was 71.4%). Level 6 narrows from 6.7 to 4.1 under target, still
+  outside the 2-point bar (cut -0.527 vs. Pavlicek's -0.334): 6M 67.4% vs.
+  73.0% (was 63.4%), 6m 58.6% vs. 65.7% (was 61.4%, worse on 145 playouts),
+  6NT 71.6% vs. 68.0% (was 68.9%). The contract-aware objective is worth
+  having, but the remaining six-level miss is declarer's slam technique,
+  still a phase 2 rung. Flipping the Monte-Carlo declarer default to `Make`
+  (rung R1's declarer half) is not proposed; it owes an arena A/B first,
+  jdh8's call.
 - **0c (done 2026-12-25).** Built `examples/play-arena`. Unit tests
   (`the_arena_checks_itself`) run the three self-checks: a homogeneous
   Monte-Carlo field scores exactly `0.000 ± 0.000` (sampling keyed on `(seed,
