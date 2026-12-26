@@ -153,10 +153,49 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   jdh8's call. jdh8 asked for it on 2026-12-26: `play-arena` gained the
   engine `monte-carlo-make`, and run `play-make`
   (`scripts/ab-play-make.sh`, X `monte-carlo-make` against Y `monte-carlo`,
-  8,192 boards a cell at none and both on one seed, 16 worlds) is queued,
-  read owed; the pre-registered rule is in the runner's header. A 96-board
-  trial put the paired spread near 1.3 IMPs a board, so the half-width
-  should be about 0.03.
+  8,192 boards a cell at none and both on one seed, 16 worlds) was queued
+  with the pre-registered rule in the runner's header. A 96-board trial put
+  the paired spread near 1.3 IMPs a board, so the half-width should be about
+  0.03.
+
+  Run `play-make` (pueue 49, read 2026-12-27; seed 1798266373, 16 worlds,
+  8,111 contracts of 8,192 boards, same deals at none and at both; outputs
+  `ab-results/play-make/{none,both}.txt`) compared X = `monte-carlo-make`
+  against Y = `monte-carlo` (mean tricks) as declarer (paired IMPs, plain
+  scoring). X - Y was +0.034 +-0.043 IMPs/board at none and +0.016 +-0.052 at
+  both (95%); both intervals straddle 0, so by the pre-registered rule this is
+  INCONCLUSIVE, `Make` stays opt-in, and no default flip is proposed. Sanity
+  checks passed: lead regret was 0.250 for both engines in both cells, defence
+  regret was 0.414 vs 0.426 (none) and 0.426 vs 0.436 (both), and table 2 used
+  the mean-tricks declarer on every board. The paired spread was 2.0 (none)
+  and 2.4 (both) IMPs a board, not the 1.3 the 96-board trial suggested, hence
+  the wider interval than the 0.03 expected. The two declarers took different
+  trick counts on 1,036 (none) / 1,031 (both) contracts, with `Make` taking
+  more tricks on 441 / 428 and fewer on the rest; mean declarer tricks were
+  9.236 vs 9.261 (none) and 9.200 vs 9.228 (both), so `Make` gave up about
+  0.03 tricks a board, while contracts only `Make` made were 255 / 242 vs 177
+  / 173 for mean-tricks only. By strain class (none / both): NT +0.096 +-0.116
+  / +0.098 +-0.137 (n 1,923 / 1,940); major +0.015 +-0.055 / -0.011 +-0.066 (n
+  4,624 / 4,666); minor +0.013 +-0.063 / -0.008 +-0.073 (n 1,564 / 1,505);
+  doubled contracts (498 / 431) were -0.042 +-0.201 / -0.121 +-0.289. By
+  contract level (table below), the sign split at the part-score levels: at
+  levels 1-2 `Make` lost overtrick IMPs with little contract to save, while
+  from level 3 up it gained, pooling to +0.065 +-0.055 at none (5,855
+  contracts) and +0.052 +-0.068 at both (5,605); this slice was chosen after
+  seeing the data, so it is a hypothesis and not a verdict. Resolving the
+  overall result at the observed means would take about 13,000 boards at none
+  and about 86,000 at both (roughly ten times this run, near 18 hours a cell
+  at this run's 1.8 hours per cell), and is not queued. Unauthored idea for
+  jdh8 to pick: a level-gated objective (`Make` from level 3 up, mean tricks
+  below), which would need its own pre-registered A/B on a fresh seed.
+
+  | Level | n (none) | X - Y none     | n (both) | X - Y both     |
+  | ----- | -------: | -------------: | -------: | -------------: |
+  | 1-2   |    2,256 | -0.046 +-0.061 |    2,506 | -0.064 +-0.071 |
+  | 3     |    2,770 | +0.055 +-0.082 |    2,694 | +0.071 +-0.100 |
+  | 4     |    2,428 | +0.075 +-0.083 |    2,315 | +0.026 +-0.104 |
+  | 5     |      325 | +0.037 +-0.136 |      266 | +0.000 +-0.175 |
+  | 6-7   |      332 | +0.099 +-0.302 |      330 | +0.118 +-0.368 |
 - **0c (done 2026-12-25).** Built `examples/play-arena`. Unit tests
   (`the_arena_checks_itself`) run the three self-checks: a homogeneous
   Monte-Carlo field scores exactly `0.000 ± 0.000` (sampling keyed on `(seed,

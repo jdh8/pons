@@ -565,8 +565,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   defence is the plain Monte-Carlo player's, so against `monte-carlo` a
   board swings only where the two declarers part. Runner
   `scripts/ab-play-make.sh` prices the make objective in IMPs (8,192 boards
-  a cell, none and both); run `play-make` is queued, read owed. User impact:
-  none; dev-only harness.
+  a cell, none and both). Run `play-make` (seed 1798266373, read 2026-12-27):
+  X − Y is +0.034 ± 0.043 IMPs/board at none and +0.016 ± 0.052 at both,
+  inconclusive in both cells, so `Make` stays opt-in; it loses at levels 1-2
+  and gains from level 3 up (table in docs/play-engine-plan.md, phase 0
+  progress). User impact: none; dev-only harness.
 - **`probe-sd-calibration --all-four --make` is new (2026-12-26).** With it,
   declarer in the all-four playout plays `DeclarerObjective::Make(6 + level)`,
   the share of sampled worlds in which the contract makes with mean tricks as

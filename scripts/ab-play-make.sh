@@ -37,6 +37,20 @@
 # lines: boards where the declarers' tricks differ, made-vs-down flips each
 # way, and IMPs.
 #
+# MEASURED (pueue 49, read 2026-12-27; seed 1798266373, 8,111 contracts of
+# 8,192 boards, 16 worlds).  X − Y, IMPs/board, 95%:
+#   none  +0.034 ± 0.043      both  +0.016 ± 0.052
+# INCONCLUSIVE in both cells (third branch): `Make` stays opt-in.  Read-first
+# checks hold (lead regret 0.250 both engines; defence 0.414 / 0.426 at none,
+# 0.426 / 0.436 at both).  By level, none / both: 1-2 −0.046 ± 0.061 /
+# −0.064 ± 0.071; 3 +0.055 ± 0.082 / +0.071 ± 0.100; 4 +0.075 ± 0.083 /
+# +0.026 ± 0.104; 5 +0.037 ± 0.136 / +0.000 ± 0.175; 6-7 +0.099 ± 0.302 /
+# +0.118 ± 0.368.  By strain: NT +0.096 ± 0.116 / +0.098 ± 0.137; major
+# +0.015 ± 0.055 / −0.011 ± 0.066; minor +0.013 ± 0.063 / −0.008 ± 0.073.
+# Levels 3 and up pooled (a post-hoc slice): +0.065 ± 0.055 / +0.052 ± 0.068.
+# At the observed means about 13,000 boards would resolve none and about
+# 86,000 both.  Full read: docs/play-engine-plan.md, phase 0 progress.
+#
 # Resumable per cell; the seed persists in $R/seed (a NEW dir -> a new seed).
 set -eu
 R=${1:?usage: ab-play-make.sh RESULTS_DIR}
