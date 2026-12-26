@@ -46,8 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on 197 boards; `american()` +136 +-251 / -51 +-299 on 128 boards, a wash
   and the recorded trade-off. User impact: both `american()` and the ladder
   arms bid `3NT` there (identity run
-  `smoke-weak-two-notrump-give-back-flip` queued as a count of moved
-  boards). `balancing_double_over_weak_two = Some(10)` is kept.
+  `smoke-weak-two-notrump-give-back-flip`, read 2026-12-27: `american()`
+  moved on 36 of 400,000 boards, all that `3NT`). `balancing_double_over_weak_two = Some(10)` is kept.
 - **The four-level raise of partner's major-suit overcall turned on (jdh8,
   2026-12-26).** `decision.instinct.overcall_raise_over_four = Some(4)` (was
   `None`) with `overcall_raise_over_four_hcp = 7` (was `0`): when they

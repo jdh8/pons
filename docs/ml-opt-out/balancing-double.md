@@ -1347,8 +1347,10 @@ Both arms move by design: the ladder arms through the ladder's advance, and
 `american()` because the knob is read by the advancer facing the net's own
 double. This A/B is `american()`'s pair, so identity run
 `smoke-weak-two-notrump-give-back-flip` (`scripts/smoke-identity.sh` against
-the parent commit, 400,000 boards, seed 1, arm `default`) is queued only as a
-count of moved boards, read owed. The twentieth re-anchor
+the parent commit, 400,000 boards, seed 1, arm `default`) was run only as a
+count of moved boards. Read 2026-12-27 (pueue 50): MOVED on 36 of 400,000,
+every one the advancer's `3NT` over `(2x) - - X -` where the control bid a
+suit (14 over `2♠`, 11 over `2♥`, 11 over `2♦`). The twentieth re-anchor
 (`anchor-notrump-give-back`) is queued behind it and carries this flip and the
 four-level overcall raise flipped the same day.
 
