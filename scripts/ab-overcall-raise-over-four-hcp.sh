@@ -54,6 +54,21 @@
 # 10+), by RHO's bid (their major game / four of a minor), by the level
 # of partner's bid (1 / 2 / 3), and by how the arm's auction ended.
 #
+# MEASURED (read 2026-12-26; pueue 44, SEED_BASE=1798225309424811168,
+# 1,638,400 boards a cell; docs/ml-opt-out/overcall-raise-fit.md).  Plain /
+# PD IMPs/board at none / ns / ew / both:
+#   h7 - base  +0.0011 / +0.0003 / +0.0017 / +0.0010   (plain)
+#              +0.0007 / -0.0002 / +0.0010 / +0.0004   (PD)
+#   s4 - base  +0.0007 / -0.0012 / +0.0019 / -0.0002   (plain)
+#              +0.0001 / -0.0019 / +0.0011 / -0.0009   (PD)
+#   h7 - s4    +0.0004 / +0.0014 / -0.0002 / +0.0011   (plain)
+#              +0.0006 / +0.0017 / -0.0000 / +0.0013   (PD)
+# Pooled h7 - base +6,509 +-1,568 / +3,178 +-1,505 IMPs.  Verdict: second
+# branch.  h7 wins plain at none, ew and both, non-inferior at ns; s4 wins
+# at none and ew again; h7 - s4 does not win at ew, so the not-vulnerable
+# form with the floor at 0 is proposed (gate unauthored).  Both knobs stay
+# off; the pick is jdh8's.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-raise-over-four-hcp.sh RESULTS_DIR}

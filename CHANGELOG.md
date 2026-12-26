@@ -564,8 +564,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`QT4.732.83.AQ942` bids `(1♥) 1♠ (4♥) 4♠` under `Some(3)` with the floor
   at 8, not at 9). In A/B `overcall-raise-over-four` the raise on 0 to 6
   HCP lost 4,615 plain IMPs on 2,784 boards and on 7 or more won 6,349 on
-  2,610, a post-hoc slice. No user impact at the defaults; A/B
-  `overcall-raise-over-four-hcp` is queued (verdict owed).
+  2,610, a post-hoc slice. No user impact at the defaults. A/B
+  `overcall-raise-over-four-hcp` (ladder vs BBA, 1,638,400 boards a cell,
+  read 2026-12-26): `Some(4)` with the floor at 7 scores plain +0.0011 /
+  +0.0003 / +0.0017 / +0.0010 IMPs/board at none / ns / ew / both (PD
+  +0.0007 / -0.0002 / +0.0010 / +0.0004), a win in three cells and
+  non-inferior at ns; `Some(4)` without the floor again wins only where we
+  are not vulnerable (+0.0007 / -0.0012 / +0.0019 / -0.0002). Both knobs
+  stay off; which form to flip is jdh8's call.
 - **Three opt-in `decision.instinct` ladder knobs (`Option<u8>`, default
   `None`, byte-identical; 2026-12-24).** No user impact at the defaults; each
   is a ladder rule with no reading change.

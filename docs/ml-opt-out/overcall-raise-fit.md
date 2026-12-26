@@ -1674,3 +1674,138 @@ The pre-registered rule is in the runner's header as the agent's proposal
   is proposed. A vulnerability gate is then owed authoring, with the floor at
   7 under it if `h7 - s4` wins plain at none and ew, and at 0 otherwise.
 - Otherwise both knobs stay off, recorded opt-ins, and the lane closes.
+
+### Read (2026-12-26): `h7` wins plain at none, ew and both, not at ns; the not-vulnerable form is proposed
+
+**Setup.** Pueue 44 `overcall-raise-over-four-hcp`, queue snapshot
+`894ffe92` (the authoring commit, unsigned), runner
+`scripts/ab-overcall-raise-over-four-hcp.sh`, `SEED_BASE=1798225309424811168`.
+Ladder (`american_instinct()`) vs BBA; 1,638,400 boards per arm per cell,
+four cells; 4.8 hours. Arms: `base` (knob `None`), `s4`
+(`overcall_raise_over_four = Some(4)`, floor 0), `h7` (`Some(4)`,
+`overcall_raise_over_four_hcp = 7`). The step `h7 - s4` is the raises on
+0 to 6 HCP, removed.
+
+**Read-first check.** Held. `h7 - base`: 2,888 divergent rows, 2,795 part
+where the arm bids four of partner's major and `base` passes, at advancer's
+first turn over RHO's four-level suit bid with partner's one bid our side's
+only earlier action; 93 part at the same turn where `base` doubled
+(+619 / +418). `s4 - base`: 5,938 rows, 5,845 pass class, the same 93 double
+class. `h7 - s4`: 3,050 rows, every one `s4`'s raise on 0 to 6 HCP where
+`h7` passes (`h7` never doubles there).
+
+**Results.**
+
+| Pair | Cell | Fired | Plain | PD | IMPs (plain / PD) | Verdicts (plain / PD) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `h7 - base` | none | 724 | +0.0011 +-0.0002 | +0.0007 +-0.0002 | +1,810 / +1,178 | win / win |
+| `h7 - base` | ns | 682 | +0.0003 +-0.0003 | -0.0002 +-0.0003 | +423 / -300 | non-inferior / non-inferior |
+| `h7 - base` | ew | 756 | +0.0017 +-0.0003 | +0.0010 +-0.0003 | +2,705 / +1,685 | win / win |
+| `h7 - base` | both | 726 | +0.0010 +-0.0003 | +0.0004 +-0.0003 | +1,571 / +615 | win / win |
+| `s4 - base` | none | 1,461 | +0.0007 +-0.0003 | +0.0001 +-0.0003 | +1,076 / +232 | win / non-inferior |
+| `s4 - base` | ns | 1,444 | -0.0012 +-0.0004 | -0.0019 +-0.0004 | -1,917 / -3,056 | loss / loss |
+| `s4 - base` | ew | 1,531 | +0.0019 +-0.0004 | +0.0011 +-0.0004 | +3,080 / +1,755 | win / win |
+| `s4 - base` | both | 1,502 | -0.0002 +-0.0004 | -0.0009 +-0.0004 | -291 / -1,517 | non-inferior / loss |
+| `h7 - s4` | none | 737 | +0.0004 +-0.0002 | +0.0006 +-0.0002 | +734 / +946 | win / win |
+| `h7 - s4` | ns | 762 | +0.0014 +-0.0003 | +0.0017 +-0.0003 | +2,340 / +2,756 | win / win |
+| `h7 - s4` | ew | 775 | -0.0002 +-0.0003 | -0.0000 +-0.0003 | -375 / -70 | non-inferior / non-inferior |
+| `h7 - s4` | both | 776 | +0.0011 +-0.0003 | +0.0013 +-0.0003 | +1,862 / +2,132 | win / win |
+
+Pooled by deal over four cells (6,553,600 boards; half-widths from per-deal
+sums):
+
+| Pair | Rows (deals) | Plain | PD | IMPs |
+| --- | --- | --- | --- | --- |
+| `h7 - base` | 2,888 (1,116) | +0.00099 +-0.00024 | +0.00048 +-0.00023 | +6,509 +-1,568 / +3,178 +-1,505 |
+| `s4 - base` | 5,938 (2,086) | +0.00030 +-0.00034 | -0.00039 +-0.00034 | +1,948 +-2,242 / -2,586 +-2,210 |
+| `h7 - s4` | 3,050 (970) | +0.00070 +-0.00024 | +0.00088 +-0.00025 | +4,561 +-1,602 / +5,764 +-1,618 |
+
+Against the prediction (`h7` plain +0.0011 / +0.0004 / +0.0015 / +0.0009 at
+none / ns / ew / both; pooled +0.0010 / +0.0006 plain / PD), `h7` came in at
++0.0011 / +0.0003 / +0.0017 / +0.0010 and +0.0010 / +0.0005 pooled, so the
+post-hoc slice replicated on a fresh seed; `s4` replicated too (first run
++0.0008 / -0.0011 / +0.0018 / -0.0001, this run
++0.0007 / -0.0012 / +0.0019 / -0.0002).
+
+**Breakdown (`h7 - base` pass class, 2,795 boards, +5,890 / +2,760).** By
+cell and HCP band (boards, plain / PD IMPs):
+
+| Cell | 7-9 HCP | 10+ HCP |
+| --- | --- | --- |
+| none | 505 (+995 / +635) | 192 (+645 / +432) |
+| ns | 501 (-137 / -607) | 167 (+449 / +210) |
+| ew | 520 (+1,511 / +934) | 200 (+945 / +600) |
+| both | 525 (+648 / +66) | 185 (+834 / +490) |
+| all | 2,051 (+3,017 / +1,028) | 744 (+2,873 / +1,732) |
+
+Four cells pooled:
+
+| Slice | Bucket | Boards | IMPs plain / PD |
+| --- | --- | --- | --- |
+| Length | Four cards | 2,374 | +3,956 / +1,325 |
+| Length | Five or more | 421 | +1,934 / +1,435 |
+| RHO's bid | Their `4♥` game | 1,054 | +2,872 / +2,276 |
+| RHO's bid | Four of a minor | 1,741 | +3,018 / +484 |
+| Partner's bid | One level | 877 | +2,258 / +1,441 |
+| Partner's bid | Two level | 1,215 | +1,693 / +514 |
+| Partner's bid | Three level | 703 | +1,939 / +805 |
+| Ending | Four of major undoubled | 467 | +2,266 / +407 |
+| Ending | Four of major doubled | 993 | -1,755 / -2,746 |
+| Ending | Ours higher undoubled | 22 | +36 / -69 |
+| Ending | Ours higher doubled | 65 | +0 / -88 |
+| Ending | Theirs at five level or higher undoubled | 373 | +872 / +1,242 |
+| Ending | Theirs at five level or higher doubled | 871 | +4,423 / +3,966 |
+| Ending | Theirs lower | 4 | +48 / +48 |
+
+Per-cell detail:
+
+- Length: four cards none 581 (+1,190 / +703), ns 580 (-58 / -731), ew 607
+  (+1,939 / +1,193), both 606 (+885 / +160). Five or more positive in every
+  cell (none +450 / +364, ns +370 / +334, ew +517 / +341, both +597 / +396).
+- RHO's bid: their `4♥` game none 265 (+799 / +698), ns 261 (+213 / +20), ew
+  270 (+1,194 / +1,029), both 258 (+666 / +529). Four of a minor none 432
+  (+841 / +369), ns 407 (+99 / -417), ew 450 (+1,262 / +505), both 452
+  (+816 / +27).
+- Partner's bid level: one level and three level positive on plain in every
+  cell (one level none +513, ns +271, ew +892, both +582; three level none
+  +539, ns +305, ew +527, both +568). Two level loses at ns only: 296 boards,
+  -264 / -521 (none 274, +588 / +423; ew 315, +1,037 / +687; both 330,
+  +332 / -75).
+- Four of the major doubled: none 222 (-141 / -380), ns 280 (-994 / -1,193),
+  ew 232 (+126 / -207), both 259 (-746 / -966).
+
+**Loss trace.** In the ns cell (the one that fails to win), 7-9 HCP ending in
+four of the major doubled is 229 boards, -935 / -1,092 (both 213,
+-699 / -866; none 173, -132 / -312; ew 184, +55 / -204). At ns they bid on to
+the five level doubled only 109 times (+195 / +296) against 254 at none, 297
+at ew, and 211 at both: vulnerable against not, BBA doubles rather than bids
+on. 10+ HCP is positive on plain at ns (+449). The ns residue is the 7-9 HCP
+four-card raise doubled in four of the major at unfavourable vulnerability.
+
+The step `h7 - s4` removes 3,050 raises on 0 to 6 HCP, gaining
++4,561 / +5,764. Of them, 1,681 ended in four of the major doubled, costing
+`s4` -6,601 / -7,273 (none 388, -1,260 / -1,431; ns 415, -2,671 / -2,816;
+ew 440, -346 / -568; both 438, -2,324 / -2,458). At ew the 0 to 6 HCP raise
+is a small plus for `s4` (775 boards, +375 / +70), which is why the floor
+does not win there. Five-card or longer raises on 0 to 6 HCP were 142 boards,
++288 / +235 for `s4`.
+
+**Verdict.** Pre-registered rule, second branch. `h7` wins plain at none, ew
+and both and is non-inferior at ns (+0.0003 +-0.0003, lower bound touches
+zero), so not 4/4. `s4` wins plain at none and ew again, so the not-vulnerable
+form is proposed. `h7 - s4` wins plain at none but not at ew
+(-0.0002 +-0.0003), so by the rule the floor under the gate is 0. On this seed
+that form is `s4`'s none + ew: +4,156 / +1,987 on 2,992 fired boards (first
+run: +4,246 / +2,267). The vulnerability gate is owed authoring and is not
+authored yet; the flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`.
+
+Flagged for jdh8, outside the rule (which scores a form by its worst cell):
+`h7` at every vulnerability is non-inferior in all four cells on both scorers,
+wins three, and pools to more than the rule's pick (+6,509 / +3,178 against
++4,156 / +1,987); it matched its prediction cell by cell, with ns at
++423 / -300. A third form, post hoc on two seeds and not measured as an arm,
+uses floor 0 only at ew (favourable) and floor 7 elsewhere: +6,884 plain on
+this seed (ew `s4` +3,080, none `h7` +1,810, both `h7` +1,571, ns `h7` +423).
+The gate is left unauthored until jdh8 picks a form, since `h7` everywhere
+needs no gate.
