@@ -1351,8 +1351,11 @@ the parent commit, 400,000 boards, seed 1, arm `default`) was run only as a
 count of moved boards. Read 2026-12-27 (pueue 50): MOVED on 36 of 400,000,
 every one the advancer's `3NT` over `(2x) - - X -` where the control bid a
 suit (14 over `2♠`, 11 over `2♥`, 11 over `2♦`). The twentieth re-anchor
-(`anchor-notrump-give-back`) is queued behind it and carries this flip and the
-four-level overcall raise flipped the same day.
+(`anchor-notrump-give-back`, read 2026-12-27,
+[worklists.md](worklists.md#the-twentieth-worklist-01de4cb5-read-2026-12-27))
+carries this flip and the four-level overcall raise flipped the same day: the
+give-back `3NT` moved 14 / 18 ladder boards (+23 / +51 plain IMPs at none /
+both) and 11 / 12 on `american()` (+25 / +1).
 
 ### The three-level double narrowed to a short hand: authored and queued (2026-12-24)
 

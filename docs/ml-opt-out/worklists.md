@@ -1431,3 +1431,106 @@ Both were authored later the same day, as `overcall_raise_to_five`
 `opener_reopening_double_two` ([ladder-doubles.md](ladder-doubles.md));
 their A/Bs wait for the unattended week's queue
 ([away-queue-2027-01.md](../away-queue-2027-01.md)).
+
+## The twentieth worklist (`01de4cb5`, read 2026-12-27)
+
+Snapshot `ab-results/anchor/2026-12-26-f93ca9a5/` (the directory keeps the
+SHA the queue froze, a `queue-ab` freeze commit whose code is identical to
+the signed head `01de4cb5`) ran via `scripts/anchor.sh` as pueue 51
+(`anchor-notrump-give-back`) on seed 1783375064: 409,600 boards per arm
+(cells none and both, 204,800 each), 100.00% replay, 0 mismatches, 35
+minutes, 2 new DD tables. Since the nineteenth anchor `4b21316e`, two
+defaults changed: in `f1b66f9d`, `overcall_raise_over_four = Some(4)` with
+`overcall_raise_over_four_hcp = 7` (advancer raises partner's major-suit
+overcall to four over RHO's four-level bid on four-card support and 7 HCP;
+ladder only), and in `01de4cb5`,
+`balancing_double_over_weak_two_notrump_give_back = false` (facing the double
+of `P* (2x) - -`, advancer bids `3NT` on 13 HCP and a stopper, not 16; read
+by both arms, because on shipping the advancer faces the net's own double).
+On shipping, `smoke-overcall-raise-over-four-flip` read IDENTICAL and
+`smoke-weak-two-notrump-give-back-flip` read MOVED on 36 of 400,000 boards,
+all that `3NT`.
+
+In the paired window against `2026-12-25-d2bd5801` (`window.sh`, 95% CI),
+instinct moved on 110 boards (0.05%) at none and 117 (0.06%) at both: plain
++0.0017 +-0.0007 (+348 IMPs, `win`) / +0.0017 +-0.0009 (+341 IMPs, `win`), PD
++0.0012 +-0.0007 (+252 IMPs, `win`) / +0.0010 +-0.0009 (+215 IMPs, `win`),
+pooled +0.0017 plain / +0.0011 PD. Every moved board is one of the two flips,
+classed at the first divergent call (boards, plain / PD IMPs, none then
+both): the four-level raise on 96 (+325 / +241) and 99 (+290 / +194), and the
+give-back `3NT` on 14 (+23 / +11) and 18 (+51 / +21); in 3 and 2 of the raise
+boards the raise replaces the ladder's old double, and in the rest its pass.
+Shipping moved on 11 boards at none and 12 at both, every one the give-back
+`3NT`: plain +0.0001 +-0.0002 (+25 IMPs) / +0.0000 +-0.0002 (+1 IMP), PD
++0.0001 +-0.0002 (+24 IMPs) / -0.0000 +-0.0003 (-7 IMPs), `non-inferior` in
+all four. In the flips' own A/Bs, the raise (`overcall-raise-over-four-hcp`,
+arm `h7`) read plain +0.0011 / +0.0010 and PD +0.0007 / +0.0004, and the
+give-back (`weak-two-notrump-give-back`) read about +0.0001 / +0.0003 plain
+on the ladder (+91 / +283 IMPs on 819,200 boards a cell) and +0.0001 /
++0.0000 on shipping (+55 / +25 IMPs); the ladder sum is about +0.0012 /
++0.0013 plain, both inside the window's +0.0017 +-0.0007 / +0.0017 +-0.0009,
+and shipping's window matches its A/B, a wash. The worst instinct window
+boards are the raise pushing them to a five-level contract that the ladder
+then doubles (`- 1♦ 1♠ 4♦ 4♠ 5♦ - - X - - -` against
+`- 1♦ 1♠ 4♦ - - -`, -11 at none, -14 at both), the raise where the ladder
+used to double (`3♣ 3♠ 4♣ 4♠` against `3♣ 3♠ 4♣ X`, -11 at none), and at both
+a run of four-major raises doubled for -12 each (`1♥ - 2♥ 2♠ 4♥ 4♠ X`,
+`- - - 1♦ - 1♥ 1♠ 4♥ 4♠ X`); the give-back's worst is `3NT` where the old
+three-level suit bid scored better (`2♠ - - X - 3NT` against `3♥`, -10 PD at
+none; `- - 2♥ - - X - 3NT` against `3♦`, -14 PD at both). No class was
+traced.
+
+The net floor's paired worth over the ladder (`diff.floor.*`) is +0.141 /
++0.143 plain / PD (+0.1408 / +0.1428 unrounded), down from +0.142 / +0.144
+(+0.1424 / +0.1438), on 83,453 divergent boards (was 83,469; 16 fewer). By
+cell, plain is +0.1603 +-0.0115 at 21.71% fired (was +0.1619 at 21.72%) /
++0.1212 +-0.0140 at 19.04% (was +0.1228 at 19.04%) and PD is +0.1259 +-0.0129
+(was +0.1270) / +0.1597 +-0.0158 (was +0.1607). Against the `bc64fc7a`
+baseline (+0.389 / +0.466 plain / PD), 63.8% / 69.4% is closed (was 63.4% /
+69.1%). Both plain and PD worth fell because the ladder now makes a raise the
+net made and both arms share the give-back.
+
+In `lanes.floor.txt` (net minus ladder, plain / PD IMPs), "net acts, ladder
+passes" is 35,675 boards at +40,984 / -1,487 (+0.1001 plain per board; was
+35,755 at +41,382 / -1,247), "net passes, ladder acts" is 25,963 at +5,970 /
++46,701 (was 25,884 at +6,085 / +46,792), and "net bids, ladder doubles" is
+4,036 at +5,996 / +5,721 (was 4,041 at +6,048 / +5,738). By phase, plain per
+board is +0.0775 defensive (was +0.0791) and +0.0633 competitive (unchanged).
+The largest net-call-vs-ladder-pass pairs (boards, plain / PD) are `X` 6,009
+at +5,694 / -1,539 (was 6,010 at +5,691 / -1,545), `3♥` 4,444 at +4,624 /
+-1,671, `3♠` 2,809 at +4,392 / +1, `4♠` 1,502 at +4,026 / +2,799 (was 1,555
+at +4,283 / +3,002), `2♠` 2,666 at +3,382 / +796, `3♦` 2,948 at +2,558 /
+-538, `4♥` 1,416 at +2,050 / +832 (was 1,441 at +2,174 / +879), and `3♣`
+1,974 at +1,976 / +109; "net passes, ladder doubles" is 5,490 at +3,297 /
++12,539 (was 5,481 at +3,289 / +12,524). The raise flip's footprint is the
+four-major pairs: `4♠` against a pass loses 53 boards and -257 plain / -203
+PD of net worth, and `4♥` against a pass loses 25 boards and -124 / -47,
+while the ladder now bids `4♠` where the net passes on 47 more boards (2,125
+at -754 / +1,862, was 2,078 at -715 / +1,892) and `4♥` on 13 more (1,753 at
+-191 / +1,939, was 1,740 at -118 / +2,003). Where the ladder wins plain most
+is unchanged: ladder `3NT` vs net pass (1,186, -1,074 / +2,523).
+
+Against BBA, pooled plain / PD is -0.346 / -0.258 for instinct (was -0.349 /
+-0.259) and -0.085 / +0.018 for shipping (unchanged at three decimals; 23
+boards moved). By cell, instinct is plain -0.3872 / -0.3056 and PD -0.2078 /
+-0.3081 (auction-divergent 87% / 86%); shipping is plain -0.0912 / -0.0778
+and PD +0.0256 / +0.0099 (divergent 84% / 83%). Instinct's BBA-facing buckets
+keep their order in net plain IMPs: #1 Constructive / book / opening -21,853
+(was -22,322), #2 Competitive / book / round-1 -16,600 (was -16,743), and #3
+Defensive / book / round-1 -16,193 (was -16,350). Shipping's top three are
+-9,786 (was -9,796), -8,055, and -7,571.
+
+Both flips hold at the anchor, and worklist order does not change:
+three-level bids against a pass remain the largest plain worth over the
+ladder (`3♥`, `3♠`, `3♦`, `3♣`), and `X` against a pass remains the largest
+single pair and PD-negative. Read in the same harvest (2026-12-27) were
+`play-make` and the smoke above. Still in flight are the four opt-in knobs
+authored off the nineteenth worklist: `cue-raise-game-over-four`,
+`balancing-double-before-notrump`, `notrump-overcall-raise-doubled`, and
+`balancing-double-over-response`. The five-level raise
+(`overcall_raise_to_five`) and the two-level reopening double
+(`opener_reopening_double_two`) wait for the unattended week's queue
+([away-queue-2027-01.md](../away-queue-2027-01.md)). Left on the worklist,
+unauthored, are the pass-out `(1M) - -` double in place of the five-card `2m`
+overcall or `1NT`, and the ladder's four-level bid of our raised suit in the
+pass-out seat. No new trace was made at this anchor.
