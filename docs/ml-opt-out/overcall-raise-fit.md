@@ -1678,7 +1678,7 @@ The pre-registered rule is in the runner's header as the agent's proposal
 ### Read (2026-12-26): `h7` wins plain at none, ew and both, not at ns; the not-vulnerable form is proposed
 
 **Setup.** Pueue 44 `overcall-raise-over-four-hcp`, queue snapshot
-`894ffe92` (the authoring commit, unsigned), runner
+`894ffe92` (the authoring commit; the queue froze its unsigned twin `ea88462c`), runner
 `scripts/ab-overcall-raise-over-four-hcp.sh`, `SEED_BASE=1798225309424811168`.
 Ladder (`american_instinct()`) vs BBA; 1,638,400 boards per arm per cell,
 four cells; 4.8 hours. Arms: `base` (knob `None`), `s4`

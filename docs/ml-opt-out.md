@@ -204,7 +204,7 @@ under `decision.instinct.*` on `InstinctProfile`.
 | [The sixteenth worklist (`f2627ded`, read 2026-12-22)](ml-opt-out/worklists.md#the-sixteenth-worklist-f2627ded-read-2026-12-22) | none | superseded (+0.152 / +0.153 plain / PD) |
 | [The seventeenth worklist (`1a11529b`, read 2026-12-23)](ml-opt-out/worklists.md#the-seventeenth-worklist-1a11529b-read-2026-12-23) | none | superseded (+0.145 / +0.143 plain / PD) |
 | [The eighteenth worklist (`2e3b172b`, read 2026-12-25)](ml-opt-out/worklists.md#the-eighteenth-worklist-2e3b172b-read-2026-12-25) | none | superseded (+0.144 / +0.144 plain / PD) |
-| [The nineteenth worklist (`4b21316e`, read 2026-12-26)](ml-opt-out/worklists.md#the-nineteenth-worklist-d2bd5801-read-2026-12-26) | none | current worklist (+0.142 / +0.144 plain / PD) |
+| [The nineteenth worklist (`4b21316e`, read 2026-12-26)](ml-opt-out/worklists.md#the-nineteenth-worklist-4b21316e-read-2026-12-26) | none | current worklist (+0.142 / +0.144 plain / PD) |
 | [First lane: the doubled minor rebid (traced 2026-12-02)](ml-opt-out/doubled-minor-rebid.md) | `doubled_rebid_runout` | default on |
 | [Worklist item 1 traced: the ladder's doubles (2026-12-02)](ml-opt-out/ladder-doubles.md) | `redoubled_takeout_runout`, `second_double_floor` | default on (five-trump sit); default `Some(18)` |
 | [Worklist item 2 traced: the ladder's three-level overbids (2026-12-03)](ml-opt-out/three-level-overbids.md#worklist-item-2-traced-the-ladders-three-level-overbids-2026-12-03) | none | trace only; authored 2026-12-05 |

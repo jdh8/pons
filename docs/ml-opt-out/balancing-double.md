@@ -1230,8 +1230,8 @@ Read below.
 
 ### A/B `weak-two-notrump-give-back`: read 2026-12-26
 
-**Setup.** Pueue 47, queue snapshot `4b21316e` (the authoring commit,
-unsigned), runner `scripts/ab-weak-two-notrump-give-back.sh`,
+**Setup.** Pueue 47, queue snapshot `4b21316e` (the authoring commit; the
+queue froze its unsigned twin `d2bd5801`), runner `scripts/ab-weak-two-notrump-give-back.sh`,
 `SEED_BASE=1798248395698436845`, vs BBA, 819,200 boards per arm per cell,
 four cells, 3.3 hours. Knob
 `decision.instinct.balancing_double_over_weak_two_notrump_give_back` (default
