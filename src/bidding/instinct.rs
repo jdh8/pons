@@ -1562,14 +1562,16 @@ pub struct InstinctProfile {
     /// Cards of our own to raise partner's major-suit overcall to four
     /// over RHO's four-level bid
     ///
-    /// **Default `None`** (A/B `overcall-raise-over-four`, read
-    /// 2026-12-25: `Some(4)` won plain DD vs BBA only where we are not
-    /// vulnerable, +0.0008 / -0.0011 / +0.0018 / -0.0001 IMPs/board at
-    /// none / ns / ew / both, and `Some(3)` lost; the loss was the raise
-    /// on 0 to 6 HCP doubled in four of the major, hence
-    /// [`overcall_raise_over_four_hcp`][Self::overcall_raise_over_four_hcp],
-    /// A/B owed, `scripts/ab-overcall-raise-over-four-hcp.sh`): the
-    /// point-count raise to
+    /// **Default `Some(4)`** since 2026-12-26 (jdh8), under the HCP floor
+    /// [`overcall_raise_over_four_hcp`][Self::overcall_raise_over_four_hcp]
+    /// at 7: the pair scored plain DD vs BBA +0.0011 / +0.0003 / +0.0017 /
+    /// +0.0010 IMPs/board at none / ns / ew / both (perfect defense +0.0007
+    /// / -0.0002 / +0.0010 / +0.0004), a win in three cells and
+    /// non-inferior at ns (`scripts/ab-overcall-raise-over-four-hcp.sh`).
+    /// Without the floor `Some(4)` won only where we are not vulnerable
+    /// (+0.0007 / -0.0012 / +0.0019 / -0.0002; the loss was the raise on 0
+    /// to 6 HCP doubled in four of the major), and `Some(3)` lost.
+    /// `None`: the point-count raise to
     /// four asks 13 points and the known fit
     /// ([`game_level_fit`][Self::game_level_fit]) ten trumps over their
     /// game only.  `Some(n)` bids four of partner's major on `n` cards of
@@ -1586,14 +1588,16 @@ pub struct InstinctProfile {
     /// HCP floor for the raise of
     /// [`overcall_raise_over_four`][Self::overcall_raise_over_four]
     ///
-    /// **Default `0`** (no floor), inert while that knob is `None`.  A
-    /// hand with fewer HCP keeps the old call.  In A/B
-    /// `overcall-raise-over-four` (ladder vs BBA, 1,638,400 boards a cell,
-    /// four cells) the four-card raise on 0 to 6 HCP was 2,784 boards,
-    /// -4,615 plain / -6,068 PD IMPs, and on 7 HCP or more 2,610 boards,
-    /// +6,349 / +3,872, positive on plain DD in every cell: a post-hoc
-    /// slice, so `7` is owed its own A/B
-    /// (`scripts/ab-overcall-raise-over-four-hcp.sh`).
+    /// **Default `7`** since 2026-12-26 (jdh8), inert while that knob is
+    /// `None`; `0` is no floor.  A hand with fewer HCP keeps the old call.
+    /// In A/B `overcall-raise-over-four` (ladder vs BBA, 1,638,400 boards a
+    /// cell, four cells) the four-card raise on 0 to 6 HCP was 2,784
+    /// boards, -4,615 plain / -6,068 PD IMPs, and on 7 HCP or more 2,610
+    /// boards, +6,349 / +3,872: a post-hoc slice that A/B
+    /// `overcall-raise-over-four-hcp` replicated on a fresh seed (the floor
+    /// at 7 against none: +4,561 +-1,602 / +5,764 +-1,618 IMPs pooled, a
+    /// plain win at none, ns and both and -0.0002 +-0.0003 IMPs/board at
+    /// ew; `scripts/ab-overcall-raise-over-four-hcp.sh`).
     /// `docs/ml-opt-out/overcall-raise-fit.md`.
     pub overcall_raise_over_four_hcp: u8,
     /// Length of opener's own suit to rebid it at the two level over
@@ -2204,8 +2208,8 @@ impl Default for InstinctProfile {
             overcall_raise_over_cue: None,
             overcall_raise_over_cue_four: Some(5),
             overcall_raise_over_weak_two_raise: Some(4),
-            overcall_raise_over_four: None,
-            overcall_raise_over_four_hcp: 0,
+            overcall_raise_over_four: Some(4),
+            overcall_raise_over_four_hcp: 7,
             free_notrump_suit_rebid: Some(6),
             balancing_overcall_over_notrump_vulnerable: Some(6),
             balancing_double_over_raise: Some(11),
@@ -2336,8 +2340,8 @@ impl InstinctProfile {
             overcall_raise_over_cue: Some(4),
             overcall_raise_over_cue_four: None,
             overcall_raise_over_weak_two_raise: None,
-            overcall_raise_over_four: Some(4),
-            overcall_raise_over_four_hcp: 7,
+            overcall_raise_over_four: None,
+            overcall_raise_over_four_hcp: 0,
             free_notrump_suit_rebid: None,
             balancing_overcall_over_notrump_vulnerable: None,
             balancing_double_over_raise: None,
@@ -8614,7 +8618,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // The raise of partner's major to four over RHO's four-level bid
-        // (`overcall_raise_over_four`, default off): `(1♥) 1♠ (4♥) 4♠`.
+        // (`overcall_raise_over_four`, default 4 cards and 7 HCP):
+        // `(1♥) 1♠ (4♥) 4♠`.
         rules = rules.rule(
             Bid::new(4, strain),
             118,

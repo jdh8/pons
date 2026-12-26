@@ -1140,13 +1140,13 @@ struct Args {
 
     /// Cards of our own to raise partner's major-suit overcall to four over
     /// RHO's four-level bid
-    /// (`InstinctProfile::overcall_raise_over_four`, crate default off).  The
-    /// arms of `scripts/ab-overcall-raise-over-four.sh`.
+    /// (`InstinctProfile::overcall_raise_over_four`, crate default 4).  `0`
+    /// turns it off.  The arms of `scripts/ab-overcall-raise-over-four.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_overcall_raise_over_four: Option<u8>,
 
     /// HCP floor for that raise
-    /// (`InstinctProfile::overcall_raise_over_four_hcp`, crate default 0).
+    /// (`InstinctProfile::overcall_raise_over_four_hcp`, crate default 7).
     /// The `h7` arm of `scripts/ab-overcall-raise-over-four-hcp.sh`.
     #[arg(long, value_name = "HCP")]
     ns_overcall_raise_over_four_hcp: Option<u8>,
@@ -4324,8 +4324,8 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .instinct
             .balancing_double_over_three_shortness = most;
     }
-    if args.ns_overcall_raise_over_four.is_some() {
-        agreements.decision.instinct.overcall_raise_over_four = args.ns_overcall_raise_over_four;
+    if let Some(cards) = args.ns_overcall_raise_over_four {
+        agreements.decision.instinct.overcall_raise_over_four = Some(cards).filter(|&n| n > 0);
     }
     if let Some(floor) = args.ns_overcall_raise_over_four_hcp {
         agreements.decision.instinct.overcall_raise_over_four_hcp = floor;

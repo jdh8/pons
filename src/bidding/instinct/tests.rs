@@ -7407,11 +7407,16 @@ fn opener_redouble_shows_the_strong_opening() {
 #[test]
 fn overcall_raise_over_four_bids_game_on_length() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.overcall_raise_over_four, None);
+    let shipped = Agreements::default();
+    assert_eq!(shipped.decision.instinct.overcall_raise_over_four, Some(4));
+    assert_eq!(shipped.decision.instinct.overcall_raise_over_four_hcp, 7);
+    let mut default = Agreements::default();
+    default.decision.instinct.overcall_raise_over_four = None;
+    // The length tests run without the HCP floor.
     let on = |support| {
         let mut agreements = Agreements::default();
         agreements.decision.instinct.overcall_raise_over_four = Some(support);
+        agreements.decision.instinct.overcall_raise_over_four_hcp = 0;
         agreements
     };
     // `(1♥) 1♠ (4♥) ?`: 8 HCP with three spades, then with two.
@@ -7423,9 +7428,8 @@ fn overcall_raise_over_four_bids_game_on_length() {
     assert_eq!(ladder_call(&on(3), none, "P 1♥ 1♠ 4♥", three), four_spades);
     assert_eq!(ladder_call(&on(4), none, "1♥ 1♠ 4♥", three), Call::Pass);
     assert_eq!(ladder_call(&on(3), none, "1♥ 1♠ 4♥", two), Call::Pass);
-    // The HCP floor (`overcall_raise_over_four_hcp`, default 0): 8 HCP
+    // The HCP floor (`overcall_raise_over_four_hcp`, default 7): 8 HCP
     // clears 8 and not 9.
-    assert_eq!(default.decision.instinct.overcall_raise_over_four_hcp, 0);
     let floor = |hcp| {
         let mut agreements = on(3);
         agreements.decision.instinct.overcall_raise_over_four_hcp = hcp;
@@ -7433,6 +7437,15 @@ fn overcall_raise_over_four_bids_game_on_length() {
     };
     assert_eq!(ladder_call(&floor(8), none, "1♥ 1♠ 4♥", three), four_spades);
     assert_eq!(ladder_call(&floor(9), none, "1♥ 1♠ 4♥", three), Call::Pass);
+    // As shipped: four spades and 7 HCP raise, 6 HCP or three spades pass.
+    for (hand, raises) in [
+        ("QT42.732.3.AJ942", true),
+        ("QT42.732.3.A9842", false),
+        (three, false),
+    ] {
+        let expected = if raises { four_spades } else { Call::Pass };
+        assert_eq!(ladder_call(&shipped, none, "1♥ 1♠ 4♥", hand), expected);
+    }
     // Their four of a minor and partner's weak jump overcall count too.
     assert_eq!(ladder_call(&on(3), none, "1♦ 2♠ 4♦", three), four_spades);
     // A minor of ours, RHO's notrump, RHO's three-level bid and four of

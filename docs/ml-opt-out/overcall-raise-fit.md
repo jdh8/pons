@@ -1809,3 +1809,39 @@ uses floor 0 only at ew (favourable) and floor 7 elsewhere: +6,884 plain on
 this seed (ew `s4` +3,080, none `h7` +1,810, both `h7` +1,571, ns `h7` +423).
 The gate is left unauthored until jdh8 picks a form, since `h7` everywhere
 needs no gate.
+
+## The raise to four over RHO's four-level bid, flipped 2026-12-26
+
+On 2026-12-26 jdh8 set `decision.instinct.overcall_raise_over_four` to
+`Some(4)` (was `None`) and `decision.instinct.overcall_raise_over_four_hcp`
+to `7` (was `0`). He picked this form, the floor at every vulnerability, as
+"the simplest" of three offered, over the pre-registered rule's pick (not
+vulnerable only, floor 0, which needs a vulnerability gate that was never
+authored). `None` restores the old behavior; in `bba-gen`,
+`--ns-overcall-raise-over-four 0` turns it off and
+`--ns-overcall-raise-over-four-hcp 0` removes the floor. When they opened,
+partner's bid of a major below the four level is our side's only action, and
+RHO bid a suit at the four level, advancer bids four of the major on four
+cards of it and 7 HCP: `QT42.732.3.AJ942` bids `4♠` after `(1♥) 1♠ (4♥)`;
+with 6 HCP (`QT42.732.3.A9842`) or three spades (`QT4.732.83.AQ942`) it
+still passes.
+
+On `american_instinct()` against BBA (1,638,400 boards a cell, four cells),
+A/B `overcall-raise-over-four-hcp`, arm `h7`, scored plain +0.0011 +-0.0002 /
++0.0003 +-0.0003 / +0.0017 +-0.0003 / +0.0010 +-0.0003 at none / ns / ew /
+both (win at none, ew, and both; non-inferior at ns) and PD +0.0007 / -0.0002
+/ +0.0010 / +0.0004 (win at none, ew, and both; non-inferior at ns); pooled
+by deal, +6,509 +-1,568 / +3,178 +-1,505 IMPs (plain / PD) on 2,888 boards.
+Recorded trade-off: the rule asked a plain win in all four cells and ns is
+not one (lower bound at zero); this form was taken on the pooled win and
+non-inferiority in every cell. The ns residue is the 7 to 9 HCP four-card
+raise doubled in four of the major (229 boards, -935 / -1,092). Not taken:
+floor 0 where only they are vulnerable (the floor cost -375 plain there,
+inside the noise).
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design; `american()` is expected not to move (a ladder rule with no reading
+change). Identity run `smoke-overcall-raise-over-four-flip`
+(`scripts/smoke-identity.sh` against the parent commit, 400,000 boards, seed
+1, arm `default`) is queued, read owed; MOVED owes an `american()` pair. The
+next re-anchor carries the flip.

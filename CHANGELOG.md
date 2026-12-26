@@ -33,6 +33,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Relative::Lho` then `Relative::Rho`, it draws the same worlds from the same
   RNG; the 0a identity corpus (500 boards, seed 20261225, 494 leads, 159
   playouts) stays byte-identical.
+- **The four-level raise of partner's major-suit overcall turned on (jdh8,
+  2026-12-26).** `decision.instinct.overcall_raise_over_four = Some(4)` (was
+  `None`) with `overcall_raise_over_four_hcp = 7` (was `0`): when they
+  opened, partner's bid of a major below the four level is our side's only
+  action and RHO bid a suit at the four level, advancer bids four of the
+  major on four cards and 7 HCP; `QT42.732.3.AJ942` bids `(1♥) 1♠ (4♥) 4♠`.
+  `bba-gen --ns-overcall-raise-over-four 0` now turns it off. A/B
+  `overcall-raise-over-four-hcp` (ladder vs BBA, 1,638,400 boards a cell):
+  plain +0.0011 / +0.0003 / +0.0017 / +0.0010 IMPs/board at none / ns / ew /
+  both, PD +0.0007 / -0.0002 / +0.0010 / +0.0004, +6,509 / +3,178 IMPs on
+  2,888 boards; a win in three cells and non-inferior at ns, the recorded
+  trade-off. User impact: the ladder arms (`american_instinct()`,
+  `strawberry_instinct()`) compete to four of the major there; `american()`
+  is expected unchanged (identity run `smoke-overcall-raise-over-four-flip`
+  queued, read owed).
 - **Two `decision.instinct` ladder doubles turned on (jdh8, 2026-12-26).**
   Each won plain DD in all four cells on the ladder vs BBA (1,638,400 boards
   a cell); `None` restores the old behavior.
