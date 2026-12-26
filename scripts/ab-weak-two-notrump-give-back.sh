@@ -53,6 +53,16 @@
 # on the ladder, by whether the double is one the knob added (10 or 11 HCP).
 # Report any board that parts elsewhere.
 #
+# MEASURED (read 2026-12-26; pueue 47, SEED_BASE=1798248395698436845,
+# 819,200 boards a cell; docs/ml-opt-out/balancing-double.md).  nong - base,
+# plain IMPs at none / ns / ew / both, then pooled by deal plain / PD:
+#   ladder      +91 / +217 / +117 / +283   +708 +-343 / +528 +-380  (197 bd)
+#   american()  +55 /  -17 /  +73 /  +25   +136 +-251 /  -51 +-299  (128 bd)
+# Every divergent board is nong's `3NT` at the advancer's first call.
+# Verdict: second branch.  The ladder passes; american()'s pooled plain
+# interval holds 0, no cell lost.  `false` is proposed with american()'s
+# wash the recorded trade-off; the flip is jdh8's.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-weak-two-notrump-give-back.sh RESULTS_DIR}

@@ -1226,7 +1226,99 @@ pooled sum clustered by deal:
 - Otherwise (either arm's pooled plain sum below 0 with its interval
   excluding 0, or a cell lost): the knob stays `true`, opt-in.
 
-Read owed with `/pueue`.
+Read below.
+
+### A/B `weak-two-notrump-give-back`: read 2026-12-26
+
+**Setup.** Pueue 47, queue snapshot `4b21316e` (the authoring commit,
+unsigned), runner `scripts/ab-weak-two-notrump-give-back.sh`,
+`SEED_BASE=1798248395698436845`, vs BBA, 819,200 boards per arm per cell,
+four cells, 3.3 hours. Knob
+`decision.instinct.balancing_double_over_weak_two_notrump_give_back` (default
+on): after `P* (2x) - - X -` the advancer bids `3NT` on 16 HCP instead of 13.
+Arms: on `american()` (the net floor) `abase` (as shipped) and `anong` (knob
+off); on the ladder (`american_instinct()`) `lbase` and `lnong`. Each pair is
+`nong - base`: positive means turning the notrump give-back off gains.
+
+**Read-first check.** Held on both arms. Every divergent board (128 on
+`american()`, 197 on the ladder) parts at the advancer's first call over the
+double of `P* (2x) - -`, where `nong` bids `3NT` and `base` bids lower. None
+parts elsewhere.
+
+**Results.** Per-cell deltas (`nong - base`):
+
+| Arm | Cell | Fired | Plain IMPs | PD IMPs | Plain IMPs/board | Verdicts plain / PD |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `american()` | none | 25 | +55 | +32 | +0.0001 +-0.0001 | non-inferior / non-inferior |
+| `american()` | ns | 44 | -17 | -106 | -0.0000 +-0.0001 | non-inferior / non-inferior |
+| `american()` | ew | 20 | +73 | +64 | +0.0001 +-0.0001 | win / non-inferior |
+| `american()` | both | 39 | +25 | -41 | +0.0000 +-0.0001 | non-inferior / non-inferior |
+| ladder | none | 38 | +91 | +58 | +0.0001 +-0.0001 | win / non-inferior |
+| ladder | ns | 61 | +217 | +141 | +0.0003 +-0.0002 | win / non-inferior |
+| ladder | ew | 35 | +117 | +96 | +0.0001 +-0.0001 | win / win |
+| ladder | both | 63 | +283 | +233 | +0.0003 +-0.0002 | win / win |
+
+Pooled by deal over four cells (3,276,800 boards an arm; half-widths from
+per-deal sums):
+
+| Arm | Rows (deals) | Plain IMPs | Plain IMPs/board | PD IMPs | PD IMPs/board |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `american()` | 128 (61) | +136 +-251 | +0.00004 +-0.00008 | -51 +-299 | -0.00002 +-0.00009 |
+| ladder | 197 (87) | +708 +-343 | +0.00022 +-0.00010 | +528 +-380 | +0.00016 +-0.00012 |
+
+Against the prediction (`nong` plain-positive on both arms at every
+vulnerability; about 25 fired a cell on `american()` and 10 on the ladder),
+the ladder is positive in every cell at four to six times the predicted count
+(35 to 63 a cell), while `american()` is positive in three cells and -17 at
+`ns`, with a pooled sum a third of what the earlier runs' `3NT`-given-up
+slices implied (-769 on 207 boards at twice the boards).
+
+**Breakdown.** On the ladder every slice with ten or more boards is positive
+on plain. On `american()` the one losing class is the 13 HCP `3NT` when we
+are vulnerable facing a 10 or 11 HCP double (the net's own light doubles):
+13 HCP vulnerable 64 boards -63 / -202; doubler 10 or 11 HCP 68 boards
+-108 / -274. With `nong`, 106 of `american()`'s 128 boards and 193 of the
+ladder's 197 end in our `3NT`.
+
+| Slice | Bucket | `american()` boards (plain / PD) | ladder boards (plain / PD) |
+| --- | --- | ---: | ---: |
+| Their suit | 2♦ | 24 (-31 / -119) | 24 (+43 / +13) |
+| Their suit | 2♥ | 56 (+79 / +5) | 69 (+302 / +238) |
+| Their suit | 2♠ | 48 (+88 / +63) | 104 (+363 / +277) |
+| Base's call | 3♣ | 36 (+109 / +69) | 79 (+240 / +152) |
+| Base's call | 3♦ | 34 (+50 / +16) | 64 (+319 / +275) |
+| Base's call | 3♥ | 18 (-7 / -20) | 19 (+85 / +96) |
+| Base's call | 2♥ | 11 (-18 / -61) | 10 (+13 / -7) |
+| Base's call | 2♠ | 27 (+2 / -55) | 20 (+56 / +22) |
+| Base's call | 2NT | 2 (+0 / +0) | 5 (-5 / -10) |
+| Advancer's HCP | 13 | 96 (+21 / -156) | 131 (+344 / +206) |
+| Advancer's HCP | 14 | 30 (+115 / +105) | 61 (+369 / +332) |
+| Advancer's HCP | 15 | 2 (+0 / +0) | 5 (-5 / -10) |
+| 13 HCP by our vulnerability | not vulnerable | 32 (+84 / +46) | 52 (+135 / +95) |
+| 13 HCP by our vulnerability | vulnerable | 64 (-63 / -202) | 79 (+209 / +111) |
+| Doubler's HCP | 10 or 11 | 68 (-108 / -274) | 141 (+349 / +194) |
+| Doubler's HCP | 12 or more | 60 (+244 / +223) | 56 (+359 / +334) |
+| Who bought it (nong / base) | ours / ours | 109 (+105 / -11) | 189 (+677 / +519) |
+| Who bought it (nong / base) | ours / theirs | 12 (-21 / -95) | 4 (+7 / -15) |
+| Who bought it (nong / base) | theirs / ours | 5 (+36 / +41) | 3 (+18 / +18) |
+| Who bought it (nong / base) | theirs / theirs | 2 (+16 / +14) | 1 (+6 / +6) |
+
+**Verdict.** Pre-registered rule, second branch. The ladder passes: plain
+non-inferior 4/4 (a win in all four by the tool), no cell below 0, pooled
+plain interval above 0 (+708 +-343). `american()`'s pooled plain interval
+holds 0 (+136 +-251) with no cell lost. `false` is proposed to jdh8, with
+`american()`'s wash recorded as the trade-off (its PD is -51 +-299, also a
+wash). The flip is jdh8's; `american()` moves by design and this run is its
+A/B, so the flip owes `scripts/smoke-identity.sh` only as a count of moved
+boards.
+
+This read is also the one jdh8 hung the keep-or-revert of
+`balancing_double_over_weak_two = Some(10)` on (2026-12-26, "let's wait for
+47"): on `american()` that flip's only footprint is this give-back, whose
+pair read `base - flip` -190 +-910 / +1,887 +-1,004 (plain / PD); with the
+notrump half off, `american()` recovers +136 +-251 plain of it in this run,
+still inside the noise. The agent's recommendation: keep `Some(10)` and turn
+the notrump half off.
 
 ### The three-level double narrowed to a short hand: authored and queued (2026-12-24)
 

@@ -653,9 +653,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   HCP 113 boards -499; a loss at either vulnerability) and -503 / -500 on 86
   boards in the ladder A/B `balancing-double-over-preempt` on an independent
   seed (while the major half paid +789 / +1,547 on 418 boards). A/B
-  `weak-two-notrump-give-back` is queued (819,200 boards per arm per cell,
-  four cells, both `american()` and ladder arms vs BBA on one fresh seed),
-  read owed. User impact: none until the knob is set.
+  `weak-two-notrump-give-back` (819,200 boards per arm per cell, four
+  cells, both `american()` and ladder arms vs BBA on one fresh seed) read
+  2026-12-26, `false` against `true` pooled by deal: ladder +708 +-343 plain
+  / +528 +-380 PD IMPs on 197 boards, plain positive in every cell;
+  `american()` +136 +-251 / -51 +-299 on 128 boards, a wash. `false` is
+  proposed, the flip is jdh8's. User impact: none until the knob is set.
 - **`decision.instinct.balancing_double_over_raise_give_back: bool` (default
   `true`, byte-identical; CLI
   `bba-gen --ns-no-balancing-double-over-raise-give-back`; 2026-12-23).**
