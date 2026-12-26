@@ -1010,7 +1010,7 @@ so the net arm (`american()`) never runs it and cannot move.
 - CLI: `bba-gen --ns-cue-raise-game-over-four`.
 - Test: `cue_raise_game_over_four_bids_the_major`.
 
-### A/B `cue-raise-game-over-four` (queued 2026-12-26)
+### A/B `cue-raise-game-over-four` (queued 2026-12-26, read below)
 
 Queued through `scripts/queue-ab.sh` with runner
 `scripts/ab-cue-raise-game-over-four.sh` (results in
@@ -1034,3 +1034,60 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
   vulnerability split is offered as a follow-up and the knob stays `false`.
 - Otherwise the knob stays `false`, a recorded opt-in, and a plain loss in
   any cell owes a trace of the worst boards by class first.
+
+### A/B `cue-raise-game-over-four` read 2026-12-27: a plain win 4/4
+
+pueue 53, ladder vs BBA, queue snapshot `01018e4c` (a freeze of the authoring
+commit `47209931`), `SEED_BASE=1798281841307749574`, 1,638,400 boards per arm
+per cell. Pair `game - base`, IMPs/board +- 95%.
+
+| Cell | Fired | Plain DD | PD | Verdicts |
+| --- | ---: | --- | --- | --- |
+| none | 346 | +0.0010 +-0.0002 (+1,668 IMPs) | +0.0007 +-0.0002 (+1,202) | win / win |
+| ns | 207 | +0.0010 +-0.0002 (+1,574) | +0.0006 +-0.0002 (+1,053) | win / win |
+| ew | 515 | +0.0021 +-0.0003 (+3,381) | +0.0016 +-0.0002 (+2,676) | win / win |
+| both | 394 | +0.0015 +-0.0002 (+2,460) | +0.0010 +-0.0002 (+1,685) | win / win |
+
+Pooled by deal: 1,462 boards on 669 deals, +9,083 +-1,092 plain, +6,616 +-929
+PD. The read-first check held: every divergent board parts at opener's second
+call over RHO's four-level bid, with the arm bidding four of the major we
+opened; base doubles on 1,410 (+8,799 / +6,439 plain / PD) and passes on 52
+(+284 / +177).
+
+Prediction was +0.0012 / +0.0009, more at both than at none. The run reads
++0.0010 / +0.0007 at none and +0.0015 / +0.0010 at both, and ew (we are not
+vulnerable, they are) is the largest cell.
+
+Four cells summed (boards, plain / PD IMPs), by their action: simple overcall
+552 (+3,550 / +2,311), unusual `2NT` 567 (+3,437 / +2,538), Michaels 342
+(+2,094 / +1,773), and one board after their double (+2 / -6); all three are
+positive in every cell. By opener's HCP: 10-12, 824 (+4,367 / +2,903); 13-15,
+560 (+4,208 / +3,243); 16+, 78 (+508 / +470). By opener's length in the major:
+five, 876 (+5,167 / +3,762); six or more, 586 (+3,916 / +2,854). Spades 969
+(+6,096 / +4,606); hearts 493 (+2,987 / +2,010).
+
+Breakdown by how the arm's auction ended:
+
+| Ending | Boards | Plain | PD |
+| --- | ---: | ---: | ---: |
+| They bid on, doubled (five level 1,026, `4♠` over `4♥` 2) | 1,028 | +6,677 | +4,910 |
+| Four of the major, undoubled | 280 | +1,777 | +1,226 |
+| We bid on, undoubled | 114 | +474 | +379 |
+| We bid on, doubled | 18 | -23 | -36 |
+| Four of the major, doubled | 11 | +111 | +32 |
+| They bid six, undoubled | 11 | +67 | +105 |
+
+On 70% of the boards BBA bids five over our four of the major and we double
+there. On 825 of those 1,028 boards base's double ended the auction, so the
+gain is their five-level contract doubled against their four-level contract
+doubled; on 188 base's auction ended in our own four-level contract after the
+double was pulled, and the arm's direct bid pushed them a level higher. By cell, "four of the major undoubled" is where the
+vulnerable cells earn (ns 128 boards +1,169 / +844, both 80 boards
++442 / +296) and is flat at ew (28 boards, -4 / -44); "they bid five, doubled"
+carries ew (437 boards, +3,262 / +2,606) and none (267, +1,346 / +964). The
+only negative class is our own five-level bid doubled, 18 boards.
+
+Verdict: the rule's first branch. `cue_raise_game_over_four = true` is
+proposed to jdh8. The flip is his and owes `scripts/smoke-identity.sh` with
+`default` (the rule is a ladder rule, so IDENTICAL is expected) and the next
+re-anchor; the default stays `false` until then.

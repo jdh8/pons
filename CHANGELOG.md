@@ -653,8 +653,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `true` bids four of our opened major over RHO's four-level suit bid when
     partner's only call is a cue raise showing three or more cards in the
     major, as in `1♠ (2♣) 3♣ (4♣)` (anchor `4b21316e`: 98 boards,
-    +493 / +360 plain / PD). A/B `cue-raise-game-over-four` is queued; the
-    default is unchanged.
+    +493 / +360 plain / PD). A/B `cue-raise-game-over-four` (ladder vs
+    BBA, 1,638,400 boards a cell), read 2026-12-27: a plain win 4/4, +0.0010
+    / +0.0010 / +0.0021 / +0.0015 IMPs/board at none / ns / ew / both (PD
+    +0.0007 / +0.0006 / +0.0016 / +0.0010, a win 4/4). `true` is proposed;
+    the default is unchanged until jdh8 flips it.
 
   User impact: none at the defaults; every knob is byte-identical while
   off (identity run `smoke-four-opt-in-knobs`, read 2026-12-27: IDENTICAL

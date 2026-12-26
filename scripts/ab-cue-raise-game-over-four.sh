@@ -47,6 +47,22 @@
 # ended (four of the major undoubled or doubled, they bid five, we bid
 # on).
 #
+# MEASURED 2026-12-27 at 01018e4c (the queue snapshot, a freeze of the
+# authoring commit 47209931; pueue 53 `cue-raise-game-over-four`,
+# SEED_BASE=1798281841307749574, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair         cell  fired  plain DD          PD                verdicts
+#   game - base  none  346    +0.0010 +-0.0002  +0.0007 +-0.0002  win / win
+#   game - base  ns    207    +0.0010 +-0.0002  +0.0006 +-0.0002  win / win
+#   game - base  ew    515    +0.0021 +-0.0003  +0.0016 +-0.0002  win / win
+#   game - base  both  394    +0.0015 +-0.0002  +0.0010 +-0.0002  win / win
+# Read first held (1,462 boards on 669 deals, all opener's four of the
+# major; base doubles on 1,410, passes on 52).  Pooled by deal: +9083
+# +-1092 plain, +6616 +-929 PD.  First branch: `true` is proposed to jdh8.
+# They bid on and are doubled 1,028, +6677 / +4910; four of the major
+# undoubled 280, +1777 / +1226; we bid on 132, +451 / +343; four of the
+# major doubled 11, +111 / +32; they bid six undoubled 11, +67 / +105.
+# Read block: docs/ml-opt-out/high-level-pass.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-cue-raise-game-over-four.sh RESULTS_DIR}
