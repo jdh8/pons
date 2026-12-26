@@ -37,6 +37,17 @@ fn the_arena_checks_itself() {
         level.summary(engines),
     );
 
+    // The make objective changes declarer's cards only: as the defence it
+    // is the Monte-Carlo player, so table 2 repeats the level field's.
+    let make = run(
+        &boards,
+        &reader,
+        (Engine::MonteCarloMake, Engine::MonteCarlo),
+    );
+    for (made, level) in make.tricks.iter().zip(&level.tricks) {
+        assert_eq!(made[1], level[1]);
+    }
+
     // One seed twice gives one report.
     let again = run(&boards, &reader, engines);
     assert_eq!(level.plays, again.plays);

@@ -35,7 +35,7 @@ use pons::bidding::Inferences;
 use pons::bidding::agreements::Agreements;
 use pons::play::{Bidding, Strategy, Table, View};
 use pons::scoring::{final_contract, imps, ns_score_tricks};
-use pons::single_dummy::{DoubleDummy, MonteCarlo};
+use pons::single_dummy::{DeclarerObjective, DoubleDummy, MonteCarlo};
 use rand::rngs::StdRng;
 use rayon::prelude::*;
 use std::fmt::Write as _;
@@ -50,6 +50,10 @@ use common::{TableReader, bid_out, board_rng, mean_with_ci};
 enum Engine {
     /// pons's Monte-Carlo double-dummy player, `--worlds` per decision
     MonteCarlo,
+    /// The same player with a declarer who plays to make the contract
+    /// (`DeclarerObjective::Make`) instead of for mean tricks; its defence
+    /// is the Monte-Carlo player's
+    MonteCarloMake,
     /// The oracle: the double-dummy best card of the actual deal
     DoubleDummy,
     /// The first legal card in the hand's fixed order: a floor, not a player
@@ -60,6 +64,7 @@ impl Engine {
     fn name(self) -> &'static str {
         match self {
             Self::MonteCarlo => "monte-carlo",
+            Self::MonteCarloMake => "monte-carlo-make",
             Self::DoubleDummy => "double-dummy",
             Self::First => "first",
         }
@@ -71,10 +76,15 @@ impl Engine {
         solver: &'a Solver,
         rng: &'a mut StdRng,
         deal: FullDeal,
+        contract: Contract,
         worlds: usize,
     ) -> Box<dyn Strategy + 'a> {
         match self {
             Self::MonteCarlo => Box::new(MonteCarlo::new(solver, rng, worlds)),
+            Self::MonteCarloMake => Box::new(
+                MonteCarlo::new(solver, rng, worlds)
+                    .objective(DeclarerObjective::Make(6 + contract.bid.level.get())),
+            ),
             Self::DoubleDummy => Box::new(DoubleDummy::new(solver, deal)),
             Self::First => Box::new(|view: &View<'_>| {
                 view.legal_plays()
@@ -253,8 +263,10 @@ fn play_match(
             let mut rngs =
                 [0x000d_ec1a, 0x000d_efe0].map(|salt| board_rng(seed ^ salt, board.index as u64));
             let [declarer_rng, defender_rng] = &mut rngs;
-            let mut declarer = declaring.seat(&solver, declarer_rng, board.deal, worlds);
-            let mut defender = defending.seat(&solver, defender_rng, board.deal, worlds);
+            let mut declarer =
+                declaring.seat(&solver, declarer_rng, board.deal, board.contract, worlds);
+            let mut defender =
+                defending.seat(&solver, defender_rng, board.deal, board.contract, worlds);
             let Played {
                 tricks,
                 double_dummy,

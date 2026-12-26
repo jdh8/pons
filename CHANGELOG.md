@@ -545,6 +545,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -2.1 / -2.2 points at levels 1 to 5 and -6.7 at the six level (64.2%
   against 70.9%), where the old declarer-only playout was -7.8; table in
   docs/play-engine-plan.md, phase 0 progress.
+- **`play-arena` seats `monte-carlo-make` (2026-12-26).** The Monte-Carlo
+  player with a declarer on `DeclarerObjective::Make(6 + level)`; its
+  defence is the plain Monte-Carlo player's, so against `monte-carlo` a
+  board swings only where the two declarers part. Runner
+  `scripts/ab-play-make.sh` prices the make objective in IMPs (8,192 boards
+  a cell, none and both); run `play-make` is queued, read owed. User impact:
+  none; dev-only harness.
 - **`probe-sd-calibration --all-four --make` is new (2026-12-26).** With it,
   declarer in the all-four playout plays `DeclarerObjective::Make(6 + level)`,
   the share of sampled worlds in which the contract makes with mean tricks as

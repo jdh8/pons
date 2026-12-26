@@ -150,7 +150,13 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   having, but the remaining six-level miss is declarer's slam technique,
   still a phase 2 rung. Flipping the Monte-Carlo declarer default to `Make`
   (rung R1's declarer half) is not proposed; it owes an arena A/B first,
-  jdh8's call.
+  jdh8's call. jdh8 asked for it on 2026-12-26: `play-arena` gained the
+  engine `monte-carlo-make`, and run `play-make`
+  (`scripts/ab-play-make.sh`, X `monte-carlo-make` against Y `monte-carlo`,
+  8,192 boards a cell at none and both on one seed, 16 worlds) is queued,
+  read owed; the pre-registered rule is in the runner's header. A 96-board
+  trial put the paired spread near 1.3 IMPs a board, so the half-width
+  should be about 0.03.
 - **0c (done 2026-12-25).** Built `examples/play-arena`. Unit tests
   (`the_arena_checks_itself`) run the three self-checks: a homogeneous
   Monte-Carlo field scores exactly `0.000 ± 0.000` (sampling keyed on `(seed,
