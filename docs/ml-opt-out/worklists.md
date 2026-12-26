@@ -1319,3 +1319,90 @@ not vulnerable, stays `None`), `four-major-opening-double` (read
 `opener-reopening-double` (read 2026-12-25: `l2` wins plain 4/4,
 `Some(2)` proposed). jdh8 flipped both proposed defaults on 2026-12-26. The next anchor carries whatever of these jdh8
 flips. No new trace was made at this anchor.
+
+## The nineteenth worklist (`4b21316e`, read 2026-12-26)
+
+Snapshot `ab-results/anchor/2026-12-25-d2bd5801/` (the directory keeps the SHA
+the queue froze, the unsigned twin of the head commit) ran via
+`scripts/anchor.sh` as pueue 45 (`anchor-d2bd5801`) on seed 1783375064:
+409,600 boards per arm (cells none and both, 204,800 each), 100.00% replay, 0
+mismatches, 35 minutes, 0 new DD tables. Since the eighteenth anchor
+`2e3b172b`, three ladder-only defaults changed in two commits: in `cd373182`,
+`balancing_double_over_three = Some(12)` (pass-out seat doubles their
+passed-out three-level opening on 12 HCP with a singleton or void in their
+suit, `(3x) - -`); in `d28e0931`, `four_major_opening_double = Some(15)`
+(direct seat doubles their `4♥` or `4♠` opening on 15 HCP) and
+`opener_reopening_double = Some(2)` (opener reopens `1x (1y) - -` with a
+double holding at most two cards in their suit). On shipping,
+`smoke-three-level-balancing-double` and `smoke-ladder-double-flips` both read
+IDENTICAL on 400,000 boards, and the window agrees: shipping moved on 0 boards
+in both cells. In the paired window against `2026-12-24-2e3b172b`
+(`window.sh`, 95% CI), instinct moved on 164 boards (0.08%) at none and 123
+(0.06%) at both: plain +0.0013 +-0.0007 (+269 IMPs, `win`) / +0.0010 +-0.0007
+(+212 IMPs, `win`), PD +0.0002 +-0.0004 (+43 IMPs, `non-inferior`) / -0.0000
++-0.0005 (-1 IMP, `non-inferior`), pooled +0.0012 plain / +0.0001 PD. Every
+moved board is one of the three flips, classed at the first divergent call
+(boards, plain / PD IMPs, none then both): four-major direct double 80 (+105 /
+-26) and 43 (+96 / -14), opener's reopening double 69 (+93 / +53) and 69 (+88
+/ +46), and three-level balancing double 15 (+71 / +16) and 11 (+28 / -33).
+The flips' own A/Bs read +0.0008 / +0.0003 for the four-major double, +0.0004
+/ +0.0004 for opener's reopening double, and +0.00033 / +0.00030 for the
+three-level balancing double plain at none / both, summing to about +0.0015 /
++0.0010; the window's +0.0013 +-0.0007 / +0.0010 +-0.0007 contains both sums.
+The four-major double's A/B read PD flat, and the window's PD is flat. At
+none, the two worst window boards are the direct double of `4♥` left in where
+the old pass let partner balance with `4♠` (`4♥ X - - -` against
+`4♥ - - 4♠ 5♣ 6♠`, -13; and against `4♥ - - 4♠`, -9); at both, the worst is
+`- 4♥ X XX - - -` (-13). The rest of the eight worst in each cell are doubles
+of `4♠` passed out (-7 at none, -11 at both) and opener's reopening double
+restarting an auction they win (`1♣ 1♠ - - X XX - 4♥`, -8 / -11;
+`1♣ 1♥ - - X 3♥ - 4♣ - 4♥`, -6 / -10). No class was traced.
+
+The net floor's paired worth over the ladder is +0.142 / +0.144 plain / PD
+(+0.1424 / +0.1438 unrounded), from +0.144 / +0.144 (+0.1435 / +0.1440), on
+83,469 divergent boards (was 83,599; 130 fewer). By cell none / both: plain
++0.1619 +-0.0115 at 21.72% fired (was +0.1633 at 21.75%) / +0.1228 +-0.0140 at
+19.04% (was +0.1237 at 19.07%); PD +0.1270 +-0.0129 (was +0.1273) / +0.1607
++-0.0158 (unchanged). Against the `bc64fc7a` baseline (+0.389 / +0.466), 63.4%
+/ 69.1% is closed (was 63.1% / 69.1%). Plain worth fell because the ladder now
+makes three doubles the net made; PD worth barely moved.
+
+In `lanes.floor.txt` (net minus ladder, plain / PD IMPs): "net acts, ladder
+passes" 35,755 boards at +41,382 / -1,247 (+0.1010 plain per board; was 35,980
+at +41,979 / -1,127); "net passes, ladder acts" 25,884 at +6,085 / +46,792
+(was 25,846 at +6,054 / +46,784); "net bids, ladder doubles" 4,041 at +6,048 /
++5,738 (was 3,991 at +5,970 / +5,718). By phase, plain per board is +0.0791
+defensive (was +0.0798) and +0.0633 competitive (was +0.0637). Largest
+net-call-vs-ladder-pass pairs (boards, plain / PD): `X` 6,010 at +5,691 /
+-1,545 (was 6,200 at +6,249 / -1,346), `3♥` 4,441 at +4,591 / -1,715
+(unchanged), `3♠` 2,810 at +4,420 / +20 (unchanged), `4♠` 1,555 at +4,283 /
++3,002, `2♠` 2,666 at +3,389 / +799, `3♦` 2,950 at +2,575 / -521, and `3♣`
+1,974 at +1,976 / +109. "Net passes, ladder doubles" is 5,481 at +3,289 /
++12,524 (was 5,446 at +3,230 / +12,510). The flips' footprint is those two
+double pairs: `X` against a pass loses 190 boards and -558 plain / -199 PD of
+net worth, while the ladder doubles where the net passes on 35 more boards
+(+59 / +14). Where the ladder wins plain most is unchanged: ladder `3NT` vs
+net pass (1,186, -1,074 / +2,523).
+
+Against BBA, pooled plain / PD is -0.349 / -0.259 for instinct (was -0.352 /
+-0.259) and -0.085 / +0.018 for shipping (unchanged, no board moved). By cell
+none / both: instinct plain -0.3900 / -0.3084, PD -0.2095 / -0.3091
+(auction-divergent 87% / 86%); shipping plain -0.0913 / -0.0780, PD +0.0255 /
++0.0098 (divergent 84% / 83%). Instinct's BBA-facing buckets keep their order
+in net plain IMPs: #1 Constructive / book / opening -22,322 (was -22,799), #2
+Competitive / book / round-1 -16,743 (was -16,935), and #3 Defensive / book /
+round-1 -16,350 (was -16,435). Shipping's top three are unchanged: -9,796,
+-8,055, -7,571.
+
+Worklist order does not change: three-level bids against a pass remain the
+largest plain worth over the ladder (`3♥`, `3♠`, `3♦`, `3♣`), and `X` against
+a pass remains the largest single pair and PD-negative. Read in the same
+harvest (2026-12-26), in [overcall-raise-fit.md](overcall-raise-fit.md):
+`overcall-raise-over-four-hcp` (the 7 HCP floor wins plain at none, ew and
+both and is non-inferior at ns; the not-vulnerable form is proposed, both
+knobs stay off, the pick is jdh8's). Still in flight:
+`weak-two-notrump-give-back` (both arms), on which jdh8 hung the
+keep-or-revert of `balancing_double_over_weak_two`. Left on the worklist,
+unauthored: the five-level raise over RHO's four-level bid, the two-level
+reopening double, and the direct double of their three-level openings (already
+priced by `three_level_double_floor`). No new trace was made at this anchor.
