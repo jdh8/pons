@@ -993,7 +993,9 @@ HCP class:
 ### Knob authored
 
 Authored `decision.instinct.cue_raise_game_over_four: bool`, default `false`
-and byte-identical. `true` bids four of the major we opened at the one level
+and byte-identical
+(identity run `smoke-four-opt-in-knobs`, read 2026-12-27: IDENTICAL on `american()` and on the ladder, 400,000 boards each, control `01de4cb5`).
+`true` bids four of the major we opened at the one level
 over RHO's four-level suit bid when partner's only call is a bid in another
 strain that shows three or more cards in the major (read off partner's
 inferred length, so a natural new suit does not qualify). Rule weight 118,

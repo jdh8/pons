@@ -1877,7 +1877,9 @@ boards, +252 / +760 (none 62, +48 / +279; both 64, +204 / +481).
 ### Knob authored
 
 Authored `decision.instinct.notrump_overcall_raise_doubled: bool`, default
-`true` and byte-identical. `false` drops the point-count raise to three
+`true` and byte-identical
+(identity run `smoke-four-opt-in-knobs`, read 2026-12-27: IDENTICAL on `american()` and on the ladder, 400,000 boards each, control `01de4cb5`).
+`false` drops the point-count raise to three
 after `P* (1NT) 2x (X)` when partner's overcall is our side's only action.
 The raise on the known fit (`overcall_raise_fit`) and the 17-point raise
 stay. RHO's pass, RHO's bid, and a suit opening are left alone. Example:

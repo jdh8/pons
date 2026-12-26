@@ -1543,7 +1543,9 @@ the net doubles and the ladder bids `3NT`:
 ### Knob authored
 
 Authored `decision.instinct.balancing_double_before_notrump: Option<u8>`,
-default `None` and byte-identical. `Some(1)` binds over `P* (1M) - -`,
+default `None` and byte-identical
+(identity run `smoke-four-opt-in-knobs`, read 2026-12-27: IDENTICAL on `american()` and on the ladder, 400,000 boards each, control `01de4cb5`).
+`Some(1)` binds over `P* (1M) - -`,
 `Some(2)` over `P* (2M) - -` as well. Where it binds, a hand that the `3NT`
 game rule would bid doubles first if it holds 17 HCP, or at most two
 cards in their suit with three or more in each other suit (the shape of
@@ -1617,7 +1619,9 @@ the net doubles and the ladder passes: 202 boards, +217 / +185 (none 118,
 ### Knob authored
 
 Authored `decision.instinct.balancing_double_over_response: Option<u8>`,
-default `None` and byte-identical. `Some(n)` doubles `P* (1x) - (1y) - -` on
+default `None` and byte-identical
+(identity run `smoke-four-opt-in-knobs`, read 2026-12-27: IDENTICAL on `american()` and on the ladder, 400,000 boards each, control `01de4cb5`).
+`Some(n)` doubles `P* (1x) - (1y) - -` on
 `n` HCP with at most three cards in the suit they play and three or more in
 each unbid suit. Rule weight 90, the shape double's. Advancer's jumps give
 back a king as they do facing `balancing_double`: four of a major asks 14

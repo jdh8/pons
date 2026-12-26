@@ -657,7 +657,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     default is unchanged.
 
   User impact: none at the defaults; every knob is byte-identical while
-  off. Documented in `docs/ml-opt-out/overcall-raise-fit.md`,
+  off (identity run `smoke-four-opt-in-knobs`, read 2026-12-27: IDENTICAL
+  on `american()` and on the ladder, 400,000 boards each, control
+  `01de4cb5`). Documented in `docs/ml-opt-out/overcall-raise-fit.md`,
   `docs/ml-opt-out/balancing-double.md`, and
   `docs/ml-opt-out/high-level-pass.md`.
 - **`decision.instinct.overcall_raise_over_four_hcp: u8` (default `0`,
