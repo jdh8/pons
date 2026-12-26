@@ -599,6 +599,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `cargo run --release --features serde --example play-arena -- --x
   monte-carlo --y double-dummy --count 256 --seed 1`. User impact: none on
   bidding or scoring; dev-only harness.
+- **Two opt-in `decision.instinct` ladder knobs and the runners for the
+  unattended week of 2027-01-01 (default byte-identical; 2026-12-26).**
+  - `overcall_raise_to_five` (CLI
+    `bba-gen --ns-overcall-raise-to-five <CARDS>`): `Some(n)` bids five of
+    partner's suit over RHO's four-level suit bid on `n` cards and
+    `overcall_raise_over_four_hcp` HCP when partner's suit bid is our side's
+    only action and four of the suit is unavailable, as in `(1♠) 2♥ (4♠) 5♥`
+    (anchor `4b21316e`: 66 boards, +189 / +153 plain / PD).
+  - `opener_reopening_double_two` (CLI
+    `bba-gen --ns-opener-reopening-double-two <CARDS>`): `Some(n)` doubles
+    `1x (2y) - -` on any hand we opened with at most `n` cards in LHO's suit
+    and three or more in each unbid suit, as in `1♥ (2♦) - - X` (anchor
+    `4b21316e`: 297 boards, +166 / +134 plain / PD).
+  - `scripts/ab-flip-gate.sh` and `scripts/ab-ben-flip-gate.sh`: the flip
+    gate of `docs/ml-opt-out.md` §6 (`american_instinct()` with the flip
+    ledger's knobs against `american()`, four cells, a fresh seed) vs BBA and
+    vs BEN Tier F; the BEN runner starts and stops its own server fleet;
+    `ben-gen` gains `--ns-three-level-fit` and
+    `--ns-three-level-fit-not-vulnerable` for the ledger.
+  - `scripts/away-queue-2027-01.sh` queues all of it; nothing is queued yet.
+
+  User impact: none at the defaults; both knobs are byte-identical while off
+  (smoke identity on both arms is in the queue). Documented in
+  `docs/away-queue-2027-01.md`, `docs/ml-opt-out/overcall-raise-fit.md`, and
+  `docs/ml-opt-out/ladder-doubles.md`.
 - **Four opt-in `decision.instinct` ladder knobs, traced at the anchor
   `4b21316e` (default byte-identical; 2026-12-26).**
   - `notrump_overcall_raise_doubled` (CLI

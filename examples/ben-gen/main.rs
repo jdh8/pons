@@ -305,6 +305,18 @@ struct Args {
     #[arg(long, default_value_t = false)]
     no_ns_woolsey_muiderberg_sit: bool,
 
+    /// Known combined trumps for bidding our suit at the three level over
+    /// their live suit bid (`InstinctProfile::three_level_fit`, crate default
+    /// off): a flip-ledger knob, for `scripts/ab-ben-flip-gate.sh`.
+    #[arg(long, value_name = "TRUMPS")]
+    ns_three_level_fit: Option<u8>,
+
+    /// `--ns-three-level-fit` while we are not vulnerable
+    /// (`InstinctProfile::three_level_fit_not_vulnerable`, crate default
+    /// off): the other flip-ledger knob.
+    #[arg(long, value_name = "TRUMPS")]
+    ns_three_level_fit_not_vulnerable: Option<u8>,
+
     /// Withhold the Woolsey tails, leaving to the floor the `2♣` advance
     /// catch-all, `(1NT) 2♦ (X) 2♥ - - (X)`, and the answers to
     /// `(1NT) 2♦ (2♥)`/`(2♠)` (default on inside Woolsey, shipped 2026-10-20;
@@ -703,6 +715,13 @@ fn ns_agreements(args: &Args) -> pons::bidding::agreements::Agreements {
     );
     agreements.defense.woolsey_muiderberg_sit = !args.no_ns_woolsey_muiderberg_sit;
     agreements.defense.woolsey_tails = !args.no_ns_woolsey_tails;
+    if args.ns_three_level_fit.is_some() {
+        agreements.decision.instinct.three_level_fit = args.ns_three_level_fit;
+    }
+    if args.ns_three_level_fit_not_vulnerable.is_some() {
+        agreements.decision.instinct.three_level_fit_not_vulnerable =
+            args.ns_three_level_fit_not_vulnerable;
+    }
     agreements.defense.woolsey_wide_unusual_2nt = args.ns_woolsey_wide_2nt;
     agreements
 }

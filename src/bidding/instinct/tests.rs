@@ -7723,3 +7723,103 @@ fn cue_raise_game_over_four_bids_the_major() {
         );
     }
 }
+
+#[test]
+fn overcall_raise_to_five_bids_five_on_length() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.overcall_raise_to_five, None);
+    let on = |support| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.overcall_raise_to_five = Some(support);
+        agreements
+    };
+    // `(1♠) 2♣ (4♠) ?`: 7 HCP with four clubs, then five; with the
+    // count of the high-level double the known fit already bids.
+    let four = "93.J62.QT65.KJ83";
+    let five = "93.J6.QT65.KJ832";
+    let five_clubs = call(5, Strain::Clubs);
+    assert_eq!(ladder_call(&default, none, "1♠ 2♣ 4♠", four), Call::Pass);
+    assert_eq!(ladder_call(&on(4), none, "1♠ 2♣ 4♠", four), five_clubs);
+    assert_eq!(ladder_call(&on(4), none, "P 1♠ 2♣ 4♠", four), five_clubs);
+    assert_eq!(ladder_call(&on(5), none, "1♠ 2♣ 4♠", four), Call::Pass);
+    assert_eq!(ladder_call(&on(5), none, "1♠ 2♣ 4♠", five), five_clubs);
+    // A major: `(1♠) 2♥ (4♠) 5♥`.
+    assert_eq!(
+        ladder_call(&on(4), none, "1♠ 2♥ 4♠", "93.KJ83.QT65.J62"),
+        call(5, Strain::Hearts)
+    );
+    // The four-level raise's HCP floor (default 7) binds: 6 HCP passes.
+    assert_eq!(
+        ladder_call(&on(4), none, "1♠ 2♣ 4♠", "93.J62.T765.KQ83"),
+        Call::Pass
+    );
+    // Four of the suit still open, RHO's three-level bid and a hand that
+    // has bid keep the old call.
+    for auction in ["1♥ 2♦ 4♣", "1♠ 2♣ 3♠", "1♣ 1♠ 2♣ 4♠"] {
+        assert_eq!(
+            ladder_call(&on(4), none, auction, four),
+            ladder_call(&default, none, auction, four),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn opener_reopening_double_two_doubles_on_shortness() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.opener_reopening_double_two, None);
+    let on = |most| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.opener_reopening_double_two = Some(most);
+        agreements
+    };
+    // `1♥ (2♣) - - ?`: an 11 HCP 4=5=3=1, then a 5-3-3-2 of 13 with two
+    // clubs.
+    let singleton = "AQ64.Q9653.J92.A";
+    let doubleton = "KT7.AQT72.AQ6.97";
+    assert_eq!(
+        ladder_call(&default, none, "1♥ 2♣ P P", singleton),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&default, none, "1♥ 2♣ P P", doubleton),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on(1), none, "1♥ 2♣ P P", singleton),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&on(1), none, "P 1♥ 2♣ P P", singleton),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&on(1), none, "1♥ 2♣ P P", doubleton),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on(2), none, "1♥ 2♣ P P", doubleton),
+        Call::Double
+    );
+    // A jump overcall is the same seat: `1♦ (2♠) - - X` on 1=4=5=3.
+    assert_eq!(
+        ladder_call(&on(1), none, "1♦ 2♠ P P", "A.Q964.Q9653.AJ2"),
+        Call::Double
+    );
+    // A doubleton in an unbid suit passes.
+    assert_eq!(
+        ladder_call(&on(2), none, "1♥ 2♣ P P", "KT.AQT72.AQ62.97"),
+        Call::Pass
+    );
+    // Their cue-bid of our suit, a three-level overcall, RHO's raise and
+    // the one-level form keep the old call.
+    for auction in ["1♥ 2♥ P P", "1♥ 3♣ P P", "1♥ 2♣ P 3♣", "1♥ 1♠ P P"] {
+        assert_eq!(
+            ladder_call(&on(2), none, auction, singleton),
+            ladder_call(&default, none, auction, singleton),
+            "{auction}"
+        );
+    }
+}

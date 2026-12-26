@@ -1426,3 +1426,8 @@ raised suit at the four level where the net passes (204 boards, +604 / +973,
 spread over many auctions, the largest `1M (X) 3M - - (4m) - -` at 33
 boards, +141 / +183). Still unauthored from before: the five-level raise
 over RHO's four-level bid and the two-level reopening double.
+Both were authored later the same day, as `overcall_raise_to_five`
+([overcall-raise-fit.md](overcall-raise-fit.md)) and
+`opener_reopening_double_two` ([ladder-doubles.md](ladder-doubles.md));
+their A/Bs wait for the unattended week's queue
+([away-queue-2027-01.md](../away-queue-2027-01.md)).

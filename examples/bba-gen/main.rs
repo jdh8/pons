@@ -1160,6 +1160,13 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_overcall_raise_over_four_hcp: Option<u8>,
 
+    /// Cards of our own to raise partner's overcall to five over RHO's
+    /// four-level bid (`InstinctProfile::overcall_raise_to_five`, crate
+    /// default off), on `--ns-overcall-raise-over-four-hcp` HCP.  The arms
+    /// of `scripts/ab-overcall-raise-to-five.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_overcall_raise_to_five: Option<u8>,
+
     /// HCP for the direct double of their `4♥` or `4♠` opening
     /// (`InstinctProfile::four_major_opening_double`, crate default 15).  `0`
     /// turns it off.
@@ -1173,6 +1180,13 @@ struct Args {
     /// arms of `scripts/ab-opener-reopening-double.sh`.
     #[arg(long, value_name = "CARDS")]
     ns_opener_reopening_double: Option<u8>,
+
+    /// Most cards in LHO's suit for opener's reopening double of a two-level
+    /// overcall (`InstinctProfile::opener_reopening_double_two`, crate
+    /// default off).  The arms of
+    /// `scripts/ab-opener-reopening-double-two.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_opener_reopening_double_two: Option<u8>,
 
     /// Turn OFF opener's reopening double on shortness
     /// (`InstinctProfile::opener_reopening_double = None`).
@@ -4373,6 +4387,13 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if let Some(floor) = args.ns_overcall_raise_over_four_hcp {
         agreements.decision.instinct.overcall_raise_over_four_hcp = floor;
+    }
+    if args.ns_overcall_raise_to_five.is_some() {
+        agreements.decision.instinct.overcall_raise_to_five = args.ns_overcall_raise_to_five;
+    }
+    if args.ns_opener_reopening_double_two.is_some() {
+        agreements.decision.instinct.opener_reopening_double_two =
+            args.ns_opener_reopening_double_two;
     }
     if let Some(floor) = args.ns_four_major_opening_double {
         agreements.decision.instinct.four_major_opening_double = Some(floor).filter(|&n| n > 0);

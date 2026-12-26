@@ -1912,3 +1912,90 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
   proposed on the guard, the plain gain not established.
 - Otherwise the knob stays `true`, and a plain loss in any cell owes a trace
   of the worst boards by class first.
+
+## The raise to five over RHO's four-level bid: traced and authored (2026-12-26)
+
+Seat: they opened, partner's bid of a suit below the four level is our side's
+only action, RHO bid a suit at the four level, and four of partner's suit is
+no longer available, so the raise is at the five level: `(1♠) 2♥ (4♠) 5♥`,
+`(2♠) 3♣ (4♠) 5♣`. This is the item the four-level lane (2026-12-24, same
+file) recorded as not authored, and the last-but-one authorable item on the
+nineteenth worklist.
+
+Today the ladder bids five only through `game_level_fit` (default 10): eleven
+known trumps (our length plus partner's shown minimum), ten with a singleton
+or void in their major game's suit (`game_level_fit_shortness`), or nine when
+our HCP plus partner's shown floor reach the high-level double's count
+(`high_level_double_fit`, default 8, counting 19).
+
+### Anchor trace (`4b21316e`)
+
+Nineteenth anchor, snapshot `ab-results/anchor/2026-12-25-d2bd5801` (the
+directory carries the unsigned twin's name): 204,800 boards a cell in cells
+none and both (409,600 in all), net minus ladder IMPs (`plain / PD`) on
+contract-divergent boards charged to the first divergent call. Where the net
+bids five of partner's suit and the ladder passes: 66 boards, +189 / +153
+(none 45, +102 / +88; both 21, +87 / +65).
+
+- Suit: a minor 38 boards, +172 / +156; a major 28, +17 / -3.
+- Length: four cards 44, +128 / +79; five or more 20, +61 / +75; three 2
+  boards.
+- HCP: 0 to 6, 8 boards, -27 / -16; 7 to 9, 41, +175 / +156; 10 or more, 17,
+  +41 / +13.
+- Partner's bid: one level 3 boards, -24 / -30; two level 39, +177 / +141;
+  three level 24, +36 / +42.
+- RHO's bid: `4♠` 51, +149 / +111; `4♥` 14, +55 / +57; four of a minor 1.
+- Four or more cards with a singleton or void somewhere: 38, +109 / +82.
+
+Caveat: `game_level_fit`'s A/B (2026-12-09, `bids-over-their-game.md`) priced
+the five level below eleven known trumps as a loss; this rule is narrower
+(partner's single bid, our first turn, a 7 HCP floor). The majors are flat in
+the trace; the minor slice is the one to read first.
+
+### Knob authored
+
+Added to `InstinctProfile`:
+`decision.instinct.overcall_raise_to_five: Option<u8>`, default `None` and
+byte-identical while off. `Some(n)` bids five of partner's suit, major or
+minor, on `n` cards of it and `overcall_raise_over_four_hcp` HCP (default 7,
+shared with the four-level raise), in the four-level raise's seat when the
+cheapest bid of the suit is at the five level. Rule weight 118, the
+four-level raise's, above the penalty double (85). The seat test was factored
+out of `overcall_raise_over_four_now` into `overcall_raise_over_four_seat`;
+the four-level rule is unchanged (smoke identity queued, both arms).
+Examples: `93.J62.QT65.KJ83` (7 HCP) passes `(1♠) 2♣ (4♠)` on the ladder and
+bids `5♣` under `Some(4)`; `93.J62.T765.KQ83` (6 HCP) passes under both. It
+is a ladder rule with no reading change, so the net arm (`american()`) never
+runs it and cannot move.
+
+- CLI: `bba-gen --ns-overcall-raise-to-five <CARDS>`.
+- Test: `overcall_raise_to_five_bids_five_on_length`.
+
+### A/B `overcall-raise-to-five`
+
+Authored 2026-12-26, not yet queued; `scripts/away-queue-2027-01.sh` queues
+it on 2026-12-30 or 31 for the unattended week
+([away-queue-2027-01.md](../away-queue-2027-01.md)). Runner
+`scripts/ab-overcall-raise-to-five.sh`, results
+`ab-results/overcall-raise-to-five`. Ladder vs BBA
+(`--our-floor american-instinct` on every arm), one fresh seed, 1,638,400
+boards per arm per cell, four cells, arms `base`, `s4` (`Some(4)`), `s5`
+(`Some(5)`), with `s4 - s5` read as the four-card raises. Plain DD is the
+verdict, PD the guard, delta 0.002 IMPs/board, and a scorer's verdict is its
+worst cell; against BBA a PD loss is recorded and is no veto.
+
+Upper-bound prediction: `s4` +0.0004 / +0.0003 IMPs/board, `s5` +0.0001 /
++0.0002; plain half-width about 0.0002. Read-first extra: a divergent board
+where `base` doubles or bids is a shadowing bug.
+
+Pre-registered rule (the agent's proposal; jdh8 may replace it before the
+read; a flip is jdh8's and owes `scripts/smoke-identity.sh` with `default`):
+
+- `s4` wins plain 4/4 and the step `s4 - s5` loses plain in no cell:
+  `Some(4)` is proposed.
+- Otherwise `s5` wins plain 4/4: `Some(5)` is proposed.
+- A win in the minors with a loss in the majors (a post-hoc slice of the
+  jsonl): a minor-only form is offered as a follow-up on a fresh seed, and
+  the knob stays `None`.
+- Otherwise the knob stays `None`, a recorded opt-in; a plain loss in any
+  cell owes a trace of the worst boards by class first.

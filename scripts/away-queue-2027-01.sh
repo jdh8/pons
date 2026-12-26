@@ -1,0 +1,38 @@
+#!/bin/sh
+# away-queue-2027-01.sh — queue the unattended week of 2027-01-01..08
+# (docs/away-queue-2027-01.md).  Run it once, on 2026-12-30 or 31, from the
+# main checkout, after the queue ahead has been harvested and main is signed
+# and pushed.  It only queues: every task is frozen by scripts/queue-ab.sh
+# as the checkout stands and runs on pueue, one at a time, in this order.
+# Nothing here needs a decision, a signature or a push while it runs.
+#
+#   scripts/away-queue-2027-01.sh            queue everything
+#   scripts/away-queue-2027-01.sh -n         print the commands, queue nothing
+#
+# Order: the BEN preflight first (minutes; look at it before leaving), the
+# short BBA runs next, the BEN pair last, so a hang costs the least.  To add
+# a lane authored after 2026-12-26, add its `q` line above the flip gate.
+set -eu
+cd "$(dirname "$0")/.."
+dry=
+[ "${1:-}" = -n ] && dry=echo
+
+# The commit before the two knobs of this queue, for the smoke identity
+# (resolved now, so a signing rebase in between does not stale it).
+BASE=${BASE:-$(git rev-parse "$(git rev-parse ':/^instinct: author the five-level raise and the two-level reopening')~1")}
+
+# q BOARDS SLUG RUNNER [ENV=VAL...] — one A/B into ab-results/SLUG
+q() {
+    boards=$1 slug=$2 runner=$3
+    shift 3
+    $dry env BOARDS="$boards" "$@" scripts/queue-ab.sh "$slug" "scripts/$runner" "ab-results/$slug"
+}
+
+q 64 ben-flip-gate-preflight ab-ben-flip-gate.sh VULS=none
+$dry scripts/queue-ab.sh smoke-away-knobs scripts/smoke-identity.sh "$BASE" \
+    ab-results/smoke-away-knobs 400000
+q 1638400 overcall-raise-to-five ab-overcall-raise-to-five.sh
+q 1638400 opener-reopening-double-two ab-opener-reopening-double-two.sh
+q 1638400 flip-gate ab-flip-gate.sh
+q 204800 ben-flip-gate ab-ben-flip-gate.sh
+[ -n "$dry" ] || pueue status

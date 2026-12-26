@@ -1597,9 +1597,28 @@ pub struct InstinctProfile {
     /// `overcall-raise-over-four-hcp` replicated on a fresh seed (the floor
     /// at 7 against none: +4,561 +-1,602 / +5,764 +-1,618 IMPs pooled, a
     /// plain win at none, ns and both and -0.0002 +-0.0003 IMPs/board at
-    /// ew; `scripts/ab-overcall-raise-over-four-hcp.sh`).
+    /// ew; `scripts/ab-overcall-raise-over-four-hcp.sh`).  It is also the
+    /// floor of [`overcall_raise_to_five`][Self::overcall_raise_to_five].
     /// `docs/ml-opt-out/overcall-raise-fit.md`.
     pub overcall_raise_over_four_hcp: u8,
+    /// Cards of our own to raise partner's overcall to five over RHO's
+    /// four-level bid
+    ///
+    /// **Default `None`** (authored 2026-12-26, A/B owed:
+    /// `scripts/ab-overcall-raise-to-five.sh`).  `None`: the known fit
+    /// ([`game_level_fit`][Self::game_level_fit]) asks eleven trumps for
+    /// the five level.  `Some(n)` bids five of partner's suit, a major or a
+    /// minor, on `n` cards of it and
+    /// [`overcall_raise_over_four_hcp`][Self::overcall_raise_over_four_hcp]
+    /// HCP, in the seat of
+    /// [`overcall_raise_over_four`][Self::overcall_raise_over_four] when
+    /// four of the suit is gone (`(1♠) 2♥ (4♠) 5♥`, `(2♠) 3♣ (4♠) 5♣`).
+    /// `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor `4b21316e`
+    /// the net makes this raise where the ladder passes on 66 boards of
+    /// 409,600, +189 plain / +153 PD IMPs for the net; a minor is 38 of
+    /// them (+172 / +156) and a major 28 (+17 / -3), four cards 44 (+128 /
+    /// +79) and five or more 20 (+61 / +75).
+    pub overcall_raise_to_five: Option<u8>,
     /// Length of opener's own suit to rebid it at the two level over
     /// responder's free `1NT`
     ///
@@ -1762,6 +1781,21 @@ pub struct InstinctProfile {
     /// +319 plain / +201 PD IMPs for the net; a void or singleton with the
     /// unbid suits is 52 of them (+173 / +60), a doubleton 70 (+48 / +74).
     pub opener_reopening_double: Option<u8>,
+    /// Most cards in LHO's suit for the same double of a two-level
+    /// overcall
+    ///
+    /// **Default `None`** (authored 2026-12-26, A/B owed:
+    /// `scripts/ab-opener-reopening-double-two.sh`).  `None`: opener's
+    /// double of `1x (2y) - -` is the generic takeout double, 12 HCP under
+    /// its shape discipline or 17 points.  `Some(n)` doubles there as
+    /// [`opener_reopening_double`][Self::opener_reopening_double] does a
+    /// level lower, a jump overcall included (`1♦ (2♠) - - X`).
+    /// `docs/ml-opt-out/ladder-doubles.md`: at the anchor `4b21316e` the
+    /// net doubles there where the ladder passes on 297 boards of 409,600,
+    /// +166 plain / +134 PD IMPs for the net; a void or singleton with
+    /// three cards in each unbid suit is 163 of them (+141 / +141), a
+    /// doubleton with the same 77 (+18 / +53).
+    pub opener_reopening_double_two: Option<u8>,
     /// HCP for opener's redouble when the opening is passed round to
     /// LHO's partner, who doubles
     ///
@@ -2262,6 +2296,7 @@ impl Default for InstinctProfile {
             overcall_raise_over_weak_two_raise: Some(4),
             overcall_raise_over_four: Some(4),
             overcall_raise_over_four_hcp: 7,
+            overcall_raise_to_five: None,
             free_notrump_suit_rebid: Some(6),
             balancing_overcall_over_notrump_vulnerable: Some(6),
             balancing_double_over_raise: Some(11),
@@ -2272,6 +2307,7 @@ impl Default for InstinctProfile {
             balancing_double_over_three_shortness: 1,
             four_major_opening_double: Some(15),
             opener_reopening_double: Some(2),
+            opener_reopening_double_two: None,
             opener_redouble: Some(19),
             notrump_overcall_raise_doubled: true,
             balancing_double_before_notrump: None,
@@ -2398,6 +2434,7 @@ impl InstinctProfile {
             overcall_raise_over_weak_two_raise: None,
             overcall_raise_over_four: None,
             overcall_raise_over_four_hcp: 0,
+            overcall_raise_to_five: None,
             free_notrump_suit_rebid: None,
             balancing_overcall_over_notrump_vulnerable: None,
             balancing_double_over_raise: None,
@@ -2408,6 +2445,7 @@ impl InstinctProfile {
             balancing_double_over_three_shortness: 2,
             four_major_opening_double: None,
             opener_reopening_double: None,
+            opener_reopening_double_two: None,
             opener_redouble: None,
             notrump_overcall_raise_doubled: true,
             balancing_double_before_notrump: None,
@@ -3792,16 +3830,10 @@ fn overcall_raise_over_weak_two_raise_now(suit: Suit, hand: Hand, context: &Cont
         && hand[suit].len() >= usize::from(support)
 }
 
-/// Four of partner's major over RHO's four-level suit bid clears
-/// [`overcall_raise_over_four`][InstinctProfile::overcall_raise_over_four]
-///
-/// False while the knob is `None`, for a minor, and unless they opened,
-/// partner's bid of `suit` below the four level is our side's only action
-/// and RHO's four-level suit bid is the last call.
-fn overcall_raise_over_four_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
-    let Some(support) = pinned(context).overcall_raise_over_four else {
-        return false;
-    };
+/// The seat of the raise over RHO's four-level bid: they opened, partner's
+/// bid of `suit` below the four level is our side's only action, they have
+/// not bid `suit`, and RHO's four-level suit bid is the last call
+fn overcall_raise_over_four_seat(suit: Suit, context: &Context<'_>) -> bool {
     let auction = context.auction();
     let Some(&Call::Bid(rho)) = auction.last() else {
         return false;
@@ -3809,14 +3841,41 @@ fn overcall_raise_over_four_now(suit: Suit, hand: Hand, context: &Context<'_>) -
     let strain = Strain::from(suit);
     let mut partner = seat_calls(auction, 2).filter(|&call| call != Call::Pass);
     let overcall = partner.next();
-    strain.is_major()
-        && rho.level.get() == 4
+    rho.level.get() == 4
         && rho.strain.suit().is_some()
         && opening_bid(auction).is_some_and(|(index, _)| !(auction.len() - index).is_multiple_of(2))
         && matches!(overcall, Some(Call::Bid(bid)) if bid.strain == strain && bid.level.get() < 4)
         && partner.next().is_none()
         && !context.they_bid(strain)
         && seat_calls(auction, 0).all(|call| call == Call::Pass)
+}
+
+/// Four of partner's major over RHO's four-level suit bid clears
+/// [`overcall_raise_over_four`][InstinctProfile::overcall_raise_over_four]
+///
+/// False while the knob is `None`, for a minor, and outside
+/// [`overcall_raise_over_four_seat`].
+fn overcall_raise_over_four_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(support) = pinned(context).overcall_raise_over_four else {
+        return false;
+    };
+    Strain::from(suit).is_major()
+        && overcall_raise_over_four_seat(suit, context)
+        && hand[suit].len() >= usize::from(support)
+        && raw_hcp(hand) >= pinned(context).overcall_raise_over_four_hcp
+}
+
+/// Five of partner's suit over RHO's four-level suit bid clears
+/// [`overcall_raise_to_five`][InstinctProfile::overcall_raise_to_five]
+///
+/// False while the knob is `None` and outside
+/// [`overcall_raise_over_four_seat`]; the rule's level test keeps it to the
+/// auctions where four of the suit is gone.
+fn overcall_raise_to_five_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(support) = pinned(context).overcall_raise_to_five else {
+        return false;
+    };
+    overcall_raise_over_four_seat(suit, context)
         && hand[suit].len() >= usize::from(support)
         && raw_hcp(hand) >= pinned(context).overcall_raise_over_four_hcp
 }
@@ -3840,16 +3899,15 @@ fn four_major_opening_double() -> Cons<impl Constraint + Clone> {
     })
 }
 
-/// Opener's reopening double of a one-level overcall on shortness
-/// ([`opener_reopening_double`][InstinctProfile::opener_reopening_double])
+/// Opener's reopening double of a one- or two-level overcall on shortness
+/// ([`opener_reopening_double`][InstinctProfile::opener_reopening_double],
+/// [`opener_reopening_double_two`][InstinctProfile::opener_reopening_double_two])
 ///
-/// False while the knob is `None`, unless we opened one of a suit, LHO
-/// overcalled a suit at the one level and both partner and RHO passed.
+/// False while the level's knob is `None`, unless we opened one of a suit,
+/// LHO overcalled another suit at that level and both partner and RHO
+/// passed.
 fn opener_reopening_double() -> Cons<impl Constraint + Clone> {
     pred(|hand: Hand, context: &Context<'_>| {
-        let Some(most) = pinned(context).opener_reopening_double else {
-            return false;
-        };
         let &[
             ..,
             Call::Bid(opening),
@@ -3863,8 +3921,16 @@ fn opener_reopening_double() -> Cons<impl Constraint + Clone> {
         let (Some(ours), Some(theirs)) = (opening.strain.suit(), overcall.strain.suit()) else {
             return false;
         };
+        let profile = pinned(context);
+        let Some(most) = (match overcall.level.get() {
+            1 => profile.opener_reopening_double,
+            2 => profile.opener_reopening_double_two,
+            _ => None,
+        }) else {
+            return false;
+        };
         opener_reopening_now(context)
-            && overcall.level.get() == 1
+            && ours != theirs
             && hand[theirs].len() <= usize::from(most)
             && Suit::ASC
                 .into_iter()
@@ -8821,6 +8887,17 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 }),
         );
 
+        // The raise of partner's suit to five over RHO's four-level bid
+        // (`overcall_raise_to_five`, default off): `(1♠) 2♥ (4♠) 5♥`.
+        rules = rules.rule(
+            Bid::new(5, strain),
+            118,
+            min_level_is(5, strain)
+                & pred(move |hand: Hand, context: &Context<'_>| {
+                    overcall_raise_to_five_now(suit, hand, context)
+                }),
+        );
+
         // Opener's four of the major over RHO's four-level bid, facing
         // partner's cue raise (`cue_raise_game_over_four`, default off):
         // `1♠ (2♣) 3♣ (4♣) 4♠`, above the penalty double (85).
@@ -10583,7 +10660,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     rules = rules.rule(Call::Double, 85, four_major_opening_double());
 
     // Opener's reopening double of a one-level overcall on shortness
-    // (`opener_reopening_double`, default 2), at the shape double's
+    // (`opener_reopening_double`, default 2), and of a two-level one
+    // (`opener_reopening_double_two`, default off), at the shape double's
     // weight and under the same latch.
     rules = rules.rule(
         Call::Double,
