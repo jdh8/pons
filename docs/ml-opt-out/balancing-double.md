@@ -1499,3 +1499,156 @@ earlier flips whose smoke then moved, so identity run
 read 2026-12-26: **IDENTICAL**, so `american()` does not move and no
 `american()` pair is owed.
 The next BBA anchor carries the flip.
+
+## The double before the pass-out seat's 3NT: traced and authored (2026-12-26)
+
+In `P* (1M) - - ?` and `P* (2M) - - ?`, they opened one of a major or a weak
+two in a major and it was passed round to us. Partner's pass shows nothing,
+so the ladder's `3NT` game rule runs on the trick evaluator alone and jumps
+to `3NT` on 14 HCP and up. The net doubles: the double keeps the other
+major, the leave-in, and `3NT` itself. Traced off the nineteenth worklist,
+authored, and queued on 2026-12-26 after jdh8 asked to queue more work.
+
+### Anchor trace (`4b21316e`)
+
+Snapshot `ab-results/anchor/2026-12-25-d2bd5801` (the nineteenth anchor,
+`4b21316e`; the directory carries the unsigned twin `d2bd5801`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Every divergent board was classed by the roles in the
+auction (who opened, what the actor and partner had done, the kind and level
+of the call, RHO's last call), then by the auction with suits renamed. Where
+the net doubles and the ladder bids `3NT`:
+
+- Over their weak two in a major: 222 boards, +275 / +623 (none 93,
+  +103 / +274; both 129, +172 / +349). By HCP: 14 to 16 is 61 boards
+  (+70 / +254), 17 to 19 is 112 (+200 / +361), 20 or more is 49 (+5 / +8).
+- Over their one of a major: 91 boards, +108 / +262 (none 37, +34 / +97;
+  both 54, +74 / +165).
+- Hands the knob would double (17 HCP, or the balancing double's shape): 199
+  of the 222 (+188 / +495) and all 91.
+- Over their minor the same pair loses or is flat, so the knob leaves a
+  minor alone: `(2♦) - -` 89 boards, -28 / +32; `(1m) - -` 46 boards,
+  -34 / +0.
+- Not authored, left on the worklist: in the same seat over `(1M) - -` the
+  net doubles where the ladder overcalls a five-card minor at the two level
+  (312 boards, +193 / +374; 9 HCP is 32 boards, -84 / -90) or bids `1NT`
+  (187 boards over any one-level suit, +193 / +238).
+
+### Knob authored
+
+Authored `decision.instinct.balancing_double_before_notrump: Option<u8>`,
+default `None` and byte-identical. `Some(1)` binds over `P* (1M) - -`,
+`Some(2)` over `P* (2M) - -` as well. Where it binds, a hand that the `3NT`
+game rule would bid doubles first if it holds 17 HCP, or at most two
+cards in their suit with three or more in each other suit (the shape of
+`balancing_double`). Rule weight 141, one step above the `3NT` rule (140)
+and carrying that rule's own test, so nothing else moves. Other hands still
+bid `3NT`, and a minor opening is left alone. The doubler bids `3NT` over
+partner's advance (checked: `K82.A2.AKT5.KQ97` doubles `(2♠) - -` under
+`Some(2)` and bids `3NT` over `(2♠) - - X - 3♥ -`). Example for the one
+level: `AT43.AQ2.A6.AT87` over `(1♠) - -`. It is a ladder rule with no
+reading change, so the net arm (`american()`) never runs it and cannot move.
+
+- CLI: `bba-gen --ns-balancing-double-before-notrump <LEVEL>`.
+- Test: `balancing_double_before_notrump_doubles_first`.
+
+### A/B `balancing-double-before-notrump` (queued 2026-12-26)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-balancing-double-before-notrump.sh` (results in
+`ab-results/balancing-double-before-notrump`). Ladder vs BBA
+(`--our-floor american-instinct` on every arm), one fresh seed, 1,638,400
+boards per arm per cell, four cells (none, ns, ew, both), arms `base`, `l1`
+(`Some(1)`), and `l2` (`Some(2)`), with the step `l2 - l1` read as the
+weak-two doubles. Plain DD is the verdict and PD the guard, delta 0.002
+IMPs/board, a scorer's verdict is its worst cell; against BBA a PD loss is
+recorded and is no veto.
+
+Upper-bound prediction from the trace: `l1` +0.0003 / +0.0006 IMPs/board,
+step `l2 - l1` +0.0005 / +0.0012; plain half-width about 0.0003.
+
+Pre-registered decision rule (in the runner's header, the agent's proposal;
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `l2` wins plain 4/4 and the step `l2 - l1` loses plain in no cell:
+  `Some(2)` is proposed.
+- Otherwise `l1` wins plain 4/4: `Some(1)` is proposed.
+- Otherwise the step `l2 - l1` wins plain 4/4: a weak-two-only form is
+  offered as a follow-up (unauthored) and the knob stays `None`.
+- Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
+  any cell owes a trace of the worst boards by class first.
+
+## The double after their response is passed out: traced and authored (2026-12-26)
+
+In `P* (1x) - (1y) - - ?`, they opened one of a suit, responder bid a suit
+at the one level, opener passed it, and it is passed round to us. Both of
+them are limited, so partner holds the balance. The ladder has no double
+here short of the direct seat's takeout double. Traced off the nineteenth
+worklist, authored, and queued on 2026-12-26 after jdh8 asked to queue more
+work.
+
+### Anchor trace (`4b21316e`)
+
+Snapshot `ab-results/anchor/2026-12-25-d2bd5801` (the nineteenth anchor,
+`4b21316e`; the directory carries the unsigned twin `d2bd5801`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Every divergent board was classed by the roles in the
+auction (who opened, what the actor and partner had done, the kind and level
+of the call, RHO's last call), then by the auction with suits renamed. Where
+the net doubles and the ladder passes: 202 boards, +217 / +185 (none 118,
++129 / +116; both 84, +88 / +69). Of these, 196 are `(1m) - (1M) - -`
+(+210 / +185).
+
+- By HCP on those 196 boards: 8 to 10 is 41 boards (+77 / +102), 11 is 69
+  (+66 / +41), 12 and 13 are 50 (+87 / +77), 14 is 32 (-41 / -68), 15 or
+  more is 4 (+21 / +33).
+- With at most three cards in the suit they play and three or more in each
+  unbid suit: 9 HCP or more is 177 boards (+201 / +187), 11 or more is 139
+  (+155 / +102).
+
+### Knob authored
+
+Authored `decision.instinct.balancing_double_over_response: Option<u8>`,
+default `None` and byte-identical. `Some(n)` doubles `P* (1x) - (1y) - -` on
+`n` HCP with at most three cards in the suit they play and three or more in
+each unbid suit. Rule weight 90, the shape double's. Advancer's jumps give
+back a king as they do facing `balancing_double`: four of a major asks 14
+points, `3NT` 16 HCP. A `1NT` response and a two-level response are left
+alone. Examples: `84.Q42.AT832.AJ3` (11 HCP) passes `(1♦) - (1♠) - -` on the
+ladder and doubles under `Some(11)`. Facing the double of `(1♣) - (1♥) - -`,
+`Q962.A72.A83.K53` bids `1♠`, not `4♠`. It is a ladder rule with no reading
+change, so the net arm (`american()`) never runs it and cannot move.
+
+- CLI: `bba-gen --ns-balancing-double-over-response <HCP>`.
+- Test: `balancing_double_over_response_doubles_the_passed_response`.
+
+### A/B `balancing-double-over-response` (queued 2026-12-26)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-balancing-double-over-response.sh` (results in
+`ab-results/balancing-double-over-response`). Ladder vs BBA
+(`--our-floor american-instinct` on every arm), one fresh seed, 1,638,400
+boards per arm per cell, four cells (none, ns, ew, both), arms `base`, `d11`
+(`Some(11)`), and `d9` (`Some(9)`), with the step `d9 - d11` read as the 9
+and 10 HCP doubles. Plain DD is the verdict and PD the guard, delta 0.002
+IMPs/board, a scorer's verdict is its worst cell; against BBA a PD loss is
+recorded and is no veto.
+
+Upper-bound prediction from the trace (the net picks its hands; the knob
+doubles every hand of the shape): `d11` +0.0004 / +0.0002 IMPs/board, step
+`d9 - d11` +0.0001 / +0.0002; plain half-width about 0.0002.
+
+Pre-registered decision rule (in the runner's header, the agent's proposal;
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `d9` wins plain 4/4 and the step `d9 - d11` loses plain in no cell:
+  `Some(9)` is proposed.
+- Otherwise `d11` wins plain 4/4: `Some(11)` is proposed.
+- A win only where we are vulnerable or only where we are not: a
+  vulnerability split is offered as a follow-up and the knob stays `None`.
+- Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
+  any cell owes a trace of the worst boards by class first.

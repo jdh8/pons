@@ -1406,3 +1406,23 @@ keep-or-revert of `balancing_double_over_weak_two`. Left on the worklist,
 unauthored: the five-level raise over RHO's four-level bid, the two-level
 reopening double, and the direct double of their three-level openings (already
 priced by `three_level_double_floor`). No new trace was made at this anchor.
+
+Traced 2026-12-26, after the read, at jdh8's request to queue more work.
+Four lanes were authored as opt-in knobs and queued, each with its note.
+In [overcall-raise-fit.md](overcall-raise-fit.md),
+`notrump_overcall_raise_doubled` drops the three-level raise in
+`(1NT) 2x (X)` (126 boards, +252 / +760). In
+[balancing-double.md](balancing-double.md), `balancing_double_before_notrump`
+doubles before `3NT` in `P* (1M) - -` and `P* (2M) - -` (313 boards,
++383 / +885 over their major) and `balancing_double_over_response` doubles
+`P* (1x) - (1y) - -` (202 boards, +217 / +185). In
+[high-level-pass.md](high-level-pass.md), `cue_raise_game_over_four` bids
+four of our major facing a cue raise over RHO's four-level bid, as in
+`1♠ (2♣) 3♣ (4♣)` (98 boards, +493 / +360). Traced and left unauthored: in
+the pass-out seat over `(1M) - -` the net doubles where the ladder overcalls
+a five-card minor at the two level (312 boards, +193 / +374) or bids `1NT`
+(187 boards, +193 / +238), and in the pass-out seat the ladder bids our
+raised suit at the four level where the net passes (204 boards, +604 / +973,
+spread over many auctions, the largest `1M (X) 3M - - (4m) - -` at 33
+boards, +141 / +183). Still unauthored from before: the five-level raise
+over RHO's four-level bid and the two-level reopening double.

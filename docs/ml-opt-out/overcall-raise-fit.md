@@ -1846,3 +1846,69 @@ change). Identity run `smoke-overcall-raise-over-four-flip`
 1, arm `default`) was read 2026-12-26 (pueue 48, control `42b96417`):
 **IDENTICAL**, so `american()` does not move and no `american()` pair is
 owed. The next re-anchor carries the flip.
+
+## The raise over the double of partner's notrump overcall: traced and authored (2026-12-26)
+
+In `(1NT) 2x (X) ?`, they opened 1NT, partner overcalled a suit at the two
+level, and RHO doubled. The ladder's point-count raise ladder (three-card
+support, 10 points for the three level) treats RHO's double as one more live
+bid, so the hand that would have passed `(1NT) 2♥ -` bids `3♥` into the
+doubler. Traced off the nineteenth worklist, authored, and queued on
+2026-12-26 after jdh8 asked to queue more work.
+
+### Anchor trace (`4b21316e`)
+
+Snapshot `ab-results/anchor/2026-12-25-d2bd5801` (the nineteenth anchor,
+`4b21316e`; the directory carries the unsigned twin `d2bd5801`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Every divergent board was classed by the roles in the
+auction (who opened, what the actor and partner had done, the kind and level
+of the call, RHO's last call), then by the auction with suits renamed.
+Across all of `(1NT) 2x (X)` where the two floors part: 337 boards,
++467 / +489. Where the ladder raises to three and the net passes: 126
+boards, +252 / +760 (none 62, +48 / +279; both 64, +204 / +481).
+
+- 9 HCP: 18 boards, -18 / +83.
+- 10 HCP: 72 boards, +220 / +506.
+- 11 HCP: 30 boards, +37 / +133.
+- 12 HCP: 5 boards, +27 / +45.
+
+### Knob authored
+
+Authored `decision.instinct.notrump_overcall_raise_doubled: bool`, default
+`true` and byte-identical. `false` drops the point-count raise to three
+after `P* (1NT) 2x (X)` when partner's overcall is our side's only action.
+The raise on the known fit (`overcall_raise_fit`) and the 17-point raise
+stay. RHO's pass, RHO's bid, and a suit opening are left alone. Example:
+`K542.865.A43.K92` bids `3♥` over `(1NT) 2♥ (X)` by default and passes when
+the knob is `false`. It is a ladder rule with no reading change, so the net
+arm (`american()`) never runs it and cannot move.
+
+- CLI: `bba-gen --ns-no-notrump-overcall-raise-doubled`.
+- Test: `notrump_overcall_raise_doubled_off_passes_the_double`.
+
+### A/B `notrump-overcall-raise-doubled` (queued 2026-12-26)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-notrump-overcall-raise-doubled.sh` (results in
+`ab-results/notrump-overcall-raise-doubled`). Ladder vs BBA
+(`--our-floor american-instinct` on every arm), one fresh seed, 1,638,400
+boards per arm per cell, four cells (none, ns, ew, both), arms `base` and
+`pass` (the knob `false`). Plain DD is the verdict and PD the guard, delta
+0.002 IMPs/board, a scorer's verdict is its worst cell; against BBA a PD
+loss is recorded and is no veto.
+
+Upper-bound prediction from the trace (the net passes and then sometimes
+bids on; the arm only passes): `pass` +0.0006 / +0.0019 IMPs/board, more at
+both than at none; plain half-width about 0.0003.
+
+Pre-registered decision rule (in the runner's header, the agent's proposal;
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `pass` wins plain 4/4: `false` is proposed.
+- Otherwise `pass` plain non-inferior 4/4 and a PD win 4/4: `false` is
+  proposed on the guard, the plain gain not established.
+- Otherwise the knob stays `true`, and a plain loss in any cell owes a trace
+  of the worst boards by class first.

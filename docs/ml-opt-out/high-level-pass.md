@@ -957,3 +957,78 @@ the commit before the flip, shared with the reopening-double flip made in the
 same commit) was read 2026-12-26: `american()` IDENTICAL on 400,000 boards (pueue 43,
 control `7ff2d32b`), so no `american()` pair is owed.
 The next BBA anchor carries the flip.
+
+## Opener's game facing the cue raise: traced and authored (2026-12-26)
+
+In `1♠ (2♣) 3♣ (4♣) ?`, and the same over their Michaels cue-bid
+(`1♠ (2♠) 3♥ (4♥) ?`) and their unusual notrump (`1♥ (2NT) 3♣ (4♣) ?`), we
+opened one of a major, partner's cue showed the fit and invitational values,
+and RHO bid at the four level. Partner's shown values are most of the
+combined count that the penalty double of a four-level bid asks for
+(`high_level_double`, 19 between our hand and what partner has shown), so
+opener doubles a minimum opening on a nine-card fit where the net bids four
+of the major. Traced off the nineteenth worklist, authored, and queued on
+2026-12-26 after jdh8 asked to queue more work.
+
+### Anchor trace (`4b21316e`)
+
+Snapshot `ab-results/anchor/2026-12-25-d2bd5801` (the nineteenth anchor,
+`4b21316e`; the directory carries the unsigned twin `d2bd5801`), 204,800
+boards a cell in cells none and both (409,600 in all), is read in net minus
+ladder IMPs (plain / PD) on contract-divergent boards charged to the first
+divergent call. Every divergent board was classed by the roles in the
+auction (who opened, what the actor and partner had done, the kind and level
+of the call, RHO's last call), then by the auction with suits renamed. Where
+the net bids four of the major and the ladder doubles: 98 boards,
++493 / +360 (none 44, +175 / +121; both 54, +318 / +239). Positive in every
+HCP class:
+
+- 10 HCP: 7 boards, +22 / +17.
+- 11 HCP: 33 boards, +117 / +73.
+- 12 HCP: 16 boards, +84 / +63.
+- 13 HCP: 21 boards, +142 / +93.
+- 14 HCP: 14 boards, +94 / +81.
+- 15 to 17 HCP: 7 boards, +34 / +33.
+
+### Knob authored
+
+Authored `decision.instinct.cue_raise_game_over_four: bool`, default `false`
+and byte-identical. `true` bids four of the major we opened at the one level
+over RHO's four-level suit bid when partner's only call is a bid in another
+strain that shows three or more cards in the major (read off partner's
+inferred length, so a natural new suit does not qualify). Rule weight 118,
+the raise knobs', above the penalty double (85). A simple raise
+(`1♠ (2♥) 2♠ (4♥)`), a natural new suit (`1♠ (2♥) 3♣ (4♥)`), and RHO's
+three-level bid are left alone. Examples: `KQJ53.A8632.652.` over
+`1♠ (2♣) 3♣ (4♣)`, `AK843.4.T752.AQJ` over `1♠ (2♠) 3♥ (4♥)`, and
+`A975.KQ9752.97.K` over `1♥ (2NT) 3♣ (4♣)`. Each doubles on the ladder and
+bids the game with the knob on. It is a ladder rule with no reading change,
+so the net arm (`american()`) never runs it and cannot move.
+
+- CLI: `bba-gen --ns-cue-raise-game-over-four`.
+- Test: `cue_raise_game_over_four_bids_the_major`.
+
+### A/B `cue-raise-game-over-four` (queued 2026-12-26)
+
+Queued through `scripts/queue-ab.sh` with runner
+`scripts/ab-cue-raise-game-over-four.sh` (results in
+`ab-results/cue-raise-game-over-four`). Ladder vs BBA
+(`--our-floor american-instinct` on every arm), one fresh seed, 1,638,400
+boards per arm per cell, four cells (none, ns, ew, both), arms `base` and
+`game` (the knob `true`). Plain DD is the verdict and PD the guard, delta
+0.002 IMPs/board, a scorer's verdict is its worst cell; against BBA a PD
+loss is recorded and is no veto.
+
+Prediction from the trace (the knob bids on every hand in the auction, so
+the trace is close to the arm): `game` +0.0012 / +0.0009 IMPs/board, more at
+both than at none; plain half-width about 0.0003.
+
+Pre-registered decision rule (in the runner's header, the agent's proposal;
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `game` wins plain 4/4: `true` is proposed.
+- A win only where we are vulnerable or only where we are not: a
+  vulnerability split is offered as a follow-up and the knob stays `false`.
+- Otherwise the knob stays `false`, a recorded opt-in, and a plain loss in
+  any cell owes a trace of the worst boards by class first.

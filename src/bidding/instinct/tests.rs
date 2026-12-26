@@ -7559,3 +7559,167 @@ fn opener_reopening_double_doubles_on_shortness() {
         );
     }
 }
+
+#[test]
+fn notrump_overcall_raise_doubled_off_passes_the_double() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert!(default.decision.instinct.notrump_overcall_raise_doubled);
+    let mut off = Agreements::default();
+    off.decision.instinct.notrump_overcall_raise_doubled = false;
+    // `(1NT) 2♥ (X) ?` on three hearts and 10 HCP.
+    let hand = "K542.865.A43.K92";
+    assert_eq!(
+        ladder_call(&default, none, "1NT 2♥ X", hand),
+        call(3, Strain::Hearts)
+    );
+    assert_eq!(ladder_call(&off, none, "1NT 2♥ X", hand), Call::Pass);
+    assert_eq!(ladder_call(&off, none, "P 1NT 2♥ X", hand), Call::Pass);
+    // RHO's pass or bid, a suit opening and the 17-point raise keep the
+    // old call.
+    for (auction, hand) in [
+        ("1NT 2♥ P", hand),
+        ("1NT 2♥ 2♠", hand),
+        ("1♣ 2♥ X", hand),
+        ("1NT 2♥ X", "AK42.K65.A43.K92"),
+    ] {
+        assert_eq!(
+            ladder_call(&off, none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn balancing_double_before_notrump_doubles_first() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(
+        default.decision.instinct.balancing_double_before_notrump,
+        None
+    );
+    let on = |level| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.balancing_double_before_notrump = Some(level);
+        agreements
+    };
+    let three_notrump = call(3, Strain::Notrump);
+    // `(2♠) - - ?` on a 3=2=4=4 19 HCP, then an 18 HCP over `(1♠)`.
+    let strong = "K82.A2.AKT5.KQ97";
+    assert_eq!(ladder_call(&default, none, "2♠ P P", strong), three_notrump);
+    assert_eq!(ladder_call(&on(2), none, "2♠ P P", strong), Call::Double);
+    assert_eq!(ladder_call(&on(1), none, "2♠ P P", strong), three_notrump);
+    let four_spades = "AT43.AQ2.A6.AT87";
+    assert_eq!(
+        ladder_call(&default, none, "1♠ P P", four_spades),
+        three_notrump
+    );
+    assert_eq!(
+        ladder_call(&on(1), none, "1♠ P P", four_spades),
+        Call::Double
+    );
+    // The doubler still bids the game over the advance.
+    assert_eq!(
+        ladder_call(&on(2), none, "2♠ P P X P 3♥ P", strong),
+        three_notrump
+    );
+    // Short of 17 HCP without the shape, `3NT` stays.
+    let flat = "K873.AJ.AJT42.Q3";
+    assert_eq!(ladder_call(&on(2), none, "2♥ P P", flat), three_notrump);
+    // The direct seat, a three-level opening and their minor keep the old
+    // call.
+    for auction in ["2♠", "3♠ P P", "2♦ P P", "1♦ P P"] {
+        assert_eq!(
+            ladder_call(&on(2), none, auction, strong),
+            ladder_call(&default, none, auction, strong),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn balancing_double_over_response_doubles_the_passed_response() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(
+        default.decision.instinct.balancing_double_over_response,
+        None
+    );
+    let on = |floor| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.balancing_double_over_response = Some(floor);
+        agreements
+    };
+    // `(1♦) - (1♠) - - ?` on a 2=3=5=3 11 HCP.
+    let hand = "84.Q42.AT832.AJ3";
+    assert_eq!(ladder_call(&default, none, "1♦ P 1♠ P P", hand), Call::Pass);
+    assert_eq!(
+        ladder_call(&on(11), none, "1♦ P 1♠ P P", hand),
+        Call::Double
+    );
+    assert_eq!(ladder_call(&on(12), none, "1♦ P 1♠ P P", hand), Call::Pass);
+    assert_eq!(
+        ladder_call(&on(11), none, "P 1♦ P 1♠ P P", hand),
+        Call::Double
+    );
+    // Four cards in their live suit or a doubleton in an unbid suit pass.
+    for hand in ["Q842.Q4.AT83.AJ3", "84.Q4.AT832.AJ63"] {
+        assert_eq!(ladder_call(&on(11), none, "1♦ P 1♠ P P", hand), Call::Pass);
+    }
+    // Advancer gives back a king: 13 HCP and four spades bid one, not four.
+    let advancer = "Q962.A72.A83.K53";
+    assert_eq!(
+        ladder_call(&default, none, "1♣ P 1♥ P P X P", advancer),
+        call(4, Strain::Spades)
+    );
+    assert_eq!(
+        ladder_call(&on(11), none, "1♣ P 1♥ P P X P", advancer),
+        call(1, Strain::Spades)
+    );
+    // A `1NT` response and a two-level response keep the old call.
+    for auction in ["1♦ P 1NT P P", "1♠ P 2♦ P P"] {
+        assert_eq!(
+            ladder_call(&on(8), none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
+fn cue_raise_game_over_four_bids_the_major() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert!(!default.decision.instinct.cue_raise_game_over_four);
+    let mut on = Agreements::default();
+    on.decision.instinct.cue_raise_game_over_four = true;
+    // Partner's cue raise, the Michaels cue's suit and the unusual
+    // notrump's minor all show the fit.
+    for (auction, hand, major) in [
+        ("1♠ 2♣ 3♣ 4♣", "KQJ53.A8632.652.", Strain::Spades),
+        ("1♠ 2♠ 3♥ 4♥", "AK843.4.T752.AQJ", Strain::Spades),
+        ("1♥ 2NT 3♣ 4♣", "A975.KQ9752.97.K", Strain::Hearts),
+    ] {
+        assert_eq!(
+            ladder_call(&default, none, auction, hand),
+            Call::Double,
+            "{auction}"
+        );
+        assert_eq!(
+            ladder_call(&on, none, auction, hand),
+            call(4, major),
+            "{auction}"
+        );
+    }
+    // A simple raise, a natural new suit and RHO's three-level bid keep
+    // the old call.
+    for auction in ["1♠ 2♥ 2♠ 4♥", "1♠ 2♥ 3♣ 4♥", "1♠ 2♣ 3♣ 3♦"] {
+        let hand = "AK843.4.T752.AQJ";
+        assert_eq!(
+            ladder_call(&on, none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction}"
+        );
+    }
+}

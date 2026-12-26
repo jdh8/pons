@@ -599,6 +599,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `cargo run --release --features serde --example play-arena -- --x
   monte-carlo --y double-dummy --count 256 --seed 1`. User impact: none on
   bidding or scoring; dev-only harness.
+- **Four opt-in `decision.instinct` ladder knobs, traced at the anchor
+  `4b21316e` (default byte-identical; 2026-12-26).**
+  - `notrump_overcall_raise_doubled` (CLI
+    `bba-gen --ns-no-notrump-overcall-raise-doubled`): `false` drops the
+    three-level point-count raise after partner's two-level suit overcall of
+    `1NT` is doubled, as in `(1NT) 2♥ (X)` (anchor `4b21316e`: 126 boards,
+    +252 / +760 plain / PD). A/B `notrump-overcall-raise-doubled` is queued;
+    the default is unchanged.
+  - `balancing_double_before_notrump` (CLI
+    `bba-gen --ns-balancing-double-before-notrump <LEVEL>`): `Some(1)` and
+    `Some(2)` double in the pass-out seat before the `3NT` game rule on 17
+    HCP or balancing-double shape over their one-level or weak-two major
+    opening, as in `(2♠) - -` (anchor `4b21316e`: 313 boards, +383 / +885
+    plain / PD). A/B `balancing-double-before-notrump` is queued; the
+    default is unchanged.
+  - `balancing_double_over_response` (CLI
+    `bba-gen --ns-balancing-double-over-response <HCP>`): `Some(n)` doubles
+    in the pass-out seat after their one-level suit response is passed out
+    on `n` HCP with at most three cards in their suit and three or more in
+    each unbid suit, as in `(1♦) - (1♠) - -` (anchor `4b21316e`: 202 boards,
+    +217 / +185 plain / PD). A/B `balancing-double-over-response` is queued;
+    the default is unchanged.
+  - `cue_raise_game_over_four` (CLI `bba-gen --ns-cue-raise-game-over-four`):
+    `true` bids four of our opened major over RHO's four-level suit bid when
+    partner's only call is a cue raise showing three or more cards in the
+    major, as in `1♠ (2♣) 3♣ (4♣)` (anchor `4b21316e`: 98 boards,
+    +493 / +360 plain / PD). A/B `cue-raise-game-over-four` is queued; the
+    default is unchanged.
+
+  User impact: none at the defaults; every knob is byte-identical while
+  off. Documented in `docs/ml-opt-out/overcall-raise-fit.md`,
+  `docs/ml-opt-out/balancing-double.md`, and
+  `docs/ml-opt-out/high-level-pass.md`.
 - **`decision.instinct.overcall_raise_over_four_hcp: u8` (default `0`,
   byte-identical; CLI `bba-gen --ns-overcall-raise-over-four-hcp <HCP>`;
   2026-12-26).** An HCP floor under `overcall_raise_over_four`, inert while

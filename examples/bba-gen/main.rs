@@ -1179,6 +1179,35 @@ struct Args {
     #[arg(long, conflicts_with = "ns_opener_reopening_double")]
     ns_no_opener_reopening_double: bool,
 
+    /// Turn OFF the point-count raise to three of partner's overcall of
+    /// their `1NT` once RHO doubles it
+    /// (`InstinctProfile::notrump_overcall_raise_doubled = false`).  The
+    /// `pass` arm of `scripts/ab-notrump-overcall-raise-doubled.sh`.
+    #[arg(long)]
+    ns_no_notrump_overcall_raise_doubled: bool,
+
+    /// Highest opening level at which the pass-out seat doubles before
+    /// jumping to `3NT`
+    /// (`InstinctProfile::balancing_double_before_notrump`, crate default
+    /// off): `1` their one of a major, `2` their weak two in a major as
+    /// well.
+    /// The arms of `scripts/ab-balancing-double-before-notrump.sh`.
+    #[arg(long, value_name = "LEVEL")]
+    ns_balancing_double_before_notrump: Option<u8>,
+
+    /// HCP for the double once their one-level response is passed round to
+    /// us (`InstinctProfile::balancing_double_over_response`, crate default
+    /// off).  The arms of `scripts/ab-balancing-double-over-response.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_balancing_double_over_response: Option<u8>,
+
+    /// Opener bids four of the major over RHO's four-level bid facing
+    /// partner's cue raise
+    /// (`InstinctProfile::cue_raise_game_over_four = true`).  The `game`
+    /// arm of `scripts/ab-cue-raise-game-over-four.sh`.
+    #[arg(long)]
+    ns_cue_raise_game_over_four: bool,
+
     /// HCP for opener's redouble after `1x - - (X)`
     /// (`InstinctProfile::opener_redouble`, crate default 19).  The arms of
     /// `scripts/ab-opener-redouble.sh` and `scripts/ab-opener-redouble-19.sh`.
@@ -4353,6 +4382,20 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_no_opener_reopening_double {
         agreements.decision.instinct.opener_reopening_double = None;
+    }
+    if args.ns_no_notrump_overcall_raise_doubled {
+        agreements.decision.instinct.notrump_overcall_raise_doubled = false;
+    }
+    if args.ns_balancing_double_before_notrump.is_some() {
+        agreements.decision.instinct.balancing_double_before_notrump =
+            args.ns_balancing_double_before_notrump;
+    }
+    if args.ns_balancing_double_over_response.is_some() {
+        agreements.decision.instinct.balancing_double_over_response =
+            args.ns_balancing_double_over_response;
+    }
+    if args.ns_cue_raise_game_over_four {
+        agreements.decision.instinct.cue_raise_game_over_four = true;
     }
     if args.ns_opener_redouble.is_some() {
         agreements.decision.instinct.opener_redouble = args.ns_opener_redouble;

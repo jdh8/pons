@@ -1777,6 +1777,56 @@ pub struct InstinctProfile {
     /// on 89 boards of 409,600 on 18 HCP or more, +147 plain / +217 PD
     /// IMPs for the net.
     pub opener_redouble: Option<u8>,
+    /// Raise partner's overcall of their `1NT` to three once RHO doubles it
+    ///
+    /// **Default `true`**, byte-identical: `(1NT) 2x (X)` is one more live
+    /// bid to the point-count raise, so three-card support and 10 points
+    /// bid three.  `false` passes there; the raise on the known fit
+    /// ([`overcall_raise_fit`][Self::overcall_raise_fit]) and the 17-point
+    /// raise stay.  `docs/ml-opt-out/overcall-raise-fit.md`: at the anchor
+    /// `4b21316e` the ladder raises where the net passes on 126 boards of
+    /// 409,600, +252 plain / +760 PD IMPs for the net.
+    pub notrump_overcall_raise_doubled: bool,
+    /// Double before the jump to `3NT` in the pass-out seat
+    ///
+    /// **Default `None`**, byte-identical: `P* (1x) - -` and `P* (2x) - -`
+    /// jump to `3NT` whenever the game count or the trick evaluator says
+    /// so, on 14 HCP and up.  `Some(1)` doubles first over their one of a
+    /// major, `Some(2)` over their weak two in a major as well, when the
+    /// hand would have bid `3NT` and holds a double: 17 HCP, or at most
+    /// two cards in their suit with three or more in each other suit.
+    /// Their minor keeps `3NT`.
+    /// `docs/ml-opt-out/balancing-double.md`: at the anchor `4b21316e` the
+    /// net doubles where the ladder bids `3NT` on 222 boards of 409,600
+    /// over their weak two in a major (+275 plain / +623 PD IMPs for the
+    /// net) and on 91 over their one of a major (+108 / +262); over their
+    /// minor it is 135 boards, -62 / +32.
+    pub balancing_double_before_notrump: Option<u8>,
+    /// HCP for the double once their one-level response is passed round to
+    /// us
+    ///
+    /// **Default `None`**, byte-identical: `P* (1x) - (1y) - -` is passed
+    /// out short of the direct seat's takeout double.  `Some(n)` doubles on
+    /// `n` HCP with at most three cards in the suit they play and three or
+    /// more in each unbid suit; advancer's jumps give back a king as
+    /// facing [`balancing_double`][Self::balancing_double].
+    /// `docs/ml-opt-out/balancing-double.md`: at the anchor `4b21316e` the
+    /// net doubles `(1m) - (1M) - -` where the ladder passes on 196 boards
+    /// of 409,600, +210 plain / +185 PD IMPs for the net.
+    pub balancing_double_over_response: Option<u8>,
+    /// Opener bids four of the major over RHO's four-level bid facing
+    /// partner's cue raise
+    ///
+    /// **Default `false`**, byte-identical: `1♠ (2♣) 3♣ (4♣)` is the
+    /// penalty double's ([`high_level_double`][Self::high_level_double])
+    /// whenever the count is there, and partner's cue showed most of it.
+    /// `true` bids `4♠` instead: we opened one of a major, partner's only
+    /// call is a bid in another strain that shows three cards in the
+    /// major, and RHO's four-level suit bid is live.
+    /// `docs/ml-opt-out/high-level-pass.md`: at the anchor `4b21316e` the
+    /// net bids the game where the ladder doubles on 98 boards of 409,600,
+    /// +493 plain / +360 PD IMPs for the net.
+    pub cue_raise_game_over_four: bool,
     /// Let [`four_level_overcall`][Self::four_level_overcall] bid a
     /// five-card major
     ///
@@ -2223,6 +2273,10 @@ impl Default for InstinctProfile {
             four_major_opening_double: Some(15),
             opener_reopening_double: Some(2),
             opener_redouble: Some(19),
+            notrump_overcall_raise_doubled: true,
+            balancing_double_before_notrump: None,
+            balancing_double_over_response: None,
+            cue_raise_game_over_four: false,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
@@ -2355,6 +2409,10 @@ impl InstinctProfile {
             four_major_opening_double: None,
             opener_reopening_double: None,
             opener_redouble: None,
+            notrump_overcall_raise_doubled: true,
+            balancing_double_before_notrump: None,
+            balancing_double_over_response: None,
+            cue_raise_game_over_four: false,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: true,
@@ -4209,6 +4267,8 @@ fn advancing_a_balancing_double(notrump: bool) -> Cons<impl Constraint + Clone> 
                     || profile.balancing_double_over_raise_give_back
                         && profile.balancing_double_over_raise.is_some()
                         && raise_passed_out_seat(before).is_some()
+                    || profile.balancing_double_over_response.is_some()
+                        && response_passed_out_seat(before).is_some()
                     || profile.balancing_double_over_weak_two.is_some()
                         && (!notrump || profile.balancing_double_over_weak_two_notrump_give_back)
                         && preempt_passed_out_seat(before)
@@ -4298,6 +4358,129 @@ fn balancing_double_over_weak_two() -> Cons<impl Constraint + Clone> {
                     })
             })
     })
+}
+
+/// Their response suit and the unbid pair's complement when `auction`
+/// leaves us in the pass-out seat after their one-level response:
+/// `P* (1x) - (1y) - -`
+fn response_passed_out_seat(auction: &[Call]) -> Option<(Suit, Suit)> {
+    let &[
+        ref passes @ ..,
+        Call::Bid(opening),
+        Call::Pass,
+        Call::Bid(response),
+        Call::Pass,
+        Call::Pass,
+    ] = auction
+    else {
+        return None;
+    };
+    (opening.level.get() == 1
+        && response.level.get() == 1
+        && passes.iter().all(|&call| call == Call::Pass))
+    .then(|| opening.strain.suit().zip(response.strain.suit()))
+    .flatten()
+}
+
+/// The takeout double after their one-level response is passed round to us
+/// ([`balancing_double_over_response`][InstinctProfile::balancing_double_over_response])
+///
+/// False while the knob is `None`.  At most three cards in the suit they
+/// play and three or more in each unbid suit.
+fn balancing_double_over_response() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        let Some(floor) = pinned(context).balancing_double_over_response else {
+            return false;
+        };
+        response_passed_out_seat(context.auction()).is_some_and(|(opened, live)| {
+            raw_hcp(hand) >= floor
+                && hand[live].len() <= 3
+                && Suit::ASC
+                    .into_iter()
+                    .filter(|&suit| suit != opened && suit != live)
+                    .all(|suit| hand[suit].len() >= 3)
+        })
+    })
+}
+
+/// Their suit where
+/// [`balancing_double_before_notrump`][InstinctProfile::balancing_double_before_notrump]
+/// binds: `P* (1M) - -` and, from `Some(2)`, `P* (2M) - -`, their major
+fn balancing_notrump_seat(context: &Context<'_>) -> Option<Suit> {
+    let level = pinned(context).balancing_double_before_notrump?;
+    let auction = context.auction();
+    balancing_seat(auction)
+        .or_else(|| {
+            preempt_passed_out_seat(auction)
+                .filter(|_| level >= 2)
+                .and_then(weak_two_suit)
+        })
+        .filter(|theirs| matches!(theirs, Suit::Hearts | Suit::Spades))
+}
+
+/// The pass-out seat holds a double where
+/// [`balancing_double_before_notrump`][InstinctProfile::balancing_double_before_notrump]
+/// asks for one before `3NT`
+///
+/// False while the knob is `None`.  The hand is 17 HCP or the shape of
+/// [`balancing_double`][InstinctProfile::balancing_double]; the caller adds
+/// the `3NT` rule's own test.
+fn balancing_double_before_notrump() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        balancing_notrump_seat(context).is_some_and(|theirs| {
+            raw_hcp(hand) >= 17
+                || Suit::ASC.into_iter().all(|suit| {
+                    if suit == theirs {
+                        hand[suit].len() <= 2
+                    } else {
+                        hand[suit].len() >= 3
+                    }
+                })
+        })
+    })
+}
+
+/// RHO doubled partner's two-level overcall of their `1NT` opening, our
+/// side's only action: `P* (1NT) 2x (X)`
+fn notrump_overcall_doubled_now(context: &Context<'_>) -> bool {
+    matches!(
+        context.auction(),
+        [passes @ .., Call::Bid(opening), Call::Bid(overcall), Call::Double]
+            if *opening == Bid::new(1, Strain::Notrump)
+                && overcall.level.get() == 2
+                && overcall.strain.suit().is_some()
+                && passes.iter().all(|&call| call == Call::Pass)
+    )
+}
+
+/// Four of the major we opened over RHO's four-level suit bid, facing
+/// partner's cue raise
+/// ([`cue_raise_game_over_four`][InstinctProfile::cue_raise_game_over_four])
+///
+/// False while the knob is off, for a minor, and unless our one-level
+/// opening of `suit` and partner's one bid in another strain are our
+/// side's only actions, partner has shown three cards in `suit`, and RHO's
+/// four-level suit bid is the last call.
+fn cue_raise_game_over_four_now(suit: Suit, context: &Context<'_>) -> bool {
+    let auction = context.auction();
+    let Some(&Call::Bid(rho)) = auction.last() else {
+        return false;
+    };
+    let strain = Strain::from(suit);
+    let mut mine = seat_calls(auction, 0).filter(|&call| call != Call::Pass);
+    let mut partner = seat_calls(auction, 2).filter(|&call| call != Call::Pass);
+    pinned(context).cue_raise_game_over_four
+        && strain.is_major()
+        && rho.level.get() == 4
+        && rho.strain.suit().is_some()
+        && opening_bid(auction).is_some_and(|(index, opening)| {
+            opening == Bid::new(1, strain) && (auction.len() - index).is_multiple_of(4)
+        })
+        && mine.next().is_some()
+        && mine.next().is_none()
+        && matches!(partner.next(), Some(Call::Bid(bid)) if bid.strain != strain)
+        && partner.next().is_none()
+        && context.inferences().partner().length(suit).min >= 3
 }
 
 /// Opener's redouble after `P* 1x - - (X)`
@@ -8557,6 +8740,13 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 & pred(move |_: Hand, context: &Context<'_>| {
                     level != 4 || !minor || pinned(context).four_level_minor_raise
                 });
+            // Over RHO's double of partner's overcall of their `1NT` the
+            // minimum may pass (`notrump_overcall_raise_doubled`, default on).
+            let undoubled = pred(move |_: Hand, context: &Context<'_>| {
+                level != 3
+                    || pinned(context).notrump_overcall_raise_doubled
+                    || !notrump_overcall_doubled_now(context)
+            });
             rules = if level >= 3 {
                 let reined = agreements.decision.instinct.rein_advance_raise;
                 let minimum_may_raise = pred(move |hand: Hand, context: &Context<'_>| {
@@ -8567,7 +8757,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 rules.rule(
                     Bid::new(level, strain),
                     120,
-                    raise & (minimum_may_raise | points(17..)),
+                    raise & ((minimum_may_raise & undoubled) | points(17..)),
                 )
             } else {
                 rules.rule(Bid::new(level, strain), 120, raise)
@@ -8628,6 +8818,18 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             min_level_is(4, strain)
                 & pred(move |hand: Hand, context: &Context<'_>| {
                     overcall_raise_over_four_now(suit, hand, context)
+                }),
+        );
+
+        // Opener's four of the major over RHO's four-level bid, facing
+        // partner's cue raise (`cue_raise_game_over_four`, default off):
+        // `1♠ (2♣) 3♣ (4♣) 4♠`, above the penalty double (85).
+        rules = rules.rule(
+            Bid::new(4, strain),
+            118,
+            min_level_is(4, strain)
+                & pred(move |_: Hand, context: &Context<'_>| {
+                    cue_raise_game_over_four_now(suit, context)
                 }),
         );
 
@@ -9399,22 +9601,31 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             | (hcp(agreements.decision.instinct.nt_responder_game_floor..) & undisturbed())))
         | (partner_strong_notrump(2) & hcp(5..))
         | auction_forces_game();
-    rules = rules.rule(
-        Bid::new(3, Strain::Notrump),
-        140,
-        (game_forces.clone()
-            | points_or_net(
-                combined_hcp(25),
-                combined_hcp(25 - COLLAR_SLACK),
-                Strain::Notrump,
-                9,
-            ))
-            & not_penalizing()
-            & below_game()
-            & (stopper_in_their_suits() | partner_notrump_stops())
-            & nt_game_force_3nt_allowed()
-            & level_available(3, Strain::Notrump),
+    let notrump_count = points_or_net(
+        combined_hcp(25),
+        combined_hcp(25 - COLLAR_SLACK),
+        Strain::Notrump,
+        9,
     );
+    let notrump_gates = not_penalizing()
+        & below_game()
+        & (stopper_in_their_suits() | partner_notrump_stops())
+        & nt_game_force_3nt_allowed()
+        & level_available(3, Strain::Notrump);
+    // In the pass-out seat the hand with the count may double first
+    // (`balancing_double_before_notrump`, default off), one step above.
+    // No force reaches that seat, so the double leaves `game_forces` out.
+    rules = rules
+        .rule(
+            Bid::new(3, Strain::Notrump),
+            140,
+            (game_forces.clone() | notrump_count.clone()) & notrump_gates.clone(),
+        )
+        .rule(
+            Call::Double,
+            141,
+            balancing_double_before_notrump() & notrump_count & notrump_gates,
+        );
     // Gambling 3NT over a double of our 1NT (opt-in; `gambling_3nt_over_double`).
     // A long (6+) minor, semi-solid, with an outside ace by default — responder runs
     // its suit opposite the 15–17 opener rather than defend the redouble or escape.
@@ -10361,6 +10572,10 @@ pub fn instinct(agreements: &Agreements) -> Rules {
     // And once their weak two is passed round to us
     // (`balancing_double_over_weak_two`, default 10).
     rules = rules.rule(Call::Double, 90, balancing_double_over_weak_two());
+
+    // And once their one-level response is passed round to us
+    // (`balancing_double_over_response`, default off).
+    rules = rules.rule(Call::Double, 90, balancing_double_over_response());
 
     // The direct double of their `4♥` or `4♠` opening
     // (`four_major_opening_double`, default 15), at the penalty double's
