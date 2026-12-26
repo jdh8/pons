@@ -48,6 +48,29 @@ fn the_arena_checks_itself() {
         assert_eq!(made[1], level[1]);
     }
 
+    // The gated engine is the level field's declarer below the three level
+    // and the make declarer's from there up.
+    let gated = run(
+        &boards,
+        &reader,
+        (Engine::MonteCarloMake3, Engine::MonteCarlo),
+    );
+    for (board, made) in boards
+        .iter()
+        .zip(&gated.tricks)
+        .enumerate()
+        .map(|(i, pair)| {
+            let from = if pair.0.contract.bid.level.get() < 3 {
+                &level
+            } else {
+                &make
+            };
+            (from.tricks[i], pair.1)
+        })
+    {
+        assert_eq!(board, *made);
+    }
+
     // One seed twice gives one report.
     let again = run(&boards, &reader, engines);
     assert_eq!(level.plays, again.plays);

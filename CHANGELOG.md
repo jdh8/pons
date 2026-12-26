@@ -574,6 +574,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -2.1 / -2.2 points at levels 1 to 5 and -6.7 at the six level (64.2%
   against 70.9%), where the old declarer-only playout was -7.8; table in
   docs/play-engine-plan.md, phase 0 progress.
+- **`play-arena` seats `monte-carlo-make3` (2026-12-27).** The make
+  declarer from the three level up and the mean-tricks declarer below, the
+  split run `play-make` suggested after the fact (a loss at levels 1-2, a
+  gain from 3). Runner `scripts/ab-play-make3.sh` tests it against
+  `monte-carlo` on a fresh seed (16,384 boards a cell, none and both); run
+  `play-make3` is queued, read owed. User impact: none; dev-only harness.
 - **`play-arena` seats `monte-carlo-make` (2026-12-26).** The Monte-Carlo
   player with a declarer on `DeclarerObjective::Make(6 + level)`; its
   defence is the plain Monte-Carlo player's, so against `monte-carlo` a

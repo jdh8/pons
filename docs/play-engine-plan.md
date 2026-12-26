@@ -196,6 +196,15 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   | 4     |    2,428 | +0.075 +-0.083 |    2,315 | +0.026 +-0.104 |
   | 5     |      325 | +0.037 +-0.136 |      266 | +0.000 +-0.175 |
   | 6-7   |      332 | +0.099 +-0.302 |      330 | +0.118 +-0.368 |
+
+  jdh8 took the level-gated follow-up on 2026-12-27: `play-arena` gained the
+  engine `monte-carlo-make3` (`Make` from the three level up, mean tricks
+  below), and run `play-make3` (`scripts/ab-play-make3.sh`, X
+  `monte-carlo-make3` against Y `monte-carlo`, 16,384 boards a cell at none
+  and both on a fresh seed, 16 worlds) is queued, read owed. The
+  pre-registered rule is in the runner's header; the predicted gain is at
+  most +0.047 / +0.036 IMPs a board against a half-width near 0.028 / 0.033,
+  so the both cell may again read inconclusive.
 - **0c (done 2026-12-25).** Built `examples/play-arena`. Unit tests
   (`the_arena_checks_itself`) run the three self-checks: a homogeneous
   Monte-Carlo field scores exactly `0.000 ± 0.000` (sampling keyed on `(seed,

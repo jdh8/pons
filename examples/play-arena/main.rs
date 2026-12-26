@@ -54,6 +54,10 @@ enum Engine {
     /// (`DeclarerObjective::Make`) instead of for mean tricks; its defence
     /// is the Monte-Carlo player's
     MonteCarloMake,
+    /// `MonteCarloMake` from the three level up, `MonteCarlo` below: run
+    /// `play-make` read the make objective as a loss at levels 1-2 and a
+    /// gain from level 3 (a post-hoc slice this engine is there to test)
+    MonteCarloMake3,
     /// The oracle: the double-dummy best card of the actual deal
     DoubleDummy,
     /// The first legal card in the hand's fixed order: a floor, not a player
@@ -65,6 +69,7 @@ impl Engine {
         match self {
             Self::MonteCarlo => "monte-carlo",
             Self::MonteCarloMake => "monte-carlo-make",
+            Self::MonteCarloMake3 => "monte-carlo-make3",
             Self::DoubleDummy => "double-dummy",
             Self::First => "first",
         }
@@ -80,8 +85,11 @@ impl Engine {
         worlds: usize,
     ) -> Box<dyn Strategy + 'a> {
         match self {
+            Self::MonteCarloMake3 if contract.bid.level.get() < 3 => {
+                Box::new(MonteCarlo::new(solver, rng, worlds))
+            }
             Self::MonteCarlo => Box::new(MonteCarlo::new(solver, rng, worlds)),
-            Self::MonteCarloMake => Box::new(
+            Self::MonteCarloMake | Self::MonteCarloMake3 => Box::new(
                 MonteCarlo::new(solver, rng, worlds)
                     .objective(DeclarerObjective::Make(6 + contract.bid.level.get())),
             ),
