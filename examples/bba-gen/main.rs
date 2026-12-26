@@ -1217,10 +1217,18 @@ struct Args {
 
     /// Opener bids four of the major over RHO's four-level bid facing
     /// partner's cue raise
-    /// (`InstinctProfile::cue_raise_game_over_four = true`).  The `game`
-    /// arm of `scripts/ab-cue-raise-game-over-four.sh`.
+    /// (`InstinctProfile::cue_raise_game_over_four = true`, the crate
+    /// default since 2026-12-27, so this is now a no-op kept for the
+    /// `game` arm of `scripts/ab-cue-raise-game-over-four.sh`).
     #[arg(long)]
     ns_cue_raise_game_over_four: bool,
+
+    /// Opener leaves RHO's four-level bid facing partner's cue raise to
+    /// the penalty double (`cue_raise_game_over_four = false`, the crate
+    /// default until 2026-12-27).  The `base` arm of
+    /// `scripts/ab-cue-raise-game-over-four.sh`.
+    #[arg(long, conflicts_with = "ns_cue_raise_game_over_four")]
+    ns_no_cue_raise_game_over_four: bool,
 
     /// HCP for opener's redouble after `1x - - (X)`
     /// (`InstinctProfile::opener_redouble`, crate default 19).  The arms of
@@ -4417,6 +4425,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_cue_raise_game_over_four {
         agreements.decision.instinct.cue_raise_game_over_four = true;
+    }
+    if args.ns_no_cue_raise_game_over_four {
+        agreements.decision.instinct.cue_raise_game_over_four = false;
     }
     if args.ns_opener_redouble.is_some() {
         agreements.decision.instinct.opener_redouble = args.ns_opener_redouble;

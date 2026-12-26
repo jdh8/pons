@@ -1091,3 +1091,20 @@ Verdict: the rule's first branch. `cue_raise_game_over_four = true` is
 proposed to jdh8. The flip is his and owes `scripts/smoke-identity.sh` with
 `default` (the rule is a ladder rule, so IDENTICAL is expected) and the next
 re-anchor; the default stays `false` until then.
+
+### Opener's game facing the cue raise, turned on 2026-12-27
+
+On 2026-12-27 jdh8 ("Yes to both") set
+`decision.instinct.cue_raise_game_over_four` to `true` (was `false`; `false`
+restores the penalty double). In `bba-gen`, the new
+`--ns-no-cue-raise-game-over-four` turns it back off, while
+`--ns-cue-raise-game-over-four` is now a no-op kept for the A/B's runner,
+whose `base` arm passes the new flag. The decision rests on the read above: a
+plain and PD win in all four cells, pooled by deal +9,083 +-1,092 / +6,616
++-929 IMPs on 1,462 boards.
+
+The rule is a ladder rule with no reading, so `american()` is expected
+unchanged. Identity run `smoke-cue-raise-game-flip`
+(`scripts/smoke-identity.sh` against the parent commit, 400,000 boards, seed
+1, arm `default`) is queued, read owed; `MOVED` owes an `american()` pair. The
+next re-anchor carries the flip.

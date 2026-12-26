@@ -7690,10 +7690,10 @@ fn balancing_double_over_response_doubles_the_passed_response() {
 #[test]
 fn cue_raise_game_over_four_bids_the_major() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert!(!default.decision.instinct.cue_raise_game_over_four);
-    let mut on = Agreements::default();
-    on.decision.instinct.cue_raise_game_over_four = true;
+    let on = Agreements::default();
+    assert!(on.decision.instinct.cue_raise_game_over_four);
+    let mut default = Agreements::default();
+    default.decision.instinct.cue_raise_game_over_four = false;
     // Partner's cue raise, the Michaels cue's suit and the unusual
     // notrump's minor all show the fit.
     for (auction, hand, major) in [

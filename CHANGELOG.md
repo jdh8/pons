@@ -33,6 +33,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Relative::Lho` then `Relative::Rho`, it draws the same worlds from the same
   RNG; the 0a identity corpus (500 boards, seed 20261225, 494 leads, 159
   playouts) stays byte-identical.
+- **Opener's game facing the cue raise turned on (jdh8, 2026-12-27).**
+  `decision.instinct.cue_raise_game_over_four = true` (was `false`): over
+  RHO's four-level suit bid, when we opened one of a major and partner's
+  only call is a cue raise showing three or more cards in it, opener bids
+  four of the major where the ladder doubled on the combined count
+  (`1♠ (2♣) 3♣ (4♣) 4♠`, and the same over their Michaels cue-bid and
+  unusual notrump). `bba-gen` gains `--ns-no-cue-raise-game-over-four`;
+  `--ns-cue-raise-game-over-four` is now a no-op. A/B
+  `cue-raise-game-over-four` (ladder vs BBA, 1,638,400 boards a cell, four
+  cells): plain +0.0010 / +0.0010 / +0.0021 / +0.0015 IMPs/board at none /
+  ns / ew / both, PD +0.0007 / +0.0006 / +0.0016 / +0.0010, a win 4/4 on
+  both scorers. User impact: the ladder arms (`american_instinct()`) bid
+  the game there; `american()` is expected unchanged (identity run
+  `smoke-cue-raise-game-flip` queued).
 - **The notrump give-back facing the double of their weak two turned off
   (jdh8, 2026-12-26).**
   `decision.instinct.balancing_double_over_weak_two_notrump_give_back =

@@ -1851,15 +1851,17 @@ pub struct InstinctProfile {
     /// Opener bids four of the major over RHO's four-level bid facing
     /// partner's cue raise
     ///
-    /// **Default `false`**, byte-identical: `1♠ (2♣) 3♣ (4♣)` is the
-    /// penalty double's ([`high_level_double`][Self::high_level_double])
+    /// **Default `true`** (jdh8, 2026-12-27; `false` until then): over
+    /// `1♠ (2♣) 3♣ (4♣)` opener bids `4♠`: we opened one of a major,
+    /// partner's only call is a bid in another strain that shows three
+    /// cards in the major, and RHO's four-level suit bid is live.  `false`
+    /// leaves the auction to the penalty double
+    /// ([`high_level_double`][Self::high_level_double]), which fires
     /// whenever the count is there, and partner's cue showed most of it.
-    /// `true` bids `4♠` instead: we opened one of a major, partner's only
-    /// call is a bid in another strain that shows three cards in the
-    /// major, and RHO's four-level suit bid is live.
-    /// `docs/ml-opt-out/high-level-pass.md`: at the anchor `4b21316e` the
-    /// net bids the game where the ladder doubles on 98 boards of 409,600,
-    /// +493 plain / +360 PD IMPs for the net.
+    /// `docs/ml-opt-out/high-level-pass.md`: A/B `cue-raise-game-over-four`
+    /// (ladder vs BBA, 1,638,400 boards a cell) won plain and PD in all
+    /// four cells, +0.0010 / +0.0010 / +0.0021 / +0.0015 plain IMPs/board
+    /// at none / ns / ew / both.
     pub cue_raise_game_over_four: bool,
     /// Let [`four_level_overcall`][Self::four_level_overcall] bid a
     /// five-card major
@@ -2312,7 +2314,7 @@ impl Default for InstinctProfile {
             notrump_overcall_raise_doubled: true,
             balancing_double_before_notrump: None,
             balancing_double_over_response: None,
-            cue_raise_game_over_four: false,
+            cue_raise_game_over_four: true,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
@@ -8899,7 +8901,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // Opener's four of the major over RHO's four-level bid, facing
-        // partner's cue raise (`cue_raise_game_over_four`, default off):
+        // partner's cue raise (`cue_raise_game_over_four`, default on):
         // `1♠ (2♣) 3♣ (4♣) 4♠`, above the penalty double (85).
         rules = rules.rule(
             Bid::new(4, strain),

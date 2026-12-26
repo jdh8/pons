@@ -1,7 +1,8 @@
 #!/bin/sh
 # ab-cue-raise-game-over-four.sh — opener's four of the major over RHO's
 # four-level bid, facing partner's cue raise
-# (`decision.instinct.cue_raise_game_over_four`, default off), on the
+# (`decision.instinct.cue_raise_game_over_four`, default off when this
+# ran, on since 2026-12-27), on the
 # ladder arm, vs BBA, four cells, plain DD + perfect defense from one
 # solve.  Arms are sequential and share one persistent fresh seed.
 #
@@ -9,7 +10,8 @@
 #       scripts/ab-cue-raise-game-over-four.sh \
 #       ab-results/cue-raise-game-over-four
 #
-#   base  … (the default: the penalty double on the combined count)
+#   base  … --ns-no-cue-raise-game-over-four (the default when this ran:
+#           the penalty double on the combined count)
 #   game  … --ns-cue-raise-game-over-four
 #
 # Why.  `1♠ (2♣) 3♣ (4♣) 4♠` on `KQJ53.A8632.652.`, and the same over
@@ -74,7 +76,7 @@ SEED_BASE=$(seed_for)
 log "=== cue-raise-game-over-four A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    arm base "$vul" --our-floor american-instinct --ns-no-cue-raise-game-over-four
     arm game "$vul" --our-floor american-instinct --ns-cue-raise-game-over-four
     diffpair game base "$vul"
 done
