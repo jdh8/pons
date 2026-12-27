@@ -33,6 +33,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Relative::Lho` then `Relative::Rho`, it draws the same worlds from the same
   RNG; the 0a identity corpus (500 boards, seed 20261225, 494 leads, 159
   playouts) stays byte-identical.
+- **Two pass-out seat doubles turned on (jdh8, 2026-12-27).**
+  - `decision.instinct.balancing_double_before_notrump = Some(2)` (was
+    `None`): after `P* (1M) - -` and `P* (2M) - -` a hand the `3NT` game
+    rule would bid doubles first on 17 HCP or the balancing double's shape
+    (`(2♠) - - X` on `K82.A2.AKT5.KQ97`). A/B
+    `balancing-double-before-notrump` (ladder vs BBA, 1,638,400 boards a
+    cell, four cells): plain +0.0006 / +0.0005 / +0.0008 / +0.0009
+    IMPs/board at none / ns / ew / both, PD +0.0014 / +0.0013 / +0.0015 /
+    +0.0018, a win 4/4 on both scorers.
+  - `decision.instinct.balancing_double_over_response = Some(9)` (was
+    `None`): after `P* (1x) - (1y) - -` the pass-out seat doubles on 9 HCP
+    with at most three cards in the suit they play and three or more in
+    each unbid suit (`(1♦) - (1♠) - - X` on `84.Q42.AT832.AJ3`); advancer's
+    jumps give back a king. A/B `balancing-double-over-response` (same
+    size): plain +0.0007 / +0.0005 / +0.0007 / +0.0004, a win 4/4; PD
+    +0.0004 / +0.0001 / +0.0004 / -0.0000, non-inferior 4/4. Recorded
+    trade-off: `Some(9)` over `Some(11)`, the vulnerable 9 and 10 HCP step
+    flat on plain and PD-negative (1,110 boards, +121 / -387).
+
+  In `bba-gen`, `--ns-balancing-double-before-notrump 0` and
+  `--ns-balancing-double-over-response 0` turn them off. User impact: the
+  ladder arms (`american_instinct()`, `strawberry_instinct()`) double
+  there; `american()` is expected unchanged by the first and may move on
+  the second's give-back (identity run `smoke-balancing-flips` queued).
 - **Opener's game facing the cue raise turned on (jdh8, 2026-12-27).**
   `decision.instinct.cue_raise_game_over_four = true` (was `false`): over
   RHO's four-level suit bid, when we opened one of a major and partner's

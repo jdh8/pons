@@ -7594,16 +7594,20 @@ fn notrump_overcall_raise_doubled_off_passes_the_double() {
 #[test]
 fn balancing_double_before_notrump_doubles_first() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
     assert_eq!(
-        default.decision.instinct.balancing_double_before_notrump,
-        None
+        Agreements::default()
+            .decision
+            .instinct
+            .balancing_double_before_notrump,
+        Some(2)
     );
-    let on = |level| {
+    let set = |level| {
         let mut agreements = Agreements::default();
-        agreements.decision.instinct.balancing_double_before_notrump = Some(level);
+        agreements.decision.instinct.balancing_double_before_notrump = level;
         agreements
     };
+    let default = set(None);
+    let on = |level| set(Some(level));
     let three_notrump = call(3, Strain::Notrump);
     // `(2♠) - - ?` on a 3=2=4=4 19 HCP, then an 18 HCP over `(1♠)`.
     let strong = "K82.A2.AKT5.KQ97";
@@ -7641,16 +7645,20 @@ fn balancing_double_before_notrump_doubles_first() {
 #[test]
 fn balancing_double_over_response_doubles_the_passed_response() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
     assert_eq!(
-        default.decision.instinct.balancing_double_over_response,
-        None
+        Agreements::default()
+            .decision
+            .instinct
+            .balancing_double_over_response,
+        Some(9)
     );
-    let on = |floor| {
+    let set = |floor| {
         let mut agreements = Agreements::default();
-        agreements.decision.instinct.balancing_double_over_response = Some(floor);
+        agreements.decision.instinct.balancing_double_over_response = floor;
         agreements
     };
+    let default = set(None);
+    let on = |floor| set(Some(floor));
     // `(1♦) - (1♠) - - ?` on a 2=3=5=3 11 HCP.
     let hand = "84.Q42.AT832.AJ3";
     assert_eq!(ladder_call(&default, none, "1♦ P 1♠ P P", hand), Call::Pass);

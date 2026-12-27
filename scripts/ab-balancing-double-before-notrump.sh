@@ -9,7 +9,8 @@
 #       scripts/ab-balancing-double-before-notrump.sh \
 #       ab-results/balancing-double-before-notrump
 #
-#   base  … (the default: `3NT` whenever the game rule says so)
+#   base  … --ns-balancing-double-before-notrump 0   (`3NT` whenever the
+#           game rule says so; the default until the flip of 2026-12-27)
 #   l1    … --ns-balancing-double-before-notrump 1   (`P* (1M) - -`)
 #   l2    … --ns-balancing-double-before-notrump 2   (and `P* (2M) - -`)
 #
@@ -87,7 +88,7 @@ SEED_BASE=$(seed_for)
 log "=== balancing-double-before-notrump A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    arm base "$vul" --our-floor american-instinct --ns-balancing-double-before-notrump 0
     arm l1 "$vul" --our-floor american-instinct --ns-balancing-double-before-notrump 1
     arm l2 "$vul" --our-floor american-instinct --ns-balancing-double-before-notrump 2
     diffpair l1 base "$vul"

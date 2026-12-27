@@ -9,7 +9,8 @@
 #       scripts/ab-balancing-double-over-response.sh \
 #       ab-results/balancing-double-over-response
 #
-#   base  … (the default: pass short of the direct seat's double)
+#   base  … --ns-balancing-double-over-response 0   (pass short of the
+#           direct seat's double; the default until the flip of 2026-12-27)
 #   d11   … --ns-balancing-double-over-response 11
 #   d9    … --ns-balancing-double-over-response 9
 #
@@ -89,7 +90,7 @@ SEED_BASE=$(seed_for)
 log "=== balancing-double-over-response A/B start, sha=$SHA, SEED_BASE=$SEED_BASE, ${SHARDS}x${PER_SHARD} bd/arm/vul vuls=$VULS"
 DIFF_JSONL=${DIFF_JSONL-1}
 for vul in $VULS; do
-    arm base "$vul" --our-floor american-instinct
+    arm base "$vul" --our-floor american-instinct --ns-balancing-double-over-response 0
     arm d11 "$vul" --our-floor american-instinct --ns-balancing-double-over-response 11
     arm d9 "$vul" --our-floor american-instinct --ns-balancing-double-over-response 9
     diffpair d11 base "$vul"

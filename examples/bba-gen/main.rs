@@ -1203,15 +1203,16 @@ struct Args {
     /// Highest opening level at which the pass-out seat doubles before
     /// jumping to `3NT`
     /// (`InstinctProfile::balancing_double_before_notrump`, crate default
-    /// off): `1` their one of a major, `2` their weak two in a major as
-    /// well.
+    /// 2): `1` their one of a major, `2` their weak two in a major as
+    /// well, `0` turns it off.
     /// The arms of `scripts/ab-balancing-double-before-notrump.sh`.
     #[arg(long, value_name = "LEVEL")]
     ns_balancing_double_before_notrump: Option<u8>,
 
     /// HCP for the double once their one-level response is passed round to
     /// us (`InstinctProfile::balancing_double_over_response`, crate default
-    /// off).  The arms of `scripts/ab-balancing-double-over-response.sh`.
+    /// 9).  `0` turns it off.  The arms of
+    /// `scripts/ab-balancing-double-over-response.sh`.
     #[arg(long, value_name = "HCP")]
     ns_balancing_double_over_response: Option<u8>,
 
@@ -4415,13 +4416,13 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_no_notrump_overcall_raise_doubled {
         agreements.decision.instinct.notrump_overcall_raise_doubled = false;
     }
-    if args.ns_balancing_double_before_notrump.is_some() {
+    if let Some(level) = args.ns_balancing_double_before_notrump {
         agreements.decision.instinct.balancing_double_before_notrump =
-            args.ns_balancing_double_before_notrump;
+            Some(level).filter(|&n| n > 0);
     }
-    if args.ns_balancing_double_over_response.is_some() {
+    if let Some(floor) = args.ns_balancing_double_over_response {
         agreements.decision.instinct.balancing_double_over_response =
-            args.ns_balancing_double_over_response;
+            Some(floor).filter(|&n| n > 0);
     }
     if args.ns_cue_raise_game_over_four {
         agreements.decision.instinct.cue_raise_game_over_four = true;

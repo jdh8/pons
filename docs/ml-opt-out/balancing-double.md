@@ -1684,6 +1684,34 @@ pooled +559 +-683), and the one-level 17 HCP test without the shape is the
 losing slice; a narrower one-level test (the shape, or 17 HCP with at most
 three cards in their suit) is a post-hoc idea, unauthored and unmeasured.
 
+### The double before the pass-out seat's 3NT, flipped 2026-12-27
+
+On 2026-12-27 jdh8 ("Both as recommended") set
+`decision.instinct.balancing_double_before_notrump` to `Some(2)` (was
+`None`). Setting it back to `None` restores the direct `3NT`; in `bba-gen`,
+`--ns-balancing-double-before-notrump 0` now turns it off, and the A/B
+runner's `base` arm passes that flag. After `P* (1M) - -` and `P* (2M) - -`,
+a hand the `3NT` game rule would bid doubles first with 17 HCP, or with at
+most two cards in their suit and three or more in each other suit; other
+hands still bid `3NT`, and their minor is left alone. Example:
+`K82.A2.AKT5.KQ97` doubles `(2♠) - -` and bids `3NT` over partner's advance.
+
+This rests on A/B `balancing-double-before-notrump` (read above), ladder vs
+BBA, 1,638,400 boards a cell across four cells, first branch of the
+pre-registered rule: `l2 - base` is +0.0006 / +0.0005 / +0.0008 / +0.0009
+IMPs/board plain at none / ns / ew / both and
++0.0014 / +0.0013 / +0.0015 / +0.0018 PD, a win 4/4 on both scorers. Pooled
+by deal it is +4,550 +-1,406 / +9,741 +-1,669 IMPs on 2,816 boards. No
+trade-off is recorded.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design. `american()` is expected not to move: this is a ladder rule with no
+reading change and no give-back. Identity run `smoke-balancing-flips`
+(`scripts/smoke-identity.sh` with `default`, 400,000 boards, seed 1, control
+the commit before the flip; covering this flip and the response double's
+together) is queued, read owed. The next BBA anchor carries the flip. The
+one-level 17 HCP test is narrowed by an opt-in knob in the next section.
+
 ## The double after their response is passed out: traced and authored (2026-12-26)
 
 In `P* (1x) - (1y) - - ?`, they opened one of a suit, responder bid a suit
@@ -1853,3 +1881,34 @@ both non-inferior); against BBA that is recorded and is no veto. `Some(11)`
 is the narrower choice if jdh8 wants the PD guard clean where we are
 vulnerable: it wins plain 4/4 and PD in three cells, and gives up the step's
 +670 +-645 plain.
+
+### The double after their response is passed out, flipped 2026-12-27
+
+On 2026-12-27 jdh8 ("Both as recommended") set
+`decision.instinct.balancing_double_over_response` to `Some(9)` (was `None`).
+Setting it back to `None` restores the pass; in `bba-gen`,
+`--ns-balancing-double-over-response 0` now turns it off, and the A/B
+runner's `base` arm passes that flag. After `P* (1x) - (1y) - -`, the
+pass-out seat doubles on 9 HCP with at most three cards in the suit they play
+and three or more in each unbid suit; advancer's jumps give back a king (four
+of a major asks 14 points, `3NT` 16 HCP). Example: `84.Q42.AT832.AJ3` doubles
+`(1♦) - (1♠) - -`.
+
+This rests on A/B `balancing-double-over-response` (read above), ladder vs
+BBA, 1,638,400 boards a cell across four cells, first branch of the
+pre-registered rule: `d9 - base` is +0.0007 / +0.0005 / +0.0007 / +0.0004
+IMPs/board plain at none / ns / ew / both (a win 4/4), and PD
++0.0004 / +0.0001 / +0.0004 / -0.0000 (a win at none and ew, non-inferior at
+ns and both). Pooled by deal it is +3,748 +-1,028 / +1,369 +-1,174 IMPs on
+4,666 boards. Recorded trade-off: jdh8 took `Some(9)` over `Some(11)` knowing
+the 9 and 10 HCP step is flat on plain and PD-negative where we are
+vulnerable (1,110 boards, +121 / -387).
+
+The ladder arms move by design. `american()` may move: the give-back binds
+facing any double in that seat, the net's included, as the earlier give-back
+flips did (the weak-two double's smoke moved on 168 of 400,000). Identity run
+`smoke-balancing-flips` is queued, read owed; `MOVED` counts the give-back's
+boards and owes an `american()` pair (`Some(9)` against `None`). The next BBA
+anchor carries the flip. Still flagged, untraced: advancer's pass of the
+direct-seat double of `(1♦) - (1♥) - -` on `AKJ3.KT93.T87.86` with the
+give-back on.

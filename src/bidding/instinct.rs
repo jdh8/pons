@@ -1823,30 +1823,34 @@ pub struct InstinctProfile {
     pub notrump_overcall_raise_doubled: bool,
     /// Double before the jump to `3NT` in the pass-out seat
     ///
-    /// **Default `None`**, byte-identical: `P* (1x) - -` and `P* (2x) - -`
-    /// jump to `3NT` whenever the game count or the trick evaluator says
-    /// so, on 14 HCP and up.  `Some(1)` doubles first over their one of a
-    /// major, `Some(2)` over their weak two in a major as well, when the
-    /// hand would have bid `3NT` and holds a double: 17 HCP, or at most
-    /// two cards in their suit with three or more in each other suit.
-    /// Their minor keeps `3NT`.
-    /// `docs/ml-opt-out/balancing-double.md`: at the anchor `4b21316e` the
-    /// net doubles where the ladder bids `3NT` on 222 boards of 409,600
-    /// over their weak two in a major (+275 plain / +623 PD IMPs for the
-    /// net) and on 91 over their one of a major (+108 / +262); over their
-    /// minor it is 135 boards, -62 / +32.
+    /// **Default `Some(2)`** (jdh8, 2026-12-27; `None` until then and
+    /// under `nondefault`).  `None`: `P* (1x) - -` and `P* (2x) - -` jump
+    /// to `3NT` whenever the game count or the trick evaluator says so, on
+    /// 14 HCP and up.  `Some(1)` doubles first over their one of a major,
+    /// `Some(2)` over their weak two in a major as well, when the hand
+    /// would have bid `3NT` and holds a double: 17 HCP, or at most two
+    /// cards in their suit with three or more in each other suit.  Their
+    /// minor keeps `3NT`.
+    /// `docs/ml-opt-out/balancing-double.md`: A/B
+    /// `balancing-double-before-notrump` (ladder vs BBA, 1,638,400 boards a
+    /// cell) won plain and PD in all four cells at `Some(2)`, +0.0006 /
+    /// +0.0005 / +0.0008 / +0.0009 plain IMPs/board at none / ns / ew /
+    /// both; `Some(1)` alone was non-inferior, not a win.
     pub balancing_double_before_notrump: Option<u8>,
     /// HCP for the double once their one-level response is passed round to
     /// us
     ///
-    /// **Default `None`**, byte-identical: `P* (1x) - (1y) - -` is passed
-    /// out short of the direct seat's takeout double.  `Some(n)` doubles on
+    /// **Default `Some(9)`** (jdh8, 2026-12-27; `None` until then and
+    /// under `nondefault`).  `None`: `P* (1x) - (1y) - -` is passed out
+    /// short of the direct seat's takeout double.  `Some(n)` doubles on
     /// `n` HCP with at most three cards in the suit they play and three or
     /// more in each unbid suit; advancer's jumps give back a king as
     /// facing [`balancing_double`][Self::balancing_double].
-    /// `docs/ml-opt-out/balancing-double.md`: at the anchor `4b21316e` the
-    /// net doubles `(1m) - (1M) - -` where the ladder passes on 196 boards
-    /// of 409,600, +210 plain / +185 PD IMPs for the net.
+    /// `docs/ml-opt-out/balancing-double.md`: A/B
+    /// `balancing-double-over-response` (ladder vs BBA, 1,638,400 boards a
+    /// cell) won plain in all four cells at `Some(9)`, +0.0007 / +0.0005 /
+    /// +0.0007 / +0.0004 IMPs/board at none / ns / ew / both, PD
+    /// non-inferior; `Some(11)` won plain 4/4 as well.
     pub balancing_double_over_response: Option<u8>,
     /// Opener bids four of the major over RHO's four-level bid facing
     /// partner's cue raise
@@ -2312,8 +2316,8 @@ impl Default for InstinctProfile {
             opener_reopening_double_two: None,
             opener_redouble: Some(19),
             notrump_overcall_raise_doubled: true,
-            balancing_double_before_notrump: None,
-            balancing_double_over_response: None,
+            balancing_double_before_notrump: Some(2),
+            balancing_double_over_response: Some(9),
             cue_raise_game_over_four: true,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
