@@ -1,10 +1,12 @@
 # The unattended week, 2027-01-01 to 2027-01-08
 
-jdh8 is away 2027-01-01..08. Nobody can decide, sign (the YubiKey travels),
-or push that week. This document is the plan for what `zoo` (16 cores, one
-pueue slot shared with other projects) runs, why, how to launch it, and what
-is owed on return. A later agent session will follow it on 2026-12-29/30 with
-no other context, so it is self-contained and exact.
+jdh8 is away 2027-01-01..08. Nobody can decide, sign (the YubiKey travels), or
+push that week. This document is the plan for what `zoo` (16 cores, one pueue
+slot shared with other projects) runs, why, how to launch it, and what is owed
+on return. The launch is automatic (`at` job 2, 2026-12-31 20:00 local, 12:00
+UTC). A session on 2026-12-29/30 still follows it for checklist steps 1 to 4
+and the early preflight, with no other context, so it is self-contained and
+exact.
 
 ## Principle
 
@@ -18,7 +20,7 @@ time by `scripts/queue-ab.sh`, and none stacks on another's result.
 
 | order | pueue label | runner | boards per arm per cell | cells | expected hours | what it answers |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `ben-flip-gate-preflight` | `scripts/ab-ben-flip-gate.sh` | 64 | none | minutes plus the build | does the BEN fleet start unattended and does the pair score; look at it before leaving |
+| 1 | `ben-flip-gate-preflight` | `scripts/ab-ben-flip-gate.sh` | 64 | none | minutes plus the build | does the BEN fleet start unattended and does the pair score; unchecked on the 31st (jdh8 checks the early preflight, pueue 63) |
 | 2 | `smoke-away-knobs` | `scripts/smoke-identity.sh` | 400,000 (seed 1) | both arms | under an hour | the two new knobs and their refactor leave `american()` and `american_instinct()` byte-identical |
 | 3 | `overcall-raise-to-five` | `scripts/ab-overcall-raise-to-five.sh` | 1,638,400 | none ns ew both | about 5 | the five-level raise of partner's overcall over RHO's four-level bid |
 | 4 | `opener-reopening-double-two` | `scripts/ab-opener-reopening-double-two.sh` | 1,638,400 | four cells | about 5 | opener's reopening double of a two-level overcall on shortness |
@@ -78,9 +80,11 @@ worklist; details are in
   the ladder's four-level bid of our raised suit in the pass-out seat (204
   boards, +604 / +973, spread over many auctions). Each can join the queue if
   authored before the launch.
-- Whatever the twentieth anchor (pueue 51) and the four A/Bs queued on
-  2026-12-26 (pueue 53 to 56) surface: read them first; a lane authored from
-  them gets one `q` line in the queue script.
+- The twentieth anchor (pueue 51) and pueue 53 to 56 (2026-12-26): all read by
+  2026-12-27; what they surfaced was authored and queued separately (pueue 60
+  to 62 and 64; 60 and 61 read by 2026-12-27, 62 and 64 in flight on
+  2026-12-28, to be harvested in checklist step 1). No lane from them joined
+  the away queue.
 
 ## Launch checklist (2026-12-30 or 31)
 
@@ -91,14 +95,17 @@ worklist; details are in
    files into every worktree.
 4. Add a `q` line to `scripts/away-queue-2027-01.sh` for any lane authored
    since 2026-12-26, above the flip gate.
-5. Run `scripts/away-queue-2027-01.sh -n` to print the commands, then
-   `scripts/away-queue-2027-01.sh` to queue them.
-6. When `ben-flip-gate-preflight` has run: its log
-   `ab-results/ben-flip-gate-preflight.log` ends `idle-run: ... exited 0`,
-   `ab-results/ben-flip-gate-preflight/diff.ladder.vs.net.none.plain.txt`
-   exists, and `scripts/ben-servers.sh status` prints nothing (the runner
-   stopped the fleet it started). If it failed, fix it or `pueue remove` the
-   `ben-flip-gate` task; the BBA runs do not depend on it.
+5. Automatic: `at` job 2 runs `scripts/away-queue-2027-01.sh` at 2026-12-31
+   20:00 local (12:00 UTC). Do not also run it by hand (fails on existing
+   worktrees); `scripts/away-queue-2027-01.sh -n` still previews.
+6. When the early preflight (pueue 63, `ben-flip-gate-preflight-early`,
+   behind pueue 59 to 62, BOARDS=64, VULS=none) has run: its log
+   `ab-results/ben-flip-gate-preflight-early.log` ends
+   `idle-run: ... exited 0`, `diff.ladder.vs.net.none.plain.txt` exists in
+   `ab-results/ben-flip-gate-preflight-early/`, and
+   `scripts/ben-servers.sh status` prints nothing (the runner stopped the
+   fleet it started). If it failed, fix the runner before the 31st or drop
+   the `ben-flip-gate` line from the launcher; BBA runs do not depend on it.
 7. Write the pueue task ids and each results dir into the agent's memory,
    then end the session. No watcher.
 
@@ -112,9 +119,12 @@ logging to `ab-results/away-queue-launch.log`.
 The job replaces only step 5 of the launch checklist. Steps 1 to 4 (harvest,
 sign and push, a clean tree, any new `q` line) are still owed before 20:00 on
 2026-12-31: the launcher freezes the checkout as it stands at that minute,
-dirty files included. Nobody is there for step 6 (checking the preflight); a
-failed preflight does not block the BBA runs, and the long `ben-flip-gate`
-then fails fast the same way.
+dirty files included. Step 6 runs early as pueue 63
+(`ben-flip-gate-preflight-early`, worktree
+`~/ab/pons-ben-flip-gate-preflight-early`, queued 2026-12-27) so jdh8 can
+check it before leaving; its own label and worktree avoid colliding with the
+launcher's `ben-flip-gate-preflight` on the 31st, which nobody checks (if it
+fails, BBA runs go on and `ben-flip-gate` fails fast).
 
 - **Reboot before launch.** `atd` is an enabled system service with its spool
   on disk, so the job survives. A job whose scheduled time passed while the
@@ -124,22 +134,23 @@ then fails fast the same way.
   4.0.5 marks the task that was running `Killed` and, when any task is still
   queued, pauses the group ("to prevent unwanted execution", `restore_state`
   in its source), so the queue then waits for a human.
-- **Automatic resume (opt-in, not installed).** `scripts/pueue-resume.sh`
+- **Automatic resume (installed 2026-12-27).** `scripts/pueue-resume.sh`
   undoes that: it restarts in place each task under `~/ab/` that `pueued`
   killed in the last 15 minutes (the runners are resumable per cell or per
   pairing) and starts the groups. `scripts/pueue-resume.sh --install` writes
   and enables a user unit that runs it whenever `pueued` starts;
-  `systemctl --user disable --now pueue-resume.service` undoes it. As of
-  2026-12-27 it is NOT installed: it also unpauses the queue for the other
-  projects that share it (poker, tsap-oo), so installing it is jdh8's call.
+  `systemctl --user disable --now pueue-resume.service` undoes it. jdh8
+  had it installed on 2026-12-27; it also unpauses the queue for the other
+  projects that share it (poker, tsap-oo). It has not met a real `pueued`
+  restart yet.
 - **BEN processes across a reboot.** Not covered either way: a reboot kills
   any BEN fleet or server the running task had started; the resumed runner
   starts its own again.
 
 ## Risks
 
-- The BEN runner starting its own fleet is new and untested end to end as of
-  2026-12-26, hence the preflight.
+- The BEN runner starting its own fleet was untested end to end as of
+  2026-12-27; pueue 63 is its first test.
 - A failed task does not block the queue (pueue goes on), and every runner is
   resumable with `pueue restart -i ID`.
 - 16 Tier-F servers hold about 16 GB of 62 GB and are stopped when the runner
@@ -159,5 +170,9 @@ One `/pueue` harvest. What each read owes:
   plus the four-cell worklist.
 - `ben-flip-gate`: the paired worth per cell beside the BBA figure in
   `docs/ml-opt-out.md` §6 and a row in `docs/ben-gap-campaign.md`.
+- `play-stage1`: each pairing read by the pre-registered rule in the header of
+  `scripts/ab-play-stage1.sh`, numbers recorded under "Phase 1 progress" in
+  `docs/play-engine-plan.md`; stage 2 is jdh8's call.
 
-Then remove the worktrees under `~/ab/`.
+Then remove the worktrees under `~/ab/` (including
+`~/ab/pons-ben-flip-gate-preflight-early` if still there).
