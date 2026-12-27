@@ -394,6 +394,28 @@
 # 805.  We not vulnerable 559 (+826 / +1722), vulnerable 871
 # (-1016 / +165).  Breakdowns: docs/ml-opt-out/balancing-double.md.
 #
+# MEASURED 2026-12-28 at f73f29bf (the queue snapshot, a freeze of
+# 5572ec21; pueue 64 `balancing-double-over-response-american`,
+# --ns-balancing-double-over-response 0, SEED_BASE=1798388174386420549,
+# 1638400 bd/arm/vul).  `flip` is the OLD default, so this is base - flip,
+# total IMPs (IMPs/board +- 95%):
+#   vul    fired   plain DD                     PD
+#   none   39      +154 (+0.000094 +-0.000057)  +211 (+0.000129 +-0.000062)
+#   ns     31      +170 (+0.000104 +-0.000067)  +209 (+0.000128 +-0.000071)
+#   ew     33      +148 (+0.000090 +-0.000056)  +188 (+0.000115 +-0.000059)
+#   both   23      +91  (+0.000056 +-0.000060)  +117 (+0.000071 +-0.000062)
+# Plain a win at none, ns and ew, non-inferior at both; PD a win 4/4; no
+# cell void: the rule's first branch, the flip made on 2026-12-27 stands
+# on `american()`.  Pooled by deal (40): +563 +-373 plain, +725 +-394 PD.
+# All 126 boards part at the advancer's first call over the net's double
+# of `P* (1m) - (1M) - -`, flip jumping to four of the other major.  base
+# passes the double on 56 (+176 / +278), bids at the two level on 42
+# (+229 / +250), `1S` on 28 (+158 / +197).  The leave-in is the settle
+# floor's defend pass (weight 135, four cards in the doubled suit), the
+# next rule under the jump (145) the give-back took away; all 15 deals
+# hold four cards in each major.  Breakdowns:
+# docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-default-flip-american.sh RESULTS_DIR FLAG...}

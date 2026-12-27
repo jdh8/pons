@@ -72,7 +72,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   give-back: identity run `smoke-balancing-flips` MOVED on 11 of 400,000,
   all advancer's call over the net's double of `P* (1m) - (1M) - -` (four
   of the other major becomes a pass of the double on 9, a cheapest bid on
-  2). The `american()` pair vs BBA is owed.
+  2). The `american()` pair vs BBA (`balancing-double-over-response-american`,
+  1,638,400 boards a cell, read 2026-12-28) keeps the flip: plain +154 /
+  +170 / +148 / +91 IMPs at none / ns / ew / both for the new default, a
+  win in three cells and non-inferior at both; PD a win 4/4; 126 boards,
+  +563 +-373 / +725 +-394 pooled.
 - **Opener's game facing the cue raise turned on (jdh8, 2026-12-27).**
   `decision.instinct.cue_raise_game_over_four = true` (was `false`): over
   RHO's four-level suit bid, when we opened one of a major and partner's

@@ -2043,3 +2043,68 @@ doubled. Owed: the `american()` pair vs BBA, with
 `--ns-balancing-double-over-response 0` as the old-default arm through
 `scripts/ab-default-flip-american.sh` (read as base - flip), the leave-in
 broken out and its hands traced.
+
+### A/B `balancing-double-over-response-american`: read 2026-12-28
+
+**Setup.** Runner `scripts/ab-default-flip-american.sh` with
+`--ns-balancing-double-over-response 0` (pueue 64), queue snapshot `f73f29bf`
+(a freeze of `5572ec21`), `SEED_BASE=1798388174386420549`, `american()` (net
+floor) vs BBA, 1,638,400 boards per arm per cell across four cells, 3.7 hours.
+`flip` is the old default (`None`), `base` the shipped `Some(9)`; every number
+below is `base - flip`, so positive favours the flip made on 2026-12-27.
+
+**Read-first check.** Held. All 126 divergent boards (40 deals; the cells
+share the seed) part at advancer's first call over the net's own double of
+`P* (1m) - (1M) - -`; none elsewhere, none at the double. `flip` jumps to four
+of the other major on every one (`4♥` 67, `4♠` 59). `base` passes the double
+on 56, bids the other major at the cheapest level on 69 (`2♥` 41, `1♠` 28),
+and bids `2♣` on 1; 23 to 39 fired per cell against about 45 predicted.
+
+**Results.** Values are IMP sum (IMPs/board +- 95%). Pooled by deal (40 deals,
+126 boards): +563 +-373 plain, +725 +-394 PD.
+
+| Cell | Fired | Plain DD | PD | Verdicts (plain / PD) |
+| --- | ---: | --- | --- | --- |
+| none | 39 | +154 (+0.000094 +-0.000057) | +211 (+0.000129 +-0.000062) | win / win |
+| ns | 31 | +170 (+0.000104 +-0.000067) | +209 (+0.000128 +-0.000071) | win / win |
+| ew | 33 | +148 (+0.000090 +-0.000056) | +188 (+0.000115 +-0.000059) | win / win |
+| both | 23 | +91 (+0.000056 +-0.000060) | +117 (+0.000071 +-0.000062) | non-inferior / win |
+
+**Breakdowns.** Boards on deals; plain / PD IMP sums with intervals pooled by
+deal. Every bucket is positive on both scorers.
+
+- What `base` does instead of the jump: passes the double 56 on 15, +176 +-269
+  / +278 +-282; two-level bid 42 on 16, +229 +-193 / +250 +-195; `1♠` 28 on 9,
+  +158 +-172 / +197 +-194.
+- Their suits: `1♦ - 1♥` 41 on 11, +214 +-248 / +279 +-273; `1♣ - 1♠` 38 on
+  11, +122 +-195 / +157 +-187; `1♦ - 1♠` 29 on 12, +151 +-147 / +186 +-153;
+  `1♣ - 1♥` 18 on 6, +76 +-135 / +103 +-148.
+- Who bought it: `flip` plays the hand on all 126 (four of a major, doubled by
+  them on 88). `base` buys it on 51 on 19 deals (a partscore; +258 +-225 /
+  +279 +-227) and they buy it on 75 on 22 deals (+305 +-294 / +446 +-319):
+  their one of a major doubled on all 56 leave-ins, and 19 where they compete
+  over our cheapest bid.
+
+**The leave-in, traced.** All 15 leave-in deals hold four or more cards in the
+major they play and four in the other major, on 10 or 11 HCP. In the advance
+of a double the ladder's rules run in weight order: the jump to four of an
+unbid major (145, `len(major, 4..) & points(11..)`), the settle floor's defend
+pass (135, `settle_floor() & double_passed_to_us() & doubled_suit_length()`,
+which asks only four or more cards in the doubled suit), and the new-suit
+advances (about 100). The give-back (`advancing_a_balancing_double`) raises
+the jump to 14 points, so an 11 to 13 point hand with four cards in each major
+falls to the defend pass rather than the cheapest bid in the other major. The
+hand flagged on 2026-12-27, `AKJ3.KT93.T87.86` passing the double of
+`(1♦) - (1♥) - -`, is this rule: four hearts. This run prices the pass only
+against the old game jump (+176 +-269 plain on 56 boards; 10 of 15 deals
+positive, 4 negative, 1 near zero) and cannot price it against the cheapest
+bid in the other major. The worst deal is index 1103825: `AQJ9.6542.J9.KT9`
+passes the double of `1♥` on four small trumps, -13 to -15 a cell. Open
+question for jdh8 (bidding theory): whether the one-level defend pass should
+ask more than four cards in their suit (trump quality, or a fifth card) when
+the hand also holds four cards in an unbid major. Unauthored.
+
+**Verdict.** By the runner's rule of 2026-12-09, plain non-inferior 4/4 (a win
+at none, ns, and ew) with a PD win 4/4 and no cell void hits the first branch:
+the flip to `Some(9)` made on 2026-12-27 stands on `american()`. Nothing
+awaits jdh8 on the flip. Owed: only the next BBA re-anchor.
