@@ -608,6 +608,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -2.1 / -2.2 points at levels 1 to 5 and -6.7 at the six level (64.2%
   against 70.9%), where the old declarer-only playout was -7.8; table in
   docs/play-engine-plan.md, phase 0 progress.
+- **Stage 1 of the card-play tournament is authored and scheduled
+  (2026-12-27).** Added `scripts/ab-play-stage1.sh` (ten round-robin pairings
+  of pons Monte-Carlo, bridge-rulebot, bgadll-cpp, EPBot and BEN; 256 boards,
+  16 worlds, nobody vulnerable; BEN's four pairings on one managed server;
+  resumable per pairing), queued in `scripts/away-queue-2027-01.sh` ahead of
+  `ben-flip-gate`. Scheduled the launcher as `at` job 2 for 2026-12-31 20:00
+  local time. Added `scripts/pueue-resume.sh` to restart reboot-killed `~/ab/`
+  tasks in place and unpause pueue groups (opt-in via `--install`, not
+  installed). User impact: none; dev-only harness.
 - **`play-arena` seats outside engines (2026-12-27).** Added a JSON-lines
   child-process seam (`examples/play-arena/shim.rs`) so `play-arena` runs
   external play engines with no `src/` or public API change. Engine names

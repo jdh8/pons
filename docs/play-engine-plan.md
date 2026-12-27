@@ -345,18 +345,27 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
     at one world count, 16; the shim defaults to the engine's benchmark 200,
     so stage 1 must set `BGA_PLAYOUTS=16` (or jdh8 picks another pairing
     rule).
-  - The arena plays boards one after another on the main thread. Stage 1's
-    BEN pairings (four, 256 boards each) at about 75 s a board would be about
-    21 hours through one server; the plan assumed three servers. A stage
-    runner must shard boards across arena processes, one per BEN server. Not
-    built.
-  - The stage runner (`scripts/ab-play-stage1.sh`: ten pairings, one fresh
-    seed, BEN servers up and down, release build) is not written.
 
-- **Next.** Write the stage 1 runner with board sharding, then queue it
-  behind the current queue, running BEN's pairings when the queue is
-  otherwise idle. Before the corpus check, `--dump` must rebuild the dump's
-  generating book (noted under 0c).
+- **Stage 1 runner (written 2026-12-27).** `scripts/ab-play-stage1.sh` runs
+  all ten pairings of the five entrants on one fresh seed (256 boards, 16
+  worlds, `BGA_PLAYOUTS` set to the world count, nobody vulnerable): the six
+  pairings without BEN first, then BEN's four through one server that the
+  runner starts and stops. No sharding after all: one server at about 75 s a
+  board is about 21 hours for BEN's four pairings, which fits the unattended
+  week, and running BEN alone on the box keeps its clock-limited play at full
+  strength. A pairing that aborts is skipped and the run exits 1; the runner
+  is resumable per pairing. The pre-registered rule (this plan's decision
+  rule) and the "read first" checks are in the runner's header. Dry run on a
+  dev build (2 boards, 4 worlds): all ten pairings completed, and the BEN
+  server was stopped at the end. Queued for the away week as `play-stage1`
+  (`docs/away-queue-2027-01.md`, order 6), launched by the `at` job of
+  2026-12-31 20:00; read owed on 2027-01-09. Not in the run: the calibration
+  readout (one engine in all four seats against Pavlicek), which the arena
+  cannot do yet.
+- **Next.** Read stage 1 by the runner's rule; then run stage 2 on the top
+  three, the calibration readout (needs an all-four-seats mode for a shim
+  engine), and the corpus check (before which `--dump` must rebuild the
+  dump's generating book, noted under 0c).
 
 ## Phase 2: the native ladder
 

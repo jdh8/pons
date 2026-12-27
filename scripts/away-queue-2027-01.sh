@@ -9,6 +9,10 @@
 #   scripts/away-queue-2027-01.sh            queue everything
 #   scripts/away-queue-2027-01.sh -n         print the commands, queue nothing
 #
+# Scheduled 2026-12-27 as an `at` job for 2026-12-31 20:00 (job 2: `atq`; `atrm 2`
+# cancels it), logging to ab-results/away-queue-launch.log.  It freezes the
+# checkout as it stands at that minute.
+#
 # Order: the BEN preflight first (minutes; look at it before leaving), the
 # short BBA runs next, the BEN pair last, so a hang costs the least.  To add
 # a lane authored after 2026-12-26, add its `q` line above the flip gate.
@@ -34,5 +38,8 @@ $dry scripts/queue-ab.sh smoke-away-knobs scripts/smoke-identity.sh "$BASE" \
 q 1638400 overcall-raise-to-five ab-overcall-raise-to-five.sh
 q 1638400 opener-reopening-double-two ab-opener-reopening-double-two.sh
 q 1638400 flip-gate ab-flip-gate.sh
+# The card-play tournament's stage 1 (docs/play-engine-plan.md, phase 1):
+# about a day, four of its ten pairings through one BEN server of its own.
+$dry scripts/queue-ab.sh play-stage1 scripts/ab-play-stage1.sh ab-results/play-stage1
 q 204800 ben-flip-gate ab-ben-flip-gate.sh
 [ -n "$dry" ] || pueue status

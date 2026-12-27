@@ -23,9 +23,10 @@ time by `scripts/queue-ab.sh`, and none stacks on another's result.
 | 3 | `overcall-raise-to-five` | `scripts/ab-overcall-raise-to-five.sh` | 1,638,400 | none ns ew both | about 5 | the five-level raise of partner's overcall over RHO's four-level bid |
 | 4 | `opener-reopening-double-two` | `scripts/ab-opener-reopening-double-two.sh` | 1,638,400 | four cells | about 5 | opener's reopening double of a two-level overcall on shortness |
 | 5 | `flip-gate` | `scripts/ab-flip-gate.sh` | 1,638,400 | four cells | about 3.5 | the flip gate of `docs/ml-opt-out.md` §6 as a dress rehearsal vs BBA |
-| 6 | `ben-flip-gate` | `scripts/ab-ben-flip-gate.sh` | 204,800 | four cells | about 66 | the same pair vs BEN Tier F: the first reading of the ladder arm against BEN |
+| 6 | `play-stage1` | `scripts/ab-play-stage1.sh` | 256 boards a pairing (10 pairings) | none | ~24 (6 without BEN: 2 to 3 h; 4 with BEN: ~5 h each through one server at ~75 s/board) | Stage 1 of the card-play tournament (`docs/play-engine-plan.md`, phase 1): round robin of pons Monte-Carlo, bridge-rulebot, bgadll-cpp, EPBot and BEN. |
+| 7 | `ben-flip-gate` | `scripts/ab-ben-flip-gate.sh` | 204,800 | four cells | about 66 | the same pair vs BEN Tier F: the first reading of the ladder arm against BEN |
 
-Total about 80 hours of a 190-hour week; the rest is slack for the other
+Total about 104 hours of a 190-hour week; the rest is slack for the other
 projects on the queue (poker, tsap-oo) and for a restart. Timing basis:
 `opener-reopening-double` ran three arms in four cells at 1,638,400 boards in
 4.7 hours (2026-12-25); `ben-law-raise` ran a 102,400-board Tier-F arm in 3.6
@@ -57,8 +58,11 @@ worklist; details are in
 
 ## Not queued, and why
 
-- The play-engine tournament: phase 1 shims (`docs/play-engine-plan.md`) are
-  unbuilt; a rushed shim wastes the week.
+- The play-engine tournament (correction, 2026-12-27): the phase 1 shims
+  (`docs/play-engine-plan.md`) were built and reviewed that day (commit
+  `a5ad7c68`), and all ten pairings passed a two-board dry run of the runner,
+  so stage 1 is queued as order 6. Stage 2, the corpus check and the
+  calibration readout remain unqueued because they depend on stage 1's read.
 - A BEN Tier-S anchor of the ladder arm: needs the fleet restarted at tier s
   and the re-anchor script adapted; not built, offered for jdh8's nod.
 - The older "owed measurement" backlog. Correction to what the agent told
@@ -97,6 +101,40 @@ worklist; details are in
    `ben-flip-gate` task; the BBA runs do not depend on it.
 7. Write the pueue task ids and each results dir into the agent's memory,
    then end the session. No watcher.
+
+## Scheduled launch and reboots (added 2026-12-27)
+
+On 2026-12-27 jdh8 requested an unattended launch at 2026-12-31 20:00 local
+time. It is scheduled as `at` job 2 (`atq` lists it, `atrm 2` cancels it): a
+login shell runs `scripts/away-queue-2027-01.sh` from `/home/jdh8/src/pons`,
+logging to `ab-results/away-queue-launch.log`.
+
+The job replaces only step 5 of the launch checklist. Steps 1 to 4 (harvest,
+sign and push, a clean tree, any new `q` line) are still owed before 20:00 on
+2026-12-31: the launcher freezes the checkout as it stands at that minute,
+dirty files included. Nobody is there for step 6 (checking the preflight); a
+failed preflight does not block the BBA runs, and the long `ben-flip-gate`
+then fails fast the same way.
+
+- **Reboot before launch.** `atd` is an enabled system service with its spool
+  on disk, so the job survives. A job whose scheduled time passed while the
+  box was down runs when `atd` starts.
+- **Reboot after launch.** pueue keeps its state on disk and `pueued` is an
+  enabled user unit with lingering on, so the queue comes back. However, pueue
+  4.0.5 marks the task that was running `Killed` and, when any task is still
+  queued, pauses the group ("to prevent unwanted execution", `restore_state`
+  in its source), so the queue then waits for a human.
+- **Automatic resume (opt-in, not installed).** `scripts/pueue-resume.sh`
+  undoes that: it restarts in place each task under `~/ab/` that `pueued`
+  killed in the last 15 minutes (the runners are resumable per cell or per
+  pairing) and starts the groups. `scripts/pueue-resume.sh --install` writes
+  and enables a user unit that runs it whenever `pueued` starts;
+  `systemctl --user disable --now pueue-resume.service` undoes it. As of
+  2026-12-27 it is NOT installed: it also unpauses the queue for the other
+  projects that share it (poker, tsap-oo), so installing it is jdh8's call.
+- **BEN processes across a reboot.** Not covered either way: a reboot kills
+  any BEN fleet or server the running task had started; the resumed runner
+  starts its own again.
 
 ## Risks
 
