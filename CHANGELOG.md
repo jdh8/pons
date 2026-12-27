@@ -45,8 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cells): plain +0.0010 / +0.0010 / +0.0021 / +0.0015 IMPs/board at none /
   ns / ew / both, PD +0.0007 / +0.0006 / +0.0016 / +0.0010, a win 4/4 on
   both scorers. User impact: the ladder arms (`american_instinct()`) bid
-  the game there; `american()` is expected unchanged (identity run
-  `smoke-cue-raise-game-flip` queued).
+  the game there; `american()` is unchanged (identity run
+  `smoke-cue-raise-game-flip`: IDENTICAL on 400,000 boards).
 - **The notrump give-back facing the double of their weak two turned off
   (jdh8, 2026-12-26).**
   `decision.instinct.balancing_double_over_weak_two_notrump_give_back =

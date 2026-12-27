@@ -1105,6 +1105,7 @@ plain and PD win in all four cells, pooled by deal +9,083 +-1,092 / +6,616
 
 The rule is a ladder rule with no reading, so `american()` is expected
 unchanged. Identity run `smoke-cue-raise-game-flip`
-(`scripts/smoke-identity.sh` against the parent commit, 400,000 boards, seed
-1, arm `default`) is queued, read owed; `MOVED` owes an `american()` pair. The
-next re-anchor carries the flip.
+(`scripts/smoke-identity.sh` against the parent commit `12cd6faf`, 400,000
+boards, seed 1, arm `default`; pueue 58) read 2026-12-27: IDENTICAL, so
+`american()` does not move and owes no pair. The next re-anchor carries the
+flip.
