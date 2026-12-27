@@ -35,9 +35,11 @@ fn floor_selection_defaults_to_american() {
     assert_eq!(args.our_floor, "american");
     let args = Args::try_parse_from(["ben-gen", "--our-floor", "american-file"]).unwrap();
     assert_eq!(args.our_floor, "american-file");
-    let error = Args::try_parse_from(["ben-gen", "--our-floor", "american-instinct"])
+    let args = Args::try_parse_from(["ben-gen", "--our-floor", "american-instinct"]).unwrap();
+    assert_eq!(args.our_floor, "american-instinct");
+    let error = Args::try_parse_from(["ben-gen", "--our-floor", "strawberry"])
         .err()
-        .expect("only the shipped system is supported");
+        .expect("only the house book is seated against BEN");
     assert_eq!(error.kind(), ErrorKind::InvalidValue);
 }
 

@@ -106,6 +106,12 @@ worklist; details are in
    `scripts/ben-servers.sh status` prints nothing (the runner stopped the
    fleet it started). If it failed, fix the runner before the 31st or drop
    the `ben-flip-gate` line from the launcher; BBA runs do not depend on it.
+   Read 2026-12-28: pueue 63 failed after 81 seconds. The fleet started and
+   stopped and the `net` arm wrote its 16 shards, but `ben-gen` rejected
+   `--our-floor american-instinct` (it took only `american` and
+   `american-file`), so the `ladder` arm never ran. Fixed the same day
+   (`ben-gen` now seats the ladder) and rerun as
+   `ben-flip-gate-preflight-2`, same size, same three checks.
 7. Write the pueue task ids and each results dir into the agent's memory,
    then end the session. No watcher.
 

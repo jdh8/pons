@@ -112,11 +112,13 @@ struct Args {
 
     /// Our system: `american` serves its shipped neural floor, `american-file`
     /// the same book with the net a logit mean over the `PONS_FLOOR_WEIGHTS`
-    /// blobs (the BEN guard of `scripts/ab-floor-file.sh`)
+    /// blobs (the BEN guard of `scripts/ab-floor-file.sh`), `american-instinct`
+    /// the same book over the deterministic ladder (the ML flip's target,
+    /// `scripts/ab-ben-flip-gate.sh`)
     #[arg(
         long,
         default_value = "american",
-        value_parser = ["american", "american-file"],
+        value_parser = ["american", "american-file", "american-instinct"],
         conflicts_with_all = ["calibrate_epbot", "self_play"]
     )]
     our_floor: String,
@@ -803,7 +805,8 @@ fn main() -> anyhow::Result<()> {
         return Ok(());
     }
 
-    // Both system names select their shipped net floor: measure the real us vs BEN.
+    // Every name seats the house book: `american` and `american-file` over the
+    // net floor (the real us vs BEN), `american-instinct` over the ladder.
     let agreements = ns_agreements(&args);
     // BEN's declared card plays the European minor scheme (`vendor/ben/BEN-21GF.bbsa`:
     // `1N-2S transfer to clubs=1`, `1N-3C transfer to diamonds=1`,

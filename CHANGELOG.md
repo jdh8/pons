@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`ben-gen --our-floor american-instinct` (2026-12-28).** The BEN
+  generator now seats the ladder arm, which `scripts/ab-ben-flip-gate.sh`
+  needs: its 64-board preflight failed on the rejected value. User impact:
+  none at the default (`american`).
 - **`pons::bidding` generalizes its mid-play sampler (2026-12-25).** For
   play-engine plan phase 0b, `sample_defender_remnants` and
   `sample_defender_remnants_with_stats` are renamed `sample_hidden_remnants`
