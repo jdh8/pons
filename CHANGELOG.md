@@ -608,6 +608,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -2.1 / -2.2 points at levels 1 to 5 and -6.7 at the six level (64.2%
   against 70.9%), where the old declarer-only playout was -7.8; table in
   docs/play-engine-plan.md, phase 0 progress.
+- **`play-arena` seats outside engines (2026-12-27).** Added a JSON-lines
+  child-process seam (`examples/play-arena/shim.rs`) so `play-arena` runs
+  external play engines with no `src/` or public API change. Engine names
+  with `/` run as a command (one process per team for the match), take one
+  self-contained acting-seat `View` per decision, and reply with a card or
+  `null` to fall back to `monte-carlo`; `Table` checks every card. Added Unix
+  test `a_shim_plays_what_its_twin_plays` and four shims under
+  `scripts/play-shims/`: `rulebot.sh` (`bridge-rulebot` `10f5b6bd`), `bga.py`
+  (`BGADLL.so` `c1a1c2cf`, declining opening leads), `epbot.py` (`libEPBot.so`
+  with `epbot/k32.c` and `bcalconsole`), and `ben.py` + `ben-serve.sh` (HTTP
+  on stock `BEN-21GF.conf`). All four passed short functional runs with no
+  illegal cards. User impact: none; dev-only harness.
 - **`play-arena` seats `monte-carlo-make3` (2026-12-27).** The make
   declarer from the three level up and the mean-tricks declarer below, the
   split run `play-make` suggested after the fact (a loss at levels 1-2, a

@@ -23,9 +23,12 @@
 //! cargo run --release --features serde --example play-arena -- \
 //!     --x monte-carlo --y double-dummy --count 256 --seed 1
 //! ```
+//!
+//! An engine name with a `/` in it is a command: an outside engine behind
+//! the JSON-lines protocol of [`shim`] (`--x scripts/play-shims/rulebot`).
 
 use anyhow::Context as _;
-use clap::{Parser, ValueEnum};
+use clap::Parser;
 use contract_bridge::auction::Auction;
 use contract_bridge::deck::full_deal;
 use contract_bridge::{AbsoluteVulnerability, Card, Contract, FullDeal, Seat};
@@ -45,8 +48,11 @@ use std::fmt::Write as _;
 mod common;
 use common::{TableReader, bid_out, board_rng, mean_with_ci};
 
+mod shim;
+use shim::Shim;
+
 /// A card player the arena can seat
-#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Engine {
     /// pons's Monte-Carlo double-dummy player, `--worlds` per decision
     MonteCarlo,
@@ -62,6 +68,43 @@ enum Engine {
     DoubleDummy,
     /// The first legal card in the hand's fixed order: a floor, not a player
     First,
+    /// An outside engine: a command speaking the [`shim`] protocol
+    Shim {
+        /// The command's file name, for the report
+        name: &'static str,
+        command: &'static str,
+    },
+}
+
+impl std::str::FromStr for Engine {
+    type Err = String;
+
+    /// A built-in engine by name, or a command, named after its first word
+    /// with a `/` (`python3 scripts/play-shims/ben.py` is `ben`)
+    fn from_str(s: &str) -> Result<Self, String> {
+        const BUILT_IN: [Engine; 5] = [
+            Engine::MonteCarlo,
+            Engine::MonteCarloMake,
+            Engine::MonteCarloMake3,
+            Engine::DoubleDummy,
+            Engine::First,
+        ];
+        if let Some(engine) = BUILT_IN.into_iter().find(|engine| engine.name() == s) {
+            return Ok(engine);
+        }
+        let program = s.split_whitespace().find(|word| word.contains('/'));
+        let Some(name) = program.and_then(|word| std::path::Path::new(word).file_stem()) else {
+            let names = BUILT_IN.map(Engine::name).join(", ");
+            return Err(format!(
+                "expected one of {names}, or a shim command with a `/`"
+            ));
+        };
+        // Leaked so the engine stays `Copy`: two strings per run.
+        Ok(Self::Shim {
+            name: name.to_string_lossy().into_owned().leak(),
+            command: s.to_owned().leak(),
+        })
+    }
 }
 
 impl Engine {
@@ -72,19 +115,34 @@ impl Engine {
             Self::MonteCarloMake3 => "monte-carlo-make3",
             Self::DoubleDummy => "double-dummy",
             Self::First => "first",
+            Self::Shim { name, .. } => name,
         }
     }
 
-    /// Seat this engine for one side of one table
+    /// Start this engine's process, if it is an outside engine
+    fn spawn(self) -> anyhow::Result<Option<Shim>> {
+        match self {
+            Self::Shim { command, .. } => Shim::spawn(command).map(Some),
+            _ => Ok(None),
+        }
+    }
+
+    /// Seat this engine for one side of one table; `shim` is its process
+    /// and the table's id, for an outside engine
     fn seat<'a>(
         self,
         solver: &'a Solver,
         rng: &'a mut StdRng,
+        shim: Option<(&'a mut Shim, String)>,
         deal: FullDeal,
         contract: Contract,
         worlds: usize,
     ) -> Box<dyn Strategy + 'a> {
         match self {
+            Self::Shim { .. } => {
+                let (shim, id) = shim.expect("an outside engine was spawned");
+                Box::new(shim.seat(id, MonteCarlo::new(solver, rng, worlds)))
+            }
             Self::MonteCarloMake3 if contract.bid.level.get() < 3 => {
                 Box::new(MonteCarlo::new(solver, rng, worlds))
             }
@@ -107,11 +165,13 @@ impl Engine {
 #[derive(Parser)]
 #[command(about = "Duplicate card-play match: paired IMPs, mean tricks, regret against DD")]
 struct Args {
-    /// Engine X: declares at table 1, defends at table 2
-    #[arg(long, value_enum, default_value_t = Engine::MonteCarlo)]
+    /// Engine X: declares at table 1, defends at table 2.  One of
+    /// monte-carlo, monte-carlo-make, monte-carlo-make3, double-dummy,
+    /// first, or a shim command (it has a `/`)
+    #[arg(long, default_value = "monte-carlo")]
     x: Engine,
     /// Engine Y: defends at table 1, declares at table 2
-    #[arg(long, value_enum, default_value_t = Engine::DoubleDummy)]
+    #[arg(long, default_value = "double-dummy")]
     y: Engine,
     /// Boards to deal and bid (pass-outs are dropped), or to take from --dump
     #[arg(short, long, default_value_t = 256)]
@@ -250,6 +310,8 @@ fn play_match(
 ) -> anyhow::Result<Report> {
     let solver = pons::dd::solver();
     let mut report = Report::default();
+    // One process per team, for the whole match.
+    let mut shims = [x.spawn()?, y.spawn()?];
     for board in boards {
         let Bidding {
             dealer,
@@ -271,10 +333,29 @@ fn play_match(
             let mut rngs =
                 [0x000d_ec1a, 0x000d_efe0].map(|salt| board_rng(seed ^ salt, board.index as u64));
             let [declarer_rng, defender_rng] = &mut rngs;
-            let mut declarer =
-                declaring.seat(&solver, declarer_rng, board.deal, board.contract, worlds);
-            let mut defender =
-                defending.seat(&solver, defender_rng, board.deal, board.contract, worlds);
+            let [x_shim, y_shim] = &mut shims;
+            let (declarer_shim, defender_shim) = if table == 0 {
+                (x_shim, y_shim)
+            } else {
+                (y_shim, x_shim)
+            };
+            let id = format!("{}/{}", board.index, table + 1);
+            let mut declarer = declaring.seat(
+                &solver,
+                declarer_rng,
+                declarer_shim.as_mut().map(|shim| (shim, id.clone())),
+                board.deal,
+                board.contract,
+                worlds,
+            );
+            let mut defender = defending.seat(
+                &solver,
+                defender_rng,
+                defender_shim.as_mut().map(|shim| (shim, id)),
+                board.deal,
+                board.contract,
+                worlds,
+            );
             let Played {
                 tricks,
                 double_dummy,

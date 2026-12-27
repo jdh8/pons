@@ -106,3 +106,39 @@ fn the_swing_and_the_regret_are_signed_for_x() {
     assert_eq!(gained, floor[0].iter().chain(&floor[2]).sum::<u32>());
     assert_eq!(lost, floor[1].iter().sum::<u32>());
 }
+
+/// The shim seam, on two shell one-liners: one declines every card, so the
+/// arena's own Monte-Carlo player plays for it; one answers the first card
+/// of `legal`, which is the floor engine.  Either must tie its built-in twin
+/// card for card.
+#[cfg(unix)]
+#[test]
+fn a_shim_plays_what_its_twin_plays() {
+    let (boards, reader) = fixture(6);
+    let dir = std::env::temp_dir().join(format!("pons-play-shim-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("a temporary directory");
+    let shim = |name: &str, body: &str| -> Engine {
+        let path = dir.join(name);
+        std::fs::write(&path, format!("while read -r line; do {body}; done\n")).expect("a script");
+        format!("sh {}", path.display()).parse().expect("a command")
+    };
+    let declines = shim("declines.sh", r#"echo '{"card":null}'"#);
+    let first = shim(
+        "first.sh",
+        r#"card=${line#*\"legal\":\[\"}; echo "{\"card\":\"${card%%\"*}\"}""#,
+    );
+    assert_eq!(first.name(), "first");
+
+    for (shim, twin) in [(declines, Engine::MonteCarlo), (first, Engine::First)] {
+        let report = run(&boards, &reader, (shim, twin));
+        assert!(report.imps.iter().all(|&swing| swing == 0), "{shim:?}");
+        let twins = run(&boards, &reader, (twin, twin));
+        // Past the engine's name, every table's cards are its twin's.
+        let cards = |report: &Report| -> Vec<String> {
+            let tail = |line: &String| line.split_once('|').expect("a play line").1.to_owned();
+            report.plays.iter().map(tail).collect()
+        };
+        assert_eq!(cards(&report), cards(&twins), "{shim:?}");
+    }
+    std::fs::remove_dir_all(&dir).expect("removing the scripts");
+}

@@ -1,6 +1,6 @@
 # Play engine plan: build the arena, let the tournament decide make or use
 
-Adopted 2026-12-25 with jdh8's five decisions (last section); what is built so far is listed under [Progress](#progress). This follows the survey [play-engine-research.md](play-engine-research.md), which found that every open engine is perfect-information Monte Carlo (PIMC) over a double-dummy solver, which [src/single_dummy.rs](../src/single_dummy.rs) already is. Everything dated 2026-12-25 below was measured on zoo (16 threads) while the A/B queue ran at a load of about 20, so the timings are upper bounds.
+Adopted 2026-12-25 with jdh8's five decisions (last section); what is built so far is listed under [Progress](#progress) and [Phase 1 progress](#phase-1-progress). This follows the survey [play-engine-research.md](play-engine-research.md), which found that every open engine is perfect-information Monte Carlo (PIMC) over a double-dummy solver, which [src/single_dummy.rs](../src/single_dummy.rs) already is. Everything dated 2026-12-25 below was measured on zoo (16 threads) while the A/B queue ran at a load of about 20, so the timings are upper bounds.
 
 ## Short answer
 
@@ -251,6 +251,112 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
 - Interim scorer: the affordable entrant whose four-seat make-rates sit closest to Pavlicek's becomes the first played-out arm (phase 3). An outside engine may hold that role, dev-only, until pons PIMC calibrates at least as well.
 - **Ties**: Engines tie on strength when the 95% interval of their paired IMP difference contains zero at their last shared stage, and on calibration when their distances from Pavlicek's make-rates differ by less than the sampling error of that difference. Across every pick (stage-2 cut, north star, interim scorer), ties favour the easiest engine to seat and run on plain Linux: fewest moving parts, no compatibility layer (Wine, emulator), container, separate server or hand-fetched binary. Order, most ergonomic first: pons PIMC (in process); `bridge-rulebot` (git-pinned Rust dependency); `bgadll-cpp` (shared library we build, runtime `libdds.so`); EPBot (hand-fetched freeware `bcalconsole`, our `kernel32` stand-in, one process per table); BEN (neural-net HTTP servers, 79 s per board, idle queue); then `ben-cardbot` (container image) if added. Wine engines rank below native ones.
 - Record the table, seeds and decision in this document.
+
+### Phase 1 progress
+
+- **Seam (done 2026-12-27).** `examples/play-arena/shim.rs` implements `Shim`
+  as one long-lived child process per team for a whole match, speaking one
+  JSON line per decision out and one back. It lives in the example, not the
+  crate, so no public API changed and no smoke identity is owed (no `src/`
+  change). Any engine name containing `/` is parsed as a command (for example
+  `--x scripts/play-shims/rulebot.sh`); the report names it by the file stem
+  of the first word with a `/` (`python3 scripts/play-shims/ben.py` reports
+  as `ben`). Each request is built from the acting seat's `View` only and is
+  self-contained (the whole play so far), so a stateless shim can answer from
+  it alone and a stateful one resets when `id` (`board/table`) changes.
+  Fields: `id`, `seat` (who decides), `turn` (whose card is due), `declarer`,
+  `dealer`, `vulnerability`, `auction`, `contract`, `hand` and `dummy` as
+  dealt, completed tricks, current trick, and `legal` cards (full spec in the
+  module doc of `shim.rs`). A reply is `{"card": "DK"}`, or `{"card": null}`
+  to decline, in which case the arena plays its own Monte-Carlo card (used by
+  `bga` for the opening lead). `Table` checks every card, so an illegal reply
+  aborts the match; a shim that dies or answers anything else panics the
+  arena. The arena imposes no per-decision timeout (`epbot` and `ben` bound
+  their own waits at 120 s). Unix-only test `a_shim_plays_what_its_twin_plays`
+  checks that a shell shim declining every card ties `monte-carlo` card for
+  card and one returning the first card of `legal` ties `first` card for
+  card. Deviation from the plan's wording: one process serves every seat of
+  its side (declarer with dummy at one table, both defenders at the other),
+  not one per seat; keeping one defender's hand from the other is the shim's
+  duty (`epbot` keeps one EPBot instance per seat). The four shims below live
+  under `scripts/play-shims/`, each written by a subagent from its 2026-12-25
+  probe and reviewed in the main loop; the outside engines live in
+  `~/play-engines/`, outside the repository.
+
+- **rulebot shim (done 2026-12-27).** `rulebot.sh` plus `rulebot/`, a Rust
+  binary in its own workspace with `bridge-rulebot` pinned at rev `10f5b6bd`
+  (builds on first use, debug profile). Plays all three roles, stateless,
+  standard signals. `bridge-types` cannot carry a `rev` in `Cargo.toml`
+  because it must share the same source as the engine's own dependency;
+  `Cargo.lock` holds it at `6159bd7b`. Limit: when declarer plays from dummy,
+  the engine's context has no field for declarer's own hand.
+
+- **bga shim (done 2026-12-27).** `bga.py`, ctypes on
+  `~/play-engines/bgadll-cpp/bin/BGADLL.so` (built from commit `c1a1c2cf`
+  with the static-libstdc++ flags dropped; solver is BEN's
+  `~/ben/bin/libdds.so` via `BGA_DDS_LIB`). Plays declarer and defence and
+  declines the opening lead. Stateless, one thread, `BGA_PLAYOUTS` default
+  200. Hidden hands are constrained only by shown-out suits; the auction is
+  not read. Declarer uses the engine's sample weights; defence takes a plain
+  mean because `PIMCDef` returns the trick count as the weight. The FFI takes
+  no seed: the engine seeds itself from the two visible hands, so runs repeat.
+
+- **epbot shim (done 2026-12-27).** `epbot.py` plus `epbot/k32.c`, ctypes on
+  the vendored `libEPBot.so`, with `bcalconsole` from
+  `bcalc19080_linux_x86-64.tar.gz` (archive SHA-256
+  `05577d759ef0dea19e2268eef516bdc81e336fe890b0f9354c65265917801a92`) unpacked
+  in `~/play-engines/bcalc/`; the kernel32 stand-in is built on first use
+  into `~/play-engines/epbot/`. Plays all three roles. Keeps one EPBot
+  instance per `(table, seat)`, given only that seat's hand plus dummy after
+  the lead; the auction is replayed under `cards/American.bbsa` for both
+  sides with empty alert strings. Poll loop bounded at 120 s. Unverified
+  guesses kept from the probe: `epbot_new_hand(playing = 1)`, absolute seat
+  codes with the real dealer, and scoring form left at EPBot's default.
+
+- **ben shim (done 2026-12-27).** `ben.py` plus `ben-serve.sh [PORT]`, HTTP
+  `GET /lead` and `GET /play` against a server the caller starts (default
+  port 8137, stock `BEN-21GF.conf`, run from a temporary tree of symlinks so
+  `~/ben` is not written to). Plays all three roles, stateless.
+  `scripts/ben-servers.sh stop` kills this server too. `Db` and `Rd` auction
+  spellings were not exercised by the functional runs.
+
+- **Functional runs (2026-12-27).** Dev build, seed 3, 4 worlds, self-play
+  boards, with the A/B queue running; these prove legality and wiring, not
+  strength. X is the shim.
+
+  | Engine | Boards | vs `first` (X − Y IMPs/board) | vs `monte-carlo` (4 worlds) | vs itself | Cost |
+  | --- | ---: | ---: | ---: | ---: | --- |
+  | rulebot | 16 | +9.188 ± 2.026 | -3.875 ± 2.212 | 0.000 ± 0.000 | microseconds |
+  | bga (200 playouts) | 4 | +8.000 ± 5.186 | +1.250 ± 2.450 | not run | about 1 s a decision, 20 to 28 s a board |
+  | epbot | 8 | +10.250 ± 2.790 | -3.000 ± 3.165 | 0.000 ± 0.000 | about 2.4 s a table with EPBot in all four seats |
+  | ben | 2 | +10.000 ± 3.920 | +0.500 ± 0.980 | not run | 73 to 80 s a board under load |
+
+  Every run completed with no illegal card. `rulebot`, `bga` and `epbot` gave
+  byte-identical output on a repeated command. None of these intervals is a
+  strength reading: the boards are too few and `monte-carlo` ran at 4 worlds,
+  not the tournament's 16.
+
+- **Findings for the tournament.**
+  - The request carries no alerts or call meanings. EPBot reads our calls off
+    the disclosed card and BEN by its own 21GF agreements, as the Format
+    paragraph already says; the arena's `reading: disclosed` header line
+    describes pons's seats only.
+  - `bga`'s playout count: the plan's Format says the two PIMC entrants run
+    at one world count, 16; the shim defaults to the engine's benchmark 200,
+    so stage 1 must set `BGA_PLAYOUTS=16` (or jdh8 picks another pairing
+    rule).
+  - The arena plays boards one after another on the main thread. Stage 1's
+    BEN pairings (four, 256 boards each) at about 75 s a board would be about
+    21 hours through one server; the plan assumed three servers. A stage
+    runner must shard boards across arena processes, one per BEN server. Not
+    built.
+  - The stage runner (`scripts/ab-play-stage1.sh`: ten pairings, one fresh
+    seed, BEN servers up and down, release build) is not written.
+
+- **Next.** Write the stage 1 runner with board sharding, then queue it
+  behind the current queue, running BEN's pairings when the queue is
+  otherwise idle. Before the corpus check, `--dump` must rebuild the dump's
+  generating book (noted under 0c).
 
 ## Phase 2: the native ladder
 

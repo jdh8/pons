@@ -1,0 +1,16 @@
+# Play-arena shim for bridge-rulebot; seated by ../rulebot.sh.
+# Its own workspace, so the engine never enters pons's dependency graph.
+[workspace]
+
+[package]
+name = "rulebot-shim"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+bridge-rulebot = { git = "https://github.com/bridge-craftwork/bridge-rulebot", rev = "10f5b6bd" }
+# Unpinned here to be the same source as bridge-rulebot's own dependency (its
+# types cross the API); Cargo.lock holds it at 6159bd7b.
+bridge-types = { git = "https://github.com/bridge-craftwork/bridge-types" }
+serde_json = "1"
