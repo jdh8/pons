@@ -7875,3 +7875,61 @@ fn opener_reopening_double_two_doubles_on_shortness() {
         );
     }
 }
+
+#[test]
+fn one_level_defend_pass_asks_more_of_four_small_trumps() {
+    use crate::bidding::instinct::OneLevelDefendPass as Style;
+    let none = RelativeVulnerability::NONE;
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .one_level_defend_pass,
+        Style::Length
+    );
+    let set = |style| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.one_level_defend_pass = style;
+        agreements
+    };
+    let auction = "1♦ P 1♥ P P X P";
+    let styles = [
+        Style::Length,
+        Style::Quality,
+        Style::Stack,
+        Style::Major,
+        Style::BetterMajor,
+        Style::Fit,
+    ];
+    let calls = |hand: &str| styles.map(|style| ladder_call(&set(style), none, auction, hand));
+    let pass = Call::Pass;
+    let spade = call(1, Strain::Spades);
+    // Four small hearts beside a good spade suit: only `Length` defends,
+    // and `Fit` too unless the double promises four spades.
+    let [length, quality, stack, major, better, _] = calls("AQJ9.6542.J9.KT9");
+    assert_eq!(
+        [length, quality, stack, major, better],
+        [pass, spade, spade, spade, spade]
+    );
+    // `KJ32` beside `A432`: two honors, and the spades are no better.
+    let [length, quality, stack, major, better, _] = calls("A432.KJ32.964.K6");
+    assert_eq!(
+        [length, quality, stack, major, better],
+        [pass, pass, spade, spade, pass]
+    );
+    // Five spades facing the three the double promises are a sure fit;
+    // four are not.
+    let [length, .., fit] = calls("QT432.KJ32.96.K6");
+    assert_eq!([length, fit], [pass, spade]);
+    let [.., fit] = calls("AQJ9.6542.J9.KT9");
+    assert_eq!(fit, pass);
+    // The stack sits under every variant.
+    assert_eq!(calls("A432.KQ32.964.J6"), [pass; 6]);
+    // Above the one level the pass is untouched.
+    for style in styles {
+        assert_eq!(
+            ladder_call(&set(style), none, "2♥ X P", "A432.J632.964.K6"),
+            ladder_call(&set(Style::Length), none, "2♥ X P", "A432.J632.964.K6"),
+        );
+    }
+}

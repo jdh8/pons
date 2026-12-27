@@ -115,6 +115,32 @@ pub enum LatchStyle {
     Optional,
 }
 
+/// What the settle floor's four-card pass of partner's takeout double asks
+/// when their doubled bid is at the one level (A/B knob, see
+/// [`one_level_defend_pass`][InstinctProfile::one_level_defend_pass])
+///
+/// A trump stack (four or more cards with two of the top three honors) sits
+/// under every variant, and a doubled bid above the one level is untouched.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub enum OneLevelDefendPass {
+    /// Four or more cards in their suit, any quality.  The default.
+    #[default]
+    Length,
+    /// Two of the top five honors in their suit, or a fifth card.
+    Quality,
+    /// Nothing short of the trump stack sits.
+    Stack,
+    /// Four or more cards, and no four-card major they have not bid.
+    Major,
+    /// Four or more cards, and no four-card major they have not bid that
+    /// holds more HCP than their suit does.
+    BetterMajor,
+    /// Four or more cards, and no sure eight-card fit: no five-card suit
+    /// they have not bid, the double promising three cards in each (jdh8's
+    /// rule: bid the sure fit at an acceptable level, not the penalty).
+    Fit,
+}
+
 /// The classify-time instinct knobs, snapshotted into a
 /// [`DecisionProfile`] when a partnership is built
 ///
@@ -1865,6 +1891,18 @@ pub struct InstinctProfile {
     /// +0.0007 / +0.0004 IMPs/board at none / ns / ew / both, PD
     /// non-inferior; `Some(11)` won plain 4/4 as well.
     pub balancing_double_over_response: Option<u8>,
+    /// What the four-card pass of partner's takeout double asks at the one
+    /// level
+    ///
+    /// **Default [`OneLevelDefendPass::Length`]**, byte-identical.  Under
+    /// [`settle_floor`][Self::settle_floor] advancer passes the double with
+    /// four cards in their suit before bidding a suit of its own, so
+    /// `AQJ9.6542.J9.KT9` defends `(1♦) - (1♥) - - X` on four small trumps
+    /// once [`balancing_double_over_response`][Self::balancing_double_over_response]
+    /// takes its game jump away.  The other variants ask more of the pass
+    /// at the one level only.  `docs/ml-opt-out/balancing-double.md`: A/B
+    /// `one-level-defend-pass` is queued.
+    pub one_level_defend_pass: OneLevelDefendPass,
     /// Opener bids four of the major over RHO's four-level bid facing
     /// partner's cue raise
     ///
@@ -2332,6 +2370,7 @@ impl Default for InstinctProfile {
             balancing_double_before_notrump: Some(2),
             balancing_double_before_notrump_one_level_length: None,
             balancing_double_over_response: Some(9),
+            one_level_defend_pass: OneLevelDefendPass::Length,
             cue_raise_game_over_four: true,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
@@ -2471,6 +2510,7 @@ impl InstinctProfile {
             balancing_double_before_notrump: None,
             balancing_double_before_notrump_one_level_length: None,
             balancing_double_over_response: None,
+            one_level_defend_pass: OneLevelDefendPass::Length,
             cue_raise_game_over_four: false,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
@@ -3360,6 +3400,50 @@ fn doubled_suit_length() -> Cons<impl Constraint + Clone> {
             .last_bid()
             .and_then(|bid| bid.strain.suit())
             .is_some_and(|suit| hand[suit].len() >= 4)
+    })
+}
+
+/// The four-card pass is allowed by
+/// [`one_level_defend_pass`][InstinctProfile::one_level_defend_pass]: always
+/// above the one level, and at it by the variant's test of the hand
+fn one_level_defend_pass() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        let Some(bid) = context.last_bid().filter(|bid| bid.level.get() == 1) else {
+            return true;
+        };
+        let Some(suit) = bid.strain.suit() else {
+            return true;
+        };
+        let trumps = hand[suit];
+        let major_over = |floor: u8| {
+            [Suit::Hearts, Suit::Spades].into_iter().any(|major| {
+                major != suit
+                    && !context.they_bid(Strain::from(major))
+                    && hand[major].len() >= 4
+                    && holding_hcp::<u8>(hand[major]) >= floor
+            })
+        };
+        match pinned(context).one_level_defend_pass {
+            OneLevelDefendPass::Length => true,
+            OneLevelDefendPass::Quality => {
+                trumps.len() >= 5
+                    || [Rank::A, Rank::K, Rank::Q, Rank::J, Rank::T]
+                        .into_iter()
+                        .filter(|&rank| trumps.contains(rank))
+                        .count()
+                        >= 2
+            }
+            OneLevelDefendPass::Stack => false,
+            OneLevelDefendPass::Major => !major_over(0),
+            OneLevelDefendPass::BetterMajor => !major_over(holding_hcp::<u8>(trumps) + 1),
+            // ponytail: the double's three cards in each unbid suit are
+            // assumed, not read: the ladder's takeout double reads as no
+            // length at all (`has_fit` never fires here).  Read partner's
+            // minimum once the double carries a reading.
+            OneLevelDefendPass::Fit => !Suit::ASC.iter().any(|&side| {
+                side != suit && !context.they_bid(Strain::from(side)) && hand[side].len() >= 5
+            }),
+        }
     })
 }
 
@@ -8727,7 +8811,10 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         .rule(
             Call::Pass,
             135,
-            settle_floor() & double_passed_to_us() & doubled_suit_length(),
+            settle_floor()
+                & double_passed_to_us()
+                & doubled_suit_length()
+                & one_level_defend_pass(),
         )
         // Over their redouble (`redoubled_takeout_runout`) four trumps run, but
         // five or more sit: the escape has nowhere better to play.

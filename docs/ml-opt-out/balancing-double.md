@@ -2108,3 +2108,80 @@ the hand also holds four cards in an unbid major. Unauthored.
 at none, ns, and ew) with a PD win 4/4 and no cell void hits the first branch:
 the flip to `Some(9)` made on 2026-12-27 stands on `american()`. Nothing
 awaits jdh8 on the flip. Owed: only the next BBA re-anchor.
+
+## Advancer's one-level defend pass: authored and queued (2026-12-28)
+
+**Trace.** From the read of A/B `balancing-double-over-response-american`
+(section above). In the advance of a takeout double the ladder ranks: the
+trump stack's pass (weight 150; four or more cards in their suit with two of
+the top three honors), the jump to four of an unbid major (145), the settle
+floor's defend pass (135; four or more cards in the doubled suit, any
+quality), then the new-suit advances. The give-back takes the jump from 11
+to 13 point hands, so a hand with four cards in each major defends:
+`AQJ9.6542.J9.KT9` passes `(1♦) - (1♥) - - X` on four small trumps. That
+pass was 56 boards on 15 deals, +176 +-269 / +278 +-282 plain / PD against
+the old game jump, and unpriced against a bid. jdh8, 2026-12-28: bridge
+theory usually fails to cover competition this deep, so author arms and let
+them compete; suit quality may come into play; his own rule is to bid a sure
+eight-card fit, if the level is acceptable, rather than defend.
+
+**Knob.** `decision.instinct.one_level_defend_pass` of type
+`OneLevelDefendPass`, default `Length` and byte-identical (identity run
+`smoke-one-level-defend-pass` queued, both arms). It binds only when the
+doubled bid is at the one level and only on the weight-135 pass; the trump
+stack sits under every variant and higher levels are untouched. It binds
+facing any takeout double of a one-level bid, the direct seat's included, so
+its footprint is wider than the trace.
+
+| Variant | CLI value | The four-card pass at the one level needs |
+| --- | --- | --- |
+| `Length` | `length` | four cards in their suit, any quality (the default) |
+| `Quality` | `quality` | two of the top five honors in their suit, or a fifth card |
+| `Stack` | `stack` | nothing: only the trump stack sits |
+| `Major` | `major` | no four-card major they have not bid |
+| `BetterMajor` | `better-major` | no four-card major they have not bid with more HCP in it than in their suit |
+| `Fit` | `fit` | no five-card suit they have not bid (jdh8's rule) |
+
+Examples facing `(1♦) - (1♥) - - X`: `AQJ9.6542.J9.KT9` passes under `Length`
+and `Fit` and bids `1♠` under the other four; `A432.KJ32.964.K6` passes under
+`Length`, `Quality`, `BetterMajor` and `Fit` and bids `1♠` under `Stack` and
+`Major`; `QT432.KJ32.96.K6` passes under `Length` and bids `1♠` under `Fit`.
+CLI: `bba-gen --ns-one-level-defend-pass <VARIANT>`. Test:
+`one_level_defend_pass_asks_more_of_four_small_trumps`.
+
+**Flagged.** A sure fit cannot be read off partner's call. The ladder's
+takeout double reads as no length at all: probed on 2026-12-28, partner's
+shown length is 0 to 13 in every suit after `(1♥) X -`, after
+`(1♦) - (1♥) - - X -` and after `(1♣) - (1♠) - - X -`, so `has_fit` never
+fires in this seat. `Fit` therefore assumes the three cards in each unbid
+suit that the shape double and `balancing_double_over_response` are authored
+on, and a five-card unbid suit is the sure eight-card fit; the 17 HCP double
+promises no shape, so the assumption is wrong for it. Under jdh8's rule the
+traced hands with four cards in each major still defend (four plus three is
+not a sure eight). Proposed default: leave the reading alone; giving the
+double a reading moves every arm and is its own lane
+(docs/reading-drift-handoff.md). jdh8's call.
+
+**A/B.** `one-level-defend-pass`, queued 2026-12-28 through
+`scripts/queue-ab.sh`; runner `scripts/ab-one-level-defend-pass.sh`, results
+`ab-results/one-level-defend-pass`. Ladder (`american_instinct()`) vs BBA,
+one fresh seed, 1,638,400 boards per arm per cell, four cells, arms `base`
+(`Length`), `quality`, `stack`, `major`, `better` (`BetterMajor`), `fit`;
+about 10 hours. Plain DD is the verdict, PD the guard, delta 0.002
+IMPs/board; against BBA a PD loss is recorded and is no veto. No prediction:
+the footprint is unmeasured.
+
+Pre-registered rule (the agent's proposal; jdh8 may replace it before the
+read; a flip is his and owes `scripts/smoke-identity.sh` with `default`):
+an arm qualifies if it loses plain in no cell and its plain sum pooled by
+deal over the four cells has a 95% interval above 0. If no arm qualifies the
+knob stays `Length`, the variants are recorded opt-ins, and the lane is
+closed. Otherwise the qualifying arm with the largest pooled plain sum is
+proposed; each other qualifying arm is compared with it by deal (the arms
+share `base`), and one whose pair interval reaches 0 is reported beside it
+as not separated, the pick being jdh8's. Read first: fired per cell and arm,
+and that every divergent board parts at advancer's call over partner's
+double of a one-level bid with `base` passing. Breakdowns owed: by the
+double (direct seat, pass-out seat of `P* (1x) - -`, of `P* (1x) - (1y) - -`),
+by trump length and trump honors, by what the arm bids instead and at which
+level, by who buys it, by cell.

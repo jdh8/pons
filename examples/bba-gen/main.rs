@@ -1224,6 +1224,12 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_balancing_double_over_response: Option<u8>,
 
+    /// What the four-card pass of partner's takeout double asks at the one
+    /// level (`InstinctProfile::one_level_defend_pass`, crate default
+    /// `length`).  The arms of `scripts/ab-one-level-defend-pass.sh`.
+    #[arg(long, value_enum, default_value = "length")]
+    ns_one_level_defend_pass: DefendPassArg,
+
     /// Opener bids four of the major over RHO's four-level bid facing
     /// partner's cue raise
     /// (`InstinctProfile::cue_raise_game_over_four = true`, the crate
@@ -3715,6 +3721,30 @@ struct Args {
 }
 
 /// Parse a `NAME=0|1` convention override for `--our-conv` / `--their-conv`
+/// CLI face of [`pons::bidding::instinct::OneLevelDefendPass`]
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum DefendPassArg {
+    Length,
+    Quality,
+    Stack,
+    Major,
+    BetterMajor,
+    Fit,
+}
+
+impl From<DefendPassArg> for pons::bidding::instinct::OneLevelDefendPass {
+    fn from(arg: DefendPassArg) -> Self {
+        match arg {
+            DefendPassArg::Length => Self::Length,
+            DefendPassArg::Quality => Self::Quality,
+            DefendPassArg::Stack => Self::Stack,
+            DefendPassArg::Major => Self::Major,
+            DefendPassArg::BetterMajor => Self::BetterMajor,
+            DefendPassArg::Fit => Self::Fit,
+        }
+    }
+}
+
 /// CLI face of [`pons::bidding::instinct::RkcbVariant`] — clap's `ValueEnum`
 /// cannot be derived for the foreign type.
 #[derive(Clone, Copy, clap::ValueEnum)]
@@ -4438,6 +4468,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .balancing_double_before_notrump_one_level_length =
             args.ns_balancing_double_before_notrump_one_level_length;
     }
+    agreements.decision.instinct.one_level_defend_pass = args.ns_one_level_defend_pass.into();
     if let Some(floor) = args.ns_balancing_double_over_response {
         agreements.decision.instinct.balancing_double_over_response =
             Some(floor).filter(|&n| n > 0);

@@ -21,6 +21,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Opt-in `decision.instinct.one_level_defend_pass` (default `Length`,
+  byte-identical; 2026-12-28).** Facing partner's takeout double of a
+  one-level bid, the ladder passes on four cards in their suit of any
+  quality (`AQJ9.6542.J9.KT9` defends `(1♦) - (1♥) - - X`). The new
+  `OneLevelDefendPass` variants ask more of that pass: `Quality` (two of
+  the top five honors or a fifth card), `Stack` (only the trump stack
+  sits), `Major` (no four-card unbid major), `BetterMajor` (no such major
+  with more HCP than their suit), `Fit` (no five-card unbid suit). CLI
+  `bba-gen --ns-one-level-defend-pass <VARIANT>`. A/B
+  `one-level-defend-pass` is queued. User impact: none at the default.
 - **`ben-gen --our-floor american-instinct` (2026-12-28).** The BEN
   generator now seats the ladder arm, which `scripts/ab-ben-flip-gate.sh`
   needs: its 64-board preflight failed on the rejected value. User impact:
