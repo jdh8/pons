@@ -1712,6 +1712,57 @@ the commit before the flip; covering this flip and the response double's
 together) is queued, read owed. The next BBA anchor carries the flip. The
 one-level 17 HCP test is narrowed by an opt-in knob in the next section.
 
+### The one-level double before 3NT capped by length: authored and queued (2026-12-27)
+
+**Trace.** Requested by jdh8 on 2026-12-27 ("author 54 post-hoc idea") after
+the read of A/B `balancing-double-before-notrump`.
+`balancing_double_before_notrump` doubles `P* (1M) - -` before `3NT` on 17
+HCP or on the balancing double's shape (at most two cards in their suit,
+three or more in each other suit); a hand with four or more cards in their
+suit is never the shape, so it doubles on the 17 HCP test alone. In that
+A/B's `l1 - base` pair (1,638,400 boards a cell, four cells; plain / PD IMPs
+for the double against `3NT`), one-level doubles on four or more cards in
+their suit were 135 boards on 58 deals, -306 +-259 / -137 +-307 pooled by
+deal; the arm's auction ended in our partscore on 102 of the 135
+(-352 / -246):
+
+- Length: four cards 93 (-138 / -21); five or more 42 (-168 / -116).
+- Suit: `1♥` 72 (-281 / -212); `1♠` 63 (-25 / +75).
+- Cell: none 23 (-32 / +6), ns 44 (-135 / -90), ew 24 (-13 / +28), both 44
+  (-126 / -81).
+- HCP: 17 to 19, 86 (-316 / -213); 20 or more, 49 (+10 / +76).
+
+With three cards or fewer, the 17 HCP hand without the shape was 331 boards,
++29 / +526. Over the weak two, four or more cards were 226 boards,
++49 / +403, so the weak-two seat is left alone. Caveat: the slice was chosen
+after the run was read (post hoc) and its interval barely clears 0, so the
+A/B is on a fresh seed and regression to the mean is expected.
+
+**Knob.** `decision.instinct.balancing_double_before_notrump_one_level_length`
+(`Option<u8>`), default `None` and byte-identical (identity run
+`smoke-notrump-length-knob` queued, both arms, control the flip commit).
+Under `Some(n)`, over `P* (1M) - -` a 17 HCP hand with more than `n` cards in
+their suit does not double and falls to the `3NT` rule below it; the shape
+double and the `P* (2M) - -` seat are untouched. Example: `AT43.AQ2.A6.AT87`
+doubles `(1♠) - -` by default and bids `3NT` under `Some(3)`. It is a ladder
+rule with no reading change, so `american()` cannot move. CLI:
+`bba-gen --ns-balancing-double-before-notrump-one-level-length <CARDS>`.
+Test: `balancing_double_before_notrump_one_level_length_keeps_three_notrump`.
+
+**A/B.** `balancing-double-notrump-length`, queued 2026-12-27 through
+`scripts/queue-ab.sh`; runner `scripts/ab-balancing-double-notrump-length.sh`,
+results `ab-results/balancing-double-notrump-length`. Ladder vs BBA, one
+fresh seed, 3,276,800 boards per arm per cell (twice the usual, the footprint
+being about 0.002% of boards), four cells, arms `base` (the default) and `n3`
+(`Some(3)`). Plain DD is the verdict, PD is the guard, delta 0.002
+IMPs/board; against BBA a PD loss is recorded and is no veto. Upper-bound
+prediction: `n3` +0.00005 / +0.00002 IMPs/board, about 70 boards a cell.
+Pre-registered rule (the agent's proposal; jdh8 may replace it before the
+read; a flip is his and owes `scripts/smoke-identity.sh` with `default`):
+if `n3` loses plain in no cell and its plain sum pooled by deal has a 95%
+interval above 0, `Some(3)` is proposed; otherwise the knob stays `None`, a
+recorded opt-in, and the lane is closed with no second slice.
+
 ## The double after their response is passed out: traced and authored (2026-12-26)
 
 In `P* (1x) - (1y) - - ?`, they opened one of a suit, responder bid a suit

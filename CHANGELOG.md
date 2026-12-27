@@ -33,6 +33,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Relative::Lho` then `Relative::Rho`, it draws the same worlds from the same
   RNG; the 0a identity corpus (500 boards, seed 20261225, 494 leads, 159
   playouts) stays byte-identical.
+- **Opt-in `decision.instinct.balancing_double_before_notrump_one_level_length`
+  (default `None`, byte-identical; 2026-12-27).** `Some(n)` keeps the
+  direct `3NT` over `P* (1M) - -` on a 17 HCP hand with more than `n` cards
+  in their suit, where the ladder now doubles first (`(1♠) - - 3NT` on
+  `AT43.AQ2.A6.AT87` under `Some(3)`). CLI
+  `bba-gen --ns-balancing-double-before-notrump-one-level-length <CARDS>`.
+  In A/B `balancing-double-before-notrump` that double was 135 boards,
+  -306 / -137 plain / PD, a post-hoc slice; A/B
+  `balancing-double-notrump-length` is queued. User impact: none at the
+  default.
 - **Two pass-out seat doubles turned on (jdh8, 2026-12-27).**
   - `decision.instinct.balancing_double_before_notrump = Some(2)` (was
     `None`): after `P* (1M) - -` and `P* (2M) - -` a hand the `3NT` game

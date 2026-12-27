@@ -1837,6 +1837,19 @@ pub struct InstinctProfile {
     /// +0.0005 / +0.0008 / +0.0009 plain IMPs/board at none / ns / ew /
     /// both; `Some(1)` alone was non-inferior, not a win.
     pub balancing_double_before_notrump: Option<u8>,
+    /// Most cards in their suit for the 17 HCP double before `3NT` over
+    /// their one of a major
+    ///
+    /// **Default `None`**, byte-identical: over `P* (1M) - -` any 17 HCP
+    /// hand that would bid `3NT` doubles first
+    /// ([`balancing_double_before_notrump`][Self::balancing_double_before_notrump]).
+    /// `Some(n)` keeps `3NT` on a hand with more than `n` cards in their
+    /// suit; the shape double and the weak-two seat are untouched.
+    /// `docs/ml-opt-out/balancing-double.md`: in A/B
+    /// `balancing-double-before-notrump` the one-level double on four or
+    /// more cards in their suit was 135 boards of 6,553,600, -306 plain /
+    /// -137 PD IMPs.
+    pub balancing_double_before_notrump_one_level_length: Option<u8>,
     /// HCP for the double once their one-level response is passed round to
     /// us
     ///
@@ -2317,6 +2330,7 @@ impl Default for InstinctProfile {
             opener_redouble: Some(19),
             notrump_overcall_raise_doubled: true,
             balancing_double_before_notrump: Some(2),
+            balancing_double_before_notrump_one_level_length: None,
             balancing_double_over_response: Some(9),
             cue_raise_game_over_four: true,
             four_level_overcall_five: Some(1),
@@ -2455,6 +2469,7 @@ impl InstinctProfile {
             opener_redouble: None,
             notrump_overcall_raise_doubled: true,
             balancing_double_before_notrump: None,
+            balancing_double_before_notrump_one_level_length: None,
             balancing_double_over_response: None,
             cue_raise_game_over_four: false,
             four_level_overcall_five: None,
@@ -4496,11 +4511,19 @@ fn balancing_notrump_seat(context: &Context<'_>) -> Option<Suit> {
 ///
 /// False while the knob is `None`.  The hand is 17 HCP or the shape of
 /// [`balancing_double`][InstinctProfile::balancing_double]; the caller adds
-/// the `3NT` rule's own test.
+/// the `3NT` rule's own test.  Over their one of a major
+/// [`balancing_double_before_notrump_one_level_length`][InstinctProfile::balancing_double_before_notrump_one_level_length]
+/// caps the 17 HCP hand's length in their suit.
 fn balancing_double_before_notrump() -> Cons<impl Constraint + Clone> {
     pred(|hand: Hand, context: &Context<'_>| {
         balancing_notrump_seat(context).is_some_and(|theirs| {
-            raw_hcp(hand) >= 17
+            let too_long = pinned(context)
+                .balancing_double_before_notrump_one_level_length
+                .is_some_and(|most| {
+                    balancing_seat(context.auction()).is_some()
+                        && hand[theirs].len() > usize::from(most)
+                });
+            raw_hcp(hand) >= 17 && !too_long
                 || Suit::ASC.into_iter().all(|suit| {
                     if suit == theirs {
                         hand[suit].len() <= 2

@@ -7643,6 +7643,50 @@ fn balancing_double_before_notrump_doubles_first() {
 }
 
 #[test]
+fn balancing_double_before_notrump_one_level_length_keeps_three_notrump() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(
+        default
+            .decision
+            .instinct
+            .balancing_double_before_notrump_one_level_length,
+        None
+    );
+    let mut capped = Agreements::default();
+    capped
+        .decision
+        .instinct
+        .balancing_double_before_notrump_one_level_length = Some(3);
+    let three_notrump = call(3, Strain::Notrump);
+    // 18 HCP with four spades: the double by default, `3NT` under the cap.
+    let four_spades = "AT43.AQ2.A6.AT87";
+    assert_eq!(
+        ladder_call(&default, none, "1♠ P P", four_spades),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&capped, none, "1♠ P P", four_spades),
+        three_notrump
+    );
+    // Three cards in their suit, and the weak-two seat, still double.
+    let three_spades = "K82.A2.AKT5.KQ97";
+    assert_eq!(
+        ladder_call(&capped, none, "1♠ P P", three_spades),
+        ladder_call(&default, none, "1♠ P P", three_spades)
+    );
+    assert_eq!(
+        ladder_call(&capped, none, "2♠ P P", three_spades),
+        Call::Double
+    );
+    let four_hearts = "A2.KJ83.AK5.KQ97";
+    assert_eq!(
+        ladder_call(&capped, none, "2♥ P P", four_hearts),
+        ladder_call(&default, none, "2♥ P P", four_hearts)
+    );
+}
+
+#[test]
 fn balancing_double_over_response_doubles_the_passed_response() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(

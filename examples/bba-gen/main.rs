@@ -1209,6 +1209,14 @@ struct Args {
     #[arg(long, value_name = "LEVEL")]
     ns_balancing_double_before_notrump: Option<u8>,
 
+    /// Most cards in their suit for the 17 HCP double before `3NT` over
+    /// their one of a major
+    /// (`InstinctProfile::balancing_double_before_notrump_one_level_length`,
+    /// crate default off).  The `n3` arm of
+    /// `scripts/ab-balancing-double-notrump-length.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_balancing_double_before_notrump_one_level_length: Option<u8>,
+
     /// HCP for the double once their one-level response is passed round to
     /// us (`InstinctProfile::balancing_double_over_response`, crate default
     /// 9).  `0` turns it off.  The arms of
@@ -4419,6 +4427,16 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if let Some(level) = args.ns_balancing_double_before_notrump {
         agreements.decision.instinct.balancing_double_before_notrump =
             Some(level).filter(|&n| n > 0);
+    }
+    if args
+        .ns_balancing_double_before_notrump_one_level_length
+        .is_some()
+    {
+        agreements
+            .decision
+            .instinct
+            .balancing_double_before_notrump_one_level_length =
+            args.ns_balancing_double_before_notrump_one_level_length;
     }
     if let Some(floor) = args.ns_balancing_double_over_response {
         agreements.decision.instinct.balancing_double_over_response =
