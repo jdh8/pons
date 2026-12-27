@@ -65,8 +65,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   In `bba-gen`, `--ns-balancing-double-before-notrump 0` and
   `--ns-balancing-double-over-response 0` turn them off. User impact: the
   ladder arms (`american_instinct()`, `strawberry_instinct()`) double
-  there; `american()` is expected unchanged by the first and may move on
-  the second's give-back (identity run `smoke-balancing-flips` queued).
+  there. `american()` is unchanged by the first and moves on the second's
+  give-back: identity run `smoke-balancing-flips` MOVED on 11 of 400,000,
+  all advancer's call over the net's double of `P* (1m) - (1M) - -` (four
+  of the other major becomes a pass of the double on 9, a cheapest bid on
+  2). The `american()` pair vs BBA is owed.
 - **Opener's game facing the cue raise turned on (jdh8, 2026-12-27).**
   `decision.instinct.cue_raise_game_over_four = true` (was `false`): over
   RHO's four-level suit bid, when we opened one of a major and partner's

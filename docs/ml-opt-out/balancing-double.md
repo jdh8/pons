@@ -1709,7 +1709,10 @@ design. `american()` is expected not to move: this is a ladder rule with no
 reading change and no give-back. Identity run `smoke-balancing-flips`
 (`scripts/smoke-identity.sh` with `default`, 400,000 boards, seed 1, control
 the commit before the flip; covering this flip and the response double's
-together) is queued, read owed. The next BBA anchor carries the flip. The
+together; pueue 60, read 2026-12-27) reported MOVED on 11 of 400,000, none of
+them here: all 11 part at advancer's call over the net's double of
+`P* (1m) - (1M) - -`, the response double's give-back (its section below).
+This flip left `american()` identical. The next BBA anchor carries the flip. The
 one-level 17 HCP test is narrowed by an opt-in knob in the next section.
 
 ### The one-level double before 3NT capped by length: authored and queued (2026-12-27)
@@ -1957,9 +1960,26 @@ vulnerable (1,110 boards, +121 / -387).
 
 The ladder arms move by design. `american()` may move: the give-back binds
 facing any double in that seat, the net's included, as the earlier give-back
-flips did (the weak-two double's smoke moved on 168 of 400,000). Identity run
-`smoke-balancing-flips` is queued, read owed; `MOVED` counts the give-back's
-boards and owes an `american()` pair (`Some(9)` against `None`). The next BBA
-anchor carries the flip. Still flagged, untraced: advancer's pass of the
-direct-seat double of `(1♦) - (1♥) - -` on `AKJ3.KT93.T87.86` with the
-give-back on.
+flips did (the weak-two double's smoke moved on 168 of 400,000). The next BBA
+anchor carries the flip.
+
+Identity run `smoke-balancing-flips` (pueue 60, read 2026-12-27;
+`scripts/smoke-identity.sh` with `default`, 400,000 boards, seed 1, control
+`33710e6d`, both 2026-12-27 flips on together) reported **MOVED on 11 of
+400,000** `american()` auctions (0.003%). All 11 part at advancer's first
+call over the net's own double of `P* (1m) - (1M) - -` (their `1♣ - 1♠` 5,
+`1♦ - 1♠` 3, `1♦ - 1♥` 2, `1♣ - 1♥` 1), every one after two or three initial
+passes; none parts at a double, so it is the give-back only, and
+`balancing_double_before_notrump` moved nothing. On all 11 the control
+jumped to four of the other major (doubled by them on 3). The candidate
+passes the double on 9, so their one of a major is doubled and passed out,
+and bids the other major at the cheapest level on 2 (they compete to the two
+level on both).
+
+The 9 leave-ins are the call already flagged and still untraced (advancer's
+pass of the direct-seat double of `(1♦) - (1♥) - -` on `AKJ3.KT93.T87.86`):
+a hand that was jumping to game now defends their one-level contract
+doubled. Owed: the `american()` pair vs BBA, with
+`--ns-balancing-double-over-response 0` as the old-default arm through
+`scripts/ab-default-flip-american.sh` (read as base - flip), the leave-in
+broken out and its hands traced.
