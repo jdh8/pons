@@ -25,7 +25,7 @@ time by `scripts/queue-ab.sh`, and none stacks on another's result.
 | 3 | `overcall-raise-to-five` | `scripts/ab-overcall-raise-to-five.sh` | 1,638,400 | none ns ew both | about 5 | the five-level raise of partner's overcall over RHO's four-level bid |
 | 4 | `opener-reopening-double-two` | `scripts/ab-opener-reopening-double-two.sh` | 1,638,400 | four cells | about 5 | opener's reopening double of a two-level overcall on shortness |
 | 5 | `flip-gate` | `scripts/ab-flip-gate.sh` | 1,638,400 | four cells | about 3.5 | the flip gate of `docs/ml-opt-out.md` §6 as a dress rehearsal vs BBA |
-| 6 | `play-stage1` | `scripts/ab-play-stage1.sh` | 256 boards a pairing (10 pairings) | none | ~24 (6 without BEN: 2 to 3 h; 4 with BEN: ~5 h each through one server at ~75 s/board) | Stage 1 of the card-play tournament (`docs/play-engine-plan.md`, phase 1): round robin of pons Monte-Carlo, bridge-rulebot, bgadll-cpp, EPBot and BEN. |
+| 6 | `play-stage1` | `scripts/ab-play-stage1.sh` | 256 boards a pairing (10 pairings) | none | ~24 (6 without BEN: 2 to 3 h; 4 with BEN: ~5 h each through one server at ~75 s/board) | Stage 1 of the card-play tournament (`docs/play-engine-plan.md`, phase 1): round robin of pons Monte-Carlo, bridge-rulebot, bgadll-cpp, EPBot and BEN. The six pairings without BEN were queued early on 2026-12-28 (`play-stage1-early`), so on the 31st this task resumes in `~/ab/pons-play-stage1` and plays only the four with BEN (about 21 hours). |
 | 7 | `ben-flip-gate` | `scripts/ab-ben-flip-gate.sh` | 204,800 | four cells | about 66 | the same pair vs BEN Tier F: the first reading of the ladder arm against BEN |
 
 Total about 104 hours of a 190-hour week; the rest is slack for the other

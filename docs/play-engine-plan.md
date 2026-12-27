@@ -392,6 +392,22 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   2026-12-31 20:00; read owed on 2027-01-09. Not in the run: the calibration
   readout (one engine in all four seats against Pavlicek), which the arena
   cannot do yet.
+- **Stage 1, early half (queued 2026-12-28).** Queued the six pairings
+  without BEN (`ENTRANTS="mc rulebot bga epbot"`) as pueue label
+  `play-stage1-early`, frozen from clean HEAD `44d63719` in worktree
+  `~/ab/pons-play-stage1`, writing to `ab-results/play-stage1/` (log
+  `ab-results/play-stage1.log`, est. 2-3 hours). Reasons: these four
+  engines are not clock-limited, so they do not need an idle box; the
+  make-or-use reading (`rulebot` or `bga` against `mc`) needs no BEN
+  pairing; and it exercises the release-build runner before the unattended
+  week. The away launcher now resumes in that worktree with the same seed
+  (`ab-results/play-stage1/seed`) and frozen book; the runner skips the
+  six finished pairings and plays only the four with BEN (about 21 hours).
+  Keep the worktree until the BEN half is read; if removed, the launcher
+  falls back to freezing a fresh one, and a bidding default flipped in
+  between could change some contracts between the two halves. Read of the
+  early half is owed when it finishes; stage 2 can be queued for the away
+  week only without waiting for BEN (jdh8's call).
 - **Next.** Read stage 1 by the runner's rule; then run stage 2 on the top
   three, the calibration readout (needs an all-four-seats mode for a shim
   engine), and the corpus check (before which `--dump` must rebuild the

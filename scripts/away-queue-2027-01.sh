@@ -40,6 +40,16 @@ q 1638400 opener-reopening-double-two ab-opener-reopening-double-two.sh
 q 1638400 flip-gate ab-flip-gate.sh
 # The card-play tournament's stage 1 (docs/play-engine-plan.md, phase 1):
 # about a day, four of its ten pairings through one BEN server of its own.
-$dry scripts/queue-ab.sh play-stage1 scripts/ab-play-stage1.sh ab-results/play-stage1
+# The six pairings without BEN ran early (2026-12-28, pueue label
+# `play-stage1-early`) in ~/ab/pons-play-stage1: resume there, so BEN's four
+# play the same seed and the same frozen book, and the runner skips the six.
+# Without that worktree (a harvest removed it), freeze a new one.
+if [ -d "$HOME/ab/pons-play-stage1" ]; then
+    $dry env BBA_LIB="$PWD/vendor/bba/Native-libraries/linux/x64/libEPBot.so" \
+        pueue add --label play-stage1 --working-directory "$HOME/ab/pons-play-stage1" -- \
+        "scripts/idle-run.sh scripts/ab-play-stage1.sh ab-results/play-stage1 >>$PWD/ab-results/play-stage1.log 2>&1"
+else
+    $dry scripts/queue-ab.sh play-stage1 scripts/ab-play-stage1.sh ab-results/play-stage1
+fi
 q 204800 ben-flip-gate ab-ben-flip-gate.sh
 [ -n "$dry" ] || pueue status
