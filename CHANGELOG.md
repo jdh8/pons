@@ -660,8 +660,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `Some(2)` double in the pass-out seat before the `3NT` game rule on 17
     HCP or balancing-double shape over their one-level or weak-two major
     opening, as in `(2♠) - -` (anchor `4b21316e`: 313 boards, +383 / +885
-    plain / PD). A/B `balancing-double-before-notrump` is queued; the
-    default is unchanged.
+    plain / PD). A/B `balancing-double-before-notrump` (ladder vs BBA,
+    1,638,400 boards a cell), read 2026-12-27: `Some(2)` is a plain win
+    4/4, +0.0006 / +0.0005 / +0.0008 / +0.0009 IMPs/board at none / ns /
+    ew / both (PD +0.0014 / +0.0013 / +0.0015 / +0.0018, a win 4/4);
+    `Some(1)` alone is non-inferior, not a win. `Some(2)` is proposed; the
+    default is unchanged until jdh8 flips it.
   - `balancing_double_over_response` (CLI
     `bba-gen --ns-balancing-double-over-response <HCP>`): `Some(n)` doubles
     in the pass-out seat after their one-level suit response is passed out

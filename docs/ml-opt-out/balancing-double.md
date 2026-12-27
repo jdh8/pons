@@ -1560,7 +1560,7 @@ reading change, so the net arm (`american()`) never runs it and cannot move.
 - CLI: `bba-gen --ns-balancing-double-before-notrump <LEVEL>`.
 - Test: `balancing_double_before_notrump_doubles_first`.
 
-### A/B `balancing-double-before-notrump` (queued 2026-12-26)
+### A/B `balancing-double-before-notrump` (queued 2026-12-26, read below)
 
 Queued through `scripts/queue-ab.sh` with runner
 `scripts/ab-balancing-double-before-notrump.sh` (results in
@@ -1586,6 +1586,103 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
   offered as a follow-up (unauthored) and the knob stays `None`.
 - Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
   any cell owes a trace of the worst boards by class first.
+
+### A/B `balancing-double-before-notrump`: read 2026-12-27
+
+**Setup.** Pueue 54, queue snapshot `eb194086` (a freeze of authoring commit
+`47209931`), runner `scripts/ab-balancing-double-before-notrump.sh`,
+`SEED_BASE=1798293031614290804`. Ladder (`american_instinct()`) vs BBA,
+1,638,400 boards per arm per cell across four cells, 5.2 hours. Knob
+`decision.instinct.balancing_double_before_notrump` (default `None`); arms
+`base`, `l1` (`Some(1)`, binds over `P* (1M) - -`), and `l2` (`Some(2)`,
+also over `P* (2M) - -`). Pairs are arm minus `base`; `l2 - l1` isolates the
+weak-two doubles.
+
+**Read-first check.** Held. All 716 (`l1 - base`), 2,816 (`l2 - base`), and
+2,100 (`l2 - l1`) divergent boards part in our pass-out seat over
+`P* (1M) - -` or `P* (2M) - -`, with `base` bidding `3NT` and the arm
+doubling. `l1` never parts over a weak two.
+
+**Results.** Per-cell IMPs/board +- 95% (IMP sum in parentheses); tool
+verdicts are plain / PD at delta 0.002.
+
+| Pair | Cell | Fired | Plain DD | PD | Verdicts |
+| --- | --- | ---: | --- | --- | --- |
+| `l1 - base` | `none` | 135 | +0.0001 +-0.0001 (+106) | +0.0002 +-0.0001 (+309) | non-inferior / win |
+| `l1 - base` | `ns` | 217 | -0.0000 +-0.0001 (-73) | +0.0001 +-0.0002 (+219) | non-inferior / non-inferior |
+| `l1 - base` | `ew` | 147 | +0.0002 +-0.0001 (+350) | +0.0004 +-0.0001 (+583) | win / win |
+| `l1 - base` | `both` | 217 | +0.0001 +-0.0002 (+176) | +0.0003 +-0.0002 (+442) | non-inferior / win |
+| `l2 - base` | `none` | 611 | +0.0006 +-0.0002 (+1,014) | +0.0014 +-0.0002 (+2,267) | win / win |
+| `l2 - base` | `ns` | 777 | +0.0005 +-0.0003 (+748) | +0.0013 +-0.0003 (+2,188) | win / win |
+| `l2 - base` | `ew` | 634 | +0.0008 +-0.0002 (+1,314) | +0.0015 +-0.0003 (+2,383) | win / win |
+| `l2 - base` | `both` | 794 | +0.0009 +-0.0003 (+1,474) | +0.0018 +-0.0003 (+2,903) | win / win |
+| `l2 - l1` | `none` | 476 | +0.0006 +-0.0002 (+908) | +0.0012 +-0.0002 (+1,958) | win / win |
+| `l2 - l1` | `ns` | 560 | +0.0005 +-0.0002 (+821) | +0.0012 +-0.0003 (+1,969) | win / win |
+| `l2 - l1` | `ew` | 487 | +0.0006 +-0.0002 (+964) | +0.0011 +-0.0002 (+1,800) | win / win |
+| `l2 - l1` | `both` | 577 | +0.0008 +-0.0003 (+1,298) | +0.0015 +-0.0003 (+2,461) | win / win |
+
+Pooled by deal over four cells (6,553,600 boards an arm; half-widths from
+per-deal sums):
+
+- `l1 - base`: 716 boards on 275 deals, +559 +-683 plain
+  (+0.00009 +-0.00010 /board), +1,553 +-795 PD (+0.00024 +-0.00012).
+- `l2 - base`: 2,816 boards on 1,073 deals, +4,550 +-1,406 plain
+  (+0.00069 +-0.00021), +9,741 +-1,669 PD (+0.00149 +-0.00025).
+- `l2 - l1`: 2,100 boards on 798 deals, +3,991 +-1,229 plain
+  (+0.00061 +-0.00019), +8,188 +-1,467 PD (+0.00125 +-0.00022).
+
+Against the upper-bound prediction (`l1` +0.0003 / +0.0006, step
++0.0005 / +0.0012), `l2 - l1` reads on the prediction (+0.0006 / +0.0012),
+while `l1` reads a third of it on plain (+0.0001 / +0.0002) with a pooled
+plain interval holding 0.
+
+**Breakdown.** Four cells summed; one level is `l1 - base` (716 boards) and
+weak two is `l2 - l1` (2,100 boards).
+
+| Slice | Bucket | One level: boards (plain / PD) | Weak two: boards (plain / PD) |
+| --- | --- | --- | --- |
+| Their opening | hearts | 409 (+288 / +981) | 1,085 (+2,507 / +4,678) |
+| | spades | 307 (+271 / +572) | 1,015 (+1,484 / +3,510) |
+| HCP | 16 or fewer | 13 (+5 / +32) | 531 (+781 / +2,462; 28 under 14 HCP: -71 / -17) |
+| | 17 to 19 | 412 (+97 / +721) | 1,261 (+2,281 / +4,498) |
+| | 20 or more | 291 (+457 / +800) | 308 (+929 / +1,228) |
+| Our length in their suit | one | 94 (+308 / +375) | 369 (+895 / +1,999) |
+| | two | 281 (+353 / +771) | 913 (+2,321 / +4,427) |
+| | three | 206 (+204 / +544) | 592 (+726 / +1,359) |
+| | four | 93 (-138 / -21) | 179 (-25 / +216) |
+| | five or more | 42 (-168 / -116) | 47 (+74 / +187) |
+| Doubler's test | shape and 17 HCP | 237 (+831 / +1,132) | 422 (+1,338 / +2,204) |
+| | shape only (under 17 HCP) | 13 (+5 / +32) | 531 (+781 / +2,462) |
+| | 17 HCP only (not the shape) | 466 (-277 / +389) | 1,147 (+1,872 / +3,522) |
+| How the arm's auction ended | the double passed out | 168 (+774 / +932) | 613 (+2,970 / +4,612) |
+| | our major game or higher | 83 (+254 / +269) | 587 (+1,328 / +1,695) |
+| | our major partscore | 158 (-233 / -12) | 209 (-52 / +451) |
+| | our minor partscore | 114 (-431 / -309) | 424 (-766 / -9) |
+| | our minor game or higher | 18 (+12 / -2) | 5 (+13 / +17) |
+| | our `3NT` | 25 (-31 / -36) | 82 (-82 / -50) |
+| | our other notrump | 27 (+55 / +113) | 0 |
+| | their contract, doubled | 53 (+91 / +202) | 39 (+273 / +416) |
+| | their contract, undoubled | 70 (+68 / +396) | 141 (+307 / +1,056) |
+
+The result is carried by leaving the double in (781 of 2,816 boards,
++3,744 / +5,544 of `l2 - base`'s +4,550 / +9,741) and finding a major game
+(670 boards, +1,582 / +1,964). What loses is landing in a minor partscore
+instead of `3NT` (538 boards, -1,197 / -318), with the arm reaching `3NT`
+after the double on only 107 boards. At the one level, shape hands supply
+the entire plain gain: 17 HCP without the shape loses plain (466 boards,
+-277 / +389), and four or more cards in their suit lose plain at the one
+level (135 boards, -306 / -137) while staying flat over a weak two (226
+boards, +49 / +403).
+
+**Verdict.** Pre-registered rule, first branch: `l2` wins plain 4/4 (and PD
+4/4) and `l2 - l1` loses plain in no cell (wins 4/4), so `Some(2)` is
+proposed to jdh8. The flip is his and owes `scripts/smoke-identity.sh` with
+`default` (a ladder rule, IDENTICAL expected) and the next re-anchor; the
+default stays `None` until then. Recorded beside it, not part of the rule:
+`l1` alone is not a plain win (non-inferior in three cells, -73 at `ns`,
+pooled +559 +-683), and the one-level 17 HCP test without the shape is the
+losing slice; a narrower one-level test (the shape, or 17 HCP with at most
+three cards in their suit) is a post-hoc idea, unauthored and unmeasured.
 
 ## The double after their response is passed out: traced and authored (2026-12-26)
 

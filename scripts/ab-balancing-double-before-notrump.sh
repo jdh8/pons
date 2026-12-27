@@ -50,6 +50,32 @@
 # ended (the double passed out, `3NT` after the advance, a major-suit
 # contract, a partscore).
 #
+# MEASURED 2026-12-27 at eb194086 (the queue snapshot, a freeze of the
+# authoring commit 47209931; pueue 54 `balancing-double-before-notrump`,
+# SEED_BASE=1798293031614290804, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair       cell  fired  plain DD          PD                verdicts
+#   l1 - base  none  135    +0.0001 +-0.0001  +0.0002 +-0.0001  non-inferior / win
+#   l1 - base  ns    217    -0.0000 +-0.0001  +0.0001 +-0.0002  non-inferior / non-inferior
+#   l1 - base  ew    147    +0.0002 +-0.0001  +0.0004 +-0.0001  win / win
+#   l1 - base  both  217    +0.0001 +-0.0002  +0.0003 +-0.0002  non-inferior / win
+#   l2 - base  none  611    +0.0006 +-0.0002  +0.0014 +-0.0002  win / win
+#   l2 - base  ns    777    +0.0005 +-0.0003  +0.0013 +-0.0003  win / win
+#   l2 - base  ew    634    +0.0008 +-0.0002  +0.0015 +-0.0003  win / win
+#   l2 - base  both  794    +0.0009 +-0.0003  +0.0018 +-0.0003  win / win
+#   l2 - l1    none  476    +0.0006 +-0.0002  +0.0012 +-0.0002  win / win
+#   l2 - l1    ns    560    +0.0005 +-0.0002  +0.0012 +-0.0003  win / win
+#   l2 - l1    ew    487    +0.0006 +-0.0002  +0.0011 +-0.0002  win / win
+#   l2 - l1    both  577    +0.0008 +-0.0003  +0.0015 +-0.0003  win / win
+# Read first held (every divergent board is base `3NT`, arm double, in
+# the pass-out seat over their major).  Pooled by deal, plain / PD:
+# l1 - base +559 +-683 / +1553 +-795 on 716 boards; l2 - base +4550
+# +-1406 / +9741 +-1669 on 2816; l2 - l1 +3991 +-1229 / +8188 +-1467 on
+# 2100.  First branch: `Some(2)` is proposed to jdh8.  The double passed
+# out 781, +3744 / +5544; our major game 670, +1582 / +1964; our minor
+# partscore 538, -1197 / -318.  One level, 17 HCP without the shape:
+# 466, -277 / +389.
+# Read block: docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-double-before-notrump.sh RESULTS_DIR}
