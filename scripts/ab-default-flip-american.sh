@@ -147,6 +147,30 @@
 #                                         vulnerability and by who bought
 #                                         it; report any board that parts
 #                                         elsewhere.
+# Queued 2026-12-27 (pueue `balancing-double-over-response-american`,
+# 1638400 bd/arm/vul):
+#   --ns-balancing-double-over-response 0 flipped to 9 on 2026-12-27 (jdh8,
+#                                         fdd918cb) and the identity MOVED
+#                                         11 of 400,000
+#                                         (`smoke-balancing-flips`), so
+#                                         `flip` is the control here and the
+#                                         flip made is read as base - flip.
+#                                         The net's double of `(1m) - (1M)
+#                                         - -` is in both arms; expect the
+#                                         advancer's first call to part:
+#                                         four of the other major (flip)
+#                                         against a pass of the double (9
+#                                         of the 11) or the other major at
+#                                         the cheapest level (base).  About
+#                                         45 fired a cell, so
+#                                         non-inferiority at best.  Break
+#                                         out the leave-in and trace its
+#                                         hands (why a game jump becomes a
+#                                         one-level penalty pass; the
+#                                         flagged `AKJ3.KT93.T87.86`), then
+#                                         by their suits and by who bought
+#                                         it; report any board that parts
+#                                         elsewhere.
 #
 # PRE-REGISTERED (2026-12-09, before any number is read), the rule of
 # `scripts/ab-three-level-double-floor-american.sh` unchanged.  delta = 0.002 IMPs/board; plain DD is the verdict, PD the
