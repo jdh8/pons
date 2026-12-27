@@ -111,7 +111,9 @@ worklist; details are in
    `--our-floor american-instinct` (it took only `american` and
    `american-file`), so the `ladder` arm never ran. Fixed the same day
    (`ben-gen` now seats the ladder) and rerun as
-   `ben-flip-gate-preflight-2`, same size, same three checks.
+   `ben-flip-gate-preflight-2`, same size, same three checks: all three
+   held (exit 0 in 23 seconds after the build, the diff written, the fleet
+   stopped). The `ben-flip-gate` line stays in the launcher.
 7. Write the pueue task ids and each results dir into the agent's memory,
    then end the session. No watcher.
 
