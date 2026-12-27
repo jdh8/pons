@@ -41,9 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `AT43.AQ2.A6.AT87` under `Some(3)`). CLI
   `bba-gen --ns-balancing-double-before-notrump-one-level-length <CARDS>`.
   In A/B `balancing-double-before-notrump` that double was 135 boards,
-  -306 / -137 plain / PD, a post-hoc slice; A/B
-  `balancing-double-notrump-length` is queued. User impact: none at the
-  default.
+  -306 / -137 plain / PD, a post-hoc slice. A/B
+  `balancing-double-notrump-length` (ladder vs BBA, 3,276,800 boards a
+  cell, four cells; read 2026-12-28) did not replicate it: `Some(3)` was
+  -147 +-396 / -399 +-473 IMPs on 269 boards, so the knob stays `None` and
+  the lane is closed. User impact: none at the default.
 - **Two pass-out seat doubles turned on (jdh8, 2026-12-27).**
   - `decision.instinct.balancing_double_before_notrump = Some(2)` (was
     `None`): after `P* (1M) - -` and `P* (2M) - -` a hand the `3NT` game

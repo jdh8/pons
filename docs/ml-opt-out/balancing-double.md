@@ -1768,6 +1768,64 @@ if `n3` loses plain in no cell and its plain sum pooled by deal has a 95%
 interval above 0, `Some(3)` is proposed; otherwise the knob stays `None`, a
 recorded opt-in, and the lane is closed with no second slice.
 
+### A/B `balancing-double-notrump-length`: read 2026-12-28
+
+**Setup.** pueue 62, queue snapshot `aeb8c063` (a freeze of authoring commit
+`3449bd41`), runner `scripts/ab-balancing-double-notrump-length.sh`,
+`SEED_BASE=1798365517897649982`. Ladder (`american_instinct()`) vs BBA,
+3,276,800 boards per arm per cell, four cells, 6.2 hours. Knob
+`decision.instinct.balancing_double_before_notrump_one_level_length` (default
+`None`); arms `base` (default) and `n3` (`Some(3)`). Pair is `n3 - base`:
+positive means direct `3NT` beats the double.
+
+**Read-first check.** Held. All 269 divergent boards (106 deals) part in our
+pass-out seat over `P* (1M) - -`, `base` doubling and `n3` bidding `3NT`, on
+17 HCP or more with four or more cards in their suit: 148 boards over `1♥`
+and 121 over `1♠`.
+
+**Results.** Per board every cell rounds to 0.0000 +-0.0000, so the table
+gives IMP sums.
+
+| Cell | Fired | Plain DD IMPs +- 95% | PD IMPs +- 95% | Verdicts (plain / PD at delta 0.002 IMPs/board) |
+| --- | ---: | ---: | ---: | --- |
+| none | 55 | -53 +-99 | -89 +-117 | non-inferior / non-inferior |
+| ns | 79 | +24 +-136 | -62 +-160 | non-inferior / non-inferior |
+| ew | 56 | -82 +-111 | -120 +-127 | non-inferior / non-inferior |
+| both | 79 | -36 +-139 | -128 +-161 | non-inferior / non-inferior |
+
+Pooled by deal over the four cells (106 deals, 269 boards): plain -147 +-396,
+PD -399 +-473. Per board that is -0.00001 +-0.00003 plain against a predicted
+upper bound of +0.00005.
+
+**Breakdowns.** Boards, deals, and plain / PD IMP sums (intervals pooled by
+deal):
+
+- Their major: `1♥` 148 boards on 56 deals, -39 +-315 / -211 +-377; `1♠` 121
+  on 50, -108 +-240 / -188 +-286.
+- Our length in it: four cards 233 on 91, -209 +-361 / -454 +-439; five or
+  more 36 on 15, +62 +-162 / +55 +-174.
+- HCP: 17 to 19, 146 on 63, +11 +-258 / -158 +-312; 20 or more, 123 on 43,
+  -158 +-300 / -241 +-355.
+- How `base`'s auction ended: our partscore 120 on 52, +90 +-220 / -2 +-287;
+  our game 68 on 21, -118 +-246 / -96 +-268; their contract doubled (after
+  further bidding) 35 on 15, -61 +-165 / -83 +-175; their contract undoubled
+  32 on 14, +2 +-110 / -148 +-154; the double of `1M` passed out 14 on 6,
+  -60 +-63 / -70 +-76.
+
+The post-hoc slice that motivated the knob (135 boards, -306 +-259 plain for
+the double, in A/B `balancing-double-before-notrump`) did not replicate on a
+fresh seed with twice the boards; the sign reversed, with the double now
+ahead of `3NT` by 147 IMPs plain, inside the noise. This is the regression to
+the mean the authoring note expected. The one piece that kept its sign is
+that the double lands in our partscore on 120 boards and `3NT` is +90 better
+there, but the double gains more when it reaches our game or is left in. No
+bucket has an interval clear of 0 for `3NT`.
+
+**Verdict.** By the pre-registered rule, `n3` loses plain in no cell (first
+condition holds) but its pooled plain interval is not above 0 (second
+condition fails). The knob stays `None`, a recorded opt-in, and the lane is
+closed with no second slice. Nothing awaits jdh8.
+
 ## The double after their response is passed out: traced and authored (2026-12-26)
 
 In `P* (1x) - (1y) - - ?`, they opened one of a suit, responder bid a suit

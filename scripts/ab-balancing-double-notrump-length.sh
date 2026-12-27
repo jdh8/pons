@@ -46,6 +46,24 @@
 # by how base's auction ended (the double passed out, our partscore, our
 # game, their contract).
 #
+# MEASURED 2026-12-28 at aeb8c063 (the queue snapshot, a freeze of the
+# authoring commit 3449bd41; pueue 62 `balancing-double-notrump-length`,
+# SEED_BASE=1798365517897649982, 3276800 bd/arm/vul).  IMP sums +- 95%
+# (per board every cell is 0.0000 +-0.0000):
+#   pair       cell  fired  plain DD   PD         verdicts
+#   n3 - base  none  55     -53 +-99   -89 +-117  non-inferior / non-inferior
+#   n3 - base  ns    79     +24 +-136  -62 +-160  non-inferior / non-inferior
+#   n3 - base  ew    56     -82 +-111  -120 +-127 non-inferior / non-inferior
+#   n3 - base  both  79     -36 +-139  -128 +-161 non-inferior / non-inferior
+# Read first held (269 boards on 106 deals, all base double and n3 `3NT`
+# in the pass-out seat over their major, 17+ HCP, four or more cards in
+# it).  Pooled by deal, plain / PD: -147 +-396 / -399 +-473.  No cell a
+# plain loss, the pooled interval not above 0: second branch, the knob
+# stays `None`, the lane is closed.  The post-hoc slice did not
+# replicate.  Four cards 233, -209 / -454; five or more 36, +62 / +55;
+# base ended in our partscore 120, +90 / -2; in our game 68, -118 / -96.
+# Read block: docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-double-notrump-length.sh RESULTS_DIR}
