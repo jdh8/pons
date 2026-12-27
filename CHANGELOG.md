@@ -34,7 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   RNG; the 0a identity corpus (500 boards, seed 20261225, 494 leads, 159
   playouts) stays byte-identical.
 - **Opt-in `decision.instinct.balancing_double_before_notrump_one_level_length`
-  (default `None`, byte-identical; 2026-12-27).** `Some(n)` keeps the
+  (default `None`, byte-identical on both arms by identity run
+  `smoke-notrump-length-knob`; 2026-12-27).** `Some(n)` keeps the
   direct `3NT` over `P* (1M) - -` on a 17 HCP hand with more than `n` cards
   in their suit, where the ladder now doubles first (`(1♠) - - 3NT` on
   `AT43.AQ2.A6.AT87` under `Some(3)`). CLI

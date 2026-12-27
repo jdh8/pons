@@ -1743,7 +1743,9 @@ A/B is on a fresh seed and regression to the mean is expected.
 
 **Knob.** `decision.instinct.balancing_double_before_notrump_one_level_length`
 (`Option<u8>`), default `None` and byte-identical (identity run
-`smoke-notrump-length-knob` queued, both arms, control the flip commit).
+`smoke-notrump-length-knob`, pueue 61, read 2026-12-27: IDENTICAL on
+`american()` and on the ladder, 400,000 boards each, seed 1, control
+`fdd918cb`).
 Under `Some(n)`, over `P* (1M) - -` a 17 HCP hand with more than `n` cards in
 their suit does not double and falls to the `3NT` rule below it; the shape
 double and the `P* (2M) - -` seat are untouched. Example: `AT43.AQ2.A6.AT87`
