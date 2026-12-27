@@ -51,6 +51,33 @@
 # the arm's auction ended (the double passed out, our partscore, our
 # game, they bid on).
 #
+# MEASURED 2026-12-27 at ade46f6b (the queue snapshot, a freeze of the
+# authoring commit 47209931; pueue 56 `balancing-double-over-response`,
+# SEED_BASE=1798324033278196872, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD          PD                verdicts
+#   d11 - base  none  627    +0.0005 +-0.0001  +0.0003 +-0.0001  win / win
+#   d11 - base  ns    681    +0.0004 +-0.0001  +0.0002 +-0.0001  win / win
+#   d11 - base  ew    627    +0.0005 +-0.0001  +0.0003 +-0.0001  win / win
+#   d11 - base  both  677    +0.0004 +-0.0001  +0.0001 +-0.0002  win / non-inferior
+#   d9 - base   none  1099   +0.0007 +-0.0001  +0.0004 +-0.0001  win / win
+#   d9 - base   ns    1236   +0.0005 +-0.0002  +0.0001 +-0.0002  win / non-inferior
+#   d9 - base   ew    1099   +0.0007 +-0.0002  +0.0004 +-0.0002  win / win
+#   d9 - base   both  1232   +0.0004 +-0.0002  -0.0000 +-0.0002  win / non-inferior
+#   d9 - d11    none  472    +0.0002 +-0.0001  +0.0001 +-0.0001  win / non-inferior
+#   d9 - d11    ns    555    +0.0001 +-0.0001  -0.0001 +-0.0001  non-inferior / non-inferior
+#   d9 - d11    ew    472    +0.0002 +-0.0001  +0.0001 +-0.0001  win / non-inferior
+#   d9 - d11    both  555    +0.0000 +-0.0001  -0.0001 +-0.0002  non-inferior / non-inferior
+# Read first held but for one deal (index 950649, four boards, -3 each:
+# base already doubles `(1♦) - (1♥) - -` in the direct-seat form and the
+# give-back turns advancer's `4♠` into a pass).  Pooled by deal, plain /
+# PD: d11 - base +3078 +-800 / +1509 +-889 on 2612 boards; d9 - base
+# +3748 +-1028 / +1369 +-1174 on 4666; d9 - d11 +670 +-645 / -140 +-766
+# on 2054.  First branch: `Some(9)` is proposed to jdh8.  They bid on
+# 1920, +2650 / +4343; our partscore undoubled 1584, +2134 / -2041;
+# doubled 232, -741 / -933.  The step by our vulnerability: not
+# vulnerable 944, +549 / +247; vulnerable 1110, +121 / -387.
+# Read block: docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-balancing-double-over-response.sh RESULTS_DIR}

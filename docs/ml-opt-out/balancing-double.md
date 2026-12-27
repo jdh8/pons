@@ -1731,7 +1731,7 @@ change, so the net arm (`american()`) never runs it and cannot move.
 - CLI: `bba-gen --ns-balancing-double-over-response <HCP>`.
 - Test: `balancing_double_over_response_doubles_the_passed_response`.
 
-### A/B `balancing-double-over-response` (queued 2026-12-26)
+### A/B `balancing-double-over-response` (queued 2026-12-26, read below)
 
 Queued through `scripts/queue-ab.sh` with runner
 `scripts/ab-balancing-double-over-response.sh` (results in
@@ -1758,3 +1758,98 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
   vulnerability split is offered as a follow-up and the knob stays `None`.
 - Otherwise the knob stays `None`, a recorded opt-in, and a plain loss in
   any cell owes a trace of the worst boards by class first.
+
+### A/B `balancing-double-over-response`: read 2026-12-27
+
+**Setup.** Pueue 56, queue snapshot `ade46f6b` (freeze of authoring commit
+`47209931`), runner `scripts/ab-balancing-double-over-response.sh`,
+`SEED_BASE=1798324033278196872`, ladder (`american_instinct()`) vs BBA,
+1,638,400 boards per arm per cell across four cells, 4.7 hours. Knob
+`decision.instinct.balancing_double_over_response` (default `None`), arms
+`base`, `d11` (`Some(11)`), and `d9` (`Some(9)`). Pairs are arm minus base;
+the step `d9 - d11` isolates the 9 and 10 HCP doubles alone.
+
+**Read-first check.** Held except for one deal. Of `d9 - base`'s 4,666
+divergent boards, 4,662 part in the pass-out seat after `P* (1x) - (1y) - -`
+with the arm doubling and base passing (`d11 - base`: 2,608 of 2,612;
+`d9 - d11`: all 2,054). The other four boards are one deal across its four
+cells (index 950649, -3 / -3 each): after `- - (1♦) - (1♥) - - X -`, base
+already doubles through the direct seat's takeout double (`Q987.Q7.AJ4.KT95`,
+12 HCP), and with the knob on the advancer's give-back binds facing that
+double too: `AKJ3.KT93.T87.86` bids `4♠` in base and passes the double in
+both arms. It is the give-back, not a shadowing bug; the pass instead of a
+spade bid is flagged, untraced.
+
+**Results.** Per-cell IMPs/board +- 95% (IMP sum in parentheses; verdicts
+plain / PD):
+
+| Pair | Cell | Fired | Plain DD | PD | Verdicts |
+| --- | --- | ---: | ---: | ---: | --- |
+| `d11 - base` | none | 627 | +0.0005 +-0.0001 (+857) | +0.0003 +-0.0001 (+562) | win / win |
+| `d11 - base` | ns | 681 | +0.0004 +-0.0001 (+711) | +0.0002 +-0.0001 (+284) | win / win |
+| `d11 - base` | ew | 627 | +0.0005 +-0.0001 (+851) | +0.0003 +-0.0001 (+492) | win / win |
+| `d11 - base` | both | 677 | +0.0004 +-0.0001 (+659) | +0.0001 +-0.0002 (+171) | win / non-inferior |
+| `d9 - base` | none | 1,099 | +0.0007 +-0.0001 (+1,152) | +0.0004 +-0.0001 (+692) | win / win |
+| `d9 - base` | ns | 1,236 | +0.0005 +-0.0002 (+808) | +0.0001 +-0.0002 (+108) | win / non-inferior |
+| `d9 - base` | ew | 1,099 | +0.0007 +-0.0002 (+1,105) | +0.0004 +-0.0002 (+609) | win / win |
+| `d9 - base` | both | 1,232 | +0.0004 +-0.0002 (+683) | -0.0000 +-0.0002 (-40) | win / non-inferior |
+| `d9 - d11` | none | 472 | +0.0002 +-0.0001 (+295) | +0.0001 +-0.0001 (+130) | win / non-inferior |
+| `d9 - d11` | ns | 555 | +0.0001 +-0.0001 (+97) | -0.0001 +-0.0001 (-176) | non-inferior / non-inferior |
+| `d9 - d11` | ew | 472 | +0.0002 +-0.0001 (+254) | +0.0001 +-0.0001 (+117) | win / non-inferior |
+| `d9 - d11` | both | 555 | +0.0000 +-0.0001 (+24) | -0.0001 +-0.0002 (-211) | non-inferior / non-inferior |
+
+Pooled by deal over four cells (6,553,600 boards an arm; half-widths from
+per-deal sums; plain / PD IMPs):
+
+- `d11 - base`: 2,612 boards on 681 deals, +3,078 +-800 / +1,509 +-889
+  (+0.00047 +-0.00012 / +0.00023 +-0.00014 /board).
+- `d9 - base`: 4,666 boards on 1,236 deals, +3,748 +-1,028 / +1,369 +-1,174
+  (+0.00057 +-0.00016 / +0.00021 +-0.00018 /board).
+- `d9 - d11`: 2,054 boards on 555 deals, +670 +-645 / -140 +-766
+  (+0.00010 +-0.00010 / -0.00002 +-0.00012 /board).
+
+Against the upper-bound prediction (`d11` +0.0004 / +0.0002; step +0.0001 /
++0.0002), `d11` reads on it (+0.0005 / +0.0002), while the step reads its
+plain half (+0.0001) and nothing on PD.
+
+**Breakdown.** Four cells summed (the `d11 - base` length rows omit the four
+boards of the stray deal; no board ends in our game):
+
+| Slice | Bucket | 11 HCP and up (`d11 - base`): boards (plain / PD) | 9 and 10 HCP (`d9 - d11`): boards (plain / PD) |
+| --- | --- | ---: | ---: |
+| HCP | 9 | - | 948 (+162 / +11) |
+| | 10 | - | 1,106 (+508 / -151) |
+| | 11 or 12 | 1,896 (+1,817 / +818) | - |
+| | 13 or more | 716 (+1,261 / +691) | - |
+| Our vulnerability | not vulnerable | 1,254 (+1,708 / +1,054) | 944 (+549 / +247) |
+| | vulnerable | 1,358 (+1,370 / +455) | 1,110 (+121 / -387) |
+| Our length in their live suit | none or one | 332 (-6 / +287) | 140 (-311 / +62) |
+| | two | 901 (+1,545 / +1,459) | 826 (+218 / +429) |
+| | three | 1,375 (+1,551 / -225) | 1,088 (+763 / -631) |
+| Their suits | minor then major | 2,406 (+2,970 / +1,650) | 1,912 (+636 / -23) |
+| | `1♥` then `1♠` | 206 (+108 / -141) | 142 (+34 / -117) |
+| How the arm's auction ended | the double passed out | 592 (+199 / +0) | 338 (-494 / +0) |
+| | our partscore, undoubled | 940 (+1,553 / -660) | 644 (+581 / -1,381) |
+| | our partscore, doubled | 124 (-347 / -480) | 108 (-394 / -453) |
+| | they bid on | 956 (+1,673 / +2,649) | 964 (+977 / +1,694) |
+
+The result is carried by pushing them up (1,920 `d9 - base` boards where
+they bid on, +2,650 / +4,343) and our undoubled partscore on plain DD (1,584
+boards, +2,134 / -2,041; perfect defense doubles those, BBA did not). Losses
+come from our doubled partscore (232 boards, -741 / -933) and, in the step
+only, the double passed out (338 boards, -494 plain); a singleton or void in
+their live suit does not gain at either floor. The step's plain gain is
+where we are not vulnerable (944 boards, +549 / +247), while vulnerable it
+is flat on plain and negative on PD (1,110 boards, +121 / -387).
+
+**Verdict.** Pre-registered rule, first branch: `d9` wins plain 4/4 and the
+step `d9 - d11` loses plain in no cell (a win at none and ew, non-inferior
+and positive at ns and both). `Some(9)` is proposed to jdh8. The flip is his
+and owes `scripts/smoke-identity.sh` with `default` (a ladder rule,
+IDENTICAL expected) and the next re-anchor; the default stays `None` until
+then. Recorded beside the rule: PD is non-inferior, not a win, for `d9` at
+ns and both, and the step is PD-negative in those two cells (-176, -211,
+both non-inferior); against BBA that is recorded and is no veto. `Some(11)`
+is the narrower choice if jdh8 wants the PD guard clean where we are
+vulnerable: it wins plain 4/4 and PD in three cells, and gives up the step's
++670 +-645 plain.

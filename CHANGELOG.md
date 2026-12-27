@@ -674,8 +674,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     in the pass-out seat after their one-level suit response is passed out
     on `n` HCP with at most three cards in their suit and three or more in
     each unbid suit, as in `(1♦) - (1♠) - -` (anchor `4b21316e`: 202 boards,
-    +217 / +185 plain / PD). A/B `balancing-double-over-response` is queued;
-    the default is unchanged.
+    +217 / +185 plain / PD). A/B `balancing-double-over-response` (ladder
+    vs BBA, 1,638,400 boards a cell), read 2026-12-27: `Some(9)` is a plain
+    win 4/4, +0.0007 / +0.0005 / +0.0007 / +0.0004 IMPs/board at none / ns
+    / ew / both (PD +0.0004 / +0.0001 / +0.0004 / -0.0000, non-inferior
+    4/4); `Some(11)` wins plain 4/4 as well (+0.0005 / +0.0004 / +0.0005 /
+    +0.0004). `Some(9)` is proposed; the default is unchanged until jdh8
+    flips it.
   - `cue_raise_game_over_four` (CLI `bba-gen --ns-cue-raise-game-over-four`):
     `true` bids four of our opened major over RHO's four-level suit bid when
     partner's only call is a cue raise showing three or more cards in the
