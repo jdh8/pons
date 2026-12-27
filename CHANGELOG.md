@@ -653,8 +653,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `bba-gen --ns-no-notrump-overcall-raise-doubled`): `false` drops the
     three-level point-count raise after partner's two-level suit overcall of
     `1NT` is doubled, as in `(1NT) 2♥ (X)` (anchor `4b21316e`: 126 boards,
-    +252 / +760 plain / PD). A/B `notrump-overcall-raise-doubled` is queued;
-    the default is unchanged.
+    +252 / +760 plain / PD). A/B `notrump-overcall-raise-doubled` (ladder
+    vs BBA, 1,638,400 boards a cell), read 2026-12-27: `false` loses plain
+    at none and ns, -0.0002 / -0.0003 / -0.0000 / -0.0002 IMPs/board at
+    none / ns / ew / both (PD +0.0005 / +0.0006 / +0.0007 / +0.0008, a
+    PD-only win). The default stays `true`; `false` is a recorded opt-in.
   - `balancing_double_before_notrump` (CLI
     `bba-gen --ns-balancing-double-before-notrump <LEVEL>`): `Some(1)` and
     `Some(2)` double in the pass-out seat before the `3NT` game rule on 17

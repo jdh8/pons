@@ -42,6 +42,24 @@
 # 4+), and by how base's auction ended (three of the suit doubled or not,
 # they bid on).
 #
+# MEASURED 2026-12-27 at bc4a442d (the queue snapshot, a freeze of the
+# authoring commit 47209931; pueue 55 `notrump-overcall-raise-doubled`,
+# SEED_BASE=1798311735250199495, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair         cell  fired  plain DD          PD                verdicts
+#   pass - base  none  372    -0.0002 +-0.0001  +0.0005 +-0.0001  loss / win
+#   pass - base  ns    571    -0.0003 +-0.0002  +0.0006 +-0.0002  loss / win
+#   pass - base  ew    355    -0.0000 +-0.0001  +0.0007 +-0.0002  non-inferior / win
+#   pass - base  both  545    -0.0002 +-0.0002  +0.0008 +-0.0002  non-inferior / win
+# Read first held (1,843 boards on 605 deals, all base three of partner's
+# suit, arm pass).  Pooled by deal: -1195 +-1058 plain, +4263 +-1081 PD.
+# Third branch: the knob stays `true`.  Traced: four-card support 393,
+# -1209 / -198 (vulnerable cells only); three-card support 1450, +14 /
+# +4461; their game reached after our pass against base's three
+# undoubled 160, -834 / -289; we pass and bid anyway 564, -1052 / -655;
+# we stay out and they play a partscore 690, +751 / +3820.  The PD gain
+# is base's three-level contract BBA left undoubled (1161, -957 / +2456).
+# Read block: docs/ml-opt-out/overcall-raise-fit.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-notrump-overcall-raise-doubled.sh RESULTS_DIR}

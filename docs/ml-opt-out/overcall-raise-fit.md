@@ -1890,7 +1890,7 @@ arm (`american()`) never runs it and cannot move.
 - CLI: `bba-gen --ns-no-notrump-overcall-raise-doubled`.
 - Test: `notrump_overcall_raise_doubled_off_passes_the_double`.
 
-### A/B `notrump-overcall-raise-doubled` (queued 2026-12-26)
+### A/B `notrump-overcall-raise-doubled` (queued 2026-12-26, read below)
 
 Queued through `scripts/queue-ab.sh` with runner
 `scripts/ab-notrump-overcall-raise-doubled.sh` (results in
@@ -1914,6 +1914,95 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
   proposed on the guard, the plain gain not established.
 - Otherwise the knob stays `true`, and a plain loss in any cell owes a trace
   of the worst boards by class first.
+
+### A/B `notrump-overcall-raise-doubled`: read 2026-12-27
+
+**Setup.** Pueue 55, queue snapshot `bc4a442d` (freeze of authoring commit
+`47209931`), runner `scripts/ab-notrump-overcall-raise-doubled.sh`,
+`SEED_BASE=1798311735250199495`, ladder (`american_instinct()`) vs BBA,
+1,638,400 boards per arm per cell across four cells (3.4 hours). Knob
+`decision.instinct.notrump_overcall_raise_doubled` (default `true`). Arms
+`base` (as shipped) and `pass` (knob `false`: advancer passes
+`P* (1NT) 2x (X)` where the point-count raise bid three). Pair `pass - base`:
+positive means dropping the raise gains.
+
+**Read-first check.** Held. All 1,843 divergent boards (605 deals) part at
+advancer's call over `P* (1NT) 2x (X)`, `base` bidding three of partner's
+suit and `pass` passing.
+
+**Results.** Per-cell `pass - base` (IMPs/board +- 95%, IMP sum in
+parentheses):
+
+| Cell | Fired | Plain DD | PD | Verdicts |
+| --- | ---: | --- | --- | --- |
+| none | 372 | -0.0002 +-0.0001 (-248) | +0.0005 +-0.0001 (+801) | loss / win |
+| ns | 571 | -0.0003 +-0.0002 (-561) | +0.0006 +-0.0002 (+946) | loss / win |
+| ew | 355 | -0.0000 +-0.0001 (-35) | +0.0007 +-0.0002 (+1,127) | non-inferior / win |
+| both | 545 | -0.0002 +-0.0002 (-351) | +0.0008 +-0.0002 (+1,389) | non-inferior / win |
+
+Pooled by deal over four cells (6,553,600 boards an arm; 1,843 boards on 605
+deals): -1,195 +-1,058 plain (-0.00018 +-0.00016 /board), +4,263 +-1,081 PD
+(+0.00065 +-0.00016 /board).
+
+Against the upper-bound prediction (+0.0006 / +0.0019, more at both than at
+none), PD reads a third of it with the predicted sign; plain reads the
+opposite sign in every cell.
+
+**Breakdown.** Four cells summed:
+
+| Slice | Bucket | Boards | Plain | PD |
+| --- | --- | ---: | ---: | ---: |
+| Our HCP | 9 or fewer | 225 | -411 | +323 |
+| | 10 | 1,023 | -493 | +2,529 |
+| | 11 | 506 | -356 | +1,125 |
+| | 12 or more | 89 | +65 | +286 |
+| Partner's suit | 2♣ | 87 | -145 | -24 |
+| | 2♦ | 964 | -325 | +3,203 |
+| | 2♥ | 453 | -81 | +942 |
+| | 2♠ | 339 | -644 | +142 |
+| Our length in it | three | 1,450 | +14 | +4,461 |
+| | four or more | 393 | -1,209 | -198 |
+| How base's auction ended | three of the suit, undoubled | 1,161 | -957 | +2,456 |
+| | three of the suit, doubled | 572 | +74 | +2,135 |
+| | we bid higher | 16 | -77 | -18 |
+| | their contract | 94 | -235 | -310 |
+| How the arm's auction ended | their partscore | 972 | +655 | +4,762 |
+| | their game | 307 | -798 | +156 |
+| | we bid again, three level | 462 | -443 | -157 |
+| | we bid again, four level or higher | 102 | -609 | -498 |
+
+Four-card support carries the plain loss (-1,209 +-402 / -198 +-343 pooled)
+and occurs only where we are vulnerable (ns 200 boards, -629 / -168; both
+193, -580 / -30); where we are not vulnerable every raise dropped is a
+three-card one. Three-card support is flat on plain and carries the PD gain
+(+14 +-978 / +4,461 +-1,025 pooled: none 372, -248 / +801; ns 371, +68 /
++1,114; ew 355, -35 / +1,127; both 352, +229 / +1,419). The PD gain sits
+where `base`'s three-level contract went undoubled at the table (1,161
+boards, -957 / +2,456): perfect defense doubles it, BBA did not.
+
+**Trace.** Losses by class (`plain / PD` IMPs): (a) four-card support (393
+boards, -1,209 / -198), a nine-card fit or better where the raise was right
+and passing loses on both scorers; (b) after our pass they reach a game they
+did not bid over the raise (`pass` their game against `base`'s three of our
+suit undoubled, 160 boards, -834 / -289), because the raise takes away the
+room and BBA's double is for takeout (opener answers `2♥`, `2♠`, `3♦`, `3♥`
+over our pass), not penalty; (c) we pass and then bid anyway (564 boards
+where `pass`'s auction still ends in our contract, -1,052 / -655: three
+level 462, -443 / -157; four level or higher 102, -609 / -498), one round
+later and after they have described their hands; (d) the gain is where the
+pass ends it: we stay out and they play a partscore (690 boards, +751 /
++3,820). Net of these, the three-card raise is flat on plain DD (+14 +-978)
+and the loss is the four-card raise. A `false` narrowed to three-card
+support would still be plain-negative at none (-248, a tool loss there,
+every board a three-card raise), so no narrower form is queued.
+
+**Verdict.** Pre-registered rule, third branch: `pass` loses plain at none
+and ns (non-inferior at ew and both), so the first two branches fail; the
+PD win 4/4 does not carry it (a PD-only gain with plain negative is the
+doubling artifact `docs/measurement.md` names). The knob stays `true`;
+`false` remains a recorded opt-in. The trace the rule owes is above. Lane
+closed; the anchor's +252 / +760 for the net on 126 boards was the net
+choosing which hands pass, which a blanket pass does not reproduce.
 
 ## The raise to five over RHO's four-level bid: traced and authored (2026-12-26)
 
