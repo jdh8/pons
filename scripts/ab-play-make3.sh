@@ -45,6 +45,22 @@
 # lines: boards where the declarers' tricks differ, made-vs-down flips each
 # way, and IMPs.
 #
+# MEASURED (pueue 59, read 2026-12-27; seed 1798341007, 16,231 contracts of
+# 16,384 boards, 16 worlds).  X − Y, IMPs/board, 95%:
+#   none  +0.019 ± 0.029      both  +0.010 ± 0.033
+# INCONCLUSIVE in both cells (third branch): `monte-carlo-make3` stays an
+# arena engine only.  Read-first checks hold (levels 1-2 swing exactly 0 on
+# 4,532 / 5,031 contracts; lead regret 0.251 / 0.250, both engines; table 2
+# all mean-tricks).  By level, none / both: 3 +0.011 ± 0.053 / −0.002 ±
+# 0.067; 4 +0.038 ± 0.066 / +0.045 ± 0.080; 5 +0.010 ± 0.126 / −0.108 ±
+# 0.164; 6-7 +0.072 ± 0.200 / +0.047 ± 0.223; 3 and up pooled +0.026 ± 0.040
+# / +0.015 ± 0.049 (`play-make`'s slice: +0.065 / +0.052).  By strain at 3
+# and up: NT +0.040 ± 0.104 / −0.005 ± 0.125; major +0.027 ± 0.051 / +0.033
+# ± 0.062; minor +0.004 ± 0.052 / −0.016 ± 0.057.  Made-vs-down flips at 3
+# and up: 338 / 315 for X, 231 / 217 for Y.  At the observed means about
+# 38,000 boards would resolve none and about 177,000 both; not queued, and
+# no third slice.  Full read: docs/play-engine-plan.md, phase 0 progress.
+#
 # Resumable per cell; the seed persists in $R/seed (a NEW dir -> a new seed).
 set -eu
 R=${1:?usage: ab-play-make3.sh RESULTS_DIR}

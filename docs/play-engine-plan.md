@@ -201,10 +201,40 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   engine `monte-carlo-make3` (`Make` from the three level up, mean tricks
   below), and run `play-make3` (`scripts/ab-play-make3.sh`, X
   `monte-carlo-make3` against Y `monte-carlo`, 16,384 boards a cell at none
-  and both on a fresh seed, 16 worlds) is queued, read owed. The
+  and both on a fresh seed, 16 worlds) was queued. The
   pre-registered rule is in the runner's header; the predicted gain is at
   most +0.047 / +0.036 IMPs a board against a half-width near 0.028 / 0.033,
   so the both cell may again read inconclusive.
+
+  Run `play-make3` (pueue 59, read 2026-12-27; seed 1798341007, 16 worlds,
+  16,231 contracts of 16,384 boards, same deals at none/both;
+  `ab-results/play-make3/{none,both}.txt`) puts `monte-carlo-make3` minus
+  `monte-carlo` at +0.019 +-0.029 IMPs/board (none) and +0.010 +-0.033 (both;
+  95%). Both intervals straddle 0 (INCONCLUSIVE, the rule's third branch);
+  `monte-carlo-make3` stays an arena engine only, no default flip proposed.
+  Read-first checks hold: below level 3, every contract took equal tricks at
+  both tables (4,532 none, 5,031 both, exactly 0 swing), lead regret was
+  0.251/0.250 for both engines, and table 2 was the mean-tricks declarer on
+  every board. Levels 3+ pooled +0.026 +-0.040 (none, 11,699 contracts) and
+  +0.015 +-0.049 (both, 11,200), regressing to under half the earlier post-hoc
+  slice (+0.065 +-0.055 / +0.052 +-0.068), as post-selection slices do. The
+  mechanism is unchanged: at 3+, the make declarer made contracts mean-tricks
+  went down in on 338/315 boards (none/both) vs 231/217 reversed, but gave up
+  ~0.02 tricks/board (mean declarer tricks 9.227 vs 9.250 none, 9.191 vs 9.213
+  both), overtricks and extra undertricks paying most of it back. By strain at
+  3+ (none/both): NT +0.040 +-0.104 / -0.005 +-0.125, major +0.027 +-0.051 /
+  +0.033 +-0.062, minor +0.004 +-0.052 / -0.016 +-0.057; level 5 at both was
+  -0.108 +-0.164. Resolving none/both at observed means takes ~38,000 and
+  ~177,000 boards (not queued); the rule allows no third slice, and the lane
+  is closed at IMPs unless jdh8 reopens it.
+
+  | Level | n (none) | X - Y none     | n (both) | X - Y both     |
+  | ----- | -------: | -------------: | -------: | -------------: |
+  | 1-2   |    4,532 | +0.000 +-0.000 |    5,031 | +0.000 +-0.000 |
+  | 3     |    5,528 | +0.011 +-0.053 |    5,351 | -0.002 +-0.067 |
+  | 4     |    4,841 | +0.038 +-0.066 |    4,614 | +0.045 +-0.080 |
+  | 5     |      618 | +0.010 +-0.126 |      529 | -0.108 +-0.164 |
+  | 6-7   |      712 | +0.072 +-0.200 |      706 | +0.047 +-0.223 |
 - **0c (done 2026-12-25).** Built `examples/play-arena`. Unit tests
   (`the_arena_checks_itself`) run the three self-checks: a homogeneous
   Monte-Carlo field scores exactly `0.000 ± 0.000` (sampling keyed on `(seed,
