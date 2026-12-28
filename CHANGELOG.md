@@ -29,8 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the top five honors or a fifth card), `Stack` (only the trump stack
   sits), `Major` (no four-card unbid major), `BetterMajor` (no such major
   with more HCP than their suit), `Fit` (no five-card unbid suit). CLI
-  `bba-gen --ns-one-level-defend-pass <VARIANT>`. A/B
-  `one-level-defend-pass` is queued. User impact: none at the default.
+  `bba-gen --ns-one-level-defend-pass <VARIANT>`. Identity run
+  `smoke-one-level-defend-pass` read IDENTICAL on both arms (400,000
+  boards each, control `4f8f485a`). A/B `one-level-defend-pass` is queued.
+  User impact: none at the default.
 - **`ben-gen --our-floor american-instinct` (2026-12-28).** The BEN
   generator now seats the ladder arm, which `scripts/ab-ben-flip-gate.sh`
   needs: its 64-board preflight failed on the rejected value. User impact:

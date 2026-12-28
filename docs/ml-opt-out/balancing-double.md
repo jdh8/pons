@@ -2136,7 +2136,9 @@ eight-card fit, if the level is acceptable, rather than defend.
 
 **Knob.** `decision.instinct.one_level_defend_pass` of type
 `OneLevelDefendPass`, default `Length` and byte-identical (identity run
-`smoke-one-level-defend-pass` queued, both arms). It binds only when the
+`smoke-one-level-defend-pass`, pueue 2, read 2026-12-28: IDENTICAL on
+`american()` and on the ladder, 400,000 boards each, seed 1, control
+`4f8f485a`). It binds only when the
 doubled bid is at the one level and only on the weight-135 pass; the trump
 stack sits under every variant and higher levels are untouched. It binds
 facing any takeout double of a one-level bid, the direct seat's included, so
