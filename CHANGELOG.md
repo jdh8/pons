@@ -58,7 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   win at none and ns, non-inferior at ew and both) with a PD loss in all
   four cells (-12,605 +-1,951, recorded); `Stack` loses plain (-6,240
   +-2,412), and `Major`, `BetterMajor` and `Fit` are not separated from 0.
-  `Quality` is proposed; the default stays `Length` until jdh8 calls it.
+  `Quality` was proposed and jdh8 kept `Length` (2026-12-28).
   User impact: none at the default.
 - **`ben-gen --our-floor american-instinct` (2026-12-28).** The BEN
   generator now seats the ladder arm, which `scripts/ab-ben-flip-gate.sh`

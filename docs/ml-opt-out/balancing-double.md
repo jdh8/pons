@@ -2336,3 +2336,8 @@ honor in their suit, is the one slice positive in both vulnerability halves
 (+1,790 +-965 on 1,698 boards). (2) A variant that keeps the pass when they
 are vulnerable would keep `quality`'s +2,569 +-808 and drop the -404
 +-1,018.
+
+**Decision (jdh8, 2026-12-28).** Keep `Length`. The proposal is declined on
+the thin plain margin, the flat-to-negative cells where they are vulnerable,
+and the PD loss; `Quality` and the other variants stay opt-ins. The two
+post-hoc variants stay unauthored.
