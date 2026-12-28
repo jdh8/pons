@@ -56,6 +56,42 @@
 # trump honors, by what the arm bids instead (a major, a minor, notrump)
 # and at which level, by who buys it, and by cell.
 #
+# MEASURED 2026-12-28 at 6c3186d6 (the queue snapshot, a freeze of the
+# authoring commit 2c6baa3a; pueue 3 `one-level-defend-pass`,
+# SEED_BASE=1798414806360187407, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair            cell  fired  plain DD          PD                verdicts
+#   quality - base  none  1449   +0.0009 +-0.0002  -0.0009 +-0.0003  win / loss
+#   quality - base  ns    1574   +0.0007 +-0.0003  -0.0017 +-0.0003  win / loss
+#   quality - base  ew    1450   +0.0000 +-0.0003  -0.0021 +-0.0003  non-inferior / loss
+#   quality - base  both  1566   -0.0003 +-0.0003  -0.0029 +-0.0004  non-inferior / loss
+#   stack - base    none  2497   +0.0002 +-0.0003  -0.0024 +-0.0004  non-inferior / loss
+#   stack - base    ns    2700   +0.0001 +-0.0004  -0.0032 +-0.0004  non-inferior / loss
+#   stack - base    ew    2493   -0.0019 +-0.0004  -0.0049 +-0.0004  loss / loss
+#   stack - base    both  2684   -0.0022 +-0.0004  -0.0059 +-0.0005  loss / loss
+#   major - base    none  865    +0.0004 +-0.0002  -0.0005 +-0.0002  win / loss
+#   major - base    ns    939    +0.0005 +-0.0002  -0.0008 +-0.0003  win / loss
+#   major - base    ew    865    -0.0002 +-0.0002  -0.0013 +-0.0003  non-inferior / loss
+#   major - base    both  931    -0.0003 +-0.0003  -0.0017 +-0.0003  loss / loss
+#   better - base   none  403    +0.0003 +-0.0001  -0.0001 +-0.0001  win / loss
+#   better - base   ns    443    +0.0003 +-0.0002  -0.0003 +-0.0002  win / loss
+#   better - base   ew    401    -0.0001 +-0.0002  -0.0005 +-0.0002  non-inferior / loss
+#   better - base   both  440    -0.0001 +-0.0002  -0.0007 +-0.0002  non-inferior / loss
+#   fit - base      none  381    +0.0001 +-0.0001  -0.0001 +-0.0001  win / non-inferior
+#   fit - base      ns    434    +0.0002 +-0.0002  -0.0001 +-0.0002  win / non-inferior
+#   fit - base      ew    380    -0.0002 +-0.0002  -0.0004 +-0.0002  non-inferior / loss
+#   fit - base      both  427    -0.0001 +-0.0002  -0.0005 +-0.0002  non-inferior / loss
+# Read first held on every board of every pair.  Pooled by deal, plain /
+# PD: quality +2165 +-1794 / -12605 +-1951 on 6039 boards; stack -6240
+# +-2412 / -26864 +-2633 on 10374; major +568 +-1422 / -7194 +-1506 on
+# 3600; better +632 +-965 / -2787 +-1008 on 1687; fit +139 +-991 / -1855
+# +-971 on 1622.  Only `quality` qualifies: `Quality` is proposed to jdh8,
+# the PD loss 4/4 recorded.  The sign follows their vulnerability (quality,
+# plain: +2569 +-808 at none + ns, -404 +-1018 at ew + both), and the gain
+# is where they bid on over our advance (1063 boards, +3650 / +2832); where
+# we play it, 4976 boards, -1485 / -15437.  No trump honor 1698, +1790
+# +-965 / -2541 +-1020; one honor 4341, +375 +-1512 / -10064 +-1663.
+# Read block: docs/ml-opt-out/balancing-double.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-one-level-defend-pass.sh RESULTS_DIR}

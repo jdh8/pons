@@ -2196,3 +2196,143 @@ double of a one-level bid with `base` passing. Breakdowns owed: by the
 double (direct seat, pass-out seat of `P* (1x) - -`, of `P* (1x) - (1y) - -`),
 by trump length and trump honors, by what the arm bids instead and at which
 level, by who buys it, by cell.
+
+### A/B `one-level-defend-pass`: read 2026-12-28
+
+**Setup.** Pueue 3, queue snapshot `6c3186d6` (freeze of authoring commit
+`2c6baa3a`), runner `scripts/ab-one-level-defend-pass.sh`,
+`SEED_BASE=1798414806360187407`, ladder (`american_instinct()`) vs BBA,
+1,638,400 boards per arm per cell across four cells, 9.7 hours. Knob
+`decision.instinct.one_level_defend_pass`, arms `base` (`Length`),
+`quality`, `stack`, `major`, `better` (`BetterMajor`), `fit`. Each pair is
+arm minus base; a pair between two arms is the difference of their diffs by
+deal index.
+
+**Read-first check.** Held with no exception. In all five pairs every
+divergent board (6,039 / 10,374 / 3,600 / 1,687 / 1,622 for `quality` /
+`stack` / `major` / `better` / `fit`) parts at advancer's call facing
+partner's double of a one-level bid with RHO passing, `base` passing the
+double and the arm bidding. The footprint is wider than the trace, as
+predicted. In `quality` the largest seat is responder facing opener's
+reopening double (`1m (1M) - - X -`, 1,536 boards), then the pass-out double
+`(1M) - - X -` (626), opener's double of the overcall of our response
+`1m - 1M (1M) X -` (490), the traced seat `(1m) - (1M) - - X -` (448), and
+the direct double `(1m) - (1M) X -` (274).
+
+**Results.** Per-cell IMPs/board +- 95% (IMP sum in parentheses; verdicts
+plain / PD):
+
+| Pair | Cell | Fired | Plain DD | PD | Verdicts |
+| --- | --- | ---: | ---: | ---: | --- |
+| `quality - base` | none | 1449 | +0.0009 +-0.0002 (+1454) | -0.0009 +-0.0003 (-1551) | win / loss |
+| `quality - base` | ns | 1574 | +0.0007 +-0.0003 (+1115) | -0.0017 +-0.0003 (-2792) | win / loss |
+| `quality - base` | ew | 1450 | +0.0000 +-0.0003 (+49) | -0.0021 +-0.0003 (-3468) | non-inferior / loss |
+| `quality - base` | both | 1566 | -0.0003 +-0.0003 (-453) | -0.0029 +-0.0004 (-4794) | non-inferior / loss |
+| `stack - base` | none | 2497 | +0.0002 +-0.0003 (+256) | -0.0024 +-0.0004 (-3973) | non-inferior / loss |
+| `stack - base` | ns | 2700 | +0.0001 +-0.0004 (+216) | -0.0032 +-0.0004 (-5317) | non-inferior / loss |
+| `stack - base` | ew | 2493 | -0.0019 +-0.0004 (-3113) | -0.0049 +-0.0004 (-7947) | loss / loss |
+| `stack - base` | both | 2684 | -0.0022 +-0.0004 (-3599) | -0.0059 +-0.0005 (-9627) | loss / loss |
+| `major - base` | none | 865 | +0.0004 +-0.0002 (+658) | -0.0005 +-0.0002 (-873) | win / loss |
+| `major - base` | ns | 939 | +0.0005 +-0.0002 (+757) | -0.0008 +-0.0003 (-1328) | win / loss |
+| `major - base` | ew | 865 | -0.0002 +-0.0002 (-387) | -0.0013 +-0.0003 (-2199) | non-inferior / loss |
+| `major - base` | both | 931 | -0.0003 +-0.0003 (-460) | -0.0017 +-0.0003 (-2794) | loss / loss |
+| `better - base` | none | 403 | +0.0003 +-0.0001 (+432) | -0.0001 +-0.0001 (-231) | win / loss |
+| `better - base` | ns | 443 | +0.0003 +-0.0002 (+434) | -0.0003 +-0.0002 (-535) | win / loss |
+| `better - base` | ew | 401 | -0.0001 +-0.0002 (-83) | -0.0005 +-0.0002 (-828) | non-inferior / loss |
+| `better - base` | both | 440 | -0.0001 +-0.0002 (-151) | -0.0007 +-0.0002 (-1193) | non-inferior / loss |
+| `fit - base` | none | 381 | +0.0001 +-0.0001 (+239) | -0.0001 +-0.0001 (-100) | win / non-inferior |
+| `fit - base` | ns | 434 | +0.0002 +-0.0002 (+402) | -0.0001 +-0.0002 (-190) | win / non-inferior |
+| `fit - base` | ew | 380 | -0.0002 +-0.0002 (-258) | -0.0004 +-0.0002 (-676) | non-inferior / loss |
+| `fit - base` | both | 427 | -0.0001 +-0.0002 (-244) | -0.0005 +-0.0002 (-889) | non-inferior / loss |
+
+**Pooled by deal.** IMP sums +- 95% over the four cells:
+
+| Pair | Boards | Deals | Plain DD | PD |
+| --- | ---: | ---: | ---: | ---: |
+| `quality - base` | 6,039 | 1,667 | +2,165 +-1,794 | -12,605 +-1,951 |
+| `stack - base` | 10,374 | 2,866 | -6,240 +-2,412 | -26,864 +-2,633 |
+| `major - base` | 3,600 | 998 | +568 +-1,422 | -7,194 +-1,506 |
+| `better - base` | 1,687 | 471 | +632 +-965 | -2,787 +-1,008 |
+| `fit - base` | 1,622 | 461 | +139 +-991 | -1,855 +-971 |
+
+Between arms, plain / PD: `quality - major` +1,597 +-1,638 / -5,411
++-1,788; `quality - better` +1,533 +-1,643 / -9,818 +-1,802; `quality - fit`
++2,026 +-1,692 / -10,750 +-1,851; `quality - stack` +8,405 +-1,614 /
++14,259 +-1,770; `better - major` +64 +-1,044 / +4,407 +-1,119;
+`better - fit` +493 +-1,161 / -932 +-1,170.
+
+**Breakdowns.** Pooled by deal, plain / PD.
+
+Their vulnerability decides the sign in every arm: the doubled one-level
+contract pays more when they are vulnerable. Plain:
+
+| Arm | They not vulnerable (none, ns) | They vulnerable (ew, both) |
+| --- | ---: | ---: |
+| `quality` | +2,569 +-808 | -404 +-1,018 |
+| `stack` | +472 +-1,074 | -6,712 +-1,383 |
+| `major` | +1,415 +-645 | -847 +-805 |
+| `better` | +866 +-442 | -234 +-544 |
+| `fit` | +641 +-453 | -502 +-556 |
+
+Trump length and honors (the top five, as the arm counts them). `quality`
+moves only four-card holdings with at most one honor: no honor 1,698 boards,
++1,790 +-965 / -2,541 +-1,020; one honor 4,341 boards, +375 +-1,512 /
+-10,064 +-1,663. Crossed with their vulnerability, plain: no honor +1,116
++-434 (they not vulnerable, 850 boards) and +674 +-545 (vulnerable, 848);
+one honor +1,453 +-681 (not vulnerable, 2,173) and -1,078 +-860 (vulnerable,
+2,168). `stack` adds what `quality` leaves alone and loses on it: four cards
+with two honors 2,102 boards, -2,115 +-1,077 plain; five or more cards 2,044
+boards, -5,873 +-1,152.
+
+What `quality` bids instead: two of a minor 2,305 boards, +1,130 +-1,107 /
+-4,091 +-1,176; `1NT` 1,408, -104 +-823 / -3,713 +-956; two of a major
+1,402, +683 +-893 / -3,191 +-979; one of a major 777, +824 +-654 / -1,108
++-661; `3NT` 137, -334 +-292 / -442 +-324.
+
+Who buys it under `quality`: we play it undoubled 4,795 boards, -948
++-1,558 / -14,382 +-1,785; they bid on undoubled 844, +3,439 +-641 / +2,099
++-577; they bid on and are doubled 219, +211 +-364 / +733 +-286; we are
+doubled 181, -537 +-422 / -1,055 +-420. The plain gain is all on the 1,063
+boards where they bid again over our advance; where we play the hand the arm
+is flat on plain and loses PD.
+
+By the double, `quality`:
+
+| Auction before advancer | Boards | Plain DD | PD |
+| --- | ---: | ---: | ---: |
+| `1m (1M) - - X -` | 1,536 | +1,358 +-911 | -2,224 +-954 |
+| `(1M) - - X -` | 626 | -543 +-623 | -1,060 +-634 |
+| `1m - 1M (1M) X -` | 490 | +657 +-485 | -658 +-492 |
+| `(1m) - (1M) - - X -` | 448 | +1,093 +-413 | -378 +-388 |
+| `(1m) - (1M) X -` | 274 | -285 +-323 | -1,042 +-461 |
+| `1m - - (1M) X -` | 253 | -102 +-341 | -931 +-412 |
+| `(1m) - - X -` | 196 | -188 +-302 | -752 +-411 |
+
+The traced seat is the clearest win; the plain pass-out double of their
+major is negative.
+
+jdh8's rule (`fit`) fires on 1,622 boards and is flat (+139 +-991); its
+slice with five or more trumps is 129 boards, -398 +-285 plain. `major` and
+`better` are positive, but their pooled intervals include 0.
+
+**Verdict.** By the pre-registered rule only `quality` qualifies: it loses
+plain in no cell (a win at none and ns, non-inferior at ew and both) and its
+pooled plain interval is above 0 (+2,165 +-1,794). `stack` loses plain at ew
+and both, `major` loses at both, and the pooled intervals of `major`,
+`better` and `fit` include 0. With one qualifier there is no arm to report
+beside it; for the record, on plain `quality` is separated from `fit` only
+(+2,026 +-1,692), and its intervals over `major` and `better` reach 0. So
+the second branch: `Quality` is proposed to jdh8. The PD loss is 4/4 and
+large (-12,605 +-1,951); against BBA a PD loss is recorded and is no veto
+(docs/measurement.md). The margin is thin: the lower bound is +371 IMPs on
+6.55 million boards, and where they are vulnerable the arm is flat to
+negative. The flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`; the knob stays `Length` until he calls it.
+
+**Post-hoc, unauthored.** Both slices were chosen after the read, so each
+needs its own seed; the last such slice (`balancing-double-notrump-length`)
+did not replicate. (1) A "four small" variant, bidding only with no top-five
+honor in their suit, is the one slice positive in both vulnerability halves
+(+1,790 +-965 on 1,698 boards). (2) A variant that keeps the pass when they
+are vulnerable would keep `quality`'s +2,569 +-808 and drop the -404
++-1,018.

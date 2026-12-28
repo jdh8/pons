@@ -50,7 +50,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with more HCP than their suit), `Fit` (no five-card unbid suit). CLI
   `bba-gen --ns-one-level-defend-pass <VARIANT>`. Identity run
   `smoke-one-level-defend-pass` read IDENTICAL on both arms (400,000
-  boards each, control `4f8f485a`). A/B `one-level-defend-pass` is queued.
+  boards each, control `4f8f485a`). A/B `one-level-defend-pass` (ladder vs
+  BBA, 1,638,400 boards a cell, four cells) read 2026-12-28: only `Quality`
+  qualifies, pooled by deal +2,165 +-1,794 IMPs plain on 6,039 boards (a
+  win at none and ns, non-inferior at ew and both) with a PD loss in all
+  four cells (-12,605 +-1,951, recorded); `Stack` loses plain (-6,240
+  +-2,412), and `Major`, `BetterMajor` and `Fit` are not separated from 0.
+  `Quality` is proposed; the default stays `Length` until jdh8 calls it.
   User impact: none at the default.
 - **`ben-gen --our-floor american-instinct` (2026-12-28).** The BEN
   generator now seats the ladder arm, which `scripts/ab-ben-flip-gate.sh`
