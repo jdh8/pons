@@ -1244,6 +1244,12 @@ struct Args {
     #[arg(long, value_name = "POINTS")]
     ns_overcall_ceiling: Option<u8>,
 
+    /// HCP for a natural notrump advance of partner's two- or three-level
+    /// overcall (`InstinctProfile::overcall_notrump_advance`, crate default
+    /// off).  The arms of `scripts/ab-overcall-notrump-advance.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_overcall_notrump_advance: Option<u8>,
+
     /// HCP to raise partner's three-level major preference to game after
     /// our unusual `2NT` (`InstinctProfile::unusual_notrump_game_raise`,
     /// crate default off).  `0` turns it off.  The arms of
@@ -4488,6 +4494,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if let Some(ceiling) = args.ns_overcall_ceiling {
         agreements.decision.instinct.overcall_ceiling = ceiling;
+    }
+    if let Some(hcp) = args.ns_overcall_notrump_advance {
+        agreements.decision.instinct.overcall_notrump_advance = Some(hcp);
     }
     if let Some(hcp) = args.ns_unusual_notrump_game_raise {
         agreements.decision.instinct.unusual_notrump_game_raise = Some(hcp).filter(|&n| n > 0);

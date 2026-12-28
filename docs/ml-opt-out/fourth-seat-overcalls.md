@@ -1131,3 +1131,88 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
 - Otherwise, the knob stays `16`, a recorded opt-in; a plain loss in any cell
   owes a trace of the worst boards by class first (level of the overcall,
   seat, suit length).
+
+### The notrump advance: authored (2026-12-28), A/B queued, read owed
+
+A/B `overcall-ceiling` (pueue 5) was inspected before completion; only cells
+`none` and `ns` were done (1,638,400 boards each), so these are interim
+numbers, not that run's read. `c18 - base` parted on 8,671 boards for +6,701
+plain IMPs. Grouped by how the arm's auction continued after the overcall,
+plus boards whose first divergence was not "arm bids a suit where base
+doubles" (boards, plain IMPs):
+
+| Class                                       |          none |          ns |
+| ------------------------------------------- | ------------: | ----------: |
+| Overcall passed out                         |   1,088, -877 | 1,105, -279 |
+| Partner passed, they bid, overcaller passed |     797, +215 |   696, +692 |
+| Partner passed, they bid, overcaller acted  |     600, +460 |   576, +220 |
+| Partner advanced, overcaller passed         |     609, +846 | 564, +1,403 |
+| Partner advanced, overcaller acted          |     418, +845 |   343, +985 |
+| Not "arm bids a suit where base doubles"    | 1,067, +1,091 | 808, +1,100 |
+
+The overcaller's second call is not a suspect (every class with a second turn
+is positive); the only losing class is the passed-out overcall. Within the
+passed-out boards, partner holds 8 HCP or more on 586 boards, -2,033 plain
+over the two cells, losing at every level and support length; on 188 of them
+(-978) `base`'s double was passed out for penalty, which is the price of
+overcalling instead of doubling and which no advance recovers; that leaves
+398 boards, -1,055. Example: `(1♥) - - 2♦ - -` passed out with
+`AKJT.9842.63.Q82` facing `Q5.K7.AKQT52.K63`. Also seen and left unauthored:
+some three-level losses are the overcall's own scope, e.g. `(3♣) 3♠` on
+`J9763.AKQ4.K54.A` loses the heart fit the double finds.
+
+The ladder had no notrump advance of an overcall at all (it advances by
+raising, a new suit, or the cue). Authored
+`decision.instinct.overcall_notrump_advance: Option<u8>`, default `None`,
+byte-identical (every new rule is gated on the knob). Under `Some(n)`, when
+they opened in a suit, partner's non-jump suit bid at the two or three level
+is our side's only action, RHO passed, we hold a stopper in every suit they
+bid, and we hold at most two cards in partner's major (any number in a
+minor): over a two-level overcall, bid `2NT` on `n` to `n + 4` HCP and `3NT`
+on `n + 5`; over a three-level overcall, bid `3NT` on `n + 2`. Rule weight is
+115, below the point-count raises (120). The overcaller's answer to `2NT`
+with RHO passing is `3NT` on 15 points (weight 120), three of a six-card suit
+below 15 points (weight 110), otherwise pass. The call is natural, not
+forcing, carries no alert, and has no reading of its own: the advance
+projects nothing (checked: `(1♥) - - 2♦ - 2NT` reads partner as
+unconstrained, so no reader takes it as unusual for the minors).
+
+It is its own knob rather than a clause of `overcall_ceiling` so that it can
+be priced at ceiling 16 too. Contested tails (they double or bid over `2NT`)
+fall to the existing ladder; nothing there is forcing. CLI:
+`bba-gen --ns-overcall-notrump-advance <HCP>`. Test:
+`overcall_notrump_advance_bids_notrump_on_a_stopper`. No BBA card row: the
+call is natural.
+
+A/B `overcall-notrump-advance` was queued 2026-12-28 through
+`scripts/queue-ab.sh` with runner `scripts/ab-overcall-notrump-advance.sh`
+(results in `ab-results/overcall-notrump-advance`), pueue 8. Ladder
+vs BBA (`--our-floor american-instinct` on every arm), one fresh seed,
+1,638,400 boards per arm per cell, four cells. Six arms: `base` (ceiling 16),
+`a8` (16 with the advance at 8), `c18`, `c18a8`, `c20`, `c20a8`. Diffs:
+`a8 - base`, `c18a8 - c18`, `c20a8 - c20`, `c18a8 - base`, `c20a8 - base`,
+`c20a8 - c18a8`. Plain DD is the verdict, PD the guard, delta 0.002
+IMPs/board, a scorer's verdict is its worst cell; against BBA a PD loss is
+recorded and is no veto. No prediction: the trace bounds the loss the advance
+could recover (about +0.0003 IMPs/board at `c18`), not what bidding notrump
+on every such hand costs. Pre-registered decision rule (in the runner's
+header; the agent's proposal, jdh8 may replace it before the read; a flip is
+jdh8's and owes `scripts/smoke-identity.sh` with `default`):
+
+- The advance, per ceiling: it goes with that ceiling if its pair
+  (`a8 - base`, `c18a8 - c18`, `c20a8 - c20`) wins plain 4/4; a pair that
+  loses plain in any cell owes a trace by class first (`2NT` passed, `2NT`
+  raised to `3NT`, the direct `3NT` over a two-level overcall, `3NT` over a
+  three-level overcall; by HCP and suit rank); anything else, the advance
+  stays off at that ceiling, a recorded opt-in.
+- The ceiling: each ceiling enters with the advance if its pair won and
+  without it otherwise, and the `overcall-ceiling` rule applies to those
+  configurations: 20 is proposed if its configuration wins plain 4/4 against
+  `base` and its step over 18's configuration loses plain in no cell;
+  otherwise 18 if its configuration wins plain 4/4; otherwise 16.
+- `a8 - base` winning plain 4/4 proposes `Some(8)` whatever the ceiling.
+
+Identity run: `smoke-overcall-notrump-advance` (`scripts/smoke-identity.sh`, both arms, control
+`7f824c69`), pueue 7, read owed. Read owed for the A/B. This run
+supersedes `overcall-ceiling` for the ceiling proposal only if jdh8 says so;
+`overcall-ceiling` is still read on its own rule.

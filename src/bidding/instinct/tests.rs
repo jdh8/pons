@@ -8010,3 +8010,57 @@ fn one_level_defend_pass_asks_more_of_four_small_trumps() {
         );
     }
 }
+
+#[test]
+fn overcall_notrump_advance_bids_notrump_on_a_stopper() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.overcall_notrump_advance, None);
+    let mut on = Agreements::default();
+    on.decision.instinct.overcall_notrump_advance = Some(8);
+    let two_notrump = call(2, Strain::Notrump);
+    let three_notrump = call(3, Strain::Notrump);
+    // `(1♥) - - 2♦ - ?`: 10 HCP and the heart queen fourth.
+    let invite = "AKJT.Q842.63.982";
+    assert_eq!(
+        ladder_call(&default, none, "1♥ P P 2♦ P", invite),
+        Call::Pass
+    );
+    assert_eq!(ladder_call(&on, none, "1♥ P P 2♦ P", invite), two_notrump);
+    // 13 HCP bids game; so do 10 HCP over a three-level overcall.
+    assert_eq!(
+        ladder_call(&on, none, "1♥ P P 2♦ P", "AKJT.KJ42.63.982"),
+        three_notrump
+    );
+    assert_eq!(
+        ladder_call(&on, none, "3♥ 3♠ P", "63.QJ42.AKJT.982"),
+        three_notrump
+    );
+    // No stopper, three cards in partner's major, a jump overcall and
+    // RHO's bid are not this rule.
+    for (auction, hand) in [
+        ("1♥ P P 2♦ P", "AKJT.9842.63.Q82"),
+        ("1♦ P 1♥ 2♠ P", "J63.KJ42.AJT6.82"),
+        ("1♥ 3♦ P", "AKJT.Q842.63.982"),
+        ("1♥ 2♦ 2♥", "AKJT.Q842.63.982"),
+    ] {
+        assert_eq!(
+            ladder_call(&on, none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction} {hand}"
+        );
+    }
+    // The overcaller: game on 15 points, the six-card suit below, else pass.
+    assert_eq!(
+        ladder_call(&on, none, "1♥ P P 2♦ P 2NT P", "Q5.K7.AKQT52.K63"),
+        three_notrump
+    );
+    assert_eq!(
+        ladder_call(&on, none, "1♥ P P 2♦ P 2NT P", "Q5.87.AQJT52.K63"),
+        call(3, Strain::Diamonds)
+    );
+    assert_eq!(
+        ladder_call(&on, none, "1♥ P P 2♦ P 2NT P", "Q52.87.AQJT5.K63"),
+        Call::Pass
+    );
+}

@@ -1495,6 +1495,28 @@ pub struct InstinctProfile {
     /// doubles on 688 boards of 409,600, +1,213 plain / +1,281 PD IMPs
     /// (15 to 17 HCP 527 of them, +1,062 / +1,099).
     pub overcall_ceiling: u8,
+    /// HCP for a natural notrump advance of partner's two- or three-level
+    /// overcall
+    ///
+    /// **Default `None`** (byte-identical; A/B owed,
+    /// `scripts/ab-overcall-notrump-advance.sh`): the ladder advances an
+    /// overcall by raising, in a new suit or with the cue, so a hand with
+    /// values, their suit stopped and no fit passes, and a strong overcall
+    /// ([`overcall_ceiling`][Self::overcall_ceiling] above 16) is passed
+    /// out below game.  `Some(n)` bids notrump when they opened in a suit,
+    /// partner's non-jump suit bid at the two or three level is our side's
+    /// only action, RHO passed, we stop every suit they bid and hold at
+    /// most two cards in partner's major (any number in a minor): over a
+    /// two-level overcall `2NT` on `n` to `n + 4` HCP and `3NT` on `n + 5`;
+    /// over a three-level overcall `3NT` on `n + 2`
+    /// (`(1♥) - - 2♦ - 2NT` on `AKJT.9842.63.Q82`).  Natural and not
+    /// forcing.  The overcaller answers `2NT` with `3NT` on 15 points, three
+    /// of a six-card suit below that, and passes otherwise.
+    /// `docs/ml-opt-out/fourth-seat-overcalls.md`: in the first two cells of
+    /// A/B `overcall-ceiling` the 18-point overcall is passed out on 2,193
+    /// boards of 3,276,800, -1,156 plain IMPs; partner holds 8 HCP or more
+    /// on 586 of them, -2,033.
+    pub overcall_notrump_advance: Option<u8>,
     /// HCP for a vulnerable two-level overcall on five cards over RHO's
     /// one-level response
     ///
@@ -2377,6 +2399,7 @@ impl Default for InstinctProfile {
             three_level_jump_overcall: Some(6),
             strong_overcall_over_notrump: false,
             overcall_ceiling: 16,
+            overcall_notrump_advance: None,
             sandwich_overcall_five_vulnerable: Some(14),
             overcall_raise_over_raise: Some(3),
             overcall_raise_over_rebid: Some(4),
@@ -2519,6 +2542,7 @@ impl InstinctProfile {
             three_level_jump_overcall: None,
             strong_overcall_over_notrump: false,
             overcall_ceiling: 18,
+            overcall_notrump_advance: Some(9),
             sandwich_overcall_five_vulnerable: None,
             overcall_raise_over_raise: None,
             overcall_raise_over_rebid: None,
@@ -4799,6 +4823,90 @@ fn free_advance() -> Cons<impl Constraint + Clone> {
             .free_advance
             .is_some_and(|floor| raw_hcp(hand) >= floor && free_advance_seat(context.auction()))
     })
+}
+
+/// The seat of the notrump advance
+/// ([`overcall_notrump_advance`][InstinctProfile::overcall_notrump_advance]):
+/// partner's suit and the level of the overcall
+///
+/// They opened in a suit, partner's non-jump suit bid at the two or three
+/// level is our side's only action and the last bid, and RHO passed.
+fn notrump_advance_seat(auction: &[Call]) -> Option<(Suit, u8)> {
+    let &[.., Call::Bid(overcall), Call::Pass] = auction else {
+        return None;
+    };
+    let suit = overcall.strain.suit()?;
+    let level = overcall.level.get();
+    let (index, opening) = opening_bid(auction)?;
+    let before = auction[..auction.len() - 2]
+        .iter()
+        .rev()
+        .find_map(|&call| match call {
+            Call::Bid(bid) => Some(bid),
+            _ => None,
+        })?;
+    // A jump is preemptive and promises no values for notrump.
+    let cheapest = if Bid::new(before.level.get(), overcall.strain) > before {
+        before.level.get()
+    } else {
+        before.level.get() + 1
+    };
+    (opening.strain.suit().is_some()
+        && !(auction.len() - index).is_multiple_of(2)
+        && (2..=3).contains(&level)
+        && level == cheapest
+        && seat_calls(auction, 0).all(|call| call == Call::Pass)
+        && seat_calls(auction, 2)
+            .filter(|&call| call != Call::Pass)
+            .count()
+            == 1)
+        .then_some((suit, level))
+}
+
+/// The notrump advance at `level` clears
+/// [`overcall_notrump_advance`][InstinctProfile::overcall_notrump_advance]
+///
+/// False while the knob is `None`.  The rule adds the stopper.
+fn overcall_notrump_advance(level: u8) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let Some(floor) = pinned(context).overcall_notrump_advance else {
+            return false;
+        };
+        let Some((suit, overcall)) = notrump_advance_seat(context.auction()) else {
+            return false;
+        };
+        let hcp = raw_hcp(hand);
+        let values = match (overcall, level) {
+            (2, 2) => (floor..floor.saturating_add(5)).contains(&hcp),
+            (2, 3) => hcp >= floor.saturating_add(5),
+            (3, 3) => hcp >= floor.saturating_add(2),
+            _ => false,
+        };
+        values && (matches!(suit, Suit::Clubs | Suit::Diamonds) || hand[suit].len() <= 2)
+    })
+}
+
+/// Our two-level overcall in `suit` faces partner's `2NT` advance
+/// ([`overcall_notrump_advance`][InstinctProfile::overcall_notrump_advance])
+/// and RHO passed
+///
+/// False while the knob is `None`.
+fn answering_notrump_advance(suit: Suit, context: &Context<'_>) -> bool {
+    let auction = context.auction();
+    let &[
+        ..,
+        Call::Bid(overcall),
+        Call::Pass,
+        Call::Bid(advance),
+        Call::Pass,
+    ] = auction
+    else {
+        return false;
+    };
+    pinned(context).overcall_notrump_advance.is_some()
+        && advance == Bid::new(2, Strain::Notrump)
+        && overcall.strain == Strain::from(suit)
+        && notrump_advance_seat(&auction[..auction.len() - 2]).is_some()
 }
 
 /// The new-suit advance of partner's simple overcall in `suit`
@@ -8927,6 +9035,38 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 & level_available(4, strain)
                 & !they_bid(strain),
         );
+    }
+
+    // The natural notrump advance of partner's two- or three-level overcall
+    // (`overcall_notrump_advance`, default off), below the point-count
+    // raises, and the overcaller's answer to `2NT`: game on 15 points, a
+    // six-card suit below that, else the default pass.
+    for level in [2u8, 3] {
+        rules = rules.rule(
+            Bid::new(level, Strain::Notrump),
+            115,
+            overcall_notrump_advance(level)
+                & stopper_in_their_suits()
+                & level_available(level, Strain::Notrump),
+        );
+    }
+    let answering =
+        |suit| pred(move |_: Hand, context: &Context<'_>| answering_notrump_advance(suit, context));
+    for suit in Suit::ASC {
+        rules = rules
+            .rule(
+                Bid::new(3, Strain::Notrump),
+                120,
+                answering(suit) & points(15..) & level_available(3, Strain::Notrump),
+            )
+            .rule(
+                Bid::new(3, Strain::from(suit)),
+                110,
+                answering(suit)
+                    & len(suit, 6..)
+                    & points(..15)
+                    & level_available(3, Strain::from(suit)),
+            );
     }
 
     for suit in [Suit::Clubs, Suit::Diamonds, Suit::Hearts, Suit::Spades] {

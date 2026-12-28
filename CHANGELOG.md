@@ -31,6 +31,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `smoke-ceiling-and-unusual-raise` read IDENTICAL on both arms (400,000
   boards each, control `490f0d35`). A/B `overcall-ceiling` (pueue 5) is
   queued, read owed. User impact: none at the default.
+- **Opt-in `decision.instinct.overcall_notrump_advance` (default `None`,
+  byte-identical; 2026-12-28).** Under `Some(n)`, when they opened in a suit,
+  partner's non-jump suit bid at the two or three level is our side's only
+  action, RHO passed, we hold a stopper in every suit they bid, and at most
+  two cards in partner's major (any number in a minor), bids `2NT` on `n` to
+  `n + 4` HCP and `3NT` on `n + 5` over a two-level overcall, or `3NT` on
+  `n + 2` over a three-level overcall (weight 115, below point-count raises
+  at 120). Over `2NT` with RHO passing, the overcaller bids `3NT` on 15
+  points (weight 120), three of a six-card suit below 15 points (weight 110),
+  or passes. Natural, not forcing, no alert, and no reading change. CLI
+  `bba-gen --ns-overcall-notrump-advance <HCP>`. Identity run `smoke-overcall-notrump-advance`
+  (pueue 7) and A/B `overcall-notrump-advance` (pueue 8, six
+  arms: the advance at 8 under ceilings 16, 18 and 20) queued, reads owed.
+  User impact: none at the default.
 - **Opt-in `decision.instinct.unusual_notrump_game_raise` (default `None`,
   byte-identical; 2026-12-28).** When `Some(n)` is set, raises partner's
   three-level major preference after our unusual `2NT` overcall to four of
