@@ -1714,7 +1714,7 @@ them here: all 11 part at advancer's call over the net's double of
 `P* (1m) - (1M) - -`, the response double's give-back (its section below).
 This flip left `american()` identical. The twenty-first re-anchor
 (read 2026-12-28,
-[worklists.md](worklists.md#the-twenty-first-worklist-5e95bcf0-read-2026-12-28))
+[worklists.md](worklists.md#the-twenty-first-worklist-4f8f485a-read-2026-12-28))
 carries the flip: the double moved 86 / 114 ladder boards (+119 / +122 plain
 and +308 / +331 PD IMPs at none / both). The
 one-level 17 HCP test is narrowed by an opt-in knob in the next section.
@@ -2027,7 +2027,7 @@ facing any double in that seat, the net's included, as the earlier give-back
 flips did (the weak-two double's smoke moved on 168 of 400,000). The
 twenty-first re-anchor
 (read 2026-12-28,
-[worklists.md](worklists.md#the-twenty-first-worklist-5e95bcf0-read-2026-12-28))
+[worklists.md](worklists.md#the-twenty-first-worklist-4f8f485a-read-2026-12-28))
 carries the flip: the double moved 150 / 166 ladder boards (+175 / +138 plain
 IMPs at none / both), and the give-back 4 / 1 on `american()` (+27 / +7).
 
