@@ -1107,5 +1107,8 @@ The rule is a ladder rule with no reading, so `american()` is expected
 unchanged. Identity run `smoke-cue-raise-game-flip`
 (`scripts/smoke-identity.sh` against the parent commit `12cd6faf`, 400,000
 boards, seed 1, arm `default`; pueue 58) read 2026-12-27: IDENTICAL, so
-`american()` does not move and owes no pair. The next re-anchor carries the
-flip.
+`american()` does not move and owes no pair. The twenty-first re-anchor
+(read 2026-12-28,
+[worklists.md](worklists.md#the-twenty-first-worklist-5e95bcf0-read-2026-12-28))
+carries the flip: the game moved 44 / 54 ladder boards (+209 / +363 plain
+IMPs at none / both).

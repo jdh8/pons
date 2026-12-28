@@ -1712,7 +1712,11 @@ the commit before the flip; covering this flip and the response double's
 together; pueue 60, read 2026-12-27) reported MOVED on 11 of 400,000, none of
 them here: all 11 part at advancer's call over the net's double of
 `P* (1m) - (1M) - -`, the response double's give-back (its section below).
-This flip left `american()` identical. The next BBA anchor carries the flip. The
+This flip left `american()` identical. The twenty-first re-anchor
+(read 2026-12-28,
+[worklists.md](worklists.md#the-twenty-first-worklist-5e95bcf0-read-2026-12-28))
+carries the flip: the double moved 86 / 114 ladder boards (+119 / +122 plain
+and +308 / +331 PD IMPs at none / both). The
 one-level 17 HCP test is narrowed by an opt-in knob in the next section.
 
 ### The one-level double before 3NT capped by length: authored and queued (2026-12-27)
@@ -2020,8 +2024,12 @@ vulnerable (1,110 boards, +121 / -387).
 
 The ladder arms move by design. `american()` may move: the give-back binds
 facing any double in that seat, the net's included, as the earlier give-back
-flips did (the weak-two double's smoke moved on 168 of 400,000). The next BBA
-anchor carries the flip.
+flips did (the weak-two double's smoke moved on 168 of 400,000). The
+twenty-first re-anchor
+(read 2026-12-28,
+[worklists.md](worklists.md#the-twenty-first-worklist-5e95bcf0-read-2026-12-28))
+carries the flip: the double moved 150 / 166 ladder boards (+175 / +138 plain
+IMPs at none / both), and the give-back 4 / 1 on `american()` (+27 / +7).
 
 Identity run `smoke-balancing-flips` (pueue 60, read 2026-12-27;
 `scripts/smoke-identity.sh` with `default`, 400,000 boards, seed 1, control
@@ -2107,7 +2115,8 @@ the hand also holds four cards in an unbid major. Unauthored.
 **Verdict.** By the runner's rule of 2026-12-09, plain non-inferior 4/4 (a win
 at none, ns, and ew) with a PD win 4/4 and no cell void hits the first branch:
 the flip to `Some(9)` made on 2026-12-27 stands on `american()`. Nothing
-awaits jdh8 on the flip. Owed: only the next BBA re-anchor.
+awaits jdh8 on the flip. The re-anchor it owed was read 2026-12-28 (the
+twenty-first worklist).
 
 ## Advancer's one-level defend pass: authored and queued (2026-12-28)
 

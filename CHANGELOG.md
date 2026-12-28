@@ -1538,6 +1538,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in [docs/ben-gap-campaign.md](docs/ben-gap-campaign.md); snapshot at
   `ab-results/ben-anchor/2026-12-18-3eea7fdd-declared-pre/`. User impact:
   none (a measurement).
+- **Recorded the twenty-first anchor worklist at `4f8f485a` in
+  `docs/ml-opt-out/worklists.md` (2026-12-28).** Snapshot
+  `ab-results/anchor/2026-12-27-5e95bcf0/` ran via `scripts/anchor.sh` as
+  pueue 0 (`anchor-5e95bcf0`), 409,600 boards per arm (204,800 per cell,
+  none and both) on seed 1783375064. Covers three flips: `6150cf32`
+  (`cue_raise_game_over_four = true`, ladder only) and `fdd918cb`
+  (`balancing_double_before_notrump = Some(2)`, ladder only;
+  `balancing_double_over_response = Some(9)`, its give-back read by both
+  arms). Paired window against `2026-12-26-f93ca9a5`: instinct moved on 280
+  boards at none and 334 at both, +0.0025 +-0.0009 / +0.0030 +-0.0012 plain
+  and +0.0028 +-0.0010 / +0.0032 +-0.0014 PD (`win` all four), every moved
+  board one of the three flips; shipping moved on 4 / 1 boards, all the
+  give-back over the net's own double, +0.0001 / +0.0000 plain and +0.0002 /
+  +0.0001 PD (`non-inferior` all four). Against BBA instinct is -0.341 /
+  -0.252 plain / PD (was -0.346 / -0.258), shipping -0.084 / +0.018 (was
+  -0.085 / +0.018); the net floor's worth over the ladder is +0.138 /
+  +0.140 (was +0.141 / +0.143). User impact: none; a measurement record.
 - **Recorded the twentieth anchor worklist at `01de4cb5` in
   `docs/ml-opt-out/worklists.md` (2026-12-27).** Snapshot
   `ab-results/anchor/2026-12-26-f93ca9a5/` ran via `scripts/anchor.sh` as
