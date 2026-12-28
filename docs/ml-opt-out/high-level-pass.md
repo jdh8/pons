@@ -1161,7 +1161,7 @@ keep the old call. It is a ladder rule with no reading change; `american()`
 runs the ladder only as the constructive floor, so it is expected not to
 move, and identity run `smoke-ceiling-and-unusual-raise`
 (`scripts/smoke-identity.sh`, both arms, 400,000 boards each, seed 1,
-control `490f0d35`) is queued as pueue 4, read owed.
+control `490f0d35`) read 2026-12-28 (pueue 4): IDENTICAL on both arms.
 
 Not covered: the five-level raise of a minor preference, and any dependence
 on how many cards partner's preference shows (it can be a doubleton).

@@ -1096,8 +1096,8 @@ response (`three_level_overcall_six`) and the strong overcall over RHO's
 a ladder rule with no reading change; `american()` runs the ladder only as
 the constructive floor, so it is expected not to move, and identity run
 `smoke-ceiling-and-unusual-raise` (`scripts/smoke-identity.sh`, both arms,
-400,000 boards each, seed 1, control `490f0d35`) is queued as pueue 4, read
-owed.
+400,000 boards each, seed 1, control `490f0d35`) read 2026-12-28 (pueue 4):
+IDENTICAL on both arms.
 
 Known gap: nothing was authored for partner's advance facing the stronger
 overcall or for the overcaller's second call with 17 to 20 points. If the
