@@ -632,6 +632,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   -2.1 / -2.2 points at levels 1 to 5 and -6.7 at the six level (64.2%
   against 70.9%), where the old declarer-only playout was -7.8; table in
   docs/play-engine-plan.md, phase 0 progress.
+- **Read the BEN-free half of card-play stage 1 (2026-12-28).** pueue 1
+  `play-stage1-early`, seed 1798411411, 256 boards a pairing, 16 worlds,
+  nobody vulnerable. pons's Monte-Carlo player beats every outside engine
+  seated so far: +5.639 +-0.570 IMPs/board against bridge-rulebot, +0.698
+  +-0.418 against bgadll-cpp, +1.369 +-0.474 against EPBot; bgadll-cpp and
+  EPBot tie (+0.173 +-0.472) and both beat bridge-rulebot by more than 5. By
+  the pre-registered rule the make-or-use branch is "make" (phase 2, nothing
+  to port). The top three for stage 2 and the north star wait for BEN's four
+  pairings in the away week. Table in docs/play-engine-plan.md, phase 1
+  progress. User impact: none; a measurement record.
 - **Stage 1 of the card-play tournament is authored and scheduled
   (2026-12-27).** Added `scripts/ab-play-stage1.sh` (ten round-robin pairings
   of pons Monte-Carlo, bridge-rulebot, bgadll-cpp, EPBot and BEN; 256 boards,

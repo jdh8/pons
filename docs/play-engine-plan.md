@@ -408,8 +408,44 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   between could change some contracts between the two halves. Read of the
   early half is owed when it finishes; stage 2 can be queued for the away
   week only without waiting for BEN (jdh8's call).
-- **Next.** Read stage 1 by the runner's rule; then run stage 2 on the top
-  three, the calibration readout (needs an all-four-seats mode for a shim
+- **Stage 1, early half (read 2026-12-28).** pueue 1 `play-stage1-early`,
+  frozen at `44d63719`, seed 1798411411 (in `ab-results/play-stage1/seed`),
+  256 boards a pairing, 16 worlds, nobody vulnerable, plain scoring,
+  `american()` self-play contracts; 52 minutes; results
+  `ab-results/play-stage1/*.txt`. Entrants: `mc` (pons's own Monte-Carlo
+  player), `rulebot`, `bga`, `epbot`. BEN's four pairings run in the away
+  week on the same seed and worktree. Read-first checks held: all six files
+  end in a summary; each engine's `lead` regret row is identical in all its
+  pairings (mc 0.243, rulebot 0.282, epbot 0.224 tricks a board), and bga's
+  is mc's (0.243). Pairings, X - Y in IMPs/board with 95% interval; mean
+  declarer tricks X / Y (double dummy 8.969 on these contracts):
+
+  | Pairing (X - Y) | IMPs/board (95%) | Mean declarer tricks X / Y |
+  | --------------- | ---------------- | -------------------------- |
+  | mc - rulebot    | +5.639 +-0.570   | 9.855 / 7.714              |
+  | mc - bga        | +0.698 +-0.418   | 9.290 / 9.059              |
+  | mc - epbot      | +1.369 +-0.474   | 9.380 / 8.824              |
+  | rulebot - bga   | -5.224 +-0.573   | 7.816 / 9.733              |
+  | rulebot - epbot | -5.325 +-0.571   | 7.898 / 9.710              |
+  | bga - epbot     | +0.173 +-0.472   | 9.282 / 9.208              |
+
+  Round-robin IMPs a board summed over the three pairings each engine
+  played: mc +7.706, bga +4.699, epbot +3.783, rulebot -16.188. Order so far:
+  mc, bga, epbot, rulebot; bga and epbot tie by the rule (their own pairing's
+  interval contains 0), and the tie goes to bga, the easier to seat. Tricks
+  given up against double dummy per board, as declarer / on defence after the
+  lead (range over each engine's three pairings): mc 0.52 to 0.61 / 0.44 to
+  0.55; bga 0.59 to 0.77 / 0.60 to 0.77; epbot 0.73 to 0.97 / 0.71 to 0.97;
+  rulebot 2.04 to 2.26 / 1.21 to 1.43. By the pre-registered rule, neither
+  rulebot nor bga beats mc; mc beats both, and epbot, with the lower bound
+  above 0. So the make-or-use branch is "make": phase 2, with nothing to port
+  from rulebot or bga. Still open until BEN's four pairings are read (owed
+  2027-01-09): the top three for stage 2, and which of epbot and ben is the
+  north star. rulebot is last by more than 5 IMPs a board against every
+  other entrant. The worktree
+  `~/ab/pons-play-stage1` is kept for the away launcher.
+- **Next.** Read stage 1's BEN half by the runner's rule; then run stage 2 on
+  the top three, the calibration readout (needs an all-four-seats mode for a shim
   engine), and the corpus check (before which `--dump` must rebuild the
   dump's generating book, noted under 0c).
 
