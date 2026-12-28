@@ -315,10 +315,10 @@ proptest! {
                 }
             }
             prop_assert_eq!(view.hand(), table.remaining(viewer));
-            prop_assert_eq!(
-                view.dummy(),
-                (!log.is_empty()).then(|| table.remaining(table.dummy())),
-            );
+            // One line: proptest 1.0.0's `prop_assert_eq!` rejects the trailing
+            // comma rustfmt adds to a wrapped call (the minimal-versions gate).
+            let dummy = (!log.is_empty()).then(|| table.remaining(table.dummy()));
+            prop_assert_eq!(view.dummy(), dummy);
             prop_assert_eq!(view.unseen(), hidden);
 
             let mut other = Table::new(twin(&table, viewer, &mut rng), declarer, strain);
