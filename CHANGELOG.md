@@ -56,9 +56,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   at 120). Over `2NT` with RHO passing, the overcaller bids `3NT` on 15
   points (weight 120), three of a six-card suit below 15 points (weight 110),
   or passes. Natural, not forcing, no alert, and no reading change. CLI
-  `bba-gen --ns-overcall-notrump-advance <HCP>`. Identity run `smoke-overcall-notrump-advance`
-  (pueue 7) and A/B `overcall-notrump-advance` (pueue 8, six
-  arms: the advance at 8 under ceilings 16, 18 and 20) queued, reads owed.
+  `bba-gen --ns-overcall-notrump-advance <HCP>`. Identity run
+  `smoke-overcall-notrump-advance` read IDENTICAL on both arms (400,000
+  boards each, control `7f824c69`). A/B `overcall-notrump-advance` (pueue 8,
+  six arms: the advance at 8 under ceilings 16, 18 and 20) is queued, read
+  owed.
   User impact: none at the default.
 - **Opt-in `decision.instinct.doubler_new_suit_contested` (default `None`,
   byte-identical; 2026-12-28).** Under `Some(n)`, when our takeout double of

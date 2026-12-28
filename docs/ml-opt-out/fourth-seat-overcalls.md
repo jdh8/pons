@@ -1212,8 +1212,10 @@ jdh8's and owes `scripts/smoke-identity.sh` with `default`):
   otherwise 18 if its configuration wins plain 4/4; otherwise 16.
 - `a8 - base` winning plain 4/4 proposes `Some(8)` whatever the ceiling.
 
-Identity run: `smoke-overcall-notrump-advance` (`scripts/smoke-identity.sh`, both arms, control
-`7f824c69`), pueue 7, read owed. Read owed for the A/B. This run
+Identity run: `smoke-overcall-notrump-advance` (`scripts/smoke-identity.sh`,
+both arms, 400,000 boards each, seed 1, control `7f824c69`), pueue 7, read
+2026-12-29: IDENTICAL on `american()` and on the ladder. Read owed for the
+A/B. This run
 supersedes `overcall-ceiling` for the ceiling proposal only if jdh8 says so;
 `overcall-ceiling` is still read on its own rule.
 
