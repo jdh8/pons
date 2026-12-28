@@ -1106,7 +1106,7 @@ arm loses, those unauthored continuations are the first suspects.
 - CLI: `bba-gen --ns-overcall-ceiling <POINTS>`.
 - Test: `overcall_ceiling_overcalls_above_sixteen_points`.
 
-### A/B `overcall-ceiling` (queued 2026-12-28, read owed)
+### A/B `overcall-ceiling` (queued 2026-12-28)
 
 Queued on 2026-12-28 through `scripts/queue-ab.sh` as pueue 5 with runner
 `scripts/ab-overcall-ceiling.sh` (results in `ab-results/overcall-ceiling`).
@@ -1115,7 +1115,7 @@ Ladder vs BBA (`--our-floor american-instinct` on every arm), one fresh seed,
 `base` (16), `c18`, and `c20`, diffs `c18 - base`, `c20 - base`, and
 `c20 - c18`. Plain DD is the verdict and PD the guard, delta 0.002
 IMPs/board, a scorer's verdict is its worst cell; against BBA a PD loss is
-recorded and is no veto. Read owed.
+recorded and is no veto. Read 2026-12-29, at the end of this note.
 
 Prediction from the trace (upper bound, since the net picks its hands and
 the knob bids on every hand in the band): `c20` +0.0024 / +0.0022
@@ -1354,3 +1354,115 @@ interfered tails included. Until then its ledger row is marked conditional.
 BEN cannot stand in for this per lane: at about 100,000 boards a cell its
 interval is near ±0.004 IMPs/board, and these lanes move a cell by +0.0003 to
 +0.0025.
+
+### A/B `overcall-ceiling`: read 2026-12-29
+
+Pueue 5, snapshot `c25e93d1` (queue's frozen checkout of authoring commit
+`2da8a73e`), `SEED_BASE` `1798449768213836436`, 1,638,400 boards per arm per
+cell, four cells, ladder vs BBA; arms `base` (ceiling `16`), `c18`, `c20`.
+Upper-bound prediction: `c20` +0.0024 / +0.0022 IMPs/board, most by `c18`.
+Number pairs are plain / PD IMPs; table is IMPs/board ±95% (total IMPs).
+
+| pair | cell | fired | plain IMPs/board ±95% (IMPs) | PD IMPs/board ±95% (IMPs) | verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | --- |
+| c18 − base | none | 4,579 | +0.0016 ±0.0005 (+2,580) | +0.0006 ±0.0006 (+1,036) | win / win |
+| c18 − base | ns | 4,092 | +0.0025 ±0.0006 (+4,121) | +0.0017 ±0.0006 (+2,757) | win / win |
+| c18 − base | ew | 4,566 | −0.0003 ±0.0006 (−419) | −0.0015 ±0.0007 (−2,532) | non-inferior / loss |
+| c18 − base | both | 4,144 | +0.0012 ±0.0006 (+2,010) | +0.0001 ±0.0007 (+161) | win / non-inferior |
+| c20 − base | none | 6,767 | +0.0020 ±0.0006 (+3,270) | +0.0004 ±0.0007 (+582) | win / non-inferior |
+| c20 − base | ns | 6,078 | +0.0033 ±0.0007 (+5,334) | +0.0017 ±0.0008 (+2,801) | win / win |
+| c20 − base | ew | 6,757 | −0.0008 ±0.0007 (−1,277) | −0.0028 ±0.0008 (−4,553) | loss / loss |
+| c20 − base | both | 6,143 | +0.0012 ±0.0008 (+1,999) | −0.0007 ±0.0008 (−1,077) | win / non-inferior |
+| c20 − c18 | none | 2,188 | +0.0004 ±0.0003 (+690) | −0.0003 ±0.0004 (−454) | win / non-inferior |
+| c20 − c18 | ns | 1,986 | +0.0007 ±0.0004 (+1,213) | +0.0000 ±0.0004 (+44) | win / non-inferior |
+| c20 − c18 | ew | 2,191 | −0.0005 ±0.0004 (−858) | −0.0012 ±0.0005 (−2,021) | loss / loss |
+| c20 − c18 | both | 1,999 | −0.0000 ±0.0004 (−11) | −0.0008 ±0.0005 (−1,238) | non-inferior / loss |
+
+Pre-registered rule verdict: third branch. `c20` loses plain at ew (not 4/4);
+`c18` wins plain at none, ns, and both but is non-inferior at ew (-0.0009 to
++0.0003, not 4/4). The knob stays `16`, a recorded opt-in. PD (recorded, no
+veto against BBA): `c18` and `c20` lose at ew; `c20 - c18` loses at ew and
+both. Pooled over four cells: `c18 - base` 17,381 boards, +8,292 / +1,422
+(+0.0013 plain vs +0.0024 upper bound for `c20`); `c20 - base` 25,745, +9,326
+/ -2,247 (+0.0014 plain); `c20 - c18` 8,364, +1,034 / -3,669.
+
+The read-first check did not fully hold: not every divergent board parts where
+the arm bids a suit and `base` doubles as our side's first action. Classes by
+first divergent call (`c18 - base`, then `c20 - base`, boards and plain / PD):
+suit where `base` doubles, first action (intended) 11,477, +3,485 / +4,249
+(`c20` 15,636, +1,793 / +2,790); suit where `base` passes, first action (`base`
+is above 16 points and double is barred, so it passes; not anticipated in the
+lane note) 2,300, +1,929 / -1,820 (`c20` 2,886, +2,924 / -1,828); suit where
+`base` bids notrump, first action (not anticipated: higher ceiling's overcall
+outranks notrump) 758, +565 / +367 for both arms (same boards), with 432 (+719
+/ +394) at one level (`base` overcalls `1NT`) and 283 (-223 / -121) at three
+level (`base` bids `3NT`); later turn after our side has acted 2,846, +2,313 /
+-1,374 (`c20` 6,465, +4,044 / -3,576). Intended boards carry under half of
+`c18`'s plain gain (+3,485 of +8,292) and a fifth of `c20`'s (+1,793 of
++9,326). The trace in "The doubler's suit in the contested tail" counted
+13,586 boards for `c18` bidding a suit where `base` doubles; this read counts
+11,477 by requiring our side to be silent first (different definitions).
+
+Intended-class breakdowns, four cells pooled (`c18 - base`, then `c20 - base`):
+
+- Cell: `c18` none 3,012 (+981 / +1,528), ns 2,722 (+2,382 / +2,483), ew 3,002
+  (-754 / -464), both 2,741 (+876 / +702); `c20` none 4,140 (+712 / +1,420),
+  ns 3,668 (+2,617 / +2,573), ew 4,132 (-2,021 / -1,467), both 3,696 (+485 /
+  +264).
+- Level: `c18` one 2,501 (+3,565 / +3,125), two 4,500 (+2,801 / +2,727), three
+  4,476 (-2,881 / -1,603); `c20` one 3,564 (+4,714 / +4,474), two 5,833 (+2,314
+  / +2,076), three 6,239 (-5,235 / -3,760).
+- Suit length: `c18` five 8,289 (+652 / +993), six or more 3,188 (+2,833 /
+  +3,256); `c20` five 11,519 (-1,889 / -911), six or more 4,117 (+3,682 /
+  +3,701).
+- Points band: 17 to 18 is `c18 - base` (11,477, +3,485 / +4,249); 19 to 20 is
+  `c20 - c18` intended class (4,159, -1,692 / -1,459; ew 1,130, -1,267 /
+  -1,003; ns is the only positive cell, 946, +235 / +90).
+- Overcaller HCP (`c20 - base`): 15: 1,334 (+2,323 / +2,233); 16: 3,829 (+1,646
+  / +1,828); 17: 5,241 (+797 / +1,801); 18: 2,885 (-918 / -1,137); 19: 1,768
+  (-1,416 / -1,318); 20: 579 (-639 / -617).
+- Seat: `c18` over RHO's response 4,432 (+6,298 / +5,478), pass-out 4,910
+  (-1,208 / -320), direct 1,585 (-1,963 / -1,116), other 550 (+358 / +207);
+  `c20` over RHO's response 5,708 (+7,756 / +6,974), pass-out 6,910 (-3,069 /
+  -2,411), direct 2,338 (-3,485 / -2,261), other 680 (+591 / +488). Direct is
+  almost all three-level (1,533 of `c18`'s 1,585); no board of the class
+  parts in the direct seat over their one-level opening.
+- Auction ending: `c18` passed out 3,592 (-6,227 / -7,698), our partscore 1,768
+  (-49 / -1,649), our game 2,758 (+5,005 / +3,244), they bid on 3,359 (+4,756 /
+  +10,352); `c20` passed out 5,248 (-10,172 / -11,882), our partscore 2,315
+  (+278 / -1,677), our game 3,959 (+6,154 / +3,260), they bid on 4,114 (+5,533
+  / +13,089).
+
+Trace for the plain loss (`c20` and `c20 - c18` at ew), intended class by
+their opening level (`c20 - base`, ew noted): one-level 10,534, +11,095 /
++10,119 (none 2,661, +2,728 / +2,807; ns 2,603, +3,611 / +3,169; ew 2,652,
++2,099 / +1,998; both 2,618, +2,657 / +2,145) and `c18` 7,877, +8,991 / +8,039
+(ew 1,962, +1,826 / +1,579), both positive in every cell; two-level 2,325,
+-5,206 / -4,413 (ew 560, -1,660 / -1,499) and `c18` 1,748, -3,461 / -2,489,
+both negative in every cell; three-level 2,777, -4,096 / -2,916 (ew 920,
+-2,460 / -1,966; none 898, -986 / -671; both 491, -608 / -486; ns 468, -42 /
++207) and `c18` 1,852, -2,045 / -1,301. Largest losing classes of `c20 - base`
+by seat and level: three-level pass-out over two-level, as in `(2♥) - - 3♣`
+(1,371, -4,298 / -4,089); three-level direct over three-level, as in
+`(3♣) 3♥` (2,286, -3,389 / -2,269; ew 796, -2,062 / -1,553); two-level
+pass-out over two-level, as in `(2♥) - - 2♠` (646, -1,015 / -727). Over
+one-level openings, only the two-level pass-out overcall is not clearly
+positive (2,256, -102 / -244; `c18` 1,655, +266 / +213). At ew we are not
+vulnerable and they are; ew has more three-level-opening boards (920 vs 468 at
+ns) and passed-out overcalls cost most there (1,377, -3,923 / -4,447).
+
+Reading (agent's): the upper bound came from the anchor trace, where one-level
+openings carried the gain and three-level openings were a small plus; the run
+agrees on sign over one-level openings and finds that over their preempts the
+overcall on every hand of the band loses, where the double is the better call.
+The losing ending in every cell is the overcall passed out, the gap
+`overcall_notrump_advance` (A/B `overcall-notrump-advance`, pueue 8) was
+authored for; the split in "The doubler's suit in the contested tail" (A/B
+`doubler-new-suit-contested`, pueue 10) asks whether the gain over one-level
+openings survives a completed control. Post-hoc idea, unauthored, proposal
+only: confine the raised ceiling to their one-level openings; it is post hoc
+and conditional on those two runs, so nothing is queued for it.
+
+The decision stays as the rule gives it: `overcall_ceiling` remains `16`,
+opt-in; no flip is proposed and no identity run is owed. The six-arm runs
+(pueue 8 and 10) re-measure the ceiling under their own rules.

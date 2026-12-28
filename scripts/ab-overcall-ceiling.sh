@@ -53,6 +53,35 @@
 # (direct / over RHO's response / pass-out), and by how the arm's auction
 # ended (the overcall passed out, our partscore, our game, they bid on).
 #
+# MEASURED 2026-12-29 at c25e93d1 (the queue snapshot, a freeze of the
+# authoring commit 2da8a73e; pueue 5 `overcall-ceiling`,
+# SEED_BASE=1798449768213836436, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD          PD                verdicts
+#   c18 - base  none  4579   +0.0016 +-0.0005  +0.0006 +-0.0006  win / win
+#   c18 - base  ns    4092   +0.0025 +-0.0006  +0.0017 +-0.0006  win / win
+#   c18 - base  ew    4566   -0.0003 +-0.0006  -0.0015 +-0.0007  non-inferior / loss
+#   c18 - base  both  4144   +0.0012 +-0.0006  +0.0001 +-0.0007  win / non-inferior
+#   c20 - base  none  6767   +0.0020 +-0.0006  +0.0004 +-0.0007  win / non-inferior
+#   c20 - base  ns    6078   +0.0033 +-0.0007  +0.0017 +-0.0008  win / win
+#   c20 - base  ew    6757   -0.0008 +-0.0007  -0.0028 +-0.0008  loss / loss
+#   c20 - base  both  6143   +0.0012 +-0.0008  -0.0007 +-0.0008  win / non-inferior
+#   c20 - c18   none  2188   +0.0004 +-0.0003  -0.0003 +-0.0004  win / non-inferior
+#   c20 - c18   ns    1986   +0.0007 +-0.0004  +0.0000 +-0.0004  win / non-inferior
+#   c20 - c18   ew    2191   -0.0005 +-0.0004  -0.0012 +-0.0005  loss / loss
+#   c20 - c18   both  1999   -0.0000 +-0.0004  -0.0008 +-0.0005  non-inferior / loss
+# VERDICT: the rule's third branch, the knob stays `16`, a recorded
+# opt-in.  c20 loses plain at ew; c18 wins plain at none, ns and both and
+# is only non-inferior at ew.  The read-first check did not fully hold:
+# of c18 - base's 17,381 divergent boards, 11,477 part where the arm
+# bids a suit and base doubles as our side's first action (+3,485 plain /
+# +4,249 PD IMPs); on 2,300 base passes, on 758 base bids notrump, and
+# 2,846 part at a later turn.  The owed trace (that class, c20 - base):
+# over their one-level opening 10,534 boards, +11,095 / +10,119, positive
+# in every cell; over their two-level opening 2,325, -5,206 / -4,413;
+# over their three-level opening 2,777, -4,096 / -2,916.  The overcall
+# passed out is the losing ending in every cell (5,248, -10,172 /
+# -11,882).  Read: docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-ceiling.sh RESULTS_DIR}

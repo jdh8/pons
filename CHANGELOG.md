@@ -29,8 +29,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `three_level_overcall_six` and `strong_overcall_over_notrump` on their own
   bounds. CLI `bba-gen --ns-overcall-ceiling <POINTS>`. Identity run
   `smoke-ceiling-and-unusual-raise` read IDENTICAL on both arms (400,000
-  boards each, control `490f0d35`). A/B `overcall-ceiling` (pueue 5) is
-  queued, read owed. User impact: none at the default.
+  boards each, control `490f0d35`). A/B `overcall-ceiling` (ladder vs BBA,
+  1,638,400 boards a cell, four cells) read 2026-12-29: the knob stays `16`.
+  Ceiling 18 wins plain DD at none, ns and both (+0.0016, +0.0025, +0.0012
+  IMPs/board) and is non-inferior at ew (−0.0003 ±0.0006); ceiling 20 loses
+  plain at ew (−0.0008 ±0.0007). The gain is over their one-level openings,
+  the loss over their two- and three-level openings. User impact: none at
+  the default.
 - **Opt-in `decision.instinct.overcall_notrump_advance` (default `None`,
   byte-identical; 2026-12-28).** Under `Some(n)`, when they opened in a suit,
   partner's non-jump suit bid at the two or three level is our side's only
