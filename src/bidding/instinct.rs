@@ -1518,6 +1518,20 @@ pub struct InstinctProfile {
     /// doubles on 688 boards of 409,600, +1,213 plain / +1,281 PD IMPs
     /// (15 to 17 HCP 527 of them, +1,062 / +1,099).
     pub overcall_ceiling: u8,
+    /// The [`overcall_ceiling`][Self::overcall_ceiling] once they opened at
+    /// the two level or higher
+    ///
+    /// **Default `None`** (byte-identical; A/B owed,
+    /// `scripts/ab-overcall-ceiling-over-preempt.sh`): one ceiling for every
+    /// opening.  `Some(n)` caps the overcall at `n` points when their
+    /// opening was not a one-level bid, so a raised ceiling can be kept to
+    /// their one-level openings (`overcall_ceiling = 18` with `Some(16)`:
+    /// `(1♦) - (1♠) 2♥` on 18 points, but `(2♥) - - X`).  Post hoc from A/B
+    /// `overcall-ceiling` (`docs/ml-opt-out/fourth-seat-overcalls.md`):
+    /// where ceiling 20 bids a suit and 16 doubles, it gains +11,095 plain
+    /// IMPs on 10,534 boards over their one-level openings and loses 5,206
+    /// on 2,325 and 4,096 on 2,777 over their two- and three-level ones.
+    pub overcall_ceiling_over_preempt: Option<u8>,
     /// HCP for a natural notrump advance of partner's two- or three-level
     /// overcall
     ///
@@ -2423,6 +2437,7 @@ impl Default for InstinctProfile {
             three_level_jump_overcall: Some(6),
             strong_overcall_over_notrump: false,
             overcall_ceiling: 16,
+            overcall_ceiling_over_preempt: None,
             overcall_notrump_advance: None,
             sandwich_overcall_five_vulnerable: Some(14),
             overcall_raise_over_raise: Some(3),
@@ -2567,6 +2582,7 @@ impl InstinctProfile {
             three_level_jump_overcall: None,
             strong_overcall_over_notrump: false,
             overcall_ceiling: 18,
+            overcall_ceiling_over_preempt: Some(17),
             overcall_notrump_advance: Some(9),
             sandwich_overcall_five_vulnerable: None,
             overcall_raise_over_raise: None,
@@ -9467,7 +9483,8 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     & sandwich_overcall_five_ok(level, suit)
                     & balancing_overcall_over_notrump_ok(level, suit),
             );
-            // The band above 16 (`overcall_ceiling`, default 16: empty).
+            // The band above 16 (`overcall_ceiling`, default 16: empty;
+            // `overcall_ceiling_over_preempt` over their higher openings).
             rules = rules.rule(
                 Bid::new(level, strain),
                 100 + major_bonus,
@@ -9477,8 +9494,12 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     & len(suit, 5..)
                     & points(17..=20)
                     & pred(|hand: Hand, context: &Context<'_>| {
-                        point_count_on(context.reading_profile().point_scale, hand)
-                            <= pinned(context).overcall_ceiling
+                        let profile = pinned(context);
+                        let ceiling = profile
+                            .overcall_ceiling_over_preempt
+                            .filter(|_| !they_opened_at_one(context.auction()))
+                            .unwrap_or(profile.overcall_ceiling);
+                        point_count_on(context.reading_profile().point_scale, hand) <= ceiling
                     })
                     & !they_bid(strain)
                     & sandwich_overcall_five_ok(level, suit)

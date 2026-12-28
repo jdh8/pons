@@ -1250,6 +1250,13 @@ struct Args {
     #[arg(long, value_name = "POINTS")]
     ns_overcall_ceiling: Option<u8>,
 
+    /// The overcall ceiling once they opened at the two level or higher
+    /// (`InstinctProfile::overcall_ceiling_over_preempt`, crate default
+    /// off: one ceiling everywhere).  The arms of
+    /// `scripts/ab-overcall-ceiling-over-preempt.sh`.
+    #[arg(long, value_name = "POINTS")]
+    ns_overcall_ceiling_over_preempt: Option<u8>,
+
     /// HCP for a natural notrump advance of partner's two- or three-level
     /// overcall (`InstinctProfile::overcall_notrump_advance`, crate default
     /// off).  The arms of `scripts/ab-overcall-notrump-advance.sh`.
@@ -4504,6 +4511,9 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if let Some(ceiling) = args.ns_overcall_ceiling {
         agreements.decision.instinct.overcall_ceiling = ceiling;
+    }
+    if let Some(ceiling) = args.ns_overcall_ceiling_over_preempt {
+        agreements.decision.instinct.overcall_ceiling_over_preempt = Some(ceiling);
     }
     if let Some(hcp) = args.ns_overcall_notrump_advance {
         agreements.decision.instinct.overcall_notrump_advance = Some(hcp);

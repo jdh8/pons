@@ -1466,3 +1466,50 @@ and conditional on those two runs, so nothing is queued for it.
 The decision stays as the rule gives it: `overcall_ceiling` remains `16`,
 opt-in; no flip is proposed and no identity run is owed. The six-arm runs
 (pueue 8 and 10) re-measure the ceiling under their own rules.
+
+### The ceiling over their one-level openings only: authored (2026-12-29), A/B queued, read owed
+
+On 2026-12-29 jdh8 asked to author the post-hoc idea above: confine the raised
+overcall ceiling to their one-level openings. An `Option` beside the ceiling,
+not a switch, lets the cap take any value (17 is a possible later arm):
+`decision.instinct.overcall_ceiling_over_preempt: Option<u8>`, default `None`,
+byte-identical (`None` reads `overcall_ceiling` as before). Under `Some(n)`,
+the ceiling is `n` whenever their opening is not one-level (`1NT` counts as
+one-level): `overcall_ceiling = 18` with `Some(16)` bids `(1♦) - (1♠) 2♥` on 18
+points, but doubles `(2♥) - -` with `AK.4.AJ954.AJ643` (18 points) where
+ceiling 18 alone bids `3♦`. No alert, reading change, or BBA card row
+(natural); `three_level_overcall_six` and `strong_overcall_over_notrump` keep
+their bounds. CLI `bba-gen --ns-overcall-ceiling-over-preempt <POINTS>`;
+test `overcall_ceiling_over_preempt_caps_only_their_higher_openings`.
+
+In-sample (`overcall-ceiling`, all divergent boards, every class, not only
+suit-against-double, split by their opening's level), one-level plain / PD
+IMPs/board: `c18 - base` none +0.0021 / +0.0011, ns +0.0026 / +0.0017, ew
++0.0014 / +0.0002, both +0.0019 / +0.0008; `c20 - base` none +0.0029 / +0.0013,
+ns +0.0036 / +0.0020, ew +0.0018 / -0.0001, both +0.0024 / +0.0005; step
+`c20 - c18` none +0.0009 / +0.0002, ns +0.0010 / +0.0003, ew +0.0004 / -0.0002,
+both +0.0005 / -0.0003. Over their higher openings every cell is negative for
+all three pairs (`c18 - base` total IMPs: none -809 / -722, ns -162 / -12, ew
+-2,705 / -2,785, both -1,141 / -1,184). Chosen after the read, the fresh seed
+is expected to give less; it is the confirmation the post-hoc split owes.
+
+A/B `overcall-ceiling-over-preempt` queued 2026-12-29 via `scripts/queue-ab.sh`
+as pueue 12 (`scripts/ab-overcall-ceiling-over-preempt.sh`, results
+`ab-results/overcall-ceiling-over-preempt`): ladder vs BBA, one fresh seed,
+1,638,400 boards/arm/cell, four cells. Arms `base` (16), `c18p16` (18, cap 16),
+`c20p16` (20, cap 16); diffs `c18p16 - base`, `c20p16 - base`,
+`c20p16 - c18p16`. Plain DD verdict, PD guard, delta 0.002 IMPs/board, worst
+cell per scorer; vs BBA a PD loss is recorded, no veto. Pre-registered rule
+(runner header; agent proposal, jdh8 may replace before read; flip is jdh8's,
+owes `scripts/smoke-identity.sh` with `default`):
+
+- `c20p16` wins plain 4/4, step has no plain loss: propose ceiling 20, cap 16.
+- Otherwise `c18p16` wins plain 4/4: propose ceiling 18, cap 16.
+- Otherwise both stay recorded opt-ins; plain loss owes a trace by class first.
+- Conditional on `overcall-notrump-advance` and `doubler-new-suit-contested`
+  (pueue 8 and 10): if the doubler's tail wins there, the ceiling owes its diff
+  against that completed control before a flip.
+
+Read-first check owed: no divergent board has their opening above the one
+level; identity run `smoke-overcall-ceiling-over-preempt` (both arms, control
+`7307418f`, `scripts/smoke-identity.sh`, pueue 11) and A/B reads owed.

@@ -36,6 +36,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plain at ew (−0.0008 ±0.0007). The gain is over their one-level openings,
   the loss over their two- and three-level openings. User impact: none at
   the default.
+- **Opt-in `decision.instinct.overcall_ceiling_over_preempt` (default
+  `None`, byte-identical; 2026-12-29).** Under `Some(n)`, the overcall
+  rule's ceiling is `n` instead of `overcall_ceiling` when their opening was
+  not a one-level bid, so a raised ceiling can be kept to their one-level
+  openings (post hoc from A/B `overcall-ceiling`, which gained there and lost
+  over their two- and three-level openings). Natural, no alert, no reading
+  change. CLI `bba-gen --ns-overcall-ceiling-over-preempt <POINTS>`. Identity
+  run `smoke-overcall-ceiling-over-preempt` (pueue 11) and A/B
+  `overcall-ceiling-over-preempt` (pueue 12; ceilings 18 and 20 with
+  the cap at 16) queued, reads owed. User impact: none at the default.
 - **Opt-in `decision.instinct.overcall_notrump_advance` (default `None`,
   byte-identical; 2026-12-28).** Under `Some(n)`, when they opened in a suit,
   partner's non-jump suit bid at the two or three level is our side's only

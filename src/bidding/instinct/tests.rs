@@ -7069,6 +7069,57 @@ fn overcall_ceiling_overcalls_above_sixteen_points() {
 }
 
 #[test]
+fn overcall_ceiling_over_preempt_caps_only_their_higher_openings() {
+    use crate::bidding::constraint::point_count;
+    let none = RelativeVulnerability::NONE;
+    assert_eq!(
+        Agreements::default()
+            .decision
+            .instinct
+            .overcall_ceiling_over_preempt,
+        None
+    );
+    let with = |cap| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.overcall_ceiling = 20;
+        agreements.decision.instinct.overcall_ceiling_over_preempt = cap;
+        agreements
+    };
+    let strong = "AK.4.AJ954.AJ643";
+    let points = point_count(strong.parse().expect("valid test hand"));
+    assert_eq!(points, 18);
+    let default = Agreements::default();
+    // Pass-out seat over their weak two: the raised ceiling overcalls, the
+    // cap restores the double.
+    let weak_two = "2♥ P P";
+    let three_diamonds = call(3, Strain::Diamonds);
+    assert_eq!(ladder_call(&default, none, weak_two, strong), Call::Double);
+    assert_eq!(
+        ladder_call(&with(None), none, weak_two, strong),
+        three_diamonds
+    );
+    assert_eq!(
+        ladder_call(&with(Some(16)), none, weak_two, strong),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&with(Some(17)), none, weak_two, strong),
+        Call::Double
+    );
+    assert_eq!(
+        ladder_call(&with(Some(18)), none, weak_two, strong),
+        three_diamonds
+    );
+    // Over their one-level opening the cap does nothing.
+    let one_level = ladder_call(&with(None), none, "1♥ P 1♠", strong);
+    assert_ne!(one_level, ladder_call(&default, none, "1♥ P 1♠", strong));
+    assert_eq!(
+        ladder_call(&with(Some(16)), none, "1♥ P 1♠", strong),
+        one_level
+    );
+}
+
+#[test]
 fn unusual_notrump_game_raise_bids_four_of_the_major() {
     let none = RelativeVulnerability::NONE;
     let default = Agreements::default();
