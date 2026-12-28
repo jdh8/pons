@@ -1386,6 +1386,29 @@ pub struct InstinctProfile {
     /// ladder passes on 219 boards of 409,600, +484 plain / +395 PD IMPs;
     /// 17 HCP or more are 135 of them, +368 / +371.
     pub doubler_new_suit: Option<u8>,
+    /// Bid our own suit after doubling for takeout once they have bid again
+    ///
+    /// **Default `None`** (byte-identical; A/B owed,
+    /// `scripts/ab-doubler-new-suit-contested.sh`).
+    /// [`doubler_new_suit`][Self::doubler_new_suit] needs both opponents
+    /// silent after the double.  Once either bids, the doubler's suit falls
+    /// to the overcall rule while partner has only passed, and that rule
+    /// stops at [`overcall_ceiling`][Self::overcall_ceiling]: a hand that
+    /// doubled as too strong to overcall cannot name its suit, so it doubles
+    /// again or passes.  `Some(n)` bids a five-card or longer suit neither
+    /// side has named at the cheapest level, up to three, on `n` points
+    /// (length included, the overcall rule's count; 17 is the first hand the
+    /// default ceiling sends to the double), when our takeout double of
+    /// their suit bid was our side's first action, they had bid no notrump
+    /// before it, nobody has doubled or redoubled since, and either LHO bid
+    /// and partner passed (`P* (1♠) X (2♠) - - 3♦`) or partner bid another
+    /// suit and an opponent bid (`P* (1♠) X - 2♣ (2♠) 3♦`,
+    /// `P* (1♠) X (2♠) 3♣ - 3♦`).  Partner's pass over LHO's pass is a
+    /// penalty pass and is not this rule.  Natural, with no reading of its
+    /// own.  `docs/ml-opt-out/fourth-seat-overcalls.md`: in A/B
+    /// `overcall-ceiling` the 18-point ceiling gains only where the
+    /// 16-point ladder's doubler does not bid a suit at its second turn.
+    pub doubler_new_suit_contested: Option<u8>,
     /// Return to our six-card suit over partner's new-suit advance of our
     /// overcall of their preempt
     ///
@@ -2393,6 +2416,7 @@ impl Default for InstinctProfile {
             advance_one_level_four_hcp: 9,
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
+            doubler_new_suit_contested: None,
             preempt_advance_rebid: Some(2),
             four_level_overcall: Some(10),
             three_level_overcall_six: Some(9),
@@ -2536,6 +2560,7 @@ impl InstinctProfile {
             advance_one_level_four_hcp: 6,
             preempt_advance_new_suit: None,
             doubler_new_suit: None,
+            doubler_new_suit_contested: Some(17),
             preempt_advance_rebid: None,
             four_level_overcall: None,
             three_level_overcall_six: None,
@@ -5096,6 +5121,57 @@ fn doubler_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
             && takeout
             && advance.strain.suit().is_some_and(|p| p != suit)
             && raw_hcp(hand) >= floor
+    })
+}
+
+/// The takeout doubler's own `suit` once they have bid over the double
+/// ([`doubler_new_suit_contested`][InstinctProfile::doubler_new_suit_contested])
+///
+/// False while the knob is `None`.  The rule adds the five cards, the
+/// cheapest level and that they have not bid the suit.
+fn doubler_new_suit_contested(suit: Suit) -> Cons<impl Constraint + Clone> {
+    pred(move |hand: Hand, context: &Context<'_>| {
+        let Some(floor) = pinned(context).doubler_new_suit_contested else {
+            return false;
+        };
+        // `X lho partner rho` to us, nobody doubling since.
+        let [before @ .., Call::Double, lho, partner, rho] = context.auction() else {
+            return false;
+        };
+        let bid = |call: &Call| matches!(call, Call::Bid(_));
+        let undoubled = |call: &Call| matches!(call, Call::Pass | Call::Bid(_));
+        // Partner silent over LHO's bid, or in another suit with an
+        // opponent bidding.  `X - - (bid)` was partner's penalty pass, and
+        // `X - advance -` is `doubler_new_suit`.
+        let contested = match partner {
+            Call::Pass => bid(lho),
+            Call::Bid(advance) => {
+                advance.strain.suit().is_some_and(|p| p != suit) && (bid(lho) || bid(rho))
+            }
+            _ => false,
+        };
+        // Our side's first action, and a double of their suit bid with no
+        // notrump of theirs under it (every bid before the double is theirs).
+        let first_action = before
+            .iter()
+            .rev()
+            .skip(1)
+            .step_by(2)
+            .all(|&call| call == Call::Pass);
+        let takeout = before
+            .iter()
+            .rev()
+            .find(|&&call| call != Call::Pass)
+            .is_some_and(|call| matches!(call, Call::Bid(bid) if bid.strain.suit().is_some()))
+            && !before
+                .iter()
+                .any(|call| matches!(call, Call::Bid(bid) if bid.strain == Strain::Notrump));
+        contested
+            && undoubled(lho)
+            && undoubled(rho)
+            && first_action
+            && takeout
+            && point_count_on(context.reading_profile().point_scale, hand) >= floor
     })
 }
 
@@ -9502,14 +9578,18 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // New-suit advance of partner's overcall of their preempt
-        // (`preempt_advance_new_suit`, default off) and the takeout
+        // (`preempt_advance_new_suit`, default 9 HCP), the takeout
         // doubler's own suit over the advance (`doubler_new_suit`, default
-        // off), at the same weight.
+        // 15 HCP) and once they have bid over the double
+        // (`doubler_new_suit_contested`, default off), at the same weight:
+        // above the overcall rule and the second double.
         for level in 1u8..=3 {
             rules = rules.rule(
                 Bid::new(level, strain),
                 110 + major_bonus,
-                (preempt_advance_new_suit(suit) | doubler_new_suit(suit))
+                (preempt_advance_new_suit(suit)
+                    | doubler_new_suit(suit)
+                    | doubler_new_suit_contested(suit))
                     & len(suit, 5..)
                     & min_level_is(level, strain)
                     & !they_bid(strain),

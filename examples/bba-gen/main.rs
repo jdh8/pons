@@ -922,6 +922,12 @@ struct Args {
     #[arg(long, value_name = "HCP")]
     ns_doubler_new_suit: Option<u8>,
 
+    /// Points for the takeout doubler's own suit once they have bid over the
+    /// double (`InstinctProfile::doubler_new_suit_contested`, crate default
+    /// off).  The arms of `scripts/ab-doubler-new-suit-contested.sh`.
+    #[arg(long, value_name = "POINTS")]
+    ns_doubler_new_suit_contested: Option<u8>,
+
     /// Most cards in partner's suit for the overcaller's return to a
     /// six-card suit over partner's new-suit advance of our overcall of
     /// their preempt (`InstinctProfile::preempt_advance_rebid`, crate
@@ -4288,6 +4294,10 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     if args.ns_doubler_new_suit.is_some() {
         agreements.decision.instinct.doubler_new_suit = args.ns_doubler_new_suit;
+    }
+    if args.ns_doubler_new_suit_contested.is_some() {
+        agreements.decision.instinct.doubler_new_suit_contested =
+            args.ns_doubler_new_suit_contested;
     }
     if args.ns_preempt_advance_rebid.is_some() {
         agreements.decision.instinct.preempt_advance_rebid = args.ns_preempt_advance_rebid;

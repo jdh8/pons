@@ -45,6 +45,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (pueue 7) and A/B `overcall-notrump-advance` (pueue 8, six
   arms: the advance at 8 under ceilings 16, 18 and 20) queued, reads owed.
   User impact: none at the default.
+- **Opt-in `decision.instinct.doubler_new_suit_contested` (default `None`,
+  byte-identical; 2026-12-28).** Under `Some(n)`, when our takeout double of
+  their suit bid was our side's first action, they had bid no notrump before
+  it, nobody has doubled or redoubled since, and either LHO bid and partner
+  passed or partner bid another suit and an opponent bid (excluding partner's
+  penalty pass over LHO's pass), the doubler bids a five-card or longer suit
+  neither side has named, at the cheapest level up to three, on `n` points
+  with length included (not HCP), at weight 110 (plus the major bonus; above
+  the overcall rule at 100 and the second double at 90 / 80, below notrump
+  with a stopper and game values at 140 and point-count raises at 120). The
+  bid is natural, with no alert, no reading change, and no BBA card row. A
+  doubler above the overcall ceiling could not name its suit once they bid
+  again, and A/B `overcall-ceiling` gained only where it did not. CLI
+  `bba-gen --ns-doubler-new-suit-contested <POINTS>`. Identity run
+  `smoke-doubler-new-suit-contested` (pueue 9) and A/B
+  `doubler-new-suit-contested` (pueue 10, six arms: the knob at 17 under
+  ceilings 16, 18 and 20) queued, reads owed. User impact: none at the
+  default.
 - **Opt-in `decision.instinct.unusual_notrump_game_raise` (default `None`,
   byte-identical; 2026-12-28).** When `Some(n)` is set, raises partner's
   three-level major preference after our unusual `2NT` overcall to four of

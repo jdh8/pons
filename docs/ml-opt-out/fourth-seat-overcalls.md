@@ -1216,3 +1216,141 @@ Identity run: `smoke-overcall-notrump-advance` (`scripts/smoke-identity.sh`, bot
 `7f824c69`), pueue 7, read owed. Read owed for the A/B. This run
 supersedes `overcall-ceiling` for the ceiling proposal only if jdh8 says so;
 `overcall-ceiling` is still read on its own rule.
+
+### The doubler's suit in the contested tail: traced and authored (2026-12-28), A/B queued, read owed
+
+Defensive bidding is thinly charted, so experiments are expected to support
+departures from mainstream theory; the worry (jdh8, 2026-12-28) is that such
+a verdict prices our own bidding or BBA's instead of bridge. An overcall
+ceiling above 16 is such a departure: the textbook line is to double first
+and then bid the suit.
+
+A/B `overcall-ceiling` (pueue 5) had finished across all four cells,
+1,638,400 boards a cell. This is a trace, not that run's read, which is still
+owed. `c18 - base` parts on 17,381 boards, +8,292 plain / +1,422 PD IMPs. On
+the 13,586 boards whose first divergent call is `c18` bidding a suit where
+`base` doubles (+5,448 plain / +4,948 PD), the split by what `base`'s doubler
+did at its second turn is:
+
+| class | boards | plain IMPs | PD IMPs |
+| --- | ---: | ---: | ---: |
+| Bids a suit | 4,074 | -4,217 | -1,131 |
+| Doubles again | 3,640 | +5,598 | +6,726 |
+| Passes | 3,705 | +6,945 | +5,335 |
+| No second turn | 2,167 | -2,878 | -5,982 |
+
+Where the ladder plays double-then-bid, the higher ceiling loses; its whole
+gain sits where the doubler never names its suit.
+
+In the code, `doubler_new_suit` fires only on `X - advance -`, with both
+opponents silent. With partner silent, `we_have_not_bid` still holds (a
+double is not a bid), so the overcall rule runs at the doubler's second turn
+at weight 100, above the takeout double (90 on shape, 80 on 17 points), and
+its 16-point ceiling bars the hand that doubled as too strong. Over
+`(1♠) X (2♠) - -`, a 13-point doubler may bid a five-card suit and a 17-point
+one may not: it doubles again, or passes when a second-double floor blocks
+the double. Once partner has bid and an opponent bids again, the doubler has no rule for
+its own suit at all.
+
+The split is post hoc, conditioned on a later call of the control arm, and
+confounded: the contested tail is also where naming the suit early should
+pay. It localises the question; it does not settle it.
+
+The split of all 17,381 boards of `c18 - base` by which side declares in each
+arm is:
+
+| `c18` / `base` declarer | boards | plain IMPs | PD IMPs |
+| --- | ---: | ---: | ---: |
+| We / we | 6,560 | +7,283 | +10,544 |
+| We / they | 5,822 | -5,677 | -23,470 |
+| They / they | 2,778 | +3,322 | +2,300 |
+| They / we | 2,221 | +3,364 | +12,048 |
+
+On the they / they boards, BBA declares in both arms and lands in a worse
+contract after the overcall, accounting for 3,322 of the 8,292 plain IMPs. No
+row for an overcall's strength range was found in `src/bidding/card.rs`, so
+BBA probably reads a 17 or 18 point overcall on its own range; that share is
+conditional on BBA. On the we / they boards, we buy 5,822 contracts BBA would
+otherwise declare, and BBA doubles 588 of them. For `c20 - c18` (8,364
+boards, +1,034 plain / -3,669 PD), the we / they class is 3,045 boards,
+-3,678 / -12,915.
+
+The authored knob is
+`decision.instinct.doubler_new_suit_contested: Option<u8>`, default `None`,
+byte-identical (the one new predicate is false while the knob is `None`).
+Under `Some(n)`, the doubler bids a five-card or longer suit neither side has
+named, at the cheapest level up to three, on `n` points, when our takeout
+double of their suit bid was our side's first action, they had bid no notrump
+before it, nobody has doubled or redoubled since, and either LHO bid and
+partner passed (`(1♠) X (2♠) - - 3♦`) or partner bid another suit and an
+opponent bid (`(1♠) X - 2♣ (2♠) 3♦`, `(1♠) X (2♠) 3♣ - 3♦`). Partner's pass
+over LHO's pass (`(1♠) X - - (2♣)`) is a penalty pass and is excluded. The
+floor is in points with length included, the overcall rule's own count, not
+HCP as in `doubler_new_suit`: 17 is exactly the first hand the default
+ceiling sends to the double, so at 17 the knob is the complement of the
+overcall band. It joins the existing rule of `doubler_new_suit` at weight 110
+(plus the major bonus), above the overcall rule (100) and the second double
+(90 / 80); notrump with a stopper and game values (140) and the point-count
+raises of partner's suit (120) still come first. The bid is natural, with no
+alert, no reading of its own, and no BBA card row. The CLI flag is
+`bba-gen --ns-doubler-new-suit-contested <POINTS>`, and the test is
+`doubler_new_suit_contested_bids_the_suit_over_their_bid`.
+
+The following were left unauthored, each a candidate if the read asks for it:
+a floor that rises with the level; a gate that keeps the second double for a
+hand with a four-card unbid major (the mainstream preference; the overcall
+rule the 13 to 16 point doubler already uses at this turn has no such gate
+either); the doubler's third turn; and the tails after a redouble or a double
+of partner's advance.
+
+The same change also corrected the comment above the rule, which called
+`preempt_advance_new_suit` and `doubler_new_suit` "default off"; they have
+been `Some(9)` and `Some(15)`.
+
+A/B `doubler-new-suit-contested` was queued 2026-12-28 through
+`scripts/queue-ab.sh` with runner `scripts/ab-doubler-new-suit-contested.sh`
+(results in `ab-results/doubler-new-suit-contested`), pueue 10. It runs
+ladder vs BBA (`--our-floor american-instinct` on every arm) on one fresh
+seed, at 1,638,400 boards per arm per cell across four cells. The six arms
+are `base` (ceiling 16), `t17` (16 with the knob at 17), `c18`, `c18t17`,
+`c20`, and `c20t17`. The diffs are `t17 - base`, `c18t17 - t17`,
+`c20t17 - t17`, `c20t17 - c18t17`, `c18t17 - c18`, and `c20t17 - c20`. Plain
+DD is the verdict, PD is the guard, the delta is 0.002 IMPs/board, and a
+scorer's verdict is its worst cell; against BBA a PD loss is recorded and is
+no veto. There is no prediction. Under ceilings 18 and 20 the overcall rule
+already covers 17 to 18 (to 20) points while partner is silent, so there the
+knob adds only the hands above the ceiling and the tails where partner has
+bid.
+
+The pre-registered decision rule is in the runner's header (the agent's
+proposal, which jdh8 may replace before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- The tail (`t17 - base`): `Some(17)` is proposed if it wins plain 4/4. A
+  plain loss in any cell owes a trace by class first (partner silent against
+  partner having bid; the level of our bid; five cards against six; a
+  four-card unbid major held). In any other outcome, the knob stays off, a
+  recorded opt-in.
+- The ceiling against the completed control (`c18t17 - t17`, `c20t17 - t17`)
+  is the question the run exists for. If the tail won, a ceiling is supported
+  only if its diff here wins plain 4/4, and 20 only if `c20t17 - c18t17` also
+  loses plain in no cell; a ceiling whose win over `base` does not survive
+  this diff was pricing the ladder's missing rule, and stays at 16. If the
+  tail did not win, the ceilings are read on `overcall-ceiling` and
+  `overcall-notrump-advance` as registered there, and this run records only
+  that the double-then-bid line is no better in the ladder.
+- `c18t17 - c18` and `c20t17 - c20` are reported to record what the tail is
+  worth under a ceiling that already overcalls most of its hands.
+
+Identity run `smoke-doubler-new-suit-contested` (`scripts/smoke-identity.sh`,
+both arms, control `7f5c7dd6`) is queued as pueue 9, read owed. The
+read for the A/B is owed.
+
+**Proposed, not adopted (jdh8's call).** A win that contradicts mainstream
+theory owes the trace a loss already owes, with the two splits above (by
+declaring side in each arm; by what the control arm did on the mainstream
+line), and flips only against a control whose mainstream line is complete,
+interfered tails included. Until then its ledger row is marked conditional.
+BEN cannot stand in for this per lane: at about 100,000 boards a cell its
+interval is near ±0.004 IMPs/board, and these lanes move a cell by +0.0003 to
++0.0025.

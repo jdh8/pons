@@ -6040,6 +6040,60 @@ fn doubler_new_suit_bids_the_suit_the_double_was_hiding() {
 }
 
 #[test]
+fn doubler_new_suit_contested_bids_the_suit_over_their_bid() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.doubler_new_suit_contested, None);
+    let mut on = Agreements::default();
+    on.decision.instinct.doubler_new_suit_contested = Some(17);
+    let three_diamonds = call(3, Strain::Diamonds);
+    // 20 HCP and six diamonds: too strong for the overcall rule.
+    let strong = "A2.K4.AKJ954.KQ9";
+    // LHO raised and partner passed; partner advanced and RHO bid; partner
+    // bid freely over LHO's raise (no spade stopper there, or `3NT` wins).
+    for (auction, hand) in [
+        ("1♠ X 2♠ P P", strong),
+        ("P 1♠ X 2♠ P P", strong),
+        ("1♠ X P 2♥ 2♠", strong),
+        ("1♠ X 2♠ 3♣ P", "72.AKQ.AKJ954.Q9"),
+    ] {
+        assert_ne!(
+            ladder_call(&default, none, auction, hand),
+            three_diamonds,
+            "{auction}"
+        );
+        assert_eq!(
+            ladder_call(&on, none, auction, hand),
+            three_diamonds,
+            "{auction}"
+        );
+    }
+    // The cheapest level: two over their one-level response.
+    assert_eq!(
+        ladder_call(&on, none, "1♥ X 1♠ P P", "K4.A2.AKJ954.KQ9"),
+        call(2, Strain::Diamonds)
+    );
+    // Not under the floor, not at the four level, not over a redouble or a
+    // penalty pass, not in partner's suit, not over their notrump opening,
+    // and not with both opponents silent (`doubler_new_suit`).
+    for (auction, hand) in [
+        ("1♠ X 2♠ P P", "A2.K4.QJ9542.K93"),
+        ("1♠ X 3♠ P P", strong),
+        ("1♠ X XX P P", strong),
+        ("1♠ X P P 2♣", strong),
+        ("1♠ X 2♠ 3♦ P", strong),
+        ("1NT P 2♥ X 2♠ P P", strong),
+        ("1♠ X P 2♥ P", strong),
+    ] {
+        assert_eq!(
+            ladder_call(&on, none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction} {hand}"
+        );
+    }
+}
+
+#[test]
 fn preempt_advance_rebid_returns_to_the_six_card_suit() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(
