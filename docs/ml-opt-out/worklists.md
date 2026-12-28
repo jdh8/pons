@@ -1652,3 +1652,25 @@ week's queue ([away-queue-2027-01.md](../away-queue-2027-01.md)). Left on the
 worklist, unauthored: the pass-out `(1M) - -` double in place of the five-card
 `2m` overcall or `1NT`, and the ladder's four-level bid of our raised suit in
 the pass-out seat. No new trace was made at this anchor.
+
+Traced 2026-12-28, after the read. Two lanes were authored as opt-in knobs
+and queued while `one-level-defend-pass` (pueue 3) ran, with identity run
+`smoke-ceiling-and-unusual-raise` queued as pueue 4: `overcall_ceiling` in
+[fourth-seat-overcalls.md](fourth-seat-overcalls.md) (new-suit bids as our
+side's first action where the ladder doubles: 688 boards, +1,213 / +1,281
+plain / PD; 486, +998 / +916 in the rule's cheapest one-to-three-level range;
+A/B `overcall-ceiling`, pueue 5) and `unusual_notrump_game_raise` in
+[high-level-pass.md](high-level-pass.md) (raising partner's three-level major
+preference after our unusual `2NT` to four where the ladder passes: 49
+boards, +211 / +217; A/B `unusual-notrump-game-raise`, pueue 6).
+
+Three other classes were seen and left unauthored. The largest clean class at
+this anchor was advancer's raise of partner's one-level overcall over RHO's
+two-level call (382 boards, +1,303 / +1,067: to two 139, +435 / +338; to
+three 211, +698 / +570; to four 32, +170 / +159); its three knobs
+(`two_level_fit`, `two_level_fit_jump_shortness`, `overcall_raise_over_cue`)
+were measured or closed by jdh8 between 2026-12-18 and 2026-12-25. Advancer's
+free bid after partner's takeout double and RHO's one-level response or `1NT`
+was 663 boards (+998 / +646; `free_advance` lost plain on every arm on
+2026-12-13). Opener's suit bid where the ladder makes the reopening double of
+`1x (1y) - -` was 322 boards (+396 / +289; 4-4-3-2 hands 75, +198 / +199).

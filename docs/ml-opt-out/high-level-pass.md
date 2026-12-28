@@ -1112,3 +1112,84 @@ boards, seed 1, arm `default`; pueue 58) read 2026-12-27: IDENTICAL, so
 [worklists.md](worklists.md#the-twenty-first-worklist-4f8f485a-read-2026-12-28))
 carries the flip: the game moved 44 / 54 ladder boards (+209 / +363 plain
 IMPs at none / both).
+
+## Game after our unusual 2NT: traced and authored (2026-12-28)
+
+In `(1♦) 2NT - 3♥ - ?` holding `9.AQJT3.8.KQT985` (12 HCP, five hearts, six
+clubs), our `2NT` overcall showed the two lowest unbid suits and partner took
+a preference at the three level. The ladder passes the preference whatever
+our strength; the net bids `4♥`. Traced on 2026-12-28 off the twenty-first
+anchor while `one-level-defend-pass` (pueue 3) was running, because the
+twenty-first worklist recorded "No new trace was made at this anchor"; jdh8
+asked the session to work on the ML opt-out campaign, not for this lane
+specifically. Authored as an opt-in knob and queued on 2026-12-28.
+
+### Anchor trace (`4f8f485a`)
+
+Snapshot `ab-results/anchor/2026-12-27-5e95bcf0/`, 204,800 boards a cell in
+cells none and both (409,600 in all), is read in net minus ladder IMPs
+(plain / PD) from `diff.floor.*.jsonl` on contract-divergent boards charged
+to the first divergent call and classed by the roles in the auction (who
+opened, what the actor and partner had done, the role of the suit bid, RHO's
+last call). Where the net raises partner's three-level major to four and the
+ladder passes: 49 boards, +211 / +217 (none 23, +74 / +80; both 26, +137 /
++137). Of the 49 boards, 48 hold exactly five cards in the major.
+
+By HCP:
+
+- 10 or 11 HCP: 1 board, +7 / +7.
+- 12 or 13 HCP: 12 boards, +48 / +38.
+- 14 or 15 HCP: 24 boards, +114 / +136.
+- 16 or 17 HCP: 8 boards, +10 / +4.
+- 18 or more HCP: 4 boards, +32 / +32.
+
+By shape:
+
+- 5-5 (patterns 5-5-3-0 and 5-5-2-1): 30 boards, +60 / +66.
+- 6-5 and wilder: 19 boards, +151 / +151.
+
+### Knob authored
+
+Authored `decision.instinct.unusual_notrump_game_raise: Option<u8>`, default
+`None` and byte-identical. `Some(n)` bids four of the major on `n` HCP when
+they opened one of a suit, our `2NT` overcall is our only call, partner's
+three of a major they have not bid is partner's only call, RHO passed, and
+we hold five cards in that major and five in another suit (the two five-card
+suits are what tell the unusual `2NT` from a natural one). Rule weight is
+118, the raise knobs' weight. Partner's minor preference and any RHO bid
+keep the old call. It is a ladder rule with no reading change; `american()`
+runs the ladder only as the constructive floor, so it is expected not to
+move, and identity run `smoke-ceiling-and-unusual-raise`
+(`scripts/smoke-identity.sh`, both arms, 400,000 boards each, seed 1,
+control `490f0d35`) is queued as pueue 4, read owed.
+
+Not covered: the five-level raise of a minor preference, and any dependence
+on how many cards partner's preference shows (it can be a doubleton).
+
+- CLI: `bba-gen --ns-unusual-notrump-game-raise <HCP>` (`0` turns it off).
+- Test: `unusual_notrump_game_raise_bids_four_of_the_major`.
+
+### A/B `unusual-notrump-game-raise` (queued 2026-12-28, read owed)
+
+Queued on 2026-12-28 through `scripts/queue-ab.sh` as pueue 6 with runner
+`scripts/ab-unusual-notrump-game-raise.sh` (results in
+`ab-results/unusual-notrump-game-raise`). Ladder vs BBA
+(`--our-floor american-instinct` on every arm), one fresh seed, 1,638,400
+boards per arm per cell, four cells (none, ns, ew, both), arms `base` (off),
+`h14`, and `h12`, diffs `h14 - base`, `h12 - base`, and `h12 - h14`. Plain
+DD is the verdict and PD the guard, delta 0.002 IMPs/board, a scorer's
+verdict is its worst cell; against BBA a PD loss is recorded and is no veto.
+Read owed.
+
+Prediction from the trace (upper bound): `h12` +0.0005 / +0.0005 IMPs/board,
+the step `h12 - h14` +0.0001; plain half-width about 0.0001.
+
+Pre-registered decision rule (in the runner's header, the agent's proposal;
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `h12` wins plain 4/4 and the step `h12 - h14` loses plain in no cell:
+  `Some(12)` is proposed.
+- Otherwise, `h14` wins plain 4/4: `Some(14)` is proposed.
+- Otherwise, the knob stays `None`, a recorded opt-in; a plain loss in any
+  cell owes a trace of the worst boards by class first.

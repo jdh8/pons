@@ -21,6 +21,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Opt-in `decision.instinct.overcall_ceiling` (default `16`, byte-identical;
+  2026-12-28).** Raises the upper point bound of the ladder's five-card
+  overcall rule (levels one to three, natural, no reading change) from 16 up
+  to 20 points, leaving stronger hands in the takeout double. Implemented as
+  a second rule for 17 to 20 points gated by the knob, keeping
+  `three_level_overcall_six` and `strong_overcall_over_notrump` on their own
+  bounds. CLI `bba-gen --ns-overcall-ceiling <POINTS>`. Identity run
+  `smoke-ceiling-and-unusual-raise` (pueue 4) and A/B `overcall-ceiling`
+  (pueue 5) are queued, reads owed. User impact: none at the default.
+- **Opt-in `decision.instinct.unusual_notrump_game_raise` (default `None`,
+  byte-identical; 2026-12-28).** When `Some(n)` is set, raises partner's
+  three-level major preference after our unusual `2NT` overcall to four of
+  the major on `n` HCP when they opened one of a suit, RHO passed, and we
+  hold five cards in that major and five in another suit (rule weight 118, no
+  reading change). Partner's minor preference and any RHO bid keep the old
+  call. CLI `bba-gen --ns-unusual-notrump-game-raise <HCP>` (`0` turns it
+  off). Identity run `smoke-ceiling-and-unusual-raise` (pueue 4) and A/B
+  `unusual-notrump-game-raise` (pueue 6) are queued, reads owed. User impact:
+  none at the default.
 - **Opt-in `decision.instinct.one_level_defend_pass` (default `Length`,
   byte-identical; 2026-12-28).** Facing partner's takeout double of a
   one-level bid, the ladder passes on four cards in their suit of any

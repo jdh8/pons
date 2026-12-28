@@ -1021,3 +1021,113 @@ The next BBA anchor is queued behind it as
 two, `opener_redouble`, `overcall_raise_over_raise`,
 `free_notrump_suit_rebid`). `None` restores
 the old behavior.
+
+## The overcall ceiling: traced and authored (2026-12-28)
+
+On our side's first action after they opened, as in `(1♦) - (1♠) ?` holding
+`K6.AKQJ65.9.Q854` (16 HCP, six hearts), the ladder doubles where the net
+bids `2♥`. The ladder's overcall rule bids a five-card suit at the one, two,
+or three level on a floor of 8, 10, or 13 points up to 16 points. Length
+counts toward points, so 15 HCP with a six-card suit is already above the
+ceiling. Above it, the hand falls to the strong takeout double (17 points,
+any shape, rule weight 80), planning to bid again. Traced on 2026-12-28 off
+the twenty-first anchor while `one-level-defend-pass` (pueue 3) was running,
+because the twenty-first worklist recorded "No new trace was made at this
+anchor"; jdh8 asked the session to work on the ML opt-out campaign, not for
+this lane specifically. Authored as an opt-in knob and queued on 2026-12-28.
+
+### Anchor trace (`4f8f485a`)
+
+Snapshot `ab-results/anchor/2026-12-27-5e95bcf0/`, 204,800 boards a cell in
+cells none and both (409,600 in all), is read in net minus ladder IMPs
+(plain / PD) from `diff.floor.*.jsonl` on contract-divergent boards charged
+to the first divergent call and classed by the roles in the auction (who
+opened, what the actor and partner had done, the role of the suit bid, RHO's
+last call). Where the net bids a new suit as our side's first action and the
+ladder doubles: 688 boards (442 deals), +1,213 / +1,281 (none 388, +496 /
++529; both 300, +717 / +752). Of the 688 boards, 670 are at the cheapest
+level and 18 are jumps. The rule's own range (cheapest level, levels one to
+three) is 486 boards, +998 / +916; four-level and higher bids are outside
+this rule.
+
+By HCP:
+
+- 15 HCP: 126 boards, +187 / +190.
+- 16 HCP: 230 boards, +559 / +564.
+- 17 HCP: 171 boards, +316 / +345.
+- 18 HCP: 64 boards, +69 / +130.
+- 19 HCP: 32 boards, +90 / +72.
+- 8 to 14 HCP and 20 or more: 65 boards, about flat.
+
+By length of the suit bid:
+
+- Five cards: 342 boards, +680 / +758.
+- Six cards: 276 boards, +367 / +433.
+- Seven cards: 45 boards, +133 / +105.
+
+By seat:
+
+- Over RHO's one-level response `(1x) - (1y)`: 164 boards, +517 / +425.
+- Directly over their three-level opening: 154 boards, +120 / +267.
+- Over RHO's two-level response `(1x) - (2y)`: 73 boards, +205 / +165.
+- Pass-out seat over one of a suit: 73 boards, +91 / +171.
+- Pass-out seat over a two-level opening: 58 boards, +80 / +103.
+- Directly over a four-level opening: 43 boards, +80 / +48.
+
+By level in the rule's own range (cheapest level, levels one to three; 486
+boards, +998 / +916):
+
+- Level one: 107 boards, +344 / +273.
+- Level two: 192 boards, +504 / +473.
+- Level three: 187 boards, +150 / +170.
+
+### Knob authored
+
+Authored `decision.instinct.overcall_ceiling: u8`, default `16` and
+byte-identical. A larger `n` lets the same overcall rule (same weight, 100,
+plus 5 for a major; same five-card suit, same level floors, same seat gates)
+bid up to `n` points; the knob is capped at 20. The strong double keeps the
+hands above `n`. It is implemented as a second rule for the band 17 to 20
+points gated by the knob, so the default table is unchanged. The overcall is
+natural with no reading of its own: partner still advances as if facing at
+most 16 points. The six-card three-level overcall over RHO's two-level
+response (`three_level_overcall_six`) and the strong overcall over RHO's
+`1NT` response (`strong_overcall_over_notrump`) keep their own bounds. It is
+a ladder rule with no reading change; `american()` runs the ladder only as
+the constructive floor, so it is expected not to move, and identity run
+`smoke-ceiling-and-unusual-raise` (`scripts/smoke-identity.sh`, both arms,
+400,000 boards each, seed 1, control `490f0d35`) is queued as pueue 4, read
+owed.
+
+Known gap: nothing was authored for partner's advance facing the stronger
+overcall or for the overcaller's second call with 17 to 20 points. If the
+arm loses, those unauthored continuations are the first suspects.
+
+- CLI: `bba-gen --ns-overcall-ceiling <POINTS>`.
+- Test: `overcall_ceiling_overcalls_above_sixteen_points`.
+
+### A/B `overcall-ceiling` (queued 2026-12-28, read owed)
+
+Queued on 2026-12-28 through `scripts/queue-ab.sh` as pueue 5 with runner
+`scripts/ab-overcall-ceiling.sh` (results in `ab-results/overcall-ceiling`).
+Ladder vs BBA (`--our-floor american-instinct` on every arm), one fresh seed,
+1,638,400 boards per arm per cell, four cells (none, ns, ew, both), arms
+`base` (16), `c18`, and `c20`, diffs `c18 - base`, `c20 - base`, and
+`c20 - c18`. Plain DD is the verdict and PD the guard, delta 0.002
+IMPs/board, a scorer's verdict is its worst cell; against BBA a PD loss is
+recorded and is no veto. Read owed.
+
+Prediction from the trace (upper bound, since the net picks its hands and
+the knob bids on every hand in the band): `c20` +0.0024 / +0.0022
+IMPs/board, most of it by `c18`; plain half-width about 0.0003.
+
+Pre-registered decision rule (in the runner's header, the agent's proposal;
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `c20` wins plain 4/4 and the step `c20 - c18` loses plain in no cell: `20`
+  is proposed.
+- Otherwise, `c18` wins plain 4/4: `18` is proposed.
+- Otherwise, the knob stays `16`, a recorded opt-in; a plain loss in any cell
+  owes a trace of the worst boards by class first (level of the overcall,
+  seat, suit length).

@@ -1238,6 +1238,19 @@ struct Args {
     #[arg(long)]
     ns_cue_raise_game_over_four: bool,
 
+    /// Most points for a simple overcall
+    /// (`InstinctProfile::overcall_ceiling`, crate default 16).  The arms
+    /// of `scripts/ab-overcall-ceiling.sh`.
+    #[arg(long, value_name = "POINTS")]
+    ns_overcall_ceiling: Option<u8>,
+
+    /// HCP to raise partner's three-level major preference to game after
+    /// our unusual `2NT` (`InstinctProfile::unusual_notrump_game_raise`,
+    /// crate default off).  `0` turns it off.  The arms of
+    /// `scripts/ab-unusual-notrump-game-raise.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_unusual_notrump_game_raise: Option<u8>,
+
     /// Opener leaves RHO's four-level bid facing partner's cue raise to
     /// the penalty double (`cue_raise_game_over_four = false`, the crate
     /// default until 2026-12-27).  The `base` arm of
@@ -4472,6 +4485,12 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if let Some(floor) = args.ns_balancing_double_over_response {
         agreements.decision.instinct.balancing_double_over_response =
             Some(floor).filter(|&n| n > 0);
+    }
+    if let Some(ceiling) = args.ns_overcall_ceiling {
+        agreements.decision.instinct.overcall_ceiling = ceiling;
+    }
+    if let Some(hcp) = args.ns_unusual_notrump_game_raise {
+        agreements.decision.instinct.unusual_notrump_game_raise = Some(hcp).filter(|&n| n > 0);
     }
     if args.ns_cue_raise_game_over_four {
         agreements.decision.instinct.cue_raise_game_over_four = true;

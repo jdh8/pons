@@ -1479,6 +1479,22 @@ pub struct InstinctProfile {
     /// where the ladder passes on 77 boards of 409,600, +331 plain / +291
     /// PD IMPs, and doubles on 70 more, +139 / +232.
     pub strong_overcall_over_notrump: bool,
+    /// Most points for a simple overcall, above which the hand doubles first
+    ///
+    /// **Default `16`** (byte-identical; A/B owed,
+    /// `scripts/ab-overcall-ceiling.sh`).  The overcall rule bids a
+    /// five-card suit at the one, two or three level on its floor (8, 10,
+    /// 13) to 16 points, and a hand above that falls to the strong takeout
+    /// double.  Length counts toward points, so 15 HCP and a six-card suit
+    /// is already too strong.  A larger `n` overcalls up to `n` points
+    /// (`(1♦) - (1♠) 2♥` on `K6.AKQJ65.9.Q854`), capped at 20; the double
+    /// keeps the hands above it.  Natural, with no reading of its own:
+    /// partner still advances as if facing 16 at most.
+    /// `docs/ml-opt-out/fourth-seat-overcalls.md`: at the anchor `4f8f485a`
+    /// the net bids a new suit as our side's first action where the ladder
+    /// doubles on 688 boards of 409,600, +1,213 plain / +1,281 PD IMPs
+    /// (15 to 17 HCP 527 of them, +1,062 / +1,099).
+    pub overcall_ceiling: u8,
     /// HCP for a vulnerable two-level overcall on five cards over RHO's
     /// one-level response
     ///
@@ -1918,6 +1934,21 @@ pub struct InstinctProfile {
     /// four cells, +0.0010 / +0.0010 / +0.0021 / +0.0015 plain IMPs/board
     /// at none / ns / ew / both.
     pub cue_raise_game_over_four: bool,
+    /// HCP for raising partner's three-level major preference to game after
+    /// our unusual `2NT`
+    ///
+    /// **Default `None`** (byte-identical; A/B owed,
+    /// `scripts/ab-unusual-notrump-game-raise.sh`): the two-suiter passes
+    /// partner's preference whatever its strength.  `Some(n)` bids four of
+    /// the major on `n` HCP when they opened one of a suit, our `2NT`
+    /// overcall is our only call, partner's three of a major they have not
+    /// bid is his, RHO passed, and we hold five cards in that major and
+    /// five in another suit (`(1♦) 2NT - 3♥ - 4♥` on `9.AQJT3.8.KQT985`).
+    /// `docs/ml-opt-out/high-level-pass.md`: at the anchor `4f8f485a` the
+    /// net raises there where the ladder passes on 49 boards of 409,600,
+    /// +211 plain / +217 PD IMPs (48 of them on five cards; 12 or 13 HCP
+    /// 12, +48 / +38; 14 or more 36, +156 / +172).
+    pub unusual_notrump_game_raise: Option<u8>,
     /// Let [`four_level_overcall`][Self::four_level_overcall] bid a
     /// five-card major
     ///
@@ -2345,6 +2376,7 @@ impl Default for InstinctProfile {
             three_level_overcall_six: Some(9),
             three_level_jump_overcall: Some(6),
             strong_overcall_over_notrump: false,
+            overcall_ceiling: 16,
             sandwich_overcall_five_vulnerable: Some(14),
             overcall_raise_over_raise: Some(3),
             overcall_raise_over_rebid: Some(4),
@@ -2372,6 +2404,7 @@ impl Default for InstinctProfile {
             balancing_double_over_response: Some(9),
             one_level_defend_pass: OneLevelDefendPass::Length,
             cue_raise_game_over_four: true,
+            unusual_notrump_game_raise: None,
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
@@ -2485,6 +2518,7 @@ impl InstinctProfile {
             three_level_overcall_six: None,
             three_level_jump_overcall: None,
             strong_overcall_over_notrump: false,
+            overcall_ceiling: 18,
             sandwich_overcall_five_vulnerable: None,
             overcall_raise_over_raise: None,
             overcall_raise_over_rebid: None,
@@ -2512,6 +2546,7 @@ impl InstinctProfile {
             balancing_double_over_response: None,
             one_level_defend_pass: OneLevelDefendPass::Length,
             cue_raise_game_over_four: false,
+            unusual_notrump_game_raise: Some(12),
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: true,
@@ -4660,6 +4695,43 @@ fn cue_raise_game_over_four_now(suit: Suit, context: &Context<'_>) -> bool {
         && matches!(partner.next(), Some(Call::Bid(bid)) if bid.strain != strain)
         && partner.next().is_none()
         && context.inferences().partner().length(suit).min >= 3
+}
+
+/// Four of the major partner preferred at the three level after our unusual
+/// `2NT`
+/// ([`unusual_notrump_game_raise`][InstinctProfile::unusual_notrump_game_raise])
+///
+/// False while the knob is `None`, for a minor, and unless they opened one
+/// of a suit, our `2NT` and partner's three of `suit` are our side's only
+/// actions, RHO passed, they have not bid `suit`, and we hold five cards in
+/// it and five in another suit.
+fn unusual_notrump_game_raise_now(suit: Suit, hand: Hand, context: &Context<'_>) -> bool {
+    let Some(floor) = pinned(context).unusual_notrump_game_raise else {
+        return false;
+    };
+    let auction = context.auction();
+    let strain = Strain::from(suit);
+    let two_notrump = Call::Bid(Bid::new(2, Strain::Notrump));
+    let preference = Call::Bid(Bid::new(3, strain));
+    strain.is_major()
+        && matches!(auction, [.., Call::Pass, _, Call::Pass])
+        && opening_bid(auction).is_some_and(|(index, opening)| {
+            opening.level.get() == 1
+                && opening.strain.suit().is_some()
+                && !(auction.len() - index).is_multiple_of(2)
+        })
+        && seat_calls(auction, 0)
+            .filter(|&call| call != Call::Pass)
+            .eq([two_notrump])
+        && seat_calls(auction, 2)
+            .filter(|&call| call != Call::Pass)
+            .eq([preference])
+        && !context.they_bid(strain)
+        && hand[suit].len() >= 5
+        && Suit::ASC
+            .into_iter()
+            .any(|other| other != suit && hand[other].len() >= 5)
+        && raw_hcp(hand) >= floor
 }
 
 /// Opener's redouble after `P* 1x - - (X)`
@@ -9026,6 +9098,17 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                 }),
         );
 
+        // Four of the major partner preferred after our unusual `2NT`
+        // (`unusual_notrump_game_raise`, default off): `(1♦) 2NT - 3♥ - 4♥`.
+        rules = rules.rule(
+            Bid::new(4, strain),
+            118,
+            min_level_is(4, strain)
+                & pred(move |hand: Hand, context: &Context<'_>| {
+                    unusual_notrump_game_raise_now(suit, hand, context)
+                }),
+        );
+
         // The cheapest raise over RHO's cue-bid of partner's overcall
         // (`overcall_raise_over_cue`, default off): `(1♥) 1♠ (2♠) 3♠`,
         // `(1♠) 2♥ (3♥) 4♥`.
@@ -9164,6 +9247,23 @@ pub fn instinct(agreements: &Agreements) -> Rules {
                     & min_level_is(level, strain)
                     & len(suit, 5..)
                     & points(floor..=16)
+                    & !they_bid(strain)
+                    & sandwich_overcall_five_ok(level, suit)
+                    & balancing_overcall_over_notrump_ok(level, suit),
+            );
+            // The band above 16 (`overcall_ceiling`, default 16: empty).
+            rules = rules.rule(
+                Bid::new(level, strain),
+                100 + major_bonus,
+                we_have_not_bid()
+                    & may_pull_penalty()
+                    & min_level_is(level, strain)
+                    & len(suit, 5..)
+                    & points(17..=20)
+                    & pred(|hand: Hand, context: &Context<'_>| {
+                        point_count_on(context.reading_profile().point_scale, hand)
+                            <= pinned(context).overcall_ceiling
+                    })
                     & !they_bid(strain)
                     & sandwich_overcall_five_ok(level, suit)
                     & balancing_overcall_over_notrump_ok(level, suit),

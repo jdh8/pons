@@ -6977,6 +6977,83 @@ fn strong_overcall_over_notrump_bids_above_the_ceiling() {
 }
 
 #[test]
+fn overcall_ceiling_overcalls_above_sixteen_points() {
+    use crate::bidding::constraint::point_count;
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.overcall_ceiling, 16);
+    let with = |ceiling| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.overcall_ceiling = ceiling;
+        agreements
+    };
+    // `(1♦) - (1♠) ?`: 16 HCP and six hearts.
+    let strong = "K6.AKQJ65.9.Q854";
+    let points = point_count(strong.parse().expect("valid test hand"));
+    assert!((17..=20).contains(&points), "{points}");
+    let two_hearts = call(2, Strain::Hearts);
+    assert_eq!(ladder_call(&default, none, "1♦ P 1♠", strong), Call::Double);
+    assert_eq!(
+        ladder_call(&with(points), none, "1♦ P 1♠", strong),
+        two_hearts
+    );
+    assert_eq!(
+        ladder_call(&with(points - 1), none, "1♦ P 1♠", strong),
+        Call::Double
+    );
+    // The direct seat and the one level are the same rule.
+    assert_eq!(
+        ladder_call(&with(20), none, "1♦", strong),
+        call(1, Strain::Hearts)
+    );
+    // No five-card suit still doubles.
+    let flat = "K6.AKQJ.954.KQ85";
+    assert_eq!(
+        ladder_call(&with(20), none, "1♦", flat),
+        ladder_call(&default, none, "1♦", flat)
+    );
+}
+
+#[test]
+fn unusual_notrump_game_raise_bids_four_of_the_major() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.unusual_notrump_game_raise, None);
+    let on = |hcp| {
+        let mut agreements = Agreements::default();
+        agreements.decision.instinct.unusual_notrump_game_raise = Some(hcp);
+        agreements
+    };
+    // `(1♦) 2NT - 3♥ - ?`: 12 HCP, five hearts and six clubs.
+    let hand = "9.AQJT3.8.KQT985";
+    let four_hearts = call(4, Strain::Hearts);
+    assert_eq!(
+        ladder_call(&default, none, "1♦ 2NT P 3♥ P", hand),
+        Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&on(12), none, "1♦ 2NT P 3♥ P", hand),
+        four_hearts
+    );
+    assert_eq!(
+        ladder_call(&on(12), none, "P 1♦ 2NT P 3♥ P", hand),
+        four_hearts
+    );
+    assert_eq!(
+        ladder_call(&on(13), none, "1♦ 2NT P 3♥ P", hand),
+        Call::Pass
+    );
+    // Partner's minor preference and RHO's bid keep the old call.
+    for auction in ["1♦ 2NT P 3♣ P", "1♦ 2NT P 3♥ 4♦"] {
+        assert_eq!(
+            ladder_call(&on(12), none, auction, hand),
+            ladder_call(&default, none, auction, hand),
+            "{auction}"
+        );
+    }
+}
+
+#[test]
 fn overcall_raise_over_raise_bids_three_on_length() {
     let none = RelativeVulnerability::NONE;
     let shipped = Agreements::default();
