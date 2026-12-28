@@ -87,8 +87,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   call. CLI `bba-gen --ns-unusual-notrump-game-raise <HCP>` (`0` turns it
   off). Identity run `smoke-ceiling-and-unusual-raise` read IDENTICAL on
   both arms (400,000 boards each, control `490f0d35`). A/B
-  `unusual-notrump-game-raise` (pueue 6) is queued, read owed. User impact:
-  none at the default.
+  `unusual-notrump-game-raise` (ladder vs BBA, 1,638,400 boards a cell, four
+  cells) read 2026-12-29: `Some(12)` is proposed, the flip is jdh8's. At 12
+  HCP the raise wins plain DD and PD in all four cells (plain +0.0004,
+  +0.0009, +0.0005, +0.0009 IMPs/board at none, ns, ew, both), and the 12 to
+  13 HCP step over 14 wins 4/4 as well; the major is always hearts. User
+  impact: none at the default.
 - **Opt-in `decision.instinct.one_level_defend_pass` (default `Length`,
   byte-identical; 2026-12-28).** Facing partner's takeout double of a
   one-level bid, the ladder passes on four cards in their suit of any

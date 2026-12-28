@@ -45,6 +45,33 @@
 # suit, and by how the arm's auction ended (game made, game down, doubled,
 # they bid on).
 #
+# MEASURED 2026-12-29 at 968a0989 (the queue snapshot, a freeze of the
+# authoring commit 2da8a73e; pueue 6 `unusual-notrump-game-raise`,
+# SEED_BASE=1798467701986276230, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair        cell  fired  plain DD          PD                verdicts
+#   h14 - base  none  142    +0.0003 +-0.0001  +0.0002 +-0.0001  win / win
+#   h14 - base  ns    163    +0.0006 +-0.0001  +0.0005 +-0.0001  win / win
+#   h14 - base  ew    143    +0.0003 +-0.0001  +0.0002 +-0.0001  win / win
+#   h14 - base  both  164    +0.0005 +-0.0001  +0.0005 +-0.0001  win / win
+#   h12 - base  none  265    +0.0004 +-0.0001  +0.0003 +-0.0001  win / win
+#   h12 - base  ns    301    +0.0009 +-0.0002  +0.0007 +-0.0002  win / win
+#   h12 - base  ew    269    +0.0005 +-0.0001  +0.0004 +-0.0001  win / win
+#   h12 - base  both  305    +0.0009 +-0.0002  +0.0007 +-0.0002  win / win
+#   h12 - h14   none  123    +0.0001 +-0.0001  +0.0001 +-0.0001  win / win
+#   h12 - h14   ns    138    +0.0003 +-0.0001  +0.0002 +-0.0001  win / win
+#   h12 - h14   ew    126    +0.0002 +-0.0001  +0.0001 +-0.0001  win / win
+#   h12 - h14   both  141    +0.0003 +-0.0001  +0.0002 +-0.0001  win / win
+# VERDICT: the rule's first branch, `Some(12)` is proposed to jdh8.  The
+# read-first check held: all 1,140 divergent board-cells of h12 - base
+# part where the arm bids 4H and base passes after `(1m) 2NT - 3H -`
+# (+4,304 plain / +3,443 PD IMPs; the major is always hearts).  12-13
+# HCP 528 (+1,541 / +1,085), 14-15 378 (+1,507 / +1,215), 16+ 234
+# (+1,256 / +1,143); 5-5 979 (+3,406 / +2,433), 6-5 and wilder 161
+# (+898 / +1,010); over 1C 518 (+1,548 / +1,002), over 1D 622 (+2,756 /
+# +2,441).  Where both arms are passed out (1,040) the game makes on 710
+# (+5,764 / +5,764) and fails on 330 (-1,482 / -2,232); BBA never doubles
+# it.  Read: docs/ml-opt-out/high-level-pass.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-unusual-notrump-game-raise.sh RESULTS_DIR}

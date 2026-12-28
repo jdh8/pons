@@ -1169,7 +1169,7 @@ on how many cards partner's preference shows (it can be a doubleton).
 - CLI: `bba-gen --ns-unusual-notrump-game-raise <HCP>` (`0` turns it off).
 - Test: `unusual_notrump_game_raise_bids_four_of_the_major`.
 
-### A/B `unusual-notrump-game-raise` (queued 2026-12-28, read owed)
+### A/B `unusual-notrump-game-raise` (queued 2026-12-28)
 
 Queued on 2026-12-28 through `scripts/queue-ab.sh` as pueue 6 with runner
 `scripts/ab-unusual-notrump-game-raise.sh` (results in
@@ -1179,7 +1179,7 @@ boards per arm per cell, four cells (none, ns, ew, both), arms `base` (off),
 `h14`, and `h12`, diffs `h14 - base`, `h12 - base`, and `h12 - h14`. Plain
 DD is the verdict and PD the guard, delta 0.002 IMPs/board, a scorer's
 verdict is its worst cell; against BBA a PD loss is recorded and is no veto.
-Read owed.
+Read 2026-12-29, below.
 
 Prediction from the trace (upper bound): `h12` +0.0005 / +0.0005 IMPs/board,
 the step `h12 - h14` +0.0001; plain half-width about 0.0001.
@@ -1193,3 +1193,89 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
 - Otherwise, `h14` wins plain 4/4: `Some(14)` is proposed.
 - Otherwise, the knob stays `None`, a recorded opt-in; a plain loss in any
   cell owes a trace of the worst boards by class first.
+
+### A/B `unusual-notrump-game-raise`: read 2026-12-29
+
+Pueue 6, snapshot `968a0989` (the queue's frozen checkout of authoring commit
+`2da8a73e`), `SEED_BASE` `1798467701986276230`, 1,638,400 boards per arm per
+cell across four cells, ladder vs BBA; arms `base` (off), `h14`, `h12`.
+Upper-bound prediction: `h12` +0.0005 / +0.0005 IMPs/board, step `h12 − h14`
++0.0001. Number pairs below are plain / PD IMPs; the table gives IMPs/board
+±95% (total IMPs).
+
+| pair | cell | fired | plain IMPs/board ±95% (IMPs) | PD IMPs/board ±95% (IMPs) | verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | --- |
+| h14 − base | none | 142 | +0.0003 ±0.0001 (+455) | +0.0002 ±0.0001 (+384) | win / win |
+| h14 − base | ns | 163 | +0.0006 ±0.0001 (+936) | +0.0005 ±0.0001 (+802) | win / win |
+| h14 − base | ew | 143 | +0.0003 ±0.0001 (+471) | +0.0002 ±0.0001 (+405) | win / win |
+| h14 − base | both | 164 | +0.0005 ±0.0001 (+901) | +0.0005 ±0.0001 (+767) | win / win |
+| h12 − base | none | 265 | +0.0004 ±0.0001 (+697) | +0.0003 ±0.0001 (+543) | win / win |
+| h12 − base | ns | 301 | +0.0009 ±0.0002 (+1,410) | +0.0007 ±0.0002 (+1,136) | win / win |
+| h12 − base | ew | 269 | +0.0005 ±0.0001 (+798) | +0.0004 ±0.0001 (+646) | win / win |
+| h12 − base | both | 305 | +0.0009 ±0.0002 (+1,399) | +0.0007 ±0.0002 (+1,118) | win / win |
+| h12 − h14 | none | 123 | +0.0001 ±0.0001 (+242) | +0.0001 ±0.0001 (+159) | win / win |
+| h12 − h14 | ns | 138 | +0.0003 ±0.0001 (+474) | +0.0002 ±0.0001 (+334) | win / win |
+| h12 − h14 | ew | 126 | +0.0002 ±0.0001 (+327) | +0.0001 ±0.0001 (+241) | win / win |
+| h12 − h14 | both | 141 | +0.0003 ±0.0001 (+498) | +0.0002 ±0.0001 (+351) | win / win |
+
+Pre-registered rule verdict: first branch. `h12` wins plain 4/4 and the step
+`h12 − h14` loses plain in no cell (it wins 4/4), so `Some(12)` is proposed
+to jdh8. The flip is jdh8's and owes `scripts/smoke-identity.sh` with
+`default`. PD wins 4/4 on all three pairs. Pooled over four cells
+(board-cells; the same deals recur across cells): `h14 − base` 612, +2,763 /
++2,358 (167 distinct deals); `h12 − base` 1,140, +4,304 / +3,443 (308
+distinct deals; +0.0007 / +0.0005 IMPs/board against the +0.0005 / +0.0005
+upper bound); `h12 − h14` 528, +1,541 / +1,085 (141 distinct deals; +0.0002
+plain against the +0.0001 prediction). The gain reaches the trace's "upper
+bound" and is no smaller: in the trace's own cells, none and both pooled,
+`h12 − base` is +0.0006 / +0.0005 against +0.0005 / +0.0005. The trace had
+49 boards, and the knob fires on more hands than the net raised (0.017% of
+boards in those cells against the net's 0.012%).
+
+Read-first check: held. All 1,140 board-cells where `h12` and `base` diverge
+part where the arm bids `4♥` and `base` passes after `(1m) 2NT - 3♥ -`;
+`base`'s call is a pass on every one. The major is hearts on every board:
+unusual `2NT` shows the two lowest unbid suits, so it holds a major only over
+their minor opening, and that major is hearts. A `3♠` preference never arises.
+
+Breakdowns of `h12 − base`, four cells pooled (board-cells, plain / PD IMPs):
+
+- Cell: none 265 (+697 / +543), ns 301 (+1,410 / +1,136), ew 269
+  (+798 / +646), both 305 (+1,399 / +1,118). Per fired board: about 2.6 to
+  3.0 plain when we are not vulnerable and 4.6 to 4.7 when we are.
+- HCP: 12 or 13 (step `h12 − h14`): 528 (+1,541 / +1,085); 14 or 15: 378
+  (+1,507 / +1,215); 16+: 234 (+1,256 / +1,143). By count: 12: 314
+  (+955 / +531); 13: 214 (+586 / +554); 14: 194 (+606 / +426); 15: 184
+  (+901 / +789); 16: 98 (+476 / +404); 17: 65 (+322 / +293); 18+: 71
+  (+458 / +446). Every band gains on both scorers; 12 HCP is the per-board
+  minimum on PD (+1.7 a board).
+- Shape: 5-5: 979 (+3,406 / +2,433); 6-5+: 161 (+898 / +1,010). Six hearts:
+  6 board-cells (+22 / +20); the rest hold exactly five.
+- HCP by shape: 12 or 13 HCP 5-5: 462 (+1,337 / +761); 12 or 13 HCP 6-5+:
+  66 (+204 / +324); 14 or 15 5-5: 320 (+1,031 / +739); 14 or 15 6-5+: 58
+  (+476 / +476); 16+ 5-5: 197 (+1,038 / +933); 16+ 6-5+: 37 (+218 / +210).
+- Their opening: `1♣` 518 (+1,548 / +1,002); `1♦` 622 (+2,756 / +2,441). In
+  the 12 or 13 HCP step: `1♣` 222 (+394 / +78), `1♦` 306 (+1,147 / +1,007).
+  The step over `1♣` is the PD minimum among slices and remains above zero.
+- Arm auction end: `4♥` passed out where `base` plays `3♥` passed out: 1,040
+  (+4,282 / +3,532); `4♥` passed out where `base`'s auction continues after
+  the pass (they reopen, mostly with a double): 74 (−138 / −225); they bid
+  over `4♥`: 18 (+102 / +110); we bid on over `4♥` (partner bids again): 8
+  (+58 / +26). BBA never doubles `4♥` in the run: no board ends in `4♥`
+  doubled.
+- Game made or down, on the 1,040 where both arms are passed out (read from
+  the sign of the plain swing, which fixes make vs down there): made 710
+  (+5,764 / +5,764), down 330 (−1,482 / −2,232). By cell, made : down is
+  none 169 : 77, ns 189 : 90, ew 165 : 73, both 187 : 90; 68% make. In the
+  12 or 13 HCP step, 464 such board-cells: made 287 (+2,322 / +2,322), down
+  177 (−781 / −1,197), 62% made.
+
+Bottom boards (plain): the arm's `4♥` goes down where they reopen `base`'s
+`3♥` with a double that is left in, e.g. `1♣ 2NT - 3♥ - - X - - -` on
+`KQ6.AK985.Q9852.` facing `J987.Q732.6.7653` (−11 none, −13 ns). These are 74
+board-cells and −138 plain in all.
+
+Not covered by this A/B, as in the authoring note: the five-level raise of a
+minor preference, and how many cards partner's preference shows. `american()`
+does not run this rule (identity run read `IDENTICAL`), so the flip owes only
+the `default` smoke and the next re-anchor.
