@@ -197,6 +197,7 @@ table.auction th.you { opacity: 1; color: #8a6d00; border-bottom-color: var(--go
 table.auction td { text-align: center; padding: 0.2rem 0; font-weight: 600; }
 table.auction td.pass { opacity: 0.45; font-weight: 400; }
 table.auction td.dbl { color: var(--heart); font-weight: 800; }
+table.auction td.rdbl { color: #1a74d9; } /* red and blue, as in a bidding box */
 
 /* Bidding box: levels down, ♣ ♦ ♥ ♠ NT across, then wide P / X / XX. */
 .bidbox { display: flex; flex-direction: column; gap: 0.35rem; align-items: center; }

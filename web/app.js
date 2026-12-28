@@ -352,7 +352,7 @@ function auctionHTML(s, humanSeat) {
 
 function callCellHTML(call) {
   if (call == null) return '<td></td>';
-  const cls = call === 'P' ? ' class="pass"' : call === 'X' || call === 'XX' ? ' class="dbl"' : '';
+  const cls = call === 'P' ? ' class="pass"' : call === 'X' ? ' class="dbl"' : call === 'XX' ? ' class="dbl rdbl"' : '';
   return `<td${cls}>${colorizeCalls(call)}</td>`;
 }
 
