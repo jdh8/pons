@@ -1351,7 +1351,8 @@ both arms, 400,000 boards each, seed 1, control `7f5c7dd6`), pueue 9, read
 2026-12-30 (the knob stays `None`): see "A/B `doubler-new-suit-contested`:
 read 2026-12-30" at the end of this note.
 
-**Proposed, not adopted (jdh8's call).** A win that contradicts mainstream
+**Adopted by jdh8 2026-12-30** (now item 10 of the checklist in
+[measurement.md](../measurement.md#the-checklist)). A win that contradicts mainstream
 theory owes the trace a loss already owes, with the two splits above (by
 declaring side in each arm; by what the control arm did on the mainstream
 line), and flips only against a control whose mainstream line is complete,

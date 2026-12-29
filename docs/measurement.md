@@ -141,6 +141,17 @@ the parts that do not churn: protocol, interpretation, and ship rules.
    cause is often an unauthored continuation, an over-broad trigger firing
    outside its intended hand class, or a shared node leaking into a context
    where the treatment doesn't apply — all fixable, none "the idea is bad."
+    **A win that contradicts mainstream theory owes the same trace (jdh8,
+    2026-12-30)**, with two splits: by the declaring side in each arm, and by
+    what the control arm did on the mainstream line. It flips only against a
+    control whose mainstream line is complete, interfered tails included;
+    until then its ledger row is marked conditional. Ceiling 18 "won" against
+    a ladder whose doubler could not name its suit once they bid again, and
+    no longer won 4/4 once the control had that tail
+    ([fourth-seat-overcalls.md](ml-opt-out/fourth-seat-overcalls.md)). BEN
+    cannot stand in per lane: at about 100,000 boards a cell its interval is
+    near ±0.004 IMPs/board, and these lanes move a cell by +0.0003 to
+    +0.0025.
 11. **Ship per the [ship rules](#ship-rules)**; record the result in
     `CHANGELOG.md` (and the relevant `docs/ai-bidder/*ledger*` if applicable).
 12. **A refactor claimed inert must be *proven* inert** — a seeded
