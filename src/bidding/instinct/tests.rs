@@ -6094,6 +6094,125 @@ fn doubler_new_suit_contested_bids_the_suit_over_their_bid() {
 }
 
 #[test]
+fn doubler_new_suit_over_notrump_bids_and_is_answered() {
+    use crate::bidding::inference::Inferences;
+    let none = RelativeVulnerability::NONE;
+    let off = Agreements::default();
+    assert_eq!(off.decision.instinct.doubler_new_suit_over_notrump, None);
+    assert!(!off.decision.reading.doubler_suit);
+    let mut on = Agreements::default();
+    on.decision.instinct.doubler_new_suit_over_notrump = Some(17);
+    // The table report: `- (1♣) X - 1NT -` on 17 HCP and five spades.
+    let doubler = "QJT84.KQ6.AKT7.Q";
+    let two_spades = call(2, Strain::Spades);
+    for auction in ["P 1♣ X P 1NT P", "1♣ X P 1NT P"] {
+        assert_ne!(ladder_call(&off, none, auction, doubler), two_spades);
+        assert_eq!(ladder_call(&on, none, auction, doubler), two_spades);
+    }
+    // Over `2NT` the ladder names the suit with the knob off too; the knob
+    // adds the reading and the answer there.
+    for agreements in [&off, &on] {
+        assert_eq!(
+            ladder_call(agreements, none, "1♣ X P 2NT P", doubler),
+            call(3, Strain::Spades)
+        );
+    }
+    // Not under the floor, not their suit, not over a suit advance (the
+    // knob leaves `doubler_new_suit` alone), not over the Lebensohl `2NT`,
+    // not once they bid.
+    for (auction, hand) in [
+        ("1♣ X P 1NT P", "QJT84.KQ6.KJT7.Q"),
+        ("1♠ X P 1NT P", "AKJ84.KQ6.AT7.Q2"),
+        ("1♣ X P 1♦ P", doubler),
+        ("2♥ X P 2NT P", doubler),
+        ("1♣ X P 1NT 2♣", doubler),
+    ] {
+        assert_eq!(
+            ladder_call(&on, none, auction, hand),
+            ladder_call(&off, none, auction, hand),
+            "{auction} {hand}"
+        );
+    }
+
+    // The advancer, forced to game: `4M` on three cards, else `3NT`, over a
+    // minor too.
+    let answer = "P 1♣ X P 1NT P 2♠ P";
+    assert_eq!(
+        ladder_call(&off, none, answer, "653.J92.QJ85.A98"),
+        Call::Pass
+    );
+    for (auction, hand, expected) in [
+        (answer, "653.J92.QJ85.A98", call(4, Strain::Spades)),
+        (answer, "65.J92.QJ85.K982", call(3, Strain::Notrump)),
+        (
+            "P 1♣ X P 1NT P 2♦ P",
+            "653.J92.QJ85.A98",
+            call(3, Strain::Notrump),
+        ),
+        (
+            "1♣ X P 2NT P 3♠ P",
+            "653.KJ2.QJ85.A98",
+            call(4, Strain::Spades),
+        ),
+        (
+            "1♣ X P 2NT P 3♠ P",
+            "65.KJ2.QJ85.A982",
+            call(3, Strain::Notrump),
+        ),
+    ] {
+        assert_eq!(
+            ladder_call(&on, none, auction, hand),
+            expected,
+            "{auction} {hand}"
+        );
+    }
+
+    // The readings, any seat's: (cards in the suit, points).
+    let read = |agreements: &Agreements, text: &str, suit, who| {
+        let auction: Vec<Call> = text
+            .split_whitespace()
+            .map(|word| word.parse().expect("valid call"))
+            .collect();
+        let reading =
+            Inferences::read(&Context::new(none, &auction).with_profile(agreements.decision));
+        let envelope = reading.get(who);
+        (envelope.length(suit).min, envelope.strength.points.min)
+    };
+    let (spades, diamonds) = (Suit::Spades, Suit::Diamonds);
+    assert_eq!(read(&on, answer, spades, Relative::Partner), (5, 17));
+    assert_eq!(read(&off, answer, spades, Relative::Partner), (4, 11));
+    assert_eq!(
+        read(&on, "P 1♣ X P 1NT P 2♠", spades, Relative::Rho),
+        (5, 17)
+    );
+    // `ReadingProfile::doubler_suit`: the siblings' shapes, on the count of
+    // `doubler_new_suit` (15) and, that rule off, 17 in the contested tail.
+    let mut siblings = Agreements::default();
+    siblings.decision.reading.doubler_suit = true;
+    for (auction, floor) in [("1♠ X P 2♥ P 3♦ P", 15), ("1♠ X 2♠ P P 3♦ P", 17)] {
+        assert_eq!(
+            read(&siblings, auction, diamonds, Relative::Partner),
+            (5, floor),
+            "{auction}"
+        );
+        assert_eq!(
+            read(&off, auction, diamonds, Relative::Partner),
+            (4, 11),
+            "{auction}"
+        );
+        assert_eq!(
+            read(&on, auction, diamonds, Relative::Partner),
+            (4, 11),
+            "{auction}"
+        );
+    }
+    assert_eq!(
+        read(&siblings, "1♠ X P 2♥ P 3♦", diamonds, Relative::Rho),
+        (5, 15)
+    );
+}
+
+#[test]
 fn doubler_new_suit_contested_narrows_by_major_and_length() {
     let none = RelativeVulnerability::NONE;
     let default = Agreements::default();

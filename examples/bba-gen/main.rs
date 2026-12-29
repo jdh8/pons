@@ -928,6 +928,13 @@ struct Args {
     #[arg(long, value_name = "POINTS")]
     ns_doubler_new_suit_contested: Option<u8>,
 
+    /// HCP for the takeout doubler's own suit over partner's `1NT` advance,
+    /// with its reading and the advancer's answer
+    /// (`InstinctProfile::doubler_new_suit_over_notrump`, crate default
+    /// off).  The arms of `scripts/ab-doubler-new-suit-over-notrump.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_doubler_new_suit_over_notrump: Option<u8>,
+
     /// Keep the second double with four cards in an unbid major instead of
     /// the doubler's contested suit
     /// (`InstinctProfile::doubler_new_suit_contested_major_double`, crate
@@ -3631,6 +3638,12 @@ struct Args {
     #[arg(long, default_value_t = false)]
     no_ns_control_bid_reading: bool,
 
+    /// Read a takeout doubler's own suit as five cards on the count of our
+    /// rule for the shape (`ReadingProfile::doubler_suit`, crate default
+    /// off).  An arm of `scripts/ab-doubler-new-suit-over-notrump.sh`.
+    #[arg(long, default_value_t = false)]
+    ns_doubler_suit_reading: bool,
+
     /// Disable the cue reading of the natural walk (shipped default-on
     /// 2026-07-18, bid-inert): a bid of a suit only the opponents have
     /// naturally shown is a cue, never a holding.
@@ -4142,6 +4155,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     }
     agreements.decision.reading.rubens_transfer = !args.no_ns_rubens_reading;
     agreements.decision.reading.control_bid = !args.no_ns_control_bid_reading;
+    agreements.decision.reading.doubler_suit = args.ns_doubler_suit_reading;
     agreements.decision.reading.cue = !args.no_ns_cue_reading;
     agreements.decision.reading.length_soundness = !args.no_ns_length_soundness;
     agreements.decision.reading.table_alerts = !args.no_ns_table_alert_reading;
@@ -4334,6 +4348,10 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_doubler_new_suit_contested.is_some() {
         agreements.decision.instinct.doubler_new_suit_contested =
             args.ns_doubler_new_suit_contested;
+    }
+    if args.ns_doubler_new_suit_over_notrump.is_some() {
+        agreements.decision.instinct.doubler_new_suit_over_notrump =
+            args.ns_doubler_new_suit_over_notrump;
     }
     if args.ns_doubler_new_suit_contested_major_double {
         agreements

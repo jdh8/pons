@@ -1839,3 +1839,101 @@ jdh8's call. Pre-registered rule (in the runner header):
   on the guard, the plain gain not established.
 - Otherwise: the knob stays `None`, a recorded opt-in; a plain loss in either
   cell owes a trace of the worst boards by class first.
+
+### The doubler's suit over the notrump advance: authored (2026-12-30), A/B queued, read owed
+
+**Origin.** Table report by jdh8 on 2026-12-30: after `- (1♣) X - 1NT - 2♠ -`,
+North passed with `653.J92.QJ85.A98` (8 HCP, three spades). `probe-decision`
+(built 2026-12-05) reproduced it on `american()` (net floor: P 6.66, 2NT 4.93,
+3♠ 4.41) and `american_instinct()` (catch-all pass). The natural walk read
+`2♠` as 12+ points and four spades, the double's count with nothing for
+double-then-bid. Two gaps: `doubler_new_suit` (default `Some(15)`) requires a
+suit advance and `defense/doubler_rebid.rs` leaves notrump advances to the
+floor, so over `X - 1NT -` the ladder's doubler passes `1NT` on
+`QJT84.KQ6.AKT7.Q` (17 HCP, five spades); and neither `doubler_new_suit` nor
+`doubler_new_suit_contested` carried a reading or advancer answer. Self-play
+missed it because five-card suits up to 16 points overcall (`overcall_ceiling`
+16) and the book's `1NT` advance is 8-10 with a stopper, leaving a thin lane.
+
+**jdh8's rulings.** On 2026-12-30 jdh8 made four rulings, replacing the
+agent's first draft (non-forcing suit, `2NT` omitted, reading our side only,
+siblings unread): (a) the doubler's new suit is non-forcing only over a
+negative advance (a bid that may be a bust, the cheapest suit advance); `1NT`
+is not negative, so the doubler's suit over it forces to game; (b) `2NT` is
+covered too; (c) the reading is every seat's, not our side's only; (d) the
+siblings get a reading too. BWS 2017 (checked 2026-12-30 on `bridgeworld.com`,
+section VI.B summary only, not verbatim, unverified) reports a
+"strength-showing new-suit bid" and "negative bid" for the advance, with no
+sentence on a notrump advance; `docs/bws-2017.md` marks doubler's rebids HOLE.
+
+**The instinct knob.** `decision.instinct.doubler_new_suit_over_notrump`
+(`Option<u8>`, default `None`, byte-identical off; CLI
+`bba-gen --ns-doubler-new-suit-over-notrump <HCP>`). At `Some(n)`: (a)
+Doubler's rule: a 5+ card unbid suit at the cheapest level (two over `1NT`,
+three over `2NT`) on `n` HCP when our takeout double of their one-level suit
+was our side's first action, they had bid no notrump before it, LHO passed,
+partner advanced `1NT` or `2NT`, RHO passed; weight 110 (115 major, same as
+siblings), natural, forcing to game, no alert. Over `2NT` the ladder already
+names the suit when off (`(1♣) X - 2NT -` on `QJT84.KQ6.AKT7.Q` bids `3♠`
+either way), adding only reading and answer; `2NT` over a double of a
+two-level bid is Lebensohl or a scramble and is excluded. (b) Reading
+(`doubler_suit_floor` in `src/bidding/inference/read.rs`): a doubler's
+non-jump suit in that shape reads as 5+ cards and `n`+ points in every seat,
+gated by the decider's knob (so opponents' same sequence uses our count). (c)
+Advancer's answer, no pass: `4M` on three-card support (weight 140), else
+`3NT` (weight 130), over a minor too since the notrump advance showed the
+stopper. At `Some(17)` the reported board goes `- (1♣) X - 1NT - 2♠ - 4♠`.
+
+**The reading knob.** `decision.reading.doubler_suit: bool` (default `false`,
+byte-identical off; CLI `bba-gen --ns-doubler-suit-reading`; `web/` toggle
+`doubler_suit_reading`). Separate because `doubler_new_suit` is default-on,
+so tying a reading to it would move the default. Adds no rule and no answer:
+the walk reads a takeout doubler's non-jump new suit as 5+ cards in every
+seat on our own rule's count for each sibling shape: over partner's suit
+advance (`P* (1♠) X - 2♥ - 3♦`), `doubler_new_suit` (15); once opponents bid
+over the double (`P* (1♠) X (2♠) - - 3♦`), `doubler_new_suit_contested`, or
+17 where that rule is `None` (first hand above the 16-point overcall ceiling).
+Off, the walk reads four cards and the double's own count. Refactor (identical
+behaviour): `doubled_then_notrump_advance`, `doubled_then_suit_advance`, and
+`doubled_then_contested` in `src/bidding/instinct.rs` serve rules and walk.
+Test `doubler_new_suit_over_notrump_bids_and_is_answered` in
+`src/bidding/instinct/tests.rs` (`1NT`, `2NT`, five negative cases with
+Lebensohl `2NT`, `4♠`/`3NT` over both, 3 readings on/off, partner/opponent).
+
+**Scope.** The rules are ladder rules acting on `american_instinct()`; under
+`american()` the defensive book is net-floored and the rules never run. Both
+readings are in the shared walk, so enabling either changes what the net floor
+is told, which this A/B does not measure. Any flip owes a smoke identity on
+`american()` and, if it moves, its own A/B.
+
+**Queued.** On 2026-12-30 (an earlier pair queued the first draft and was
+removed unrun; pueue reused its ids): identity `smoke-doubler-new-suit-over-notrump`
+(`scripts/smoke-identity.sh`, both arms, 400,000 boards each, seed 1, control
+`26c5c2f0`), pueue 17, read owed; A/B `doubler-new-suit-over-notrump`
+(`scripts/ab-doubler-new-suit-over-notrump.sh`, results
+`ab-results/doubler-new-suit-over-notrump`), pueue 18, read owed. Ladder vs
+BBA, one fresh seed, 1,638,400 boards/arm/cell, four cells (none, ns, ew,
+both); arms `base`, `t17` (instinct 17), `r` (reading), `t17r` (both); diffs
+`t17 - base`, `r - base`, `t17r - t17`, `t17r - base`. Plain DD is the
+verdict, PD the guard, delta 0.002 IMPs/board, worst cell governs; against BBA
+a PD loss is recorded and is no veto. No prediction: the notrump lane is thin,
+no trace priced either knob, and `r` reads BBA's doubler on our rule's count.
+
+**Pre-registered decision rule.** In the runner header; the agent's proposal
+(jdh8 may replace it before the read; a flip is jdh8's). Knobs are read apart:
+- `t17 - base` wins plain 4/4: propose `Some(17)`.
+- `r - base` wins plain 4/4: propose `doubler_suit = true`, supported only if
+  its replication `t17r - t17` loses plain in no cell.
+- Non-inferior without a win: that knob stays off, a recorded opt-in.
+- Plain loss in any cell owes a trace by class first: for `t17 - base`,
+  doubler's bid vs base's `1NT` pass, `4M` vs `3NT`, major vs minor, `2NT`;
+  for `r - base`, our doubler vs theirs, suit advance vs contested tail.
+
+**Read-first checks.** Owed before verdict: fired per cell; every board of
+`t17 - base` parts at or after a doubler's suit over `X - NT -`; every board
+of `r - base` parts after a doubler's suit in one of the two sibling shapes.
+
+**Open choices.** Reversible agent choices for jdh8: advancer's answer is only
+`4M` or `3NT` (no `3M` slam try, no minor raise); sibling `doubler_new_suit`
+after a jump or cue advance (not negative, so forcing by ruling (a)) has no
+forcing answer authored; opponents' doubler is read on our own knob's count.

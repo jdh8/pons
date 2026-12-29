@@ -346,6 +346,20 @@ pub struct ReadingProfile {
     /// `--no-ns-length-soundness` is the off-switch.
     pub length_soundness: bool,
 
+    /// Read a takeout doubler's own suit as the hand too strong to overcall
+    ///
+    /// **Default off** (byte-identical; A/B owed,
+    /// `scripts/ab-doubler-new-suit-over-notrump.sh`).  On, a doubler's
+    /// non-jump new suit reads as five cards and the count our own rule for
+    /// the shape bids on, in any seat: over partner's suit advance
+    /// (`P* (1♠) X - 2♥ - 3♦`, `InstinctProfile::doubler_new_suit`, 15) and
+    /// once they have bid over the double (`P* (1♠) X (2♠) - - 3♦`,
+    /// `InstinctProfile::doubler_new_suit_contested`), 17 where that rule
+    /// is off.  Off, the walk reads four cards and the double's own count.
+    /// The suit over a notrump advance is read under its own knob,
+    /// `InstinctProfile::doubler_new_suit_over_notrump`.
+    pub doubler_suit: bool,
+
     /// Read a pass off its own table's Pass gate
     ///
     /// **Default on**, shipped 2026-07-18.  The general reading of a pass is
@@ -1332,6 +1346,7 @@ impl ReadingProfile {
             control_bid: false,
             cue: false,
             length_soundness: false,
+            doubler_suit: true,
             pass: false,
             bid_exclusion: false,
             probed: true,
@@ -1406,6 +1421,7 @@ impl Default for ReadingProfile {
             control_bid: true,
             cue: true,
             length_soundness: true,
+            doubler_suit: false,
             pass: true,
             bid_exclusion: true,
             probed: false,

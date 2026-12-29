@@ -1146,6 +1146,7 @@ knob!(set_one_diamond_floor, one_diamond_floor, decision.reading.one_diamond_flo
 knob!(set_rubens_transfer, rubens_transfer, decision.reading.rubens_transfer: bool);
 knob!(set_fallback_projection, fallback_projection, decision.reading.fallback_projection: bool);
 knob!(set_control_bid, control_bid, decision.reading.control_bid: bool);
+knob!(set_doubler_suit, doubler_suit, decision.reading.doubler_suit: bool);
 knob!(set_rule_accept, rule_accept, decision.reading.rule_accept: bool);
 knob!(set_transfer_gf_majors, transfer_gf_majors, decision.transfer_gf_majors: bool);
 knob!(set_transfer_gf_hearts, transfer_gf_hearts, decision.transfer_gf_hearts: bool);
@@ -1784,6 +1785,7 @@ static SETTINGS: &[Setting] = &[
     gated("rubens_transfer_reading", INFERENCE, "", true, set_rubens_transfer, rubens_transfer, "rubens_advances"),
     toggle("fallback_projection", INFERENCE, "", true, set_fallback_projection, fallback_projection),
     toggle("control_bid_reading", INFERENCE, "", true, set_control_bid, control_bid),
+    toggle("doubler_suit_reading", INFERENCE, "Takeout doubler's own suit reads as five cards, too strong to overcall", false, set_doubler_suit, doubler_suit),
     toggle("rule_accept", INFERENCE, "", true, set_rule_accept, rule_accept),
 ];
 

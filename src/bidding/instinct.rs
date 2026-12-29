@@ -1431,6 +1431,28 @@ pub struct InstinctProfile {
     /// gain (3,993 board-cells, +4,456 +-1,596 plain IMPs) and five-card
     /// suits were flat (9,836, +453 +-2,358): post hoc on that seed.
     pub doubler_new_suit_contested_length: u8,
+    /// Bid our own suit after doubling for takeout once partner has advanced
+    /// in notrump
+    ///
+    /// **Default `None`** (byte-identical; A/B owed,
+    /// `scripts/ab-doubler-new-suit-over-notrump.sh`).
+    /// [`doubler_new_suit`][Self::doubler_new_suit] needs a suit advance, so
+    /// over `P* (1♣) X - 1NT -` the hand that doubled as too strong to
+    /// overcall has no rule and passes `1NT`.  `Some(n)` bids a five-card or
+    /// longer suit they have not named at the cheapest level on `n` HCP,
+    /// when our takeout double of their one-level suit bid was our side's
+    /// first action, they had bid no notrump before it, LHO passed, partner
+    /// advanced `1NT` or `2NT` and RHO passed.  Natural and forcing to game
+    /// (jdh8, 2026-12-30): the doubler's suit is non-forcing only over a
+    /// negative advance, the cheapest suit bid that may be a bust, and a
+    /// notrump advance is not one.  It carries its reading and its answer:
+    /// the walk reads the suit as five cards on `n` points, every seat's,
+    /// and the advancer bids `4M` on three cards, else `3NT`.  Born on a
+    /// table report (2026-12-30):
+    /// the advancer passed `2♠` holding `653.J92.QJ85.A98`, reading the
+    /// doubler as twelve points and four spades.
+    /// `docs/ml-opt-out/fourth-seat-overcalls.md`.
+    pub doubler_new_suit_over_notrump: Option<u8>,
     /// Return to our six-card suit over partner's new-suit advance of our
     /// overcall of their preempt
     ///
@@ -2488,6 +2510,7 @@ impl Default for InstinctProfile {
             doubler_new_suit_contested: None,
             doubler_new_suit_contested_major_double: false,
             doubler_new_suit_contested_length: 5,
+            doubler_new_suit_over_notrump: None,
             preempt_advance_rebid: Some(2),
             four_level_overcall: Some(10),
             three_level_overcall_six: Some(9),
@@ -2637,6 +2660,7 @@ impl InstinctProfile {
             doubler_new_suit_contested: Some(17),
             doubler_new_suit_contested_major_double: false,
             doubler_new_suit_contested_length: 5,
+            doubler_new_suit_over_notrump: Some(17),
             preempt_advance_rebid: None,
             four_level_overcall: None,
             three_level_overcall_six: None,
@@ -5203,31 +5227,159 @@ fn preempt_advance_rebid(suit: Suit) -> Cons<impl Constraint + Clone> {
 /// cheapest level and that they have not bid the suit.
 fn doubler_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
     pred(move |hand: Hand, context: &Context<'_>| {
-        let auction = context.auction();
-        let Some(floor) = pinned(context).doubler_new_suit else {
-            return false;
-        };
-        // `X - advance -` to us, the advance a suit other than ours.
-        let [.., Call::Double, Call::Pass, Call::Bid(advance), Call::Pass] = auction else {
-            return false;
-        };
-        let double = auction.len() - 4;
-        // Our side's first action, and a double of their suit bid.
-        let first_action = auction[..double]
-            .iter()
-            .rev()
-            .skip(1)
-            .step_by(2)
-            .all(|&call| call == Call::Pass);
-        let takeout = auction[..double]
+        pinned(context).doubler_new_suit.is_some_and(|floor| {
+            raw_hcp(hand) >= floor && doubled_then_suit_advance(context.auction(), suit)
+        })
+    })
+}
+
+/// The takeout double at `double` was its side's first action, of their
+/// suit bid, with no notrump of theirs under it (every bid before it is
+/// theirs)
+fn first_takeout_double(before: &[Call]) -> bool {
+    before
+        .iter()
+        .rev()
+        .skip(1)
+        .step_by(2)
+        .all(|&call| call == Call::Pass)
+        && before
             .iter()
             .rev()
             .find(|&&call| call != Call::Pass)
-            .is_some_and(|call| matches!(call, Call::Bid(bid) if bid.strain.suit().is_some()));
-        first_action
-            && takeout
-            && advance.strain.suit().is_some_and(|p| p != suit)
-            && raw_hcp(hand) >= floor
+            .is_some_and(|call| matches!(call, Call::Bid(bid) if bid.strain.suit().is_some()))
+        && !before
+            .iter()
+            .any(|call| matches!(call, Call::Bid(bid) if bid.strain == Strain::Notrump))
+}
+
+/// `auction` ends `X - NT -`: a first takeout double of their one-level suit
+/// bid, LHO's pass, partner's `1NT` or `2NT` advance and RHO's pass
+///
+/// The shape [`doubler_new_suit_over_notrump`][InstinctProfile::doubler_new_suit_over_notrump]
+/// bids in; the natural walk reads the doubler's suit off the same test.
+/// Over a double of a two-level bid `2NT` is Lebensohl or a scramble, not
+/// this.
+pub(crate) fn doubled_then_notrump_advance(auction: &[Call]) -> bool {
+    let [
+        before @ ..,
+        Call::Double,
+        Call::Pass,
+        Call::Bid(advance),
+        Call::Pass,
+    ] = auction
+    else {
+        return false;
+    };
+    let one_level = before
+        .iter()
+        .rev()
+        .find(|&&call| call != Call::Pass)
+        .is_some_and(|call| matches!(call, Call::Bid(bid) if bid.level.get() == 1));
+    advance.strain == Strain::Notrump
+        && advance.level.get() <= 2
+        && one_level
+        && first_takeout_double(before)
+}
+
+/// `auction` ends `X - advance -`: a first takeout double, LHO's pass,
+/// partner's advance in a suit other than `suit` and RHO's pass
+///
+/// The shape [`doubler_new_suit`][InstinctProfile::doubler_new_suit] bids
+/// in, shared with the natural walk
+/// ([`ReadingProfile::doubler_suit`][super::inference::ReadingProfile::doubler_suit]).
+pub(crate) fn doubled_then_suit_advance(auction: &[Call], suit: Suit) -> bool {
+    let [
+        before @ ..,
+        Call::Double,
+        Call::Pass,
+        Call::Bid(advance),
+        Call::Pass,
+    ] = auction
+    else {
+        return false;
+    };
+    // Our side's first action, and a double of their suit bid.
+    let first_action = before
+        .iter()
+        .rev()
+        .skip(1)
+        .step_by(2)
+        .all(|&call| call == Call::Pass);
+    let takeout = before
+        .iter()
+        .rev()
+        .find(|&&call| call != Call::Pass)
+        .is_some_and(|call| matches!(call, Call::Bid(bid) if bid.strain.suit().is_some()));
+    first_action && takeout && advance.strain.suit().is_some_and(|p| p != suit)
+}
+
+/// `auction` ends `X lho partner rho` with the tail contested: a first
+/// takeout double, nobody doubling since, and either LHO bid and partner
+/// passed or partner bid a suit other than `suit` and an opponent bid
+///
+/// The shape
+/// [`doubler_new_suit_contested`][InstinctProfile::doubler_new_suit_contested]
+/// bids in, shared with the natural walk
+/// ([`ReadingProfile::doubler_suit`][super::inference::ReadingProfile::doubler_suit]).
+pub(crate) fn doubled_then_contested(auction: &[Call], suit: Suit) -> bool {
+    // `X lho partner rho` to us, nobody doubling since.
+    let [before @ .., Call::Double, lho, partner, rho] = auction else {
+        return false;
+    };
+    let bid = |call: &Call| matches!(call, Call::Bid(_));
+    let undoubled = |call: &Call| matches!(call, Call::Pass | Call::Bid(_));
+    // Partner silent over LHO's bid, or in another suit with an
+    // opponent bidding.  `X - - (bid)` was partner's penalty pass, and
+    // `X - advance -` is `doubler_new_suit`.
+    let contested = match partner {
+        Call::Pass => bid(lho),
+        Call::Bid(advance) => {
+            advance.strain.suit().is_some_and(|p| p != suit) && (bid(lho) || bid(rho))
+        }
+        _ => false,
+    };
+    contested && undoubled(lho) && undoubled(rho) && first_takeout_double(before)
+}
+
+/// The takeout doubler's own suit over partner's notrump advance
+/// ([`doubler_new_suit_over_notrump`][InstinctProfile::doubler_new_suit_over_notrump])
+///
+/// False while the knob is `None`.  The rule adds the five cards, the
+/// cheapest level and that they have not bid the suit.
+fn doubler_new_suit_over_notrump() -> Cons<impl Constraint + Clone> {
+    pred(|hand: Hand, context: &Context<'_>| {
+        pinned(context)
+            .doubler_new_suit_over_notrump
+            .is_some_and(|floor| {
+                raw_hcp(hand) >= floor && doubled_then_notrump_advance(context.auction())
+            })
+    })
+}
+
+/// Advancer's answer to the doubler's suit over our notrump advance
+/// ([`doubler_new_suit_over_notrump`][InstinctProfile::doubler_new_suit_over_notrump]):
+/// the auction ends `X - NT - y -` with `y` the `suit`, or any suit for
+/// `None`
+///
+/// False while the knob is `None`.  The suit forces to game, so the two
+/// answers (`4M` on three cards, else `3NT`) leave no pass.
+fn answers_doubler_new_suit(suit: Option<Suit>) -> Cons<impl Constraint + Clone> {
+    pred(move |_: Hand, context: &Context<'_>| {
+        let [before @ .., Call::Bid(rebid), Call::Pass] = context.auction() else {
+            return false;
+        };
+        pinned(context).doubler_new_suit_over_notrump.is_some()
+            && rebid.level.get() <= 3
+            && rebid.strain.suit().is_some_and(|y| suit.is_none_or(|s| s == y))
+            && doubled_then_notrump_advance(before)
+            // Their suits are not ours to bid: `(1♣) X - 1NT - 2♣` is a cue.
+            && !before
+                .iter()
+                .rev()
+                .skip(4)
+                .step_by(2)
+                .any(|call| matches!(call, Call::Bid(bid) if bid.strain == rebid.strain))
     })
 }
 
@@ -5256,43 +5408,7 @@ fn doubler_new_suit_contested(suit: Suit) -> Cons<impl Constraint + Clone> {
                     .iter()
                     .any(|call| matches!(call, Call::Bid(bid) if bid.strain.suit() == Some(major)))
         });
-        // `X lho partner rho` to us, nobody doubling since.
-        let [before @ .., Call::Double, lho, partner, rho] = context.auction() else {
-            return false;
-        };
-        let bid = |call: &Call| matches!(call, Call::Bid(_));
-        let undoubled = |call: &Call| matches!(call, Call::Pass | Call::Bid(_));
-        // Partner silent over LHO's bid, or in another suit with an
-        // opponent bidding.  `X - - (bid)` was partner's penalty pass, and
-        // `X - advance -` is `doubler_new_suit`.
-        let contested = match partner {
-            Call::Pass => bid(lho),
-            Call::Bid(advance) => {
-                advance.strain.suit().is_some_and(|p| p != suit) && (bid(lho) || bid(rho))
-            }
-            _ => false,
-        };
-        // Our side's first action, and a double of their suit bid with no
-        // notrump of theirs under it (every bid before the double is theirs).
-        let first_action = before
-            .iter()
-            .rev()
-            .skip(1)
-            .step_by(2)
-            .all(|&call| call == Call::Pass);
-        let takeout = before
-            .iter()
-            .rev()
-            .find(|&&call| call != Call::Pass)
-            .is_some_and(|call| matches!(call, Call::Bid(bid) if bid.strain.suit().is_some()))
-            && !before
-                .iter()
-                .any(|call| matches!(call, Call::Bid(bid) if bid.strain == Strain::Notrump));
-        contested
-            && undoubled(lho)
-            && undoubled(rho)
-            && first_action
-            && takeout
+        doubled_then_contested(context.auction(), suit)
             && hand[suit].len() >= usize::from(profile.doubler_new_suit_contested_length)
             && !(profile.doubler_new_suit_contested_major_double && unbid_major)
             && point_count_on(context.reading_profile().point_scale, hand) >= floor
@@ -9747,6 +9863,28 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             );
         }
 
+        // The doubler's suit over partner's notrump advance
+        // (`doubler_new_suit_over_notrump`, default off), at the same
+        // weight, and the advancer's answer to the game force: `4M` on
+        // three cards, else `3NT` (below the loop).
+        for level in 2u8..=3 {
+            rules = rules.rule(
+                Bid::new(level, strain),
+                110 + major_bonus,
+                doubler_new_suit_over_notrump()
+                    & len(suit, 5..)
+                    & min_level_is(level, strain)
+                    & !they_bid(strain),
+            );
+        }
+        if major_bonus > 0 {
+            rules = rules.rule(
+                Bid::new(4, strain),
+                140,
+                answers_doubler_new_suit(Some(suit)) & len(suit, 3..),
+            );
+        }
+
         // The overcaller's return to a six-card suit over that advance
         // (`preempt_advance_rebid`, default `Some(2)`), at the same weight:
         // below the raises (120) and the game milestones (140).
@@ -9774,6 +9912,16 @@ pub fn instinct(agreements: &Agreements) -> Rules {
             );
         }
     }
+
+    // The advancer's `3NT` over the doubler's suit
+    // (`doubler_new_suit_over_notrump`, default off): the notrump advance
+    // showed the stopper and the suit forces to game.  Below `4M` on three
+    // cards.
+    rules = rules.rule(
+        Bid::new(3, Strain::Notrump),
+        130,
+        answers_doubler_new_suit(None),
+    );
 
     // Runout after our 1NT is doubled (default on; `one_nt_runout`).  A weak
     // responder escapes to its longest five-plus-card suit rather than sit for

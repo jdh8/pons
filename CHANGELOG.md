@@ -21,6 +21,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Opt-in doubler's suit over the notrump advance and its readings, default
+  off and byte-identical (2026-12-30).** Added two opt-in knobs:
+  `decision.instinct.doubler_new_suit_over_notrump: Option<u8>` (default
+  `None`, CLI `bba-gen --ns-doubler-new-suit-over-notrump <HCP>`): at
+  `Some(n)` adds a game-forcing 5+ card unbid suit by the takeout doubler
+  over partner's `1NT` or `2NT` advance of a one-level suit double (excluding
+  Lebensohl `2NT` over a two-level double) on `n` HCP, an every-seat walk
+  reading (5+ cards, `n`+ points) in `doubler_suit_floor`, and advancer's
+  forcing answer (`4M` on three-card support, else `3NT`, over minors too).
+  `decision.reading.doubler_suit: bool` (default `false`, CLI
+  `bba-gen --ns-doubler-suit-reading`, `web/` toggle `doubler_suit_reading`):
+  adds an every-seat walk reading (5+ cards on our rule's count, or 17 where
+  `doubler_new_suit_contested` is `None`) for a doubler's non-jump new suit
+  over a suit advance or contested double, with no rule or answer. Motivated
+  by jdh8's 2026-12-30 table report (`- (1♣) X - 1NT - 2♠ -`, North passing
+  `653.J92.QJ85.A98`), which now goes `- (1♣) X - 1NT - 2♠ - 4♠` at 17;
+  shared shape predicates extracted in `src/bidding/instinct.rs`. Identity
+  (`smoke-doubler-new-suit-over-notrump`, pueue 17) and A/B
+  (`doubler-new-suit-over-notrump`, pueue 18) are queued with reads owed.
+  User impact: none at the defaults.
 - **Two opt-in ladder gates, default off and byte-identical (2026-12-30).**
   `decision.instinct.balancing_overcall_over_notrump_rebid_vulnerable: Option<u8>`
   (default `None`, CLI

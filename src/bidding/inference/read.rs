@@ -1272,6 +1272,17 @@ impl Inferences {
                                 if jump == 0 {
                                     players[who].narrow_points(Range::at_least(8, POINTS_CAP));
                                 }
+                            } else if let Some(floor) =
+                                doubler_suit_floor(context, &auction[..index], suit, jump)
+                            {
+                                // A takeout doubler's own suit at the
+                                // cheapest level, any seat's: the hand too
+                                // strong to overcall, five cards on the
+                                // count our own rule for the shape bids on
+                                // (`doubler_suit_floor`; default off).
+                                players[who].narrow_length(suit, Range::at_least(5, LENGTH_CAP));
+                                players[who].narrow_points(Range::at_least(floor, POINTS_CAP));
+                                natural_lane_suits[lane] |= mask;
                             } else if jump >= 1 {
                                 // A single jump in a new suit is a weak jump: a
                                 // six-card suit.  Skip splinters (double jumps)
@@ -2078,6 +2089,36 @@ fn nt_structure_artificial(
 /// Whether `bid` is higher than the standing `highest` contract
 ///
 /// Bridge contracts rank by level first, then strain — `2♣` outranks `1♠`.
+/// The points a takeout doubler's non-jump new suit promises, if the walk
+/// reads it: `before` is the auction up to that bid
+///
+/// Over a notrump advance the count is
+/// [`InstinctProfile::doubler_new_suit_over_notrump`][crate::bidding::instinct::InstinctProfile::doubler_new_suit_over_notrump]
+/// and that knob gates the reading.  Over a suit advance and in the
+/// contested tail [`ReadingProfile::doubler_suit`] gates it, on the count of
+/// `doubler_new_suit` or `doubler_new_suit_contested`, 17 where that rule is
+/// off (the first hand the overcall ceiling sends to the double).
+fn doubler_suit_floor(context: &Context<'_>, before: &[Call], suit: Suit, jump: u8) -> Option<u8> {
+    use crate::bidding::instinct::{
+        doubled_then_contested, doubled_then_notrump_advance, doubled_then_suit_advance,
+    };
+    if jump != 0 {
+        return None;
+    }
+    let instinct = context.decision_profile().instinct;
+    if doubled_then_notrump_advance(before) {
+        instinct.doubler_new_suit_over_notrump
+    } else if !context.reading_profile().doubler_suit {
+        None
+    } else if doubled_then_suit_advance(before, suit) {
+        Some(instinct.doubler_new_suit.unwrap_or(17))
+    } else if doubled_then_contested(before, suit) {
+        Some(instinct.doubler_new_suit_contested.unwrap_or(17))
+    } else {
+        None
+    }
+}
+
 fn outranks(bid: Bid, highest: Bid) -> bool {
     bid.level.get() > highest.level.get()
         || (bid.level.get() == highest.level.get() && bid.strain > highest.strain)
