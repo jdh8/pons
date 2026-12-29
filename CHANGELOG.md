@@ -72,8 +72,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bba-gen --ns-overcall-notrump-advance <HCP>`. Identity run
   `smoke-overcall-notrump-advance` read IDENTICAL on both arms (400,000
   boards each, control `7f824c69`). A/B `overcall-notrump-advance` (pueue 8,
-  six arms: the advance at 8 under ceilings 16, 18 and 20) is queued, read
-  owed.
+  six arms: the advance at 8 under ceilings 16, 18 and 20; ladder vs BBA,
+  1,638,400 boards a cell, four cells) read 2026-12-29: the advance loses
+  plain DD in all four cells under every ceiling (at ceiling 16, -0.0012 to
+  -0.0036 IMPs/board plain and -0.0121 to -0.0140 PD), where the auction
+  stops in `2NT` or in three of the overcaller's suit; it stays `None`, a
+  recorded opt-in. The run's ceiling diffs without the advance are queued,
+  read owed.
   User impact: none at the default.
 - **Opt-in `decision.instinct.doubler_new_suit_contested` (default `None`,
   byte-identical; 2026-12-28).** Under `Some(n)`, when our takeout double of

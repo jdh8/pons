@@ -1132,7 +1132,7 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
   owes a trace of the worst boards by class first (level of the overcall,
   seat, suit length).
 
-### The notrump advance: authored (2026-12-28), A/B queued, read owed
+### The notrump advance: authored (2026-12-28), read 2026-12-29
 
 A/B `overcall-ceiling` (pueue 5) was inspected before completion; only cells
 `none` and `ns` were done (1,638,400 boards each), so these are interim
@@ -1214,8 +1214,9 @@ jdh8's and owes `scripts/smoke-identity.sh` with `default`):
 
 Identity run: `smoke-overcall-notrump-advance` (`scripts/smoke-identity.sh`,
 both arms, 400,000 boards each, seed 1, control `7f824c69`), pueue 7, read
-2026-12-29: IDENTICAL on `american()` and on the ladder. Read owed for the
-A/B. This run
+2026-12-29: IDENTICAL on `american()` and on the ladder. The A/B was read
+2026-12-29 ("A/B `overcall-notrump-advance`: read 2026-12-29", at the end of
+this note): the advance stays off. This run
 supersedes `overcall-ceiling` for the ceiling proposal only if jdh8 says so;
 `overcall-ceiling` is still read on its own rule.
 
@@ -1515,3 +1516,112 @@ owes `scripts/smoke-identity.sh` with `default`):
 Read-first check owed: no divergent board has their opening above the one
 level; identity run `smoke-overcall-ceiling-over-preempt` (both arms, control
 `7307418f`, `scripts/smoke-identity.sh`, pueue 11) and A/B reads owed.
+
+### A/B `overcall-notrump-advance`: read 2026-12-29
+
+Pueue 8, snapshot `a82eb59c` (the queue's frozen checkout of the
+then-uncommitted knob, on main as `7f5c7dd6`), `SEED_BASE`
+`1798486612570747152`, 1,638,400 boards per arm per cell, four cells, ladder
+vs BBA. Arms: `base` (ceiling 16), `a8` (the advance at 8 HCP), `c18`,
+`c18a8`, `c20`, `c20a8`. No prediction was registered. The table reports
+IMPs/board with 95% half-width and total IMPs in parentheses.
+
+| pair | cell | fired | plain IMPs/board ±95% (IMPs) | PD IMPs/board ±95% (IMPs) | verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | --- |
+| a8 − base | none | 8,666 | −0.0012 ±0.0005 (−1,889) | −0.0121 ±0.0008 (−19,813) | loss / loss |
+| a8 − base | ns | 7,128 | −0.0025 ±0.0006 (−4,144) | −0.0127 ±0.0009 (−20,754) | loss / loss |
+| a8 − base | ew | 8,841 | −0.0023 ±0.0005 (−3,839) | −0.0140 ±0.0008 (−23,013) | loss / loss |
+| a8 − base | both | 7,181 | −0.0036 ±0.0006 (−5,925) | −0.0140 ±0.0009 (−22,951) | loss / loss |
+| c18a8 − c18 | none | 8,778 | −0.0009 ±0.0005 (−1,481) | −0.0119 ±0.0008 (−19,492) | loss / loss |
+| c18a8 − c18 | ns | 7,229 | −0.0022 ±0.0006 (−3,642) | −0.0124 ±0.0009 (−20,337) | loss / loss |
+| c18a8 − c18 | ew | 8,950 | −0.0021 ±0.0005 (−3,438) | −0.0139 ±0.0008 (−22,708) | loss / loss |
+| c18a8 − c18 | both | 7,284 | −0.0033 ±0.0006 (−5,393) | −0.0137 ±0.0009 (−22,507) | loss / loss |
+| c20a8 − c20 | none | 8,803 | −0.0008 ±0.0005 (−1,328) | −0.0118 ±0.0008 (−19,353) | loss / loss |
+| c20a8 − c20 | ns | 7,255 | −0.0021 ±0.0006 (−3,401) | −0.0123 ±0.0009 (−20,098) | loss / loss |
+| c20a8 − c20 | ew | 8,977 | −0.0020 ±0.0006 (−3,285) | −0.0138 ±0.0008 (−22,567) | loss / loss |
+| c20a8 − c20 | both | 7,310 | −0.0031 ±0.0006 (−5,145) | −0.0136 ±0.0009 (−22,261) | loss / loss |
+| c18a8 − base | none | 13,171 | +0.0008 ±0.0007 (+1,272) | −0.0110 ±0.0009 (−18,037) | win / loss |
+| c18a8 − base | ns | 11,092 | +0.0003 ±0.0008 (+445) | −0.0105 ±0.0011 (−17,175) | non-inferior / loss |
+| c18a8 − base | ew | 13,364 | −0.0021 ±0.0008 (−3,404) | −0.0148 ±0.0011 (−24,267) | loss / loss |
+| c18a8 − base | both | 11,205 | −0.0018 ±0.0009 (−3,018) | −0.0131 ±0.0011 (−21,445) | loss / loss |
+| c20a8 − base | none | 15,291 | +0.0012 ±0.0008 (+1,983) | −0.0116 ±0.0010 (−19,059) | win / loss |
+| c20a8 − base | ns | 13,066 | +0.0009 ±0.0009 (+1,531) | −0.0107 ±0.0011 (−17,563) | win / loss |
+| c20a8 − base | ew | 15,475 | −0.0027 ±0.0009 (−4,359) | −0.0166 ±0.0011 (−27,120) | loss / loss |
+| c20a8 − base | both | 13,199 | −0.0018 ±0.0010 (−2,955) | −0.0140 ±0.0012 (−22,962) | loss / loss |
+| c20a8 − c18a8 | none | 2,120 | +0.0004 ±0.0003 (+711) | −0.0006 ±0.0004 (−1,022) | win / loss |
+| c20a8 − c18a8 | ns | 1,974 | +0.0007 ±0.0004 (+1,086) | −0.0002 ±0.0004 (−388) | win / non-inferior |
+| c20a8 − c18a8 | ew | 2,111 | −0.0006 ±0.0004 (−955) | −0.0017 ±0.0005 (−2,853) | loss / loss |
+| c20a8 − c18a8 | both | 1,994 | +0.0000 ±0.0004 (+63) | −0.0009 ±0.0005 (−1,517) | non-inferior / loss |
+
+Verdict. The advance lost plain in all four cells under every ceiling
+(`a8 - base`, `c18a8 - c18`, `c20a8 - c20`), and lost PD in all four by about
+-0.012 to -0.014 IMPs/board. By the pre-registered rule the advance stays off
+at every ceiling: `overcall_notrump_advance` remains `None`, a recorded
+opt-in; no flip is proposed and no identity run is owed. `a8 - base` did not
+win, so `Some(8)` is not proposed.
+
+Read-first check held. Every one of the 31,816 divergent board-cells of
+`a8 - base` (10,194 deals) parted at our notrump advance itself; none parted
+first at the overcaller's answer or at an opponent's call. `base` passed at
+that turn on 30,038 of them and bid a suit on the rest.
+
+Owed trace by class for `a8 - base`, four cells pooled (boards, plain / PD
+IMPs):
+
+| class | boards | plain IMPs | PD IMPs | plain by cell (none, ns, ew, both) |
+| --- | ---: | ---: | ---: | --- |
+| `2NT` passed out | 12,241 | -14,413 | -48,111 | -2,203, -3,994, -3,351, -4,865 |
+| `2NT`, overcaller rebids three of the suit | 5,762 | -8,245 | -23,389 | -1,200, -2,367, -1,781, -2,897 |
+| `2NT` raised to `3NT` | 5,467 | +4,226 | -6,904 | +1,113, +1,530, +556, +1,027 |
+| `3NT` over a three-level overcall | 3,839 | +902 | -7,109 | +16, +303, +229, +354 |
+| `2NT`, RHO bids | 2,215 | +3,189 | +4,286 | +702, +701, +883, +903 |
+| direct `3NT` over a two-level overcall | 1,249 | +190 | -2,182 | +89, +68, +21, +12 |
+| `2NT`, overcaller's other call | 916 | -646 | -2,075 | -102, -225, -59, -260 |
+| `2NT` doubled by RHO | 127 | -1,000 | -1,047 | -304, -160, -337, -199 |
+
+The two losing classes, where the auction stopped in `2NT` or in three of the
+overcaller's suit, held 18,003 of the 31,816 boards and lost 22,658 plain,
+losing in every cell; every class that reached `3NT` or met RHO's bid was
+plain-positive in every cell.
+
+By advancer's HCP, the `2NT` advance (all its classes; boards, plain / PD):
+8 HCP 7,496, -8,157 / -30,463; 9 HCP 7,983, -4,777 / -23,960; 10 HCP 5,419,
+-3,397 / -13,234; 11 HCP 4,202, -475 / -7,750; 12 HCP 1,628, -83 / -1,833. No
+HCP step of the `2NT` range was plain-positive. The `3NT` advance: 10 HCP
+1,924, -251 / -4,414; 11 HCP 1,460, +780 / -2,091; 12 HCP 318, +227 / -412;
+13 HCP 924, -305 / -2,295; 14 HCP or more 462, +641 / -79.
+
+By the overcall's suit, the `2NT` advance: `2♣` 12,010, -6,425 / -36,060;
+`2♦` 6,744, -1,156 / -16,490; `2♥` 5,204, -5,202 / -15,469; `2♠` 2,770,
+-4,106 / -9,221; negative for every suit. The `3NT` advance over a
+three-level overcall: `3♣` 1,778, +90 / -3,942; `3♦` 1,357, -133 / -3,062;
+`3♥` 495, +541 / -336; `3♠` 209, +404 / +231.
+
+Inside "`2NT` passed out": `base`'s overcall was itself passed out on 6,632
+boards (-6,465 / -13,496) and they bid on over `base`'s pass on 5,609
+(-7,948 / -34,615), so the advance lost both against the two-level partscore
+and against defending their contract. By the advancer's cards in the
+overcaller's suit: none 186, +155 / +344; one 2,625, +735 / -2,653; two
+7,395, -10,667 / -31,751; three 1,754, -4,009 / -12,217; four or more 281,
+-627 / -1,834. The rule allows any length in partner's minor; the loss sat at
+two or more cards.
+
+Reading (agent's): the trace that motivated the knob bounded what a notrump
+advance could recover at about +0.0003 IMPs/board; bidding `2NT` on every 8
+to 12 HCP hand with stoppers cost several times that, because the overcaller
+(at most 16 points under `base`) seldom has the 15 to accept and `2NT` or
+three of the suit plays worse than the two-level overcall. The gap behind the
+passed-out overcall under a raised ceiling was not closed by this advance:
+`c18a8 - c18` and `c20a8 - c20` lost in every cell too. Post hoc, unauthored,
+not proposed: a `3NT`-only advance is the plain-positive slice (the two
+direct `3NT` classes, 5,088 boards, +1,092 plain, -9,291 PD); it is post hoc
+and thin, so nothing is queued for it.
+
+The ceiling: by the rule each ceiling enters without the advance, so the
+configurations to judge are `c18` and `c20` against `base` and the step
+`c20 - c18`, on this run's fresh seed. The runner computed no such diffs (it
+diffed the `a8` configurations only: `c18a8 - base` lost plain at ew and
+both, `c20a8 - base` at ew and both, as the table shows, but those carry the
+advance's loss). The three missing diffs are added to the runner and queued
+as a resume of this run (arms are reused, only the diffs are solved); until
+they are read, the ceiling stays where `overcall-ceiling` left it, at 16.
