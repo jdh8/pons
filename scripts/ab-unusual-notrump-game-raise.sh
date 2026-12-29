@@ -1,7 +1,8 @@
 #!/bin/sh
 # ab-unusual-notrump-game-raise.sh — four of the major partner preferred
 # after our unusual `2NT`
-# (`decision.instinct.unusual_notrump_game_raise`, default off), on the
+# (`decision.instinct.unusual_notrump_game_raise`, default off when this
+# ran, `Some(12)` since the flip of 2026-12-29), on the
 # ladder arm, vs BBA, four cells, plain DD + perfect defense from one
 # solve.  Arms are sequential and share one persistent fresh seed.
 #

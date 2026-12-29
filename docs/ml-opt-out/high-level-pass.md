@@ -1279,3 +1279,34 @@ Not covered by this A/B, as in the authoring note: the five-level raise of a
 minor preference, and how many cards partner's preference shows. `american()`
 does not run this rule (identity run read `IDENTICAL`), so the flip owes only
 the `default` smoke and the next re-anchor.
+
+### Game after our unusual 2NT, flipped 2026-12-29
+
+On 2026-12-29 jdh8 ("Flip as recommended") set
+`decision.instinct.unusual_notrump_game_raise` to `Some(12)` (was `None`;
+`None` restores the old behavior; in `bba-gen`,
+`--ns-unusual-notrump-game-raise 0` turns it off, as before). When they opened
+one of a suit, our `2NT` overcall is our only call, partner's three of a major
+they have not bid is partner's only call and RHO passed, a hand with 12 HCP,
+five cards in that major and five in another suit bids four of the major;
+before, the ladder passed the preference whatever our strength. In practice
+the major is always hearts and their opening a minor. Example:
+`(1♦) 2NT - 3♥ - 4♥` on `9.AQJT3.8.KQT985`. Partner's minor preference and any
+RHO bid keep the old call.
+
+Measured on `american_instinct()` against BBA (1,638,400 boards a cell, four
+cells) in A/B `unusual-notrump-game-raise`, read above, passed under the
+pre-registered rule's first branch: `h12 - base` plain +0.0004 / +0.0009 /
++0.0005 / +0.0009 IMPs/board at none / ns / ew / both (win 4/4), PD +0.0003 /
++0.0007 / +0.0004 / +0.0007 (win 4/4); the step `h12 - h14` wins 4/4 on both
+scorers; pooled 1,140 board-cells (308 deals), +4,304 / +3,443 IMPs plain /
+PD. No trade-off is recorded.
+
+The ladder arms (`american_instinct()`, `strawberry_instinct()`) move by
+design. `american()` is expected not to move: the rule is a ladder rule,
+changes no reading, turns on no give-back, and the position is a defensive one
+that the policy net floors. Earlier flips with the same expectation did move,
+so identity run `smoke-unusual-notrump-game-raise-flip`
+(`scripts/smoke-identity.sh` with `default`, 400,000 boards, seed 1, control
+the commit before the flip) is queued, read owed. The next BBA anchor carries
+the flip.

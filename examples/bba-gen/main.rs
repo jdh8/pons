@@ -1265,7 +1265,7 @@ struct Args {
 
     /// HCP to raise partner's three-level major preference to game after
     /// our unusual `2NT` (`InstinctProfile::unusual_notrump_game_raise`,
-    /// crate default off).  `0` turns it off.  The arms of
+    /// crate default 12).  `0` turns it off.  The arms of
     /// `scripts/ab-unusual-notrump-game-raise.sh`.
     #[arg(long, value_name = "HCP")]
     ns_unusual_notrump_game_raise: Option<u8>,

@@ -21,6 +21,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Game after our unusual `2NT` turned on (jdh8, 2026-12-29).**
+  `decision.instinct.unusual_notrump_game_raise = Some(12)` (was `None`):
+  when they opened one of a suit, our unusual `2NT` is our only call,
+  partner took a three-level major preference and RHO passed, a hand with
+  12 HCP, five cards in that major and five in another suit bids four of
+  the major where the ladder passed (`(1♦) 2NT - 3♥ - 4♥` on
+  `9.AQJT3.8.KQT985`). `bba-gen --ns-unusual-notrump-game-raise 0` turns it
+  off. A/B `unusual-notrump-game-raise` (ladder vs BBA, 1,638,400 boards a
+  cell, four cells): plain +0.0004 / +0.0009 / +0.0005 / +0.0009 IMPs/board
+  at none / ns / ew / both, PD +0.0003 / +0.0007 / +0.0004 / +0.0007, a win
+  4/4 on both scorers. User impact: the ladder arms (`american_instinct()`,
+  `strawberry_instinct()`) bid the game there; `american()` is expected
+  unchanged (identity run `smoke-unusual-notrump-game-raise-flip` queued).
 - **Opt-in `decision.instinct.overcall_ceiling` (default `16`, byte-identical;
   2026-12-28).** Raises the upper point bound of the ladder's five-card
   overcall rule (levels one to three, natural, no reading change) from 16 up
@@ -90,7 +103,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   off). Identity run `smoke-ceiling-and-unusual-raise` read IDENTICAL on
   both arms (400,000 boards each, control `490f0d35`). A/B
   `unusual-notrump-game-raise` (ladder vs BBA, 1,638,400 boards a cell, four
-  cells) read 2026-12-29: `Some(12)` is proposed, the flip is jdh8's. At 12
+  cells) read 2026-12-29: `Some(12)` proposed, flipped the same day (above). At 12
   HCP the raise wins plain DD and PD in all four cells (plain +0.0004,
   +0.0009, +0.0005, +0.0009 IMPs/board at none, ns, ew, both), and the 12 to
   13 HCP step over 14 wins 4/4 as well; the major is always hearts. User

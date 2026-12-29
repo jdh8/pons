@@ -7122,19 +7122,28 @@ fn overcall_ceiling_over_preempt_caps_only_their_higher_openings() {
 #[test]
 fn unusual_notrump_game_raise_bids_four_of_the_major() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.unusual_notrump_game_raise, None);
-    let on = |hcp| {
+    let shipped = Agreements::default();
+    assert_eq!(
+        shipped.decision.instinct.unusual_notrump_game_raise,
+        Some(12)
+    );
+    let with = |hcp| {
         let mut agreements = Agreements::default();
-        agreements.decision.instinct.unusual_notrump_game_raise = Some(hcp);
+        agreements.decision.instinct.unusual_notrump_game_raise = hcp;
         agreements
     };
+    let default = with(None);
+    let on = |hcp| with(Some(hcp));
     // `(1♦) 2NT - 3♥ - ?`: 12 HCP, five hearts and six clubs.
     let hand = "9.AQJT3.8.KQT985";
     let four_hearts = call(4, Strain::Hearts);
     assert_eq!(
         ladder_call(&default, none, "1♦ 2NT P 3♥ P", hand),
         Call::Pass
+    );
+    assert_eq!(
+        ladder_call(&shipped, none, "1♦ 2NT P 3♥ P", hand),
+        four_hearts
     );
     assert_eq!(
         ladder_call(&on(12), none, "1♦ 2NT P 3♥ P", hand),

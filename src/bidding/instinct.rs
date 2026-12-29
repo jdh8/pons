@@ -1996,9 +1996,8 @@ pub struct InstinctProfile {
     /// HCP for raising partner's three-level major preference to game after
     /// our unusual `2NT`
     ///
-    /// **Default `None`** (byte-identical; A/B owed,
-    /// `scripts/ab-unusual-notrump-game-raise.sh`): the two-suiter passes
-    /// partner's preference whatever its strength.  `Some(n)` bids four of
+    /// **Default `Some(12)`** (flipped 2026-12-29, jdh8; `None` passes
+    /// partner's preference whatever our strength).  `Some(n)` bids four of
     /// the major on `n` HCP when they opened one of a suit, our `2NT`
     /// overcall is our only call, partner's three of a major they have not
     /// bid is his, RHO passed, and we hold five cards in that major and
@@ -2006,7 +2005,11 @@ pub struct InstinctProfile {
     /// `docs/ml-opt-out/high-level-pass.md`: at the anchor `4f8f485a` the
     /// net raises there where the ladder passes on 49 boards of 409,600,
     /// +211 plain / +217 PD IMPs (48 of them on five cards; 12 or 13 HCP
-    /// 12, +48 / +38; 14 or more 36, +156 / +172).
+    /// 12, +48 / +38; 14 or more 36, +156 / +172).  A/B
+    /// `unusual-notrump-game-raise` (ladder vs BBA, 1,638,400 boards a
+    /// cell) won plain and PD in all four cells at 12 HCP, +0.0004 /
+    /// +0.0009 / +0.0005 / +0.0009 plain IMPs/board at none / ns / ew /
+    /// both, and the 12 or 13 HCP step over 14 won 4/4 too.
     pub unusual_notrump_game_raise: Option<u8>,
     /// Let [`four_level_overcall`][Self::four_level_overcall] bid a
     /// five-card major
@@ -2466,7 +2469,7 @@ impl Default for InstinctProfile {
             balancing_double_over_response: Some(9),
             one_level_defend_pass: OneLevelDefendPass::Length,
             cue_raise_game_over_four: true,
-            unusual_notrump_game_raise: None,
+            unusual_notrump_game_raise: Some(12),
             four_level_overcall_five: Some(1),
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: false,
@@ -2611,7 +2614,7 @@ impl InstinctProfile {
             balancing_double_over_response: None,
             one_level_defend_pass: OneLevelDefendPass::Length,
             cue_raise_game_over_four: false,
-            unusual_notrump_game_raise: Some(12),
+            unusual_notrump_game_raise: None,
             four_level_overcall_five: None,
             four_level_overcall_five_points: None,
             own_suit_preemptive_jump: true,
@@ -9331,7 +9334,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         );
 
         // Four of the major partner preferred after our unusual `2NT`
-        // (`unusual_notrump_game_raise`, default off): `(1♦) 2NT - 3♥ - 4♥`.
+        // (`unusual_notrump_game_raise`, default 12 HCP): `(1♦) 2NT - 3♥ - 4♥`.
         rules = rules.rule(
             Bid::new(4, strain),
             118,
