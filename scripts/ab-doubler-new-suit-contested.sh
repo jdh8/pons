@@ -72,6 +72,50 @@
 # Read first: fired per cell, and that every board of `t17 - base` parts
 # at the doubler's suit bid at its second turn.
 #
+# MEASURED 2026-12-30 at dae2b870 (the queue snapshot, a freeze of the
+# then-uncommitted knob, on main as ed6bcf4c; pueue 10
+# `doubler-new-suit-contested`, SEED_BASE=1798524842116710360,
+# 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair            cell  fired  plain DD          PD                verdicts
+#   t17 - base      none  3486   +0.0011 +-0.0004  -0.0003 +-0.0005  win / non-inferior
+#   t17 - base      ns    3428   +0.0013 +-0.0005  -0.0002 +-0.0006  win / non-inferior
+#   t17 - base      ew    3458   +0.0003 +-0.0005  -0.0011 +-0.0006  non-inferior / loss
+#   t17 - base      both  3457   +0.0003 +-0.0005  -0.0014 +-0.0006  non-inferior / loss
+#   c18t17 - t17    none  3923   +0.0008 +-0.0005  +0.0004 +-0.0005  win / non-inferior
+#   c18t17 - t17    ns    3335   +0.0011 +-0.0005  +0.0006 +-0.0006  win / win
+#   c18t17 - t17    ew    3931   -0.0005 +-0.0005  -0.0012 +-0.0006  non-inferior / loss
+#   c18t17 - t17    both  3389   +0.0004 +-0.0006  -0.0003 +-0.0006  non-inferior / non-inferior
+#   c20t17 - t17    none  5217   +0.0006 +-0.0005  -0.0001 +-0.0006  win / non-inferior
+#   c20t17 - t17    ns    4394   +0.0011 +-0.0006  +0.0003 +-0.0006  win / non-inferior
+#   c20t17 - t17    ew    5219   -0.0013 +-0.0006  -0.0023 +-0.0007  loss / loss
+#   c20t17 - t17    both  4444   -0.0001 +-0.0006  -0.0009 +-0.0007  non-inferior / loss
+#   c20t17 - c18t17 none  1294   -0.0001 +-0.0003  -0.0004 +-0.0003  non-inferior / loss
+#   c20t17 - c18t17 ns    1059   -0.0000 +-0.0003  -0.0003 +-0.0003  non-inferior / non-inferior
+#   c20t17 - c18t17 ew    1288   -0.0008 +-0.0003  -0.0011 +-0.0003  loss / loss
+#   c20t17 - c18t17 both  1055   -0.0004 +-0.0003  -0.0007 +-0.0003  loss / loss
+#   c18t17 - c18    none  1866   +0.0003 +-0.0003  -0.0008 +-0.0004  non-inferior / loss
+#   c18t17 - c18    ns    1844   +0.0002 +-0.0004  -0.0008 +-0.0004  non-inferior / loss
+#   c18t17 - c18    ew    1833   -0.0002 +-0.0004  -0.0013 +-0.0004  non-inferior / loss
+#   c18t17 - c18    both  1853   -0.0005 +-0.0004  -0.0015 +-0.0005  loss / loss
+#   c20t17 - c20    none  659    +0.0002 +-0.0002  -0.0001 +-0.0002  non-inferior / non-inferior
+#   c20t17 - c20    ns    628    +0.0001 +-0.0002  -0.0001 +-0.0002  non-inferior / non-inferior
+#   c20t17 - c20    ew    638    -0.0000 +-0.0002  -0.0003 +-0.0002  non-inferior / loss
+#   c20t17 - c20    both  630    -0.0001 +-0.0002  -0.0003 +-0.0003  non-inferior / loss
+# VERDICT: the tail wins plain at none and ns and is non-inferior at ew
+# and both (PD a loss at ew and both): the rule's "anything else", the
+# knob stays `None`, a recorded opt-in.  Neither ceiling wins plain 4/4
+# against the completed control (c18t17 - t17 non-inferior at ew and
+# both; c20t17 - t17 a loss at ew); the ceilings are read on
+# `overcall-ceiling` and `overcall-notrump-advance` and stay at 16.  The
+# read-first check held: all 13,829 divergent board-cells of t17 - base
+# (4,069 deals; pooled +4,909 +-2,855 plain, -4,870 +-3,249 PD) part at
+# the doubler's suit bid at its second turn.  Classes (t17 - base,
+# pooled, plain / PD IMPs): a four-card unbid major held 2,537
+# board-cells, -3,155 / -5,451, a plain loss in every cell; none held
+# 11,292, +8,064 / +581; five cards 9,836, +453 / -7,552; six or more
+# 3,993, +4,456 / +2,682.  Post hoc, unauthored: gate the knob on no
+# four-card unbid major.  docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-doubler-new-suit-contested.sh RESULTS_DIR}

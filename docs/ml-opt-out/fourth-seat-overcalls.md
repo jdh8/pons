@@ -1220,7 +1220,7 @@ this note): the advance stays off. This run
 supersedes `overcall-ceiling` for the ceiling proposal only if jdh8 says so;
 `overcall-ceiling` is still read on its own rule.
 
-### The doubler's suit in the contested tail: traced and authored (2026-12-28), A/B queued, read owed
+### The doubler's suit in the contested tail: traced and authored (2026-12-28), read 2026-12-30
 
 Defensive bidding is thinly charted, so experiments are expected to support
 departures from mainstream theory; the worry (jdh8, 2026-12-28) is that such
@@ -1347,8 +1347,9 @@ proposal, which jdh8 may replace before the read; a flip is jdh8's and owes
 
 Identity run `smoke-doubler-new-suit-contested` (`scripts/smoke-identity.sh`,
 both arms, 400,000 boards each, seed 1, control `7f5c7dd6`), pueue 9, read
-2026-12-29: IDENTICAL on `american()` and on the ladder. The read for the
-A/B is owed.
+2026-12-29: IDENTICAL on `american()` and on the ladder. The A/B was read
+2026-12-30 (the knob stays `None`): see "A/B `doubler-new-suit-contested`:
+read 2026-12-30" at the end of this note.
 
 **Proposed, not adopted (jdh8's call).** A win that contradicts mainstream
 theory owes the trace a loss already owes, with the two splits above (by
@@ -1626,3 +1627,107 @@ both, `c20a8 - base` at ew and both, as the table shows, but those carry the
 advance's loss). The three missing diffs are added to the runner and queued
 as a resume of this run (arms are reused, only the diffs are solved); until
 they are read, the ceiling stays where `overcall-ceiling` left it, at 16.
+
+### A/B `doubler-new-suit-contested`: read 2026-12-30
+
+Pueue 10 ran on snapshot `dae2b870` (the queue's frozen checkout of the
+then-uncommitted knob, on main as `ed6bcf4c`), `SEED_BASE`
+`1798524842116710360`, 1,638,400 boards per arm per cell across four cells,
+ladder vs BBA. Arms were `base` (ceiling 16), `t17` (the knob at 17), `c18`,
+`c18t17`, `c20`, and `c20t17`. No prediction was registered. The table reports
+IMPs/board with 95% half-width and total IMPs in parentheses.
+
+| pair | cell | fired | plain IMPs/board ±95% (IMPs) | PD IMPs/board ±95% (IMPs) | verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | --- |
+| t17 − base | none | 3,486 | +0.0011 ±0.0004 (+1,826) | −0.0003 ±0.0005 (−431) | win / non-inferior |
+| t17 − base | ns | 3,428 | +0.0013 ±0.0005 (+2,082) | −0.0002 ±0.0006 (−290) | win / non-inferior |
+| t17 − base | ew | 3,458 | +0.0003 ±0.0005 (+548) | −0.0011 ±0.0006 (−1,778) | non-inferior / loss |
+| t17 − base | both | 3,457 | +0.0003 ±0.0005 (+453) | −0.0014 ±0.0006 (−2,371) | non-inferior / loss |
+| c18t17 − t17 | none | 3,923 | +0.0008 ±0.0005 (+1,303) | +0.0004 ±0.0005 (+589) | win / non-inferior |
+| c18t17 − t17 | ns | 3,335 | +0.0011 ±0.0005 (+1,804) | +0.0006 ±0.0006 (+1,063) | win / win |
+| c18t17 − t17 | ew | 3,931 | −0.0005 ±0.0005 (−886) | −0.0012 ±0.0006 (−1,888) | non-inferior / loss |
+| c18t17 − t17 | both | 3,389 | +0.0004 ±0.0006 (+599) | −0.0003 ±0.0006 (−449) | non-inferior / non-inferior |
+| c20t17 − t17 | none | 5,217 | +0.0006 ±0.0005 (+1,058) | −0.0001 ±0.0006 (−134) | win / non-inferior |
+| c20t17 − t17 | ns | 4,394 | +0.0011 ±0.0006 (+1,732) | +0.0003 ±0.0006 (+556) | win / non-inferior |
+| c20t17 − t17 | ew | 5,219 | −0.0013 ±0.0006 (−2,141) | −0.0023 ±0.0007 (−3,694) | loss / loss |
+| c20t17 − t17 | both | 4,444 | −0.0001 ±0.0006 (−114) | −0.0009 ±0.0007 (−1,541) | non-inferior / loss |
+| c20t17 − c18t17 | none | 1,294 | −0.0001 ±0.0003 (−245) | −0.0004 ±0.0003 (−723) | non-inferior / loss |
+| c20t17 − c18t17 | ns | 1,059 | −0.0000 ±0.0003 (−72) | −0.0003 ±0.0003 (−507) | non-inferior / non-inferior |
+| c20t17 − c18t17 | ew | 1,288 | −0.0008 ±0.0003 (−1,255) | −0.0011 ±0.0003 (−1,806) | loss / loss |
+| c20t17 − c18t17 | both | 1,055 | −0.0004 ±0.0003 (−713) | −0.0007 ±0.0003 (−1,092) | loss / loss |
+| c18t17 − c18 | none | 1,866 | +0.0003 ±0.0003 (+492) | −0.0008 ±0.0004 (−1,301) | non-inferior / loss |
+| c18t17 − c18 | ns | 1,844 | +0.0002 ±0.0004 (+257) | −0.0008 ±0.0004 (−1,329) | non-inferior / loss |
+| c18t17 − c18 | ew | 1,833 | −0.0002 ±0.0004 (−402) | −0.0013 ±0.0004 (−2,112) | non-inferior / loss |
+| c18t17 − c18 | both | 1,853 | −0.0005 ±0.0004 (−768) | −0.0015 ±0.0005 (−2,503) | loss / loss |
+| c20t17 − c20 | none | 659 | +0.0002 ±0.0002 (+287) | −0.0001 ±0.0002 (−199) | non-inferior / non-inferior |
+| c20t17 − c20 | ns | 628 | +0.0001 ±0.0002 (+216) | −0.0001 ±0.0002 (−167) | non-inferior / non-inferior |
+| c20t17 − c20 | ew | 638 | −0.0000 ±0.0002 (−30) | −0.0003 ±0.0002 (−464) | non-inferior / loss |
+| c20t17 − c20 | both | 630 | −0.0001 ±0.0002 (−106) | −0.0003 ±0.0003 (−446) | non-inferior / loss |
+
+**Verdict.** The tail `t17 - base` won plain at none and ns and was
+non-inferior at ew and both (+0.0003 in each, the interval reaching below
+zero); PD was non-inferior at none and ns and a loss at ew and both (recorded;
+against BBA no veto). It did not win plain 4/4 and lost plain nowhere, so by
+the pre-registered rule this is the "anything else" branch:
+`doubler_new_suit_contested` stays `None`, a recorded opt-in; no flip is
+proposed, no identity run is owed, and no trace was owed (the class split
+below was done anyway).
+
+**The ceiling.** Because the tail did not win, the rule reads the ceilings on
+`overcall-ceiling` and `overcall-notrump-advance`, where they stay at 16 (the
+latter's ceiling diffs are still queued). The diffs against the completed
+control are reported: `c18t17 - t17` won plain at none and ns and was
+non-inferior at ew (-0.0005 +-0.0005) and both; `c20t17 - t17` won at none and
+ns and lost at ew (-0.0013 +-0.0006); the step `c20t17 - c18t17` lost plain at
+ew and both and won nowhere. Neither ceiling won 4/4 against the completed
+control. For comparison, on its own seed `overcall-ceiling` had `c18 - base`
+at +0.0016, +0.0025, -0.0003, +0.0012 (none, ns, ew, both); against `t17` the
+same ceiling measured +0.0008, +0.0011, -0.0005, +0.0004, about half where it
+was positive. The comparison is across two seeds and is indicative only.
+
+`c18t17 - c18` was non-inferior plain at none, ns, and ew and lost at both
+(-0.0005 +-0.0004), with PD a loss 4/4; `c20t17 - c20` was non-inferior plain
+4/4 (within +-0.0002). Under a ceiling that already overcalls most of its
+hands, the tail is worth nothing measurable.
+
+**Read-first check held.** Every one of the 13,829 divergent board-cells of
+`t17 - base` (4,069 deals) parted at the doubler's suit bid at its second
+turn, the doubler's only earlier action being the double. Fired per cell:
+3,486, 3,428, 3,458, 3,457. Pooled by deal: +4,909 +-2,855 plain,
+-4,870 +-3,249 PD.
+
+The class split of `t17 - base`, four cells together (plain and PD IMPs with
+95% half-widths pooled by deal):
+
+| class | board-cells | deals | plain IMPs | PD IMPs | plain by cell (none, ns, ew, both) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| partner silent | 12,213 | 3,552 | +3,796 ±2,698 | −5,455 ±3,056 | +1,491, +1,684, +363, +258 |
+| partner bid | 1,616 | 524 | +1,113 ±932 | +585 ±1,095 | +335, +398, +185, +195 |
+| our bid at the one level | 345 | 93 | +592 ±424 | +659 ±471 | +151, +177, +140, +124 |
+| at the two level | 6,381 | 1,804 | +2,154 ±1,761 | −3,814 ±2,145 | +913, +1,151, +41, +49 |
+| at the three level | 7,103 | 2,226 | +2,163 ±2,203 | −1,715 ±2,386 | +762, +754, +367, +280 |
+| five cards | 9,836 | 2,908 | +453 ±2,358 | −7,552 ±2,698 | +698, +745, −517, −473 |
+| six or more | 3,993 | 1,162 | +4,456 ±1,596 | +2,682 ±1,789 | +1,128, +1,337, +1,065, +926 |
+| a four-card unbid major held | 2,537 | 760 | −3,155 ±1,276 | −5,451 ±1,342 | −595, −661, −904, −995 |
+| none held | 11,292 | 3,310 | +8,064 ±2,534 | +581 ±2,937 | +2,421, +2,743, +1,452, +1,448 |
+| `base` doubles again | 11,638 | 3,431 | +4,492 ±2,694 | +1,753 ±2,949 | +1,362, +1,753, +628, +749 |
+| `base` passes | 2,146 | 636 | +374 ±936 | −6,670 ±1,263 | +460, +303, −52, −337 |
+| `base` bids notrump | 45 | 21 | +43 ±102 | +47 ±105 | +4, +26, −28, +41 |
+
+The gain was on six-card and longer suits (plain positive in every cell, PD
+positive); five-card suits were flat plain and lost PD. A doubler holding a
+four-card unbid major lost plain in every cell (-3,155 +-1,276 on 2,537
+board-cells) by naming its long suit; without
+one, the tail was plain positive in every cell (+8,064 +-2,534). Where `base`
+passed (2,146 board-cells), plain was flat and PD lost 6,670. Partner having bid was small and positive.
+
+**Reading (agent's):** The split by the unbid major is the mainstream
+preference the authoring note left unauthored (keep the second double for a
+hand with a four-card unbid major), and it is the one class that lost in every
+cell. It is post hoc on this seed. Post-hoc idea, unauthored, proposal only:
+gate the knob on no four-card unbid major (and possibly on a six-card suit);
+it would owe a fresh seed, and with it the ceiling diffs against that control.
+Nothing is queued for it.
+
+The decision stays as the rule gives it: the knob remains `None` and
+`overcall_ceiling` remains 16.

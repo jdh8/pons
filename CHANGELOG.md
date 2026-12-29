@@ -96,8 +96,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bba-gen --ns-doubler-new-suit-contested <POINTS>`. Identity run
   `smoke-doubler-new-suit-contested` read IDENTICAL on both arms (400,000
   boards each, control `7f5c7dd6`). A/B `doubler-new-suit-contested` (pueue
-  10, six arms: the knob at 17 under ceilings 16, 18 and 20) is queued, read
-  owed. User impact: none at the
+  10, six arms: the knob at 17 under ceilings 16, 18 and 20; ladder vs BBA,
+  1,638,400 boards a cell, four cells) read 2026-12-30: the knob at 17 wins
+  plain DD at none and ns (+0.0011, +0.0013 IMPs/board) and is non-inferior
+  at ew and both (+0.0003 ±0.0005 each), PD a loss at ew and both; it stays
+  `None`, a recorded opt-in. Against that completed control neither ceiling
+  wins in all four cells (18 is non-inferior at ew and both, 20 loses at
+  ew), so `overcall_ceiling` stays 16. A doubler holding a four-card unbid
+  major loses by bidding its suit in every cell. User impact: none at the
   default.
 - **Opt-in `decision.instinct.unusual_notrump_game_raise` (default `None`,
   byte-identical; 2026-12-28).** When `Some(n)` is set, raises partner's
