@@ -1346,8 +1346,9 @@ proposal, which jdh8 may replace before the read; a flip is jdh8's and owes
   worth under a ceiling that already overcalls most of its hands.
 
 Identity run `smoke-doubler-new-suit-contested` (`scripts/smoke-identity.sh`,
-both arms, control `7f5c7dd6`) is queued as pueue 9, read owed. The
-read for the A/B is owed.
+both arms, 400,000 boards each, seed 1, control `7f5c7dd6`), pueue 9, read
+2026-12-29: IDENTICAL on `american()` and on the ladder. The read for the
+A/B is owed.
 
 **Proposed, not adopted (jdh8's call).** A win that contradicts mainstream
 theory owes the trace a loss already owes, with the two splits above (by

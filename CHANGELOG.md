@@ -94,9 +94,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   doubler above the overcall ceiling could not name its suit once they bid
   again, and A/B `overcall-ceiling` gained only where it did not. CLI
   `bba-gen --ns-doubler-new-suit-contested <POINTS>`. Identity run
-  `smoke-doubler-new-suit-contested` (pueue 9) and A/B
-  `doubler-new-suit-contested` (pueue 10, six arms: the knob at 17 under
-  ceilings 16, 18 and 20) queued, reads owed. User impact: none at the
+  `smoke-doubler-new-suit-contested` read IDENTICAL on both arms (400,000
+  boards each, control `7f5c7dd6`). A/B `doubler-new-suit-contested` (pueue
+  10, six arms: the knob at 17 under ceilings 16, 18 and 20) is queued, read
+  owed. User impact: none at the
   default.
 - **Opt-in `decision.instinct.unusual_notrump_game_raise` (default `None`,
   byte-identical; 2026-12-28).** When `Some(n)` is set, raises partner's
