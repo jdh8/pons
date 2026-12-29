@@ -1756,6 +1756,21 @@ pub struct InstinctProfile {
     /// passes on 195 boards of 409,600, +205 plain / +418 PD IMPs for the
     /// net.
     pub free_notrump_suit_rebid: Option<u8>,
+    /// HCP floor for opener's takeout double of their two-level bid over
+    /// responder's free `1NT`
+    ///
+    /// **Default `None`** (opt-in, unmeasured; A/B
+    /// `scripts/ab-free-notrump-double.sh` queued for the week of
+    /// 2027-01-01).  `None`: the generic takeout double, 12 HCP with at
+    /// most three cards in their suits.  `Some(n)` demands `n` HCP of
+    /// either generic takeout double after `P* 1x (1y) 1NT (2z)`: partner
+    /// has limited the hand to 6-10 with their suit stopped, so a minimum
+    /// opening has nothing to ask.  `docs/ml-opt-out/free-notrump-rebid.md`:
+    /// at the anchor `4f8f485a` the ladder doubles there on 12 to 14 HCP
+    /// where the net passes on 150 boards of 409,600, -132 plain / -386 PD
+    /// IMPs for the ladder, and where the net bids three of a minor on 80
+    /// more, -115 / +6.
+    pub free_notrump_double_floor: Option<u8>,
     /// Cards for a vulnerable two-level overcall of their `1NT` opening in
     /// the pass-out seat
     ///
@@ -1773,6 +1788,21 @@ pub struct InstinctProfile {
     /// ladder (five cards 322 boards, -470 / -1,766; six 59, -86 / -305);
     /// not vulnerable the same bids gain plain (369 boards, +155 / -1,016).
     pub balancing_overcall_over_notrump_vulnerable: Option<u8>,
+    /// Cards for a vulnerable two-level overcall in the pass-out seat over
+    /// opener's `1NT` rebid
+    ///
+    /// **Default `None`** (opt-in, unmeasured; A/B
+    /// `scripts/ab-balancing-over-notrump-rebid.sh` queued for the week of
+    /// 2027-01-01).  `None`: the overcall rule's 10 points bid any
+    /// five-card suit.  `Some(n)` makes the two-level overcall need `n`
+    /// cards when we are vulnerable and the auction is
+    /// `P* (1x) - (1y) - (1NT) - -`, the sibling of
+    /// [`balancing_overcall_over_notrump_vulnerable`][Self::balancing_overcall_over_notrump_vulnerable]
+    /// one round later.  `docs/ml-opt-out/fourth-seat-overcalls.md`: at the
+    /// anchor `4f8f485a` the ladder bids a five-card suit there where the
+    /// net passes on 210 vulnerable boards of 204,800, -242 plain / -845 PD
+    /// IMPs for the ladder; not vulnerable the two floors agree.
+    pub balancing_overcall_over_notrump_rebid_vulnerable: Option<u8>,
     /// HCP for the takeout double after their major-suit raise is passed
     /// round to us
     ///
@@ -2476,7 +2506,9 @@ impl Default for InstinctProfile {
             overcall_raise_over_four_hcp: 7,
             overcall_raise_to_five: None,
             free_notrump_suit_rebid: Some(6),
+            free_notrump_double_floor: None,
             balancing_overcall_over_notrump_vulnerable: Some(6),
+            balancing_overcall_over_notrump_rebid_vulnerable: None,
             balancing_double_over_raise: Some(11),
             balancing_double_over_raise_give_back: true,
             balancing_double_over_weak_two: Some(10),
@@ -2623,7 +2655,9 @@ impl InstinctProfile {
             overcall_raise_over_four_hcp: 0,
             overcall_raise_to_five: None,
             free_notrump_suit_rebid: None,
+            free_notrump_double_floor: None,
             balancing_overcall_over_notrump_vulnerable: None,
+            balancing_overcall_over_notrump_rebid_vulnerable: None,
             balancing_double_over_raise: None,
             balancing_double_over_raise_give_back: false,
             balancing_double_over_weak_two: None,
@@ -3190,6 +3224,26 @@ fn opener_over_free_1nt_now(context: &Context<'_>) -> bool {
         && auction[index + 3] == Call::Pass
 }
 
+/// RHO bid a suit at the two level over responder's free `1NT`, and it is
+/// opener's turn: `P* 1x (1y) 1NT (2z)`, the seat of
+/// [`free_notrump_double_floor`][InstinctProfile::free_notrump_double_floor]
+fn opener_over_free_notrump_bid(auction: &[Call]) -> bool {
+    let Some((index, opening)) = opening_bid(auction) else {
+        return false;
+    };
+    opening.level.get() == 1
+        && opening.strain.suit().is_some()
+        && matches!(
+            auction[index + 1..],
+            [Call::Bid(overcall), Call::Bid(response), Call::Bid(theirs)]
+                if overcall.level.get() == 1
+                    && overcall.strain.suit().is_some()
+                    && response == Bid::new(1, Strain::Notrump)
+                    && theirs.level.get() == 2
+                    && theirs.strain.suit().is_some()
+        )
+}
+
 /// [`opener_over_free_1nt_now`] as a hand-ignoring [`Constraint`]
 fn opener_over_free_1nt() -> Cons<impl Constraint + Clone> {
     pred(|_: Hand, context: &Context<'_>| opener_over_free_1nt_now(context))
@@ -3693,6 +3747,10 @@ fn their_live_bid_at_most(level: u8) -> Cons<impl Constraint + Clone> {
 /// [`passed_opening_double_high_length`][InstinctProfile::passed_opening_double_high_length]
 /// caps the length in their suit.
 ///
+/// The [`free_notrump_double_floor`][InstinctProfile::free_notrump_double_floor]
+/// binds over responder's free `1NT`, where the others stand aside because
+/// partner has bid.
+///
 /// The [`three_level_double_floor`][InstinctProfile::three_level_double_floor]
 /// binds on top of all of them whenever their live bid is at the three
 /// level, whoever has acted, and so do the two shape gates
@@ -3776,6 +3834,10 @@ fn second_double_floor_ok() -> Cons<impl Constraint + Clone> {
             && floor.is_none_or(|floor| {
                 raw_hcp(hand) >= floor || seat_calls(auction, 2).any(|call| call != Call::Pass)
             })
+            && profile
+                .free_notrump_double_floor
+                .filter(|_| opener_over_free_notrump_bid(auction))
+                .is_none_or(|floor| raw_hcp(hand) >= floor)
             && three_level.is_none_or(|theirs| {
                 profile
                     .balancing_double_over_three
@@ -5333,22 +5395,44 @@ fn sandwich_overcall_five_ok(level: u8, suit: Suit) -> Cons<impl Constraint + Cl
 /// [`balancing_overcall_over_notrump_vulnerable`][InstinctProfile::balancing_overcall_over_notrump_vulnerable]
 ///
 /// True while the knob is `None`, and for every overcall but the vulnerable
-/// two-level one in the pass-out seat over their `1NT` opening.
+/// two-level one in the pass-out seat over their `1NT` opening.  The same
+/// test with
+/// [`balancing_overcall_over_notrump_rebid_vulnerable`][InstinctProfile::balancing_overcall_over_notrump_rebid_vulnerable]
+/// over opener's `1NT` rebid, `P* (1x) - (1y) - (1NT) - -`.
 fn balancing_overcall_over_notrump_ok(level: u8, suit: Suit) -> Cons<impl Constraint + Clone> {
     pred(move |hand: Hand, context: &Context<'_>| {
-        pinned(context)
-            .balancing_overcall_over_notrump_vulnerable
-            .is_none_or(|length| {
-                level != 2
-                    || hand[suit].len() >= usize::from(length)
-                    || !context.vul().contains(RelativeVulnerability::WE)
-                    || !matches!(
-                        context.auction(),
-                        [passes @ .., Call::Bid(opening), Call::Pass, Call::Pass]
-                            if *opening == Bid::new(1, Strain::Notrump)
-                                && passes.iter().all(|&call| call == Call::Pass)
-                    )
-            })
+        let profile = pinned(context);
+        let one_notrump = Bid::new(1, Strain::Notrump);
+        let all_pass = |calls: &[Call]| calls.iter().all(|&call| call == Call::Pass);
+        let length = match context.auction() {
+            [passes @ .., Call::Bid(opening), Call::Pass, Call::Pass]
+                if *opening == one_notrump && all_pass(passes) =>
+            {
+                profile.balancing_overcall_over_notrump_vulnerable
+            }
+            [
+                passes @ ..,
+                Call::Bid(opening),
+                Call::Pass,
+                Call::Bid(response),
+                Call::Pass,
+                Call::Bid(rebid),
+                Call::Pass,
+                Call::Pass,
+            ] if *rebid == one_notrump
+                && opening.level.get() == 1
+                && response.level.get() == 1
+                && all_pass(passes) =>
+            {
+                profile.balancing_overcall_over_notrump_rebid_vulnerable
+            }
+            _ => None,
+        };
+        length.is_none_or(|length| {
+            level != 2
+                || hand[suit].len() >= usize::from(length)
+                || !context.vul().contains(RelativeVulnerability::WE)
+        })
     })
 }
 

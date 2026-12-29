@@ -8224,3 +8224,78 @@ fn overcall_notrump_advance_bids_notrump_on_a_stopper() {
         Call::Pass
     );
 }
+
+#[test]
+fn balancing_overcall_over_notrump_rebid_vulnerable_passes_five_cards() {
+    let (none, we) = (RelativeVulnerability::NONE, RelativeVulnerability::WE);
+    let default = Agreements::default();
+    assert_eq!(
+        default
+            .decision
+            .instinct
+            .balancing_overcall_over_notrump_rebid_vulnerable,
+        None
+    );
+    let mut on = Agreements::default();
+    on.decision
+        .instinct
+        .balancing_overcall_over_notrump_rebid_vulnerable = Some(6);
+    // `(1♣) - (1♥) - (1NT) - - ?`: 11 HCP and five diamonds, then six.
+    let five = "T52.A63.AQJ73.J9";
+    let six = "T5.A63.AQJ732.J9";
+    let two_diamonds = call(2, Strain::Diamonds);
+    let rebid = "1♣ P 1♥ P 1NT P P";
+    assert_eq!(ladder_call(&default, we, rebid, five), two_diamonds);
+    assert_eq!(ladder_call(&on, we, rebid, five), Call::Pass);
+    assert_eq!(
+        ladder_call(&on, we, "P 1♣ P 1♥ P 1NT P P", five),
+        Call::Pass
+    );
+    assert_eq!(ladder_call(&on, we, rebid, six), two_diamonds);
+    // Not vulnerable keeps the rule, and so does their `1NT` opening's own
+    // knob.
+    assert_eq!(ladder_call(&on, none, rebid, five), two_diamonds);
+    assert_eq!(
+        ladder_call(&on, we, "1NT P P", six),
+        ladder_call(&default, we, "1NT P P", six)
+    );
+}
+
+#[test]
+fn free_notrump_double_floor_passes_a_minimum() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert_eq!(default.decision.instinct.free_notrump_double_floor, None);
+    let mut on = Agreements::default();
+    on.decision.instinct.free_notrump_double_floor = Some(15);
+    // `1♦ (1♥) 1NT (2♥) ?`: 14 HCP, then 16.
+    let minimum = "A65.J6.AQ872.KT2";
+    let extras = "A65.J6.AQ872.AK2";
+    let raised = "1♦ 1♥ 1NT 2♥";
+    assert_eq!(ladder_call(&default, none, raised, minimum), Call::Double);
+    assert_eq!(ladder_call(&on, none, raised, minimum), Call::Pass);
+    assert_eq!(
+        ladder_call(&on, none, raised, extras),
+        ladder_call(&default, none, raised, extras)
+    );
+    // Partner's pass is another seat: the double there is untouched.
+    assert_eq!(
+        ladder_call(&on, none, "1♦ 1♥ P 2♥", minimum),
+        ladder_call(&default, none, "1♦ 1♥ P 2♥", minimum)
+    );
+}
+
+#[test]
+fn one_diamond_floor_lets_responder_raise_diamonds() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    assert!(!default.decision.reading.one_diamond_floor);
+    let mut on = Agreements::default();
+    on.decision.reading.one_diamond_floor = true;
+    // `1♦ - 1♥ (1♠) - - ?`: the support raise needs three diamonds shown,
+    // which `1♣` publishes and `1♦` does not until the knob says so.
+    let fit = "QJ2.QJ87.K932.52";
+    let seat = "1♦ P 1♥ 1♠ P P";
+    assert_eq!(ladder_call(&default, none, seat, fit), Call::Pass);
+    assert_eq!(ladder_call(&on, none, seat, fit), call(2, Strain::Diamonds));
+}

@@ -86,6 +86,58 @@ worklist; details are in
   2026-12-28, to be harvested in checklist step 1). No lane from them joined
   the away queue.
 
+## Added 2026-12-30
+
+On 2026-12-30 jdh8 asked to fill the unattended week (2027-01-01 to
+2027-01-08) and had no further ideas, so the agent picked these six tasks.
+
+| pueue label | runner | boards per arm per cell | cells | expected hours | what it answers |
+| --- | --- | --- | --- | --- | --- |
+| `smoke-week-knobs` | `scripts/smoke-identity.sh` | 400,000 (seed 1, both arms) | - | <1 | Byte-identity of the two 2026-12-30 knobs (commit against its parent) on both arms. |
+| `anchor-away` | `scripts/anchor.sh` | 204,800 | none, both | ~0.8 | Twenty-second anchor at the launch checkout (~45 min), owed by the 2026-12-29 flip of `unusual_notrump_game_raise`. |
+| `balancing-over-notrump-rebid` | `scripts/ab-balancing-over-notrump-rebid.sh` | 1,638,400 | ns, both | ~1.6 | Ladder `base` vs `l6` for `decision.instinct.balancing_overcall_over_notrump_rebid_vulnerable` (vs BBA, plain verdict, PD guard, delta 0.002). |
+| `free-notrump-double` | `scripts/ab-free-notrump-double.sh` | 1,638,400 | none, ns, ew, both | ~3.1 | Ladder `base` vs `d15` for `decision.instinct.free_notrump_double_floor` (vs BBA, plain verdict, PD guard, delta 0.002). |
+| `reading-knobs-ladder` | `scripts/ab-reading-knobs-ladder.sh` | 1,638,400 | none, ns, ew, both | ~12 | 7 arms (ladder `lbase`, `ld`, `lw`, `ldw`; `american()` `abase`, `ad`, `aw`) for `decision.reading.one_diamond_floor` and `decision.reading.walk_axes` (28 arm-cells, 3/7 on slower `american()`). |
+| `accountant-floor-ladder` | `scripts/ab-accountant-floor-ladder.sh` | 1,638,400 | none, ns, ew, both | ~3.1 | Ladder `base` vs `off` (`--no-ns-accountant`) for `decision.instinct.accountant_floor`, pricing the trick evaluator on the ladder arm for `docs/ml-opt-out.md` §8. |
+
+`scripts/away-queue-2027-01.sh` (launched by `at` on 2026-12-31 20:00 local;
+reads owed 2027-01-09) now queues thirteen tasks. These six additions add
+about 21 hours, bringing the week to about 125 of 190 hours. Nothing here has
+been measured; every new or tested knob is default off (except
+`decision.instinct.accountant_floor`, default on) and byte-identical while
+off.
+
+A defect in the launcher was found and fixed: `smoke-away-knobs` compared the
+checkout at launch against the commit before the two knobs of 2026-12-26. Three
+commits flipped four defaults between that commit and launch (`6150cf32`,
+`fdd918cb`, `ad799141`), one of which moves `american()` (`fdd918cb`, 11 of
+400,000 boards), so it would have read MOVED on both arms and proved nothing. The identity a knob's commit owes is
+that commit against its parent. `scripts/queue-ab.sh` gained
+`AB_REV=<commit>`, which queues that commit as it is in place of the checkout,
+and the launcher's new `smoke` function resolves a commit by its subject at
+launch (so a signing rebase does not stale it) and queues it against its
+parent. `smoke-away-knobs` is now `631dc566` against `47209931`;
+`smoke-week-knobs` is the commit "instinct: author two opt-in ladder gates off
+the anchor 4f8f485a" against its parent.
+
+On return (reads owed 2027-01-09):
+
+- `smoke-week-knobs`: record `IDENTICAL` on both arms in
+  `docs/ml-opt-out/fourth-seat-overcalls.md` and
+  `docs/ml-opt-out/free-notrump-rebid.md`.
+- `anchor-away`: add the twenty-second worklist to
+  `docs/ml-opt-out/worklists.md` and a §10 ledger row in `docs/ml-opt-out.md`.
+- `balancing-over-notrump-rebid`, `free-notrump-double`,
+  `reading-knobs-ladder`: read each by the pre-registered rule in its runner
+  header, write a read block, and submit a proposal to jdh8; no default flips
+  without his call.
+- `accountant-floor-ladder`: record the per-cell price in
+  `docs/ml-opt-out.md` §8 (nothing flips on its read; previously priced only
+  on `american()` at +0.0546 / +0.0347 plain IMPs/board at ns / ew on
+  2026-10-18 and the none / both ship on 2026-07-21) and build from the
+  per-board dump the worklist of gates where the authored point sums lose most
+  (by contract reached, strain, phase, and first divergent call).
+
 ## Launch checklist (2026-12-30 or 31)
 
 1. Harvest everything finished on pueue (the `/pueue` skill) and commit the

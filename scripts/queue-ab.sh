@@ -23,6 +23,8 @@
 #   log       ab-results/SLUG.log (appended; `idle-run: ... exited N` ends it)
 #   env       captured now, at queue time (BOARDS, VULS, JOBS, ...)
 #   SHA       a clean snapshot commit whose parent is HEAD, not `HEAD-dirty`
+#   AB_REV    a commit to queue as it is, in place of the checkout (a smoke
+#             identity of an older commit against its parent)
 #
 # Ignored files (data/, weights outside the tree) are not in the snapshot:
 # pass those as absolute paths.  vendor/bba is an empty submodule there, so
@@ -51,8 +53,8 @@ wt=${AB_WORKTREES:-$HOME/ab}/${main##*/}-$slug
 
 # Snapshot the working tree through a scratch index: the real index, the
 # branch and the files are untouched.
-rev=$(git rev-parse HEAD)
-if [[ -n $(git status --porcelain) ]]; then
+rev=$(git rev-parse "${AB_REV:-HEAD}^{commit}")
+if [[ -z ${AB_REV:-} && -n $(git status --porcelain) ]]; then
 	idx=$(mktemp)
 	trap 'rm -f "$idx"' EXIT
 	cp "$(git rev-parse --git-path index)" "$idx"

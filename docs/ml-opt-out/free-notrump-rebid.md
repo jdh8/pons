@@ -172,3 +172,48 @@ The ladder arms move by design; `american()` should not. Identity run
 400,000 boards, seed 1, this flip and `overcall_raise_over_raise` on
 together, control `d5250cbb`) read IDENTICAL on 2026-12-23: `american()`
 does not move.
+
+## Opener's double over the free 1NT: traced and authored (2026-12-30), A/B queued, read owed
+
+At anchor `4f8f485a` (snapshot `ab-results/anchor/2026-12-27-5e95bcf0`, paired
+run, net `american()` minus ladder `american_instinct()`, 409,600 boards:
+204,800 in cell none and 204,800 in cell both), the ladder doubles on 12 to 14
+HCP in opener's seat after `P* 1x (1y) 1NT (2z)` (we opened one of a suit, LHO
+overcalled a suit at the one level, partner bid a free `1NT`, RHO bid a suit
+at the two level) where the net passes on 150 boards, +132 / +386 for the net:
+none 67 boards (+9 / +71), both 83 boards (+123 / +315); 12 HCP 58 boards
+(+83 / +144), 13 HCP 57 boards (+34 / +130), 14 HCP 35 boards (+15 / +112). Of
+the 150 boards, 144 are over their raise of the overcall. Where the net bids
+three of a minor instead, there are 68 more boards (+129 / +11); the floor
+turns those into a pass, not into that bid. On 15 HCP or more the two floors
+part on 13 boards (-14 / -17).
+
+Today the generic takeout double fires in this seat: 12 HCP with at most three
+cards in their suits. The existing double floors (`two_level_double_floor`,
+`wide_two_level_double_floor`) stand aside because partner has bid, even
+though partner has limited the hand to 6-10 with their suit stopped so a
+minimum opening has nothing to ask. Authored
+`decision.instinct.free_notrump_double_floor: Option<u8>`, default `None` and
+byte-identical while off. `Some(n)` demands `n` HCP of the takeout double in
+this seat, applied in `second_double_floor_ok` outside the clause that waives
+the other floors when partner has acted. Example: `A65.J6.AQ872.KT2` doubles
+`1♦ (1♥) 1NT (2♥)` with the knob off and passes at `Some(15)`. Natural, no
+alert, no reading change. CLI:
+`bba-gen --ns-free-notrump-double-floor <HCP>`. Test:
+`free_notrump_double_floor_passes_a_minimum`.
+
+Nothing has been measured. A/B `free-notrump-double` (runner
+`scripts/ab-free-notrump-double.sh`) is queued by
+`scripts/away-queue-2027-01.sh` (launched by `at` on 2026-12-31 20:00 local;
+read owed 2027-01-09): ladder arm, arms `base` and `d15`, vs BBA, one fresh
+seed, 1,638,400 boards per arm per cell, four cells, plain DD verdict, PD
+guard, delta 0.002 IMPs/board, worst cell decides, PD loss vs BBA recorded and
+no veto. Prediction (upper bound): about 0.06% of boards, +0.0003 plain /
++0.0009 PD IMPs/board, most of it where we are vulnerable. A flip is jdh8's
+call. Pre-registered rule (in the runner header):
+
+- `d15` wins plain 4/4: propose `Some(15)`.
+- Otherwise, `d15` wins plain at ns and both and is plain non-inferior at none
+  and ew: propose `Some(15)` with the flat cells recorded.
+- Otherwise: the knob stays `None`; a plain loss in any cell owes a trace
+  first, the first suspect a six-card minor that wanted the three-level rebid.

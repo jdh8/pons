@@ -1797,3 +1797,45 @@ the doubler's suit bid at its second turn and none holds four cards in an
 unbid major; every board of `g17 - t17` does hold one. Identity run
 `smoke-doubler-new-suit-contested-major` (`scripts/smoke-identity.sh`, both
 arms, control `425e71fe`), pueue 15, read owed.
+
+### The vulnerable balancing overcall over their 1NT rebid: traced and authored (2026-12-30), A/B queued, read owed
+
+At anchor `4f8f485a` (snapshot `ab-results/anchor/2026-12-27-5e95bcf0`, paired
+run, net `american()` minus ladder `american_instinct()`, 409,600 boards:
+204,800 in cell none and 204,800 in cell both), the ladder bids a five-card
+suit at the two level in the pass-out seat after
+`P* (1x) - (1y) - (1NT) - -` (their one-level opening, one-level response,
+opener's `1NT` rebid, passed round to us) where the net passes on 210 boards,
+all in cell both, +242 / +845 for the net. Minor suits account for 134 boards
+(+168 / +516) and major suits for 76 boards (+74 / +329). By HCP: 8-9 HCP, 27
+boards, -17 / +79; 10-11 HCP, 139 boards, +227 / +612; 12-13 HCP, 44 boards,
++32 / +154. Every board is exactly five cards. In cell none no board parts
+there.
+
+Authored `decision.instinct.balancing_overcall_over_notrump_rebid_vulnerable: Option<u8>`,
+default `None` and byte-identical while off. At `Some(n)`, when we are
+vulnerable, a two-level overcall in this seat requires `n` cards; not
+vulnerable is unchanged. It is the sibling of
+`balancing_overcall_over_notrump_vulnerable` (their `1NT` opening,
+`P* (1NT) - -`, default `Some(6)` since 2026-12-23), one round later; both are
+applied by `balancing_overcall_over_notrump_ok`. Example: `T52.A63.AQJ73.J9`,
+vulnerable, bids `2♦` over `(1♣) - (1♥) - (1NT) - -` with the knob off and
+passes at `Some(6)`. Natural, no alert, no reading change. CLI:
+`bba-gen --ns-balancing-overcall-over-notrump-rebid-vulnerable <CARDS>`. Test:
+`balancing_overcall_over_notrump_rebid_vulnerable_passes_five_cards`.
+
+Nothing has been measured. A/B `balancing-over-notrump-rebid` (runner
+`scripts/ab-balancing-over-notrump-rebid.sh`) is queued by
+`scripts/away-queue-2027-01.sh` (launched by `at` on 2026-12-31 20:00 local;
+read owed 2027-01-09): ladder arm, arms `base` and `l6`, vs BBA, one fresh
+seed, 1,638,400 boards per arm per cell, cells ns and both only (none and ew
+do not move), plain DD verdict, PD guard, delta 0.002 IMPs/board, worst cell
+decides, PD loss vs BBA recorded and no veto. Prediction (upper bound): fires
+on about 0.10% of boards, +0.0012 plain / +0.0041 PD IMPs/board. A flip is
+jdh8's call. Pre-registered rule (in the runner header):
+
+- `l6` wins plain 2/2: propose `Some(6)`.
+- Otherwise, `l6` is plain non-inferior 2/2 and wins PD 2/2: propose `Some(6)`
+  on the guard, the plain gain not established.
+- Otherwise: the knob stays `None`, a recorded opt-in; a plain loss in either
+  cell owes a trace of the worst boards by class first.

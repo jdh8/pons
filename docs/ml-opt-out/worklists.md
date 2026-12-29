@@ -1674,3 +1674,65 @@ free bid after partner's takeout double and RHO's one-level response or `1NT`
 was 663 boards (+998 / +646; `free_advance` lost plain on every arm on
 2026-12-13). Opener's suit bid where the ladder makes the reopening double of
 `1x (1y) - -` was 322 boards (+396 / +289; 4-4-3-2 hands 75, +198 / +199).
+
+Traced 2026-12-30, at jdh8's request to fill the unattended week. The
+vulnerable two-level balancing overcall after `P* (1x) - (1y) - (1NT) - -`
+(210 five-card boards in cell both at anchor `4f8f485a`, +242 / +845 for the
+net) is gated by
+`decision.instinct.balancing_overcall_over_notrump_rebid_vulnerable`, default
+`None`, with A/B `balancing-over-notrump-rebid` queued; see
+`fourth-seat-overcalls.md`. Opener's takeout double after
+`P* 1x (1y) 1NT (2z)` on 12 to 14 HCP (150 boards, +132 / +386 for the net) is
+gated by `decision.instinct.free_notrump_double_floor`, default `None`, with
+A/B `free-notrump-double` queued; see `free-notrump-rebid.md`.
+
+Two existing reading knobs, `decision.reading.one_diamond_floor` and
+`decision.reading.walk_axes` (both default off, no new code), are queued on
+the ladder arm. Both were built 2026-11-05 (items B2.4 and B2.5 of
+`docs/bba-gap-campaign.md`, item 7); each changes what a call reads as and no
+call's own rule, which moves a net input under the net floor, so they were
+measured only with retrained nets (read 2026-11-06, no ship) before
+`docs/ml-opt-out.md` §3 closed that batch and restricted re-entry to ladder or
+book work. Neither knob was ever measured on `american_instinct()`, which has
+no weights. The lane was found while tracing responder selling out to
+`1m - 1M (1♠) - -`, where the net bids two of opener's diamonds on four cards
+while the ladder passes (36 boards, +148 / +77; the net's `1NT` there is 63
+boards, +141 / -3); a narrow responder knob was written and deleted the same
+day when the probe showed the cause was the reading. Because the better-minor
+`1♦` opening is an opaque comparator, it reads as `♦ 0..13` while `1♣` reads
+`♣ 3..13`; the ladder's support raise asks for "3+ shown by partner", so it
+fires after `1♣` and never after `1♦`. `QJ2.QJ87.K932.52` passes
+`1♦ - 1♥ (1♠) - -` and raises to `2♦` with `one_diamond_floor` on (new test
+`one_diamond_floor_lets_responder_raise_diamonds`), whereas the same shape
+over `1♣` already raises; bidding of the opening itself is byte-identical. At
+anchor `4f8f485a`, after partner's `1♦` opening, the net bids diamonds holding
+four or more where the ladder passes on 1,200 boards, +2,036 / +534 for the
+net (to the two level: 308, +528 / +270; three: 469, +667 / +217; four: 280,
++278 / -317; five: 143, +563 / +364); how much of that the reading recovers is
+the question, since the raise rules still ask their own trump counts.
+`walk_axes` has no trace and is included because it shares the history. A/B
+`reading-knobs-ladder` (runner `scripts/ab-reading-knobs-ladder.sh`, queued by
+`scripts/away-queue-2027-01.sh` for 2026-12-31 20:00 local, read owed
+2027-01-09) runs seven arms across four cells, 1,638,400 boards per arm per
+cell vs BBA, one fresh seed, plain DD verdict, PD guard, delta 0.002
+IMPs/board (worst cell; PD loss vs BBA recorded, no veto): ladder `lbase`,
+`ld` (`--ns-one-diamond-floor`), `lw` (`--ns-walk-axes`), `ldw` (both), and
+`american()` `abase`, `ad`, `aw`, with diffs `ld - lbase`, `lw - lbase`,
+`ldw - lbase`, `ldw - ld`, `ldw - lw`, `ad - abase`, `aw - abase`. By the
+pre-registered rule in the runner header (per knob, following
+`docs/ml-opt-out.md` §4 second row; flips are jdh8's call): if the ladder arm
+wins plain 4/4 and `american()` is plain non-inferior 4/4, propose default-on;
+if the ladder wins plain 4/4 and `american()` loses plain in any cell, keep
+the knob off and propose a flip-ledger row (§6); if the ladder is non-inferior
+4/4 without a win, keep it off, record it, and for `one_diamond_floor` trace
+the raises it unlocks by class before closing the lane; if the ladder loses
+plain in any cell, keep it off and trace the worst boards first. If both
+qualify, `ldw` against the better single arm must lose plain in no cell for
+both to be proposed together.
+
+Looked at and not queued: the pass-out double in place of the five-card `2m`
+overcall over `(1M) - -` (312 boards, +193 / +374 at anchor `4f8f485a`: 0.6
+IMPs a board and mixed by class, no clean rule); the net's `3♥` over
+`(1♥) - (2NT)` (225 boards, +367 / +303: it gains because BBA then misses its
+slam, an exploit and not a bridge rule); responder's `1NT` after
+`1m - 1M (1♠) - -` (63 boards, +141 / -3, plain only).

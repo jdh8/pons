@@ -21,6 +21,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Two opt-in ladder gates, default off and byte-identical (2026-12-30).**
+  `decision.instinct.balancing_overcall_over_notrump_rebid_vulnerable: Option<u8>`
+  (default `None`, CLI
+  `bba-gen --ns-balancing-overcall-over-notrump-rebid-vulnerable <CARDS>`)
+  requires `n` cards at `Some(n)` when vulnerable for a two-level balancing
+  overcall after `P* (1x) - (1y) - (1NT) - -` (sibling of
+  `balancing_overcall_over_notrump_vulnerable`, applied in
+  `balancing_overcall_over_notrump_ok`); `T52.A63.AQJ73.J9` vulnerable bids
+  `2♦` over `(1♣) - (1♥) - (1NT) - -` off and passes at `Some(6)` (anchor
+  `4f8f485a`: 210 five-card boards in cell both, +242 / +845 for the net).
+  `decision.instinct.free_notrump_double_floor: Option<u8>` (default `None`,
+  CLI `bba-gen --ns-free-notrump-double-floor <HCP>`) requires `n` HCP at
+  `Some(n)` for opener's takeout double after `P* 1x (1y) 1NT (2z)` (applied
+  in `second_double_floor_ok`); `A65.J6.AQ872.KT2` doubles `1♦ (1♥) 1NT (2♥)`
+  off and passes at `Some(15)` (anchor `4f8f485a`: 150 boards on 12 to 14 HCP
+  where the net passes, +132 / +386 for the net; 68 more where the net bids
+  three of a minor, +129 / +11). User impact: none at the defaults; identity
+  run `smoke-week-knobs` and the A/Bs `balancing-over-notrump-rebid` and
+  `free-notrump-double` are queued for the week of 2027-01-01, reads owed.
+- **`scripts/queue-ab.sh` takes `AB_REV` (2026-12-30).** Passing
+  `AB_REV=<commit>` queues that commit as it is in place of the checkout.
+  Previously `smoke-away-knobs` compared the launch checkout against the
+  commit before the two knobs of 2026-12-26 across four intervening default
+  flips in three commits (`6150cf32`, `fdd918cb`, `ad799141`), one of which
+  moves `american()`, so it would have read MOVED on both arms and proved nothing.
+  `scripts/away-queue-2027-01.sh` now resolves each knob commit by subject at
+  launch via `smoke` and queues it against its parent (`smoke-away-knobs`:
+  `631dc566` against `47209931`; `smoke-week-knobs`: "instinct: author two
+  opt-in ladder gates off the anchor 4f8f485a" against its parent). A/Bs
+  `reading-knobs-ladder` (`decision.reading.one_diamond_floor`,
+  `decision.reading.walk_axes`) and `accountant-floor-ladder`
+  (`decision.instinct.accountant_floor`) and the twenty-second anchor
+  `anchor-away` (`scripts/anchor.sh`) were also added to
+  `scripts/away-queue-2027-01.sh` with no code change beyond the unit test
+  `one_diamond_floor_lets_responder_raise_diamonds`. User impact: none.
 - **Game after our unusual `2NT` turned on (jdh8, 2026-12-29).**
   `decision.instinct.unusual_notrump_game_raise = Some(12)` (was `None`):
   when they opened one of a suit, our unusual `2NT` is our only call,

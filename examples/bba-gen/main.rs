@@ -1089,6 +1089,21 @@ struct Args {
     #[arg(long, value_name = "CARDS")]
     ns_balancing_overcall_over_notrump_vulnerable: Option<u8>,
 
+    /// Cards for a vulnerable two-level overcall in the pass-out seat over
+    /// opener's `1NT` rebid
+    /// (`InstinctProfile::balancing_overcall_over_notrump_rebid_vulnerable`,
+    /// crate default off).  The arms of
+    /// `scripts/ab-balancing-over-notrump-rebid.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_balancing_overcall_over_notrump_rebid_vulnerable: Option<u8>,
+
+    /// HCP floor for opener's takeout double of their two-level bid over
+    /// responder's free `1NT`
+    /// (`InstinctProfile::free_notrump_double_floor`, crate default off).
+    /// The arms of `scripts/ab-free-notrump-double.sh`.
+    #[arg(long, value_name = "HCP")]
+    ns_free_notrump_double_floor: Option<u8>,
+
     /// HCP for the takeout double after their major-suit raise is passed round
     /// to us
     /// (`InstinctProfile::balancing_double_over_raise`, crate default 11).  `0`
@@ -4443,6 +4458,19 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
             .instinct
             .balancing_overcall_over_notrump_vulnerable =
             args.ns_balancing_overcall_over_notrump_vulnerable;
+    }
+    if args
+        .ns_balancing_overcall_over_notrump_rebid_vulnerable
+        .is_some()
+    {
+        agreements
+            .decision
+            .instinct
+            .balancing_overcall_over_notrump_rebid_vulnerable =
+            args.ns_balancing_overcall_over_notrump_rebid_vulnerable;
+    }
+    if args.ns_free_notrump_double_floor.is_some() {
+        agreements.decision.instinct.free_notrump_double_floor = args.ns_free_notrump_double_floor;
     }
     // `0` is off, as for `--ns-balancing-double`.
     if let Some(count) = args.ns_balancing_double_over_raise {
