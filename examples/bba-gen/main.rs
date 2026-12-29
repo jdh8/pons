@@ -928,6 +928,20 @@ struct Args {
     #[arg(long, value_name = "POINTS")]
     ns_doubler_new_suit_contested: Option<u8>,
 
+    /// Keep the second double with four cards in an unbid major instead of
+    /// the doubler's contested suit
+    /// (`InstinctProfile::doubler_new_suit_contested_major_double`, crate
+    /// default off).  An arm of
+    /// `scripts/ab-doubler-new-suit-contested-major.sh`.
+    #[arg(long)]
+    ns_doubler_new_suit_contested_major_double: bool,
+
+    /// Fewest cards in the doubler's contested suit
+    /// (`InstinctProfile::doubler_new_suit_contested_length`, crate default
+    /// 5).  An arm of `scripts/ab-doubler-new-suit-contested-major.sh`.
+    #[arg(long, value_name = "CARDS")]
+    ns_doubler_new_suit_contested_length: Option<u8>,
+
     /// Most cards in partner's suit for the overcaller's return to a
     /// six-card suit over partner's new-suit advance of our overcall of
     /// their preempt (`InstinctProfile::preempt_advance_rebid`, crate
@@ -4305,6 +4319,18 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_doubler_new_suit_contested.is_some() {
         agreements.decision.instinct.doubler_new_suit_contested =
             args.ns_doubler_new_suit_contested;
+    }
+    if args.ns_doubler_new_suit_contested_major_double {
+        agreements
+            .decision
+            .instinct
+            .doubler_new_suit_contested_major_double = true;
+    }
+    if let Some(length) = args.ns_doubler_new_suit_contested_length {
+        agreements
+            .decision
+            .instinct
+            .doubler_new_suit_contested_length = length;
     }
     if args.ns_preempt_advance_rebid.is_some() {
         agreements.decision.instinct.preempt_advance_rebid = args.ns_preempt_advance_rebid;

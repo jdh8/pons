@@ -6094,6 +6094,52 @@ fn doubler_new_suit_contested_bids_the_suit_over_their_bid() {
 }
 
 #[test]
+fn doubler_new_suit_contested_narrows_by_major_and_length() {
+    let none = RelativeVulnerability::NONE;
+    let default = Agreements::default();
+    let profile = default.decision.instinct;
+    assert!(!profile.doubler_new_suit_contested_major_double);
+    assert_eq!(profile.doubler_new_suit_contested_length, 5);
+    let mut on = Agreements::default();
+    on.decision.instinct.doubler_new_suit_contested = Some(17);
+    let mut gated = on;
+    gated
+        .decision
+        .instinct
+        .doubler_new_suit_contested_major_double = true;
+    let mut six = on;
+    six.decision.instinct.doubler_new_suit_contested_length = 6;
+    let three_diamonds = call(3, Strain::Diamonds);
+    let auction = "1♥ X 2♥ P P";
+    // Four spades beside five diamonds: the gate leaves the second double.
+    let with_major = "AQ32.4.AKJ95.KQ9";
+    assert_eq!(ladder_call(&on, none, auction, with_major), three_diamonds);
+    assert_eq!(
+        ladder_call(&gated, none, auction, with_major),
+        ladder_call(&default, none, auction, with_major)
+    );
+    assert_eq!(
+        ladder_call(&six, none, auction, with_major),
+        ladder_call(&default, none, auction, with_major)
+    );
+    // No unbid major: the gate changes nothing, six cards still bid.
+    let six_diamonds = "A2.K4.AKJ954.KQ9";
+    for agreements in [&gated, &six] {
+        assert_eq!(
+            ladder_call(agreements, none, "1♠ X 2♠ P P", six_diamonds),
+            three_diamonds
+        );
+    }
+    // A major they have bid is not unbid: four hearts over `(1♥) X (1♠)`.
+    let their_major = "K4.AQ32.AKJ95.K9";
+    assert_eq!(
+        ladder_call(&gated, none, "1♥ X 1♠ P P", their_major),
+        call(2, Strain::Diamonds)
+    );
+    assert_eq!(ladder_call(&gated, none, auction, with_major), Call::Double);
+}
+
+#[test]
 fn preempt_advance_rebid_returns_to_the_six_card_suit() {
     let none = RelativeVulnerability::NONE;
     assert_eq!(

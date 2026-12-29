@@ -1733,3 +1733,66 @@ Nothing is queued for it.
 
 The decision stays as the rule gives it: the knob remains `None` and
 `overcall_ceiling` remains 16.
+
+### The doubler's tail narrowed by the unbid major and by length: authored (2026-12-30), A/B queued, read owed
+
+On 2026-12-30 jdh8 asked to author the post-hoc idea from the read of A/B
+`doubler-new-suit-contested` (previous section): keep the second double for a
+hand with a four-card unbid major. In that run a doubler holding one lost
+plain in every cell (2,537 board-cells, -3,155 +-1,276 IMPs pooled by deal)
+and the rest gained in every cell (11,292, +8,064 +-2,534); six-card and
+longer suits carried the gain (3,993, +4,456 +-1,596) and five-card suits
+were flat (9,836, +453 +-2,358). Both splits were chosen after the read.
+
+Two knobs were added beside `doubler_new_suit_contested`, both byte-identical
+at their defaults and inert while that knob is `None`. First,
+`decision.instinct.doubler_new_suit_contested_major_double: bool`, default
+`false`: under `true` the rule does not bid a suit when the hand holds four
+or more cards in another major neither side has bid. `AQ32.4.AKJ95.KQ9` over
+`(1♥) X (2♥) - -` bids `3♦` with the gate off and doubles again with it on. A
+major they have bid does not count: `K4.AQ32.AKJ95.K9` over `(1♥) X (1♠) - -`
+still bids `2♦`. Five or more cards in the other major are also held back from
+the minor; the rule for the major itself is not gated (it bids the major).
+
+Second, `decision.instinct.doubler_new_suit_contested_length: u8`, default `5`:
+the fewest cards in the suit bid. No alert, no reading change, and no BBA
+card row (natural). CLI flags:
+`bba-gen --ns-doubler-new-suit-contested-major-double` and
+`--ns-doubler-new-suit-contested-length <CARDS>`. Test:
+`doubler_new_suit_contested_narrows_by_major_and_length`.
+
+A/B `doubler-new-suit-contested-major` was queued 2026-12-30 through
+`scripts/queue-ab.sh`, runner `scripts/ab-doubler-new-suit-contested-major.sh`,
+results `ab-results/doubler-new-suit-contested-major`, pueue 16. Ladder vs
+BBA, one fresh seed, 1,638,400 boards per arm per cell, four cells. Five arms,
+all at ceiling 16 unless named: `base`; `t17` (the knob at 17, ungated, the
+first run's arm); `g17` (17 with the major gate); `g17l6` (the gate and six
+cards); `c18g17` (the gate under ceiling 18). Diffs: `g17 - base`,
+`g17l6 - base`, `g17 - g17l6`, `g17 - t17`, `t17 - base`, `c18g17 - g17`.
+Plain DD is the verdict, PD is the guard, delta 0.002 IMPs/board, a scorer's
+verdict is its worst cell; against BBA a PD loss is recorded and is no veto.
+No prediction beyond the sign: a post-hoc split is expected to give less on a
+fresh seed. Ceiling 20 has no arm: its step lost plain at ew and both in the
+first run.
+
+Pre-registered decision rule (in the runner's header; the agent's proposal,
+jdh8 may replace it before the read; a flip is jdh8's and owes
+`scripts/smoke-identity.sh` with `default`):
+
+- `g17 - base` wins plain 4/4: propose `Some(17)` with the major gate on.
+- Otherwise `g17l6 - base` wins plain 4/4: propose the same with length 6.
+- If both win: five cards, unless `g17 - g17l6` loses plain in any cell, then
+  six.
+- Anything else: all three knobs stay as they are, recorded opt-ins; a plain
+  loss in any cell of `g17 - base` owes a trace by class first.
+- `g17 - t17` (the gate's own step) and `t17 - base` (the replication of the
+  first run) are reported; the gate is supported only if `g17 - t17` loses
+  plain in no cell.
+- The ceiling: if the gated tail won, ceiling 18 is supported only if
+  `c18g17 - g17` wins plain 4/4; otherwise it stays 16.
+
+Read-first checks owed: fired per cell; every board of `g17 - base` parts at
+the doubler's suit bid at its second turn and none holds four cards in an
+unbid major; every board of `g17 - t17` does hold one. Identity run
+`smoke-doubler-new-suit-contested-major` (`scripts/smoke-identity.sh`, both
+arms, control `425e71fe`), pueue 15, read owed.

@@ -49,6 +49,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plain at ew (−0.0008 ±0.0007). The gain is over their one-level openings,
   the loss over their two- and three-level openings. User impact: none at
   the default.
+- **Opt-in `decision.instinct.doubler_new_suit_contested_major_double`
+  (default `false`) and `doubler_new_suit_contested_length` (default `5`),
+  byte-identical; 2026-12-30.** Both narrow `doubler_new_suit_contested`
+  and do nothing while it is `None`. With the first on, a doubler holding
+  four or more cards in another major neither side has bid doubles again
+  instead of bidding its suit (`AQ32.4.AKJ95.KQ9` over `(1♥) X (2♥) - -`);
+  the second is the fewest cards in the suit bid. Post hoc from A/B
+  `doubler-new-suit-contested`, where the hands with a four-card unbid
+  major lost in every cell and six-card suits carried the gain. CLI
+  `bba-gen --ns-doubler-new-suit-contested-major-double` and
+  `--ns-doubler-new-suit-contested-length <CARDS>`. Identity run
+  `smoke-doubler-new-suit-contested-major` (pueue 15) and A/B
+  `doubler-new-suit-contested-major` (pueue 16) queued, reads owed. User
+  impact: none at the default.
 - **Opt-in `decision.instinct.overcall_ceiling_over_preempt` (default
   `None`, byte-identical; 2026-12-29).** Under `Some(n)`, the overcall
   rule's ceiling is `n` instead of `overcall_ceiling` when their opening was

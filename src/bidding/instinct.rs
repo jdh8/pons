@@ -1409,6 +1409,28 @@ pub struct InstinctProfile {
     /// `overcall-ceiling` the 18-point ceiling gains only where the
     /// 16-point ladder's doubler does not bid a suit at its second turn.
     pub doubler_new_suit_contested: Option<u8>,
+    /// Keep the second double, not
+    /// [`doubler_new_suit_contested`][Self::doubler_new_suit_contested],
+    /// with four cards in an unbid major
+    ///
+    /// **Default `false`** (byte-identical; A/B owed,
+    /// `scripts/ab-doubler-new-suit-contested-major.sh`).  `true` withholds
+    /// that rule's bid of a suit when the hand holds four or more cards in
+    /// another major neither side has bid: `AQ32.4.AKJ95.KQ9` over
+    /// `P* (1♥) X (2♥) - -` does not bid `3♦`.  The mainstream preference,
+    /// and in A/B `doubler-new-suit-contested` the one class of the rule
+    /// that lost plain in every cell (2,537 board-cells, -3,155 +-1,276
+    /// IMPs; the rest +8,064 +-2,534): post hoc on that seed.
+    /// `docs/ml-opt-out/fourth-seat-overcalls.md`.
+    pub doubler_new_suit_contested_major_double: bool,
+    /// Fewest cards in the suit
+    /// [`doubler_new_suit_contested`][Self::doubler_new_suit_contested] bids
+    ///
+    /// **Default `5`** (byte-identical).  In A/B
+    /// `doubler-new-suit-contested` six-card and longer suits carried the
+    /// gain (3,993 board-cells, +4,456 +-1,596 plain IMPs) and five-card
+    /// suits were flat (9,836, +453 +-2,358): post hoc on that seed.
+    pub doubler_new_suit_contested_length: u8,
     /// Return to our six-card suit over partner's new-suit advance of our
     /// overcall of their preempt
     ///
@@ -2434,6 +2456,8 @@ impl Default for InstinctProfile {
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
             doubler_new_suit_contested: None,
+            doubler_new_suit_contested_major_double: false,
+            doubler_new_suit_contested_length: 5,
             preempt_advance_rebid: Some(2),
             four_level_overcall: Some(10),
             three_level_overcall_six: Some(9),
@@ -2579,6 +2603,8 @@ impl InstinctProfile {
             preempt_advance_new_suit: None,
             doubler_new_suit: None,
             doubler_new_suit_contested: Some(17),
+            doubler_new_suit_contested_major_double: false,
+            doubler_new_suit_contested_length: 5,
             preempt_advance_rebid: None,
             four_level_overcall: None,
             three_level_overcall_six: None,
@@ -5147,12 +5173,27 @@ fn doubler_new_suit(suit: Suit) -> Cons<impl Constraint + Clone> {
 /// ([`doubler_new_suit_contested`][InstinctProfile::doubler_new_suit_contested])
 ///
 /// False while the knob is `None`.  The rule adds the five cards, the
-/// cheapest level and that they have not bid the suit.
+/// cheapest level and that they have not bid the suit;
+/// [`doubler_new_suit_contested_length`][InstinctProfile::doubler_new_suit_contested_length]
+/// and
+/// [`doubler_new_suit_contested_major_double`][InstinctProfile::doubler_new_suit_contested_major_double]
+/// narrow it here.
 fn doubler_new_suit_contested(suit: Suit) -> Cons<impl Constraint + Clone> {
     pred(move |hand: Hand, context: &Context<'_>| {
-        let Some(floor) = pinned(context).doubler_new_suit_contested else {
+        let profile = pinned(context);
+        let Some(floor) = profile.doubler_new_suit_contested else {
             return false;
         };
+        // `doubler_new_suit_contested_major_double`: four cards in another
+        // major nobody has bid leave the hand to the second double.
+        let unbid_major = [Suit::Spades, Suit::Hearts].iter().any(|&major| {
+            major != suit
+                && hand[major].len() >= 4
+                && !context
+                    .auction()
+                    .iter()
+                    .any(|call| matches!(call, Call::Bid(bid) if bid.strain.suit() == Some(major)))
+        });
         // `X lho partner rho` to us, nobody doubling since.
         let [before @ .., Call::Double, lho, partner, rho] = context.auction() else {
             return false;
@@ -5190,6 +5231,8 @@ fn doubler_new_suit_contested(suit: Suit) -> Cons<impl Constraint + Clone> {
             && undoubled(rho)
             && first_action
             && takeout
+            && hand[suit].len() >= usize::from(profile.doubler_new_suit_contested_length)
+            && !(profile.doubler_new_suit_contested_major_double && unbid_major)
             && point_count_on(context.reading_profile().point_scale, hand) >= floor
     })
 }
