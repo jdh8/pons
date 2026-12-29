@@ -1515,9 +1515,11 @@ owes `scripts/smoke-identity.sh` with `default`):
   (pueue 8 and 10): if the doubler's tail wins there, the ceiling owes its diff
   against that completed control before a flip.
 
-Read-first check owed: no divergent board has their opening above the one
-level; identity run `smoke-overcall-ceiling-over-preempt` (both arms, control
-`7307418f`, `scripts/smoke-identity.sh`, pueue 11) and A/B reads owed.
+Identity run `smoke-overcall-ceiling-over-preempt` (`scripts/smoke-identity.sh`,
+both arms, 400,000 boards each, seed 1, control `7307418f`), pueue 11, read
+2026-12-30: IDENTICAL on `american()` and on the ladder. The A/B read is owed,
+with its read-first check: no divergent board has their opening above the one
+level.
 
 ### A/B `overcall-notrump-advance`: read 2026-12-29
 
