@@ -1734,7 +1734,7 @@ Nothing is queued for it.
 The decision stays as the rule gives it: the knob remains `None` and
 `overcall_ceiling` remains 16.
 
-### The doubler's tail narrowed by the unbid major and by length: authored (2026-12-30), A/B queued, read owed
+### The doubler's tail narrowed by the unbid major and by length: authored (2026-12-30), read 2026-12-30
 
 On 2026-12-30 jdh8 asked to author the post-hoc idea from the read of A/B
 `doubler-new-suit-contested` (previous section): keep the second double for a
@@ -1791,7 +1791,8 @@ jdh8 may replace it before the read; a flip is jdh8's and owes
 - The ceiling: if the gated tail won, ceiling 18 is supported only if
   `c18g17 - g17` wins plain 4/4; otherwise it stays 16.
 
-Read-first checks owed: fired per cell; every board of `g17 - base` parts at
+The A/B is read in "A/B `doubler-new-suit-contested-major`: read 2026-12-30"
+below. Read-first checks: fired per cell; every board of `g17 - base` parts at
 the doubler's suit bid at its second turn and none holds four cards in an
 unbid major; every board of `g17 - t17` does hold one. Identity run
 `smoke-doubler-new-suit-contested-major` (`scripts/smoke-identity.sh`, both
@@ -2018,3 +2019,122 @@ completed control is owed either way. Knobs stay `overcall_ceiling` `16`,
 Agent's reading: the cap worked (ew flipped to a plain win; 3-level overcalls
 are positive with only 1-level openings left); 19-20 HCP adds little (+479
 plain, 1,552 boards) and costs PD later, so `18` is safer if the win survives.
+
+### A/B `doubler-new-suit-contested-major`: read 2026-12-30
+
+Pueue 16, snapshot `9329a039` (the queue's frozen checkout of authoring commit
+`294f68cf`), SEED_BASE `1798579876682350335`, 1,638,400 boards per arm per
+cell, four cells, ladder (`american_instinct()`) vs BBA. Arms (all at ceiling
+16 unless named): `base`; `t17` (`doubler_new_suit_contested = Some(17)`,
+ungated); `g17` (17 with the major gate
+`doubler_new_suit_contested_major_double`); `g17l6` (gate and
+`doubler_new_suit_contested_length = 6`); `c18g17` (the gate under
+`overcall_ceiling = 18`, no preempt cap). No prediction beyond the sign was
+registered.
+
+| pair | cell | fired | plain IMPs/board ±95% (IMPs) | PD IMPs/board ±95% (IMPs) | verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | --- |
+| `g17 − base` | none | 2,848 | +0.0015 ±0.0004 (+2,470) | +0.0005 ±0.0004 (+747) | win / win |
+| `g17 − base` | ns | 2,790 | +0.0016 ±0.0004 (+2,617) | +0.0004 ±0.0005 (+613) | win / non-inferior |
+| `g17 − base` | ew | 2,825 | +0.0009 ±0.0004 (+1,452) | −0.0003 ±0.0005 (−462) | win / non-inferior |
+| `g17 − base` | both | 2,794 | +0.0009 ±0.0005 (+1,535) | −0.0004 ±0.0005 (−703) | win / non-inferior |
+| `g17l6 − base` | none | 932 | +0.0008 ±0.0002 (+1,331) | +0.0006 ±0.0003 (+947) | win / win |
+| `g17l6 − base` | ns | 891 | +0.0009 ±0.0003 (+1,447) | +0.0005 ±0.0003 (+842) | win / win |
+| `g17l6 − base` | ew | 905 | +0.0006 ±0.0003 (+1,011) | +0.0004 ±0.0003 (+656) | win / win |
+| `g17l6 − base` | both | 881 | +0.0007 ±0.0003 (+1,110) | +0.0002 ±0.0003 (+390) | win / non-inferior |
+| `g17 − g17l6` | none | 1,917 | +0.0007 ±0.0003 (+1,140) | −0.0001 ±0.0003 (−199) | win / non-inferior |
+| `g17 − g17l6` | ns | 1,901 | +0.0007 ±0.0003 (+1,169) | −0.0001 ±0.0004 (−230) | win / non-inferior |
+| `g17 − g17l6` | ew | 1,921 | +0.0003 ±0.0004 (+442) | −0.0007 ±0.0004 (−1,117) | non-inferior / loss |
+| `g17 − g17l6` | both | 1,915 | +0.0003 ±0.0004 (+424) | −0.0007 ±0.0004 (−1,094) | non-inferior / loss |
+| `g17 − t17` | none | 576 | −0.0000 ±0.0002 (−41) | +0.0003 ±0.0002 (+527) | non-inferior / win |
+| `g17 − t17` | ns | 630 | +0.0000 ±0.0002 (+28) | +0.0004 ±0.0002 (+645) | non-inferior / win |
+| `g17 − t17` | ew | 576 | +0.0000 ±0.0002 (+81) | +0.0004 ±0.0002 (+685) | non-inferior / win |
+| `g17 − t17` | both | 639 | +0.0001 ±0.0002 (+168) | +0.0006 ±0.0003 (+926) | non-inferior / win |
+| `t17 − base` | none | 3,424 | +0.0015 ±0.0004 (+2,511) | +0.0001 ±0.0005 (+220) | win / non-inferior |
+| `t17 − base` | ns | 3,420 | +0.0016 ±0.0005 (+2,589) | −0.0000 ±0.0006 (−32) | win / non-inferior |
+| `t17 − base` | ew | 3,401 | +0.0008 ±0.0005 (+1,371) | −0.0007 ±0.0006 (−1,147) | win / loss |
+| `t17 − base` | both | 3,433 | +0.0008 ±0.0005 (+1,367) | −0.0010 ±0.0006 (−1,629) | win / loss |
+| `c18g17 − g17` | none | 4,109 | +0.0011 ±0.0005 (+1,810) | +0.0004 ±0.0005 (+578) | win / non-inferior |
+| `c18g17 − g17` | ns | 3,552 | +0.0021 ±0.0005 (+3,394) | +0.0015 ±0.0006 (+2,539) | win / win |
+| `c18g17 − g17` | ew | 4,123 | −0.0004 ±0.0006 (−685) | −0.0014 ±0.0006 (−2,375) | non-inferior / loss |
+| `c18g17 − g17` | both | 3,583 | +0.0010 ±0.0006 (+1,578) | +0.0003 ±0.0006 (+481) | win / non-inferior |
+
+**Pre-registered rule verdict** (clause by clause):
+
+- `g17 - base` wins plain 4/4 (worst cells ew +0.0009 ±0.0004 and both
+  +0.0009 ±0.0005): `Some(17)` with the major gate on is proposed to jdh8.
+- `g17l6 - base` also wins plain 4/4 (worst cell ew +0.0006 ±0.0003). Both
+  win, and `g17 - g17l6` loses plain in no cell (win none, ns; non-inferior
+  ew, both): five cards, so `doubler_new_suit_contested_length` stays 5.
+- Gate step `g17 - t17` loses plain in no cell (non-inferior 4/4, flat:
+  -0.0000, +0.0000, +0.0000, +0.0001) and wins PD 4/4 (+0.0003 to +0.0006):
+  the gate is supported as a PD guard, not as a plain gain.
+- Replication `t17 - base` wins plain 4/4 on this seed (first run: win at
+  none, ns; non-inferior at ew, both); PD loses at ew and both.
+- Ceiling `c18g17 - g17` wins plain at none, ns, both and is non-inferior
+  at ew (-0.0004 ±0.0006); not 4/4, so uncapped ceiling 18 is not supported
+  and `overcall_ceiling` stays 16. PD loses at ew (-0.0014 ±0.0006).
+- PD (recorded, no veto against BBA): `g17 - base` wins at none, non-inferior
+  at ns, ew, both; `g17l6 - base` wins at none, ns, ew, non-inferior at both;
+  `g17 - g17l6` loses at ew and both.
+
+**Pooled** (four cells; board-cells, deals, plain / PD): `g17 - base` 11,257
+(3,344 deals), +8,074 / +195; `g17l6 - base` 3,609 (1,059), +4,899 / +2,835;
+`g17 - g17l6` 7,654 (2,288), +3,175 / -2,640; `g17 - t17` 2,421 (728), +236 /
++2,783; `t17 - base` 13,678 (4,067), +7,838 / -2,588; `c18g17 - g17` 15,367
+(4,683), +6,097 / +1,223.
+
+**Read-first checks** HOLD. All 11,257 boards of `g17 - base` part at the
+doubler's suit bid on its second turn (right after the double); none holds
+four or more cards in another unbid major. All 2,421 boards of `g17 - t17`
+hold one (`t17` bids its suit; `g17` doubles again on 2,148, passes on 273).
+
+**Breakdowns** (pooled, plain / PD unless noted):
+
+- Four-card-unbid-major class in `t17 - base` (removed by gate): 2,421
+  board-cells, -236 / -2,783; plain by cell none +41, ns -28, ew -81, both
+  -168; PD none -527, ns -645, ew -685, both -926. First run's plain loss in
+  every cell (2,537, -3,155) did not replicate on plain (flat here); PD loss
+  replicated. Rest of `t17 - base` is `g17 - base` (11,257, +8,074 / +195).
+- `g17 - base` suit length: five 7,660 (+3,147 / -2,630); six or more 3,597
+  (+4,927 / +2,825). First run had five-card suits flat (9,836, +453); here
+  they gain on plain and lose PD. Suit-bid level: one 322 (+642 / +783), two
+  5,481 (+2,399 / -2,624), three 5,454 (+5,033 / +2,036).
+- `g17 - base` partner: silent 9,864 (+7,286 / -411), had bid 1,393 (+788 /
+  +606). `base`'s action: doubled again 9,326 (+8,224 / +6,295), passed 1,883
+  (-89 / -6,035), bid 48 (-61 / -65). Declarer (arm, `base`): us both 4,726
+  (+5,886 / +9,015); them both 1,314 (+2,803 / +2,321); arm them, `base` us
+  1,175 (+2,156 / +7,176); arm us, `base` them 4,042 (-2,771 / -18,317). PD
+  cost is declaring what `base` would defend, concentrated where `base` passed.
+- `c18g17 - g17` by first divergent call: our side's first action 14,730
+  (+5,687 / +2,245); doubler's second turn 633 (+384 / -1,048), 593 with a
+  four-card unbid major (partner silent on all 633); later turn 4. The 633
+  are hands the raised ceiling lets bid a suit where `g17` doubles again or
+  passes; the gate does not hold them back (agent's inference: the overcall
+  rule itself fires at the doubler's second turn under the raised ceiling,
+  the "later turn" class of the `overcall-ceiling` read; not traced in code).
+- `c18g17 - g17` (all divergent boards) by opening level (plain / PD by
+  cell): one-level none 2,753 (+2,369 / +1,013), ns 2,627 (+2,938 / +1,850),
+  ew 2,771 (+1,880 / +321), both 2,620 (+2,266 / +985), all cells positive on
+  both scorers (IMPs/board: none +0.0014 / +0.0006, ns +0.0018 / +0.0011, ew
+  +0.0011 / +0.0002, both +0.0014 / +0.0006); higher none 1,356 (-559 / -435),
+  ns 925 (+456 / +689), ew 1,352 (-2,565 / -2,696), both 963 (-688 / -504).
+
+Connects to A/B `overcall-ceiling-over-preempt` (previous section), whose
+capped-ceiling win was conditional on a control with the doubler's contested
+tail. Against `base`, capped ceiling 18 measured +0.0021, +0.0025, +0.0016,
++0.0020 plain (none, ns, ew, both); against completed control `g17`, these
+one-level openings give +0.0014, +0.0018, +0.0011, +0.0014 in-sample. About
+two thirds of the gain survives, in sample and split after the read; it owes
+its own run on a fresh seed.
+
+**Decisions for jdh8** (agent flips nothing), by the rule: (1) proposed:
+`doubler_new_suit_contested = Some(17)` with
+`doubler_new_suit_contested_major_double = true`, length 5 (a flip owes
+`scripts/smoke-identity.sh` with `default`); (2) `overcall_ceiling` stays 16.
+
+**Agent's reading**: the doubler naming its suit once they bid again is the
+mainstream line, so no item-10 trace is owed for the tail. It replicated on a
+second fresh seed and wins plain 4/4 with or without the gate. The gate costs
+nothing on plain and recovers PD in every cell. Six cards is the PD-clean
+half; five-card suits add plain and cost PD, and the rule keeps them.

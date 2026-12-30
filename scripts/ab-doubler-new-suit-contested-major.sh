@@ -60,6 +60,46 @@
 # the doubler's suit bid at its second turn and none of them holds four
 # cards in an unbid major; that every board of `g17 - t17` does.
 #
+# MEASURED 2026-12-30 at 9329a039 (the queue snapshot, a freeze of the
+# authoring commit 294f68cf; pueue 16 `doubler-new-suit-contested-major`,
+# SEED_BASE=1798579876682350335, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair           cell  fired  plain DD          PD                verdicts
+#   g17 - base     none  2848   +0.0015 +-0.0004  +0.0005 +-0.0004  win / win
+#   g17 - base     ns    2790   +0.0016 +-0.0004  +0.0004 +-0.0005  win / non-inferior
+#   g17 - base     ew    2825   +0.0009 +-0.0004  -0.0003 +-0.0005  win / non-inferior
+#   g17 - base     both  2794   +0.0009 +-0.0005  -0.0004 +-0.0005  win / non-inferior
+#   g17l6 - base   none  932    +0.0008 +-0.0002  +0.0006 +-0.0003  win / win
+#   g17l6 - base   ns    891    +0.0009 +-0.0003  +0.0005 +-0.0003  win / win
+#   g17l6 - base   ew    905    +0.0006 +-0.0003  +0.0004 +-0.0003  win / win
+#   g17l6 - base   both  881    +0.0007 +-0.0003  +0.0002 +-0.0003  win / non-inferior
+#   g17 - g17l6    none  1917   +0.0007 +-0.0003  -0.0001 +-0.0003  win / non-inferior
+#   g17 - g17l6    ns    1901   +0.0007 +-0.0003  -0.0001 +-0.0004  win / non-inferior
+#   g17 - g17l6    ew    1921   +0.0003 +-0.0004  -0.0007 +-0.0004  non-inferior / loss
+#   g17 - g17l6    both  1915   +0.0003 +-0.0004  -0.0007 +-0.0004  non-inferior / loss
+#   g17 - t17      none  576    -0.0000 +-0.0002  +0.0003 +-0.0002  non-inferior / win
+#   g17 - t17      ns    630    +0.0000 +-0.0002  +0.0004 +-0.0002  non-inferior / win
+#   g17 - t17      ew    576    +0.0000 +-0.0002  +0.0004 +-0.0002  non-inferior / win
+#   g17 - t17      both  639    +0.0001 +-0.0002  +0.0006 +-0.0003  non-inferior / win
+#   t17 - base     none  3424   +0.0015 +-0.0004  +0.0001 +-0.0005  win / non-inferior
+#   t17 - base     ns    3420   +0.0016 +-0.0005  -0.0000 +-0.0006  win / non-inferior
+#   t17 - base     ew    3401   +0.0008 +-0.0005  -0.0007 +-0.0006  win / loss
+#   t17 - base     both  3433   +0.0008 +-0.0005  -0.0010 +-0.0006  win / loss
+#   c18g17 - g17   none  4109   +0.0011 +-0.0005  +0.0004 +-0.0005  win / non-inferior
+#   c18g17 - g17   ns    3552   +0.0021 +-0.0005  +0.0015 +-0.0006  win / win
+#   c18g17 - g17   ew    4123   -0.0004 +-0.0006  -0.0014 +-0.0006  non-inferior / loss
+#   c18g17 - g17   both  3583   +0.0010 +-0.0006  +0.0003 +-0.0006  win / non-inferior
+# VERDICT: g17 - base wins plain 4/4, so `Some(17)` with the major gate
+# on is proposed to jdh8; g17l6 - base wins 4/4 too and g17 - g17l6 loses
+# plain nowhere, so five cards.  The gate is supported: g17 - t17 loses
+# plain in no cell (flat) and wins PD 4/4.  The ceiling is not: c18g17 -
+# g17 is only non-inferior at ew, so `overcall_ceiling` stays 16.  The
+# read-first checks held (all 11,257 board-cells of g17 - base part at
+# the doubler's suit bid right after its double, none with four cards in
+# another unbid major; all 2,421 of g17 - t17 hold one).  The first run's
+# plain loss of the four-card-major class did not replicate (2,421,
+# -236 plain / -2,783 PD); its PD loss did.
+# Read: docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-doubler-new-suit-contested-major.sh RESULTS_DIR}

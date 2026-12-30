@@ -118,7 +118,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--ns-doubler-new-suit-contested-length <CARDS>`. Identity run
   `smoke-doubler-new-suit-contested-major` read IDENTICAL on both arms
   (400,000 boards each, control `425e71fe`). A/B
-  `doubler-new-suit-contested-major` (pueue 16) is queued, read owed. User
+  `doubler-new-suit-contested-major` (pueue 16; ladder vs BBA, 1,638,400
+  boards a cell, four cells) read 2026-12-30: the doubler's tail at 17
+  points with the major gate wins plain DD in all four cells (+0.0015,
+  +0.0016, +0.0009, +0.0009 IMPs/board at none, ns, ew, both; PD
+  non-inferior or better in all four); the gate is flat on plain and wins PD
+  4/4; five cards lose nowhere against six. `Some(17)` with the gate on is
+  proposed to jdh8; nothing is flipped. Ceiling 18 against that control is
+  only non-inferior at ew, so `overcall_ceiling` stays 16. User
   impact: none at the default.
 - **Opt-in `decision.instinct.overcall_ceiling_over_preempt` (default
   `None`, byte-identical; 2026-12-29).** Under `Some(n)`, the overcall
