@@ -3329,6 +3329,21 @@ pub struct DefenseKnobs {
     /// `scripts/ab-advance-sohl-seat.sh`.  `false` restores the converting
     /// pass everywhere.
     pub advance_sohl_forced: bool,
+    /// Play the Sohl relay through their double of it or of the `3♣` puppet
+    ///
+    /// **Off by default**, unmeasured (`scripts/ab-advance-sohl-doubled.sh`).
+    /// The Sohl advance tables are registered on the clean auction, so once
+    /// they double the `3♣` puppet the floor answers: the ladder's advancer
+    /// passes `(2♦) X - 2NT - 3♣ (X)` on `JT8763.T42.843.5` and the doubler
+    /// sits (BBA anchor `4f8f485a`: 30 boards of 409,600, +402 plain IMPs
+    /// for the net, which runs).  On, the relay is completed over their
+    /// double of `2NT`, advancer's rebid table stays in force over their
+    /// double of `3♣` (a forced relay also bids four diamonds with fewer
+    /// than four clubs), and the puppeteer then sits for advancer's pass
+    /// unless it holds a six-card suit beside at most one club.  Covers both
+    /// users of the tables: the advance of our double of a weak two and the
+    /// Gladiator `(1M) 1NT (2Y)` advance.
+    pub advance_sohl_doubled: bool,
     // --- defense/nt_meckwell.rs
     /// Allow four-four in Meckwell's minor-major calls
     ///
@@ -3591,6 +3606,7 @@ impl Default for DefenseKnobs {
             two_suiter_hcp_floor: Some(8),
             advance_sohl_style: LebensohlStyle::Transfer,
             advance_sohl_forced: true,
+            advance_sohl_doubled: false,
             meckwell_minor_major_44: false,
             meckwell_x_four_four: true,
             meckwell_x_floor: 0,

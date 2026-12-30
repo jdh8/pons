@@ -3508,6 +3508,11 @@ struct Args {
     #[arg(long, default_value_t = false)]
     no_ns_advance_sohl_forced: bool,
 
+    /// Play the Sohl advance through their double of the `2NT` relay or of
+    /// the `3♣` puppet (default off; see `defense.advance_sohl_doubled`).
+    #[arg(long, default_value_t = false)]
+    ns_advance_sohl_doubled: bool,
+
     /// Disable the penalty-double latch (default on): after our natural penalty X of
     /// BBA's 1NT, our later doubles read as penalty instead of takeout.
     #[arg(long, default_value_t = false)]
@@ -4941,6 +4946,7 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     agreements.defense.weak_jump_seven_card = !args.no_ns_weak_jump_seven_card;
     agreements.defense.double_jump_overcall = !args.no_ns_double_jump_overcall;
     agreements.defense.advance_sohl_forced = !args.no_ns_advance_sohl_forced;
+    agreements.defense.advance_sohl_doubled = args.ns_advance_sohl_doubled;
     agreements.defense.xx_dont_runout = !args.no_ns_xx_dont_runout;
     agreements.defense.xx_dont_major_first = args.ns_xx_dont_major_first.into();
     agreements.defense.nt_overcall_doubled_runout = !args.no_ns_nt_doubled_runout;

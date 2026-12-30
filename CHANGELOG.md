@@ -825,6 +825,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Opt-in doubled-puppet continuation for Sohl advances (2026-12-30).** Adds
+  `defense.advance_sohl_doubled` (default off), `bba-gen`'s
+  `--ns-advance-sohl-doubled`, and `PROBE_SOHL_DOUBLED=1` in `probe-decision`.
+  Without it, the ladder passes `(2♦) X - 2NT - 3♣ (X)` on `JT8763.T42.843.5`
+  and the doubler sits. When on, the relay is completed over their double of
+  `2NT`; advancer's rebid table stays in force over their double of `3♣`, with
+  a forced relay also bidding `3♦` on four diamonds with fewer than four clubs;
+  and the doubler sits for advancer's pass unless holding a six-card suit
+  beside at most one club. No user impact at the defaults: the off state is
+  byte-identical (identity run `smoke-advance-sohl-doubled` queued). The
+  `advance-sohl-doubled` A/B is queued and unread.
+
 - **`pons::play`: card-play table (play-engine plan, phase 0a; 2026-12-25).**
   Added `pons::play` with `Table` (owns a deal and the play so far, checking
   and applying each card against the rules), `View` (what one seat may legally

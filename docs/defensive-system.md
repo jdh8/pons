@@ -273,8 +273,8 @@ iron rule in [measurement.md](measurement.md).
 | Lane | Rows | Oracle plain / PD | State today | First step |
 | --- | --- | --- | --- | --- |
 | 1. After our double | B2 to B10 | +3,740 / +4,576 (3,709 boards); +757 / +1,501 after reopening, sandwich, or delayed double | `doubler-rebid` authored behind `defense.defensive_seam_split`, off; advancer's answer to the cue added 2026-12-30 | Four-arm A/B `seam-split` queued 2026-12-30, read owed; then the tails |
-| 2. Advancing our suit overcall | C1 to C11 | +8,823 / +5,224 (17,528 boards) | Three earlier attempts lost | Author one package with both advancer and overcaller rebids |
-| 3. Their preempts | A14, A33, A34, F1 to F5 | +5,889 plain (5 buckets) | Floor thresholds and holes | Three-level double at 14, four-level cues, advances of `2NT` overcall |
+| 2. Advancing our suit overcall | C1 to C11 | +8,823 / +5,224 (17,528 boards) | Three earlier attempts lost; traced 2026-12-30, no package left | Worklist classes, one A/B each |
+| 3. Their preempts | A14, A33, A34, F1 to F5 | +5,889 plain (5 buckets) | Floor thresholds and holes; the doubled Sohl puppet authored 2026-12-30 behind `defense.advance_sohl_doubled`, off | Four-arm A/B `advance-sohl-doubled` queued 2026-12-30, read owed; then four-level cues, advances of `2NT` overcall |
 | 4. The sandwich seat | A25 to A34, G1, G2 | +3,890 / +6,811 (7,065 first actions); +824 / +1,300 after sandwich overcall | Net only over `(1x) - (1NT)` and two-over-one; A26, A30 holes | Takeout double, cue, and `2NT` over `(1x) - (1NT)` and two-over-one |
 | 5. After our two-suiter | Outside Part VI | +2,782 / +2,431 (1,226 boards) | Book authors only the first advance | Trace first |
 | 6. The reopening seat | A9, A10, A13, D1, E1, E2 | +738 / +2,085 (first actions; underpriced) | A9, A13 holes on both arms; the 2026-09-27 gate ran on the net arm only | Start from BBA's ladder bands |
@@ -317,11 +317,81 @@ covering the cue raise and its answer, `1NT` and `2NT` with the overcaller's
 rebids, and the preemptive jump raise. Then add the mixed raise and the
 contested rows C7 to C11.
 
+**Traced 2026-12-30: the cue raise is not where the worth is.** An ad hoc
+script split the section's 17,528 divergent boards (+8,823 / +5,224) at anchor
+snapshot `ab-results/anchor/2026-12-27-5e95bcf0/` by the overcall's level, by
+who is at turn at the first divergent call, and by the pair of calls; this is a
+trace, not a measurement. The net bids their suit at advancer's first turn (the
+cue raise) on 721 boards for +32 / -528 in total. On 628 of those boards the
+ladder raises partner's suit directly instead, and there the ladder is ahead
+(-73 / -517 for the net). Authoring the cue raise as a book package, the lane's
+planned first step, is withdrawn before any code was written. The worth sits
+instead across these splits (boards, plain / PD): advancer's first turn over a
+one-level overcall (6,577, +2,468 / +3,189), advancer's first turn over a
+two-level overcall (3,101, +2,030 / -349), advancer's second turn after a
+one-level overcall (971, +1,204 / +619), advancer's first turn over a jump
+overcall (1,257, +738 / +1,352), the overcaller's second turn after a one-level
+overcall (2,885, +551 / -228), and advancer's second turn after a two-level
+overcall (562, +518 / -217).
+
+No single pair of calls is worth more than about +650 plain IMPs (+0.0016
+IMPs/board on 409,600 boards). The largest are advancer's second-turn bid of
+three of partner's suit where the ladder passes (573 boards, +645 / +8; already
+priced by `three_level_fit`, which sits in the flip ledger), a new suit over a
+two-level overcall where the ladder passes (548 boards, +520 / -425), and one
+where the ladder is ahead: `(1x) 1y (X)` with the net bidding `1NT` and the
+ladder raising (460 boards, -752 / -968). Most of the rest is a weak hand with
+four trumps raising over RHO's action, which obstructs BBA; those raises were
+already measured as their own knobs: `two_level_fit` (short of its rule, off),
+`overcall_raise_over_cue` (a plain loss, off), and `overcall_raise_over_raise`
+(on). The lane has no package left to author. What remains is the residue of
+knobs already read, in classes of about +0.001 IMPs/board each, and it is
+worked the way the worklists in `docs/ml-opt-out/worklists.md` work it, one
+class and one A/B at a time.
+
 **Lane 3 (Their preempts).** The +5,889 plain figure sums five buckets: after
 our double (+2,042), after our bid (+1,520), our first action reopening
 (+1,001), direct (+872), and sandwich (+454). First steps: the ladder's
 three-level double at 14, the four-level cues, and the advances of our `2NT`
 overcall.
+
+The first of those steps is already priced by the 2026-12-09 run of
+`scripts/ab-three-level-double-floor.sh`
+(`docs/ml-opt-out/three-level-doubles.md`), where a takeout double of their
+three-level bid on 14 to 15 HCP wins plain only with a singleton or a void in
+their suit and loses with a doubleton or longer, so a blanket floor of 14 in
+place of the shipped 15 is not a candidate. What remains of that step is a
+shortness-dependent floor, which the same table puts at roughly +0.0005
+IMPs/board (an estimate: the 14-count's share of the singleton band is
+assumed), too small for one seed to read.
+
+**The doubled puppet (authored 2026-12-30, read owed).** The Sohl advance of
+our takeout double of a weak two (`advance_sohl_style`, shipped) is registered
+on the clean auction only, so when they double the `3♣` puppet in `(2♦) X - 2NT
+- 3♣ (X)`, the floor answers. The ladder's advancer passes there on
+`JT8763.T42.843.5`, and its doubler sits when that pass comes back; the
+ladder's `doubled_artificial_runout` rule names this case as its ceiling, a
+doubled relay that shows no suit. On the same anchor snapshot, the net runs
+where the ladder passes on 30 of 409,600 boards (+402 / +402): 10 at advancer's
+turn (+129 / +129) and 20 at the doubler's turn (+273 / +273), though the net's
+advancer is nearly indifferent on that hand (`3♠` 7.712 against pass 7.698).
+New knob `defense.advance_sohl_doubled`, default off, keeps the relay completed
+over their double of `2NT`, keeps advancer's rebid table in force over their
+double of `3♣` (with a forced relay also bidding `3♦` on four diamonds with
+fewer than four clubs), and has the doubler sit for advancer's pass unless it
+holds a six-card suit beside at most one club. The same rows cover the
+Gladiator `(1M) 1NT (2Y)` advance, which shares the tables; all added calls are
+natural, so there is no new alert.
+
+`scripts/ab-advance-sohl-doubled.sh` runs four arms on one seed (the ladder
+pair and the `american()` pair), 1,638,400 boards a cell across four cells
+against BBA, with the rule pre-registered in the runner. It was queued
+2026-12-30 behind the seam-split run, and the read is owed; its recorded
+prediction is about 0.007% of boards firing on the ladder for about +0.001
+IMPs/board. Two leads from the same sub-bucket were traced and not authored:
+after `(2x) X (3x)` the net bids a five-card suit freely where the ladder
+passes on 44 boards (+221 plain), and after `(2x) X - 2NT - 3♣ (3x) - -` the
+ladder's doubler doubles again where the net passes on 61 boards (+73 / +391).
 
 **Lane 6 (The reopening seat).** Because A9 and A13 are holes on both arms,
 the oracle underprices the lane. An earlier gate on the net arm (2026-09-27,

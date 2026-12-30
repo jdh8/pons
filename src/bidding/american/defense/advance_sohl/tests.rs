@@ -123,3 +123,94 @@ fn transfer_over_2h_is_plain_cohen() {
     assert_eq!(c, call(3, Strain::Diamonds));
     assert!(!floored, "the transfer must come from the book");
 }
+
+/// Best call with `defense.advance_sohl_doubled` on
+fn doubled(auction: &[Call], hand: &str) -> (Call, bool) {
+    let mut arm = Agreements::default();
+    arm.defense.advance_sohl_doubled = true;
+    best_call_with(&arm, auction, hand)
+}
+
+/// `(2x) X - 2NT - 3♣ (X)` — they doubled the puppet, advancer to act
+fn puppet_doubled(over: Strain) -> [Call; 7] {
+    [
+        call(2, over),
+        Call::Double,
+        Call::Pass,
+        call(2, Strain::Notrump),
+        Call::Pass,
+        call(3, Strain::Clubs),
+        Call::Double,
+    ]
+}
+
+#[test]
+fn doubled_puppet_is_the_floors_while_the_knob_is_off() {
+    let auction = puppet_doubled(Strain::Diamonds);
+    let (_, floored) = best_call_with(&Agreements::default(), &auction, "JT8763.T42.843.5");
+    assert!(floored, "knob off, no node answers their double of 3♣");
+}
+
+#[test]
+fn doubled_puppet_keeps_the_sign_off() {
+    // The anchor hand: a one-count with six spades signs off over the double.
+    let auction = puppet_doubled(Strain::Diamonds);
+    let (c, floored) = doubled(&auction, "JT8763.T42.843.5");
+    assert_eq!(c, call(3, Strain::Spades));
+    assert!(!floored, "the sign-off must come from the book");
+    // Clubs, or nowhere to go, pass and play it doubled.
+    let (c, floored) = doubled(&auction, "43.T42.843.J8765");
+    assert_eq!(c, Call::Pass);
+    assert!(!floored, "the pass must come from the book");
+}
+
+#[test]
+fn doubled_puppet_runs_to_four_diamonds_short_in_clubs() {
+    // Forced, the relay may hold no five-card suit: 4=3=4=2 leaves 3♣
+    // doubled for diamonds, and passes the puppet when nobody doubled.
+    let auction = puppet_doubled(Strain::Spades);
+    let hand = "J432.T42.Q843.52";
+    let (c, _) = doubled(&auction, hand);
+    assert_eq!(c, call(3, Strain::Diamonds));
+    let mut clean = auction;
+    clean[6] = Call::Pass;
+    let (c, _) = doubled(&clean, hand);
+    assert_eq!(c, Call::Pass);
+    // Four clubs sit.
+    let (c, _) = doubled(&auction, "J43.T4.Q843.6532");
+    assert_eq!(c, Call::Pass);
+}
+
+#[test]
+fn puppeteer_sits_for_advancers_pass_of_the_double() {
+    let mut auction = puppet_doubled(Strain::Spades).to_vec();
+    auction.extend([Call::Pass, Call::Pass]);
+    let (c, floored) = doubled(&auction, "K.K76.AKQ86.K732");
+    assert_eq!(c, Call::Pass);
+    assert!(!floored, "the sit must come from the book");
+    // Six diamonds beside a singleton club run.
+    let (c, _) = doubled(&auction, "AQJ.Q98.AK7643.Q");
+    assert_eq!(c, call(3, Strain::Diamonds));
+}
+
+#[test]
+fn doubled_relay_is_still_completed() {
+    let auction = [
+        call(2, Strain::Hearts),
+        Call::Double,
+        Call::Pass,
+        call(2, Strain::Notrump),
+        Call::Double,
+    ];
+    let (c, floored) = doubled(&auction, "AKJ2.4.KQ52.A532");
+    assert_eq!(c, call(3, Strain::Clubs));
+    assert!(!floored, "the completion must come from the book");
+    // … and advancer's rebid table follows it, doubled again or not.
+    for rho in [Call::Pass, Call::Double] {
+        let mut auction = auction.to_vec();
+        auction.extend([call(3, Strain::Clubs), rho]);
+        let (c, floored) = doubled(&auction, "Q8763.42.843.T52");
+        assert_eq!(c, call(3, Strain::Spades));
+        assert!(!floored, "the sign-off must come from the book");
+    }
+}

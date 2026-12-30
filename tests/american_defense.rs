@@ -217,6 +217,39 @@ fn test_advance_sohl_forced() {
     );
 }
 
+/// `(2♦) X - 2NT - 3♣ (X) ?`: with `advance_sohl_doubled` advancer signs off
+/// over their double of the puppet on both floors, and the doubler sits for
+/// advancer's pass of it; off, the ladder passes the puppet out doubled
+#[test]
+fn test_advance_sohl_doubled() {
+    let puppet = [
+        call(2, Strain::Diamonds),
+        Call::Double,
+        Call::Pass,
+        call(2, Strain::Notrump),
+        Call::Pass,
+        call(3, Strain::Clubs),
+        Call::Double,
+    ];
+    let weak = "JT8763.T42.843.5";
+    assert_eq!(
+        best_call(&american(&Agreements::default()).bind(), &puppet, weak),
+        Call::Pass
+    );
+    let mut on = Agreements::default();
+    on.defense.advance_sohl_doubled = true;
+    // `american` here is the ladder (see `common`); `pons::american` the net.
+    for system in [american(&on).bind(), pons::american(&on).bind()] {
+        assert_eq!(
+            best_call(&system, &puppet, weak),
+            Call::Bid(Bid::new(3, Strain::Spades))
+        );
+        let mut passed = puppet.to_vec();
+        passed.extend([Call::Pass, Call::Pass]);
+        assert_eq!(best_call(&system, &passed, "KQ3.AJ8.AQ43.KJ8"), Call::Pass);
+    }
+}
+
 /// `(1x) 1♠ (2x) X - ?`: overcaller's answer to the responsive double is
 /// authored, so the floor's jump to game in the overcalled suit is gone
 #[test]

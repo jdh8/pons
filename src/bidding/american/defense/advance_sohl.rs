@@ -77,7 +77,35 @@ pub(super) fn sohl_rows_over(
             }
         }
     }
-    entries.extend(rows_of(Pattern::node(&format!("{relay} 3♣ -")), rebid));
+    // Every auction that ends at advancer's turn over the `3♣` puppet.  The
+    // clean one is always authored; `advance_sohl_doubled` adds the three
+    // where they doubled the relay, the puppet, or both.
+    let mut puppets = vec![(format!("{relay} 3♣ -"), false)];
+    if agreements.defense.advance_sohl_doubled {
+        // Systems on over their double of the relay: `2NT` doubled is no
+        // contract for a hand that may hold nothing.
+        entries.extend(rows_of(
+            Pattern::node(&format!("{base} 2NT (X)")),
+            complete_lebensohl_relay(agreements),
+        ));
+        puppets.extend([
+            (format!("{relay} 3♣ (X)"), true),
+            (format!("{base} 2NT (X) 3♣ -"), false),
+            (format!("{base} 2NT (X) 3♣ (X)"), true),
+        ]);
+    }
+    for (puppet, doubled) in &puppets {
+        let rebid = if *doubled {
+            entries.extend(rows_of(
+                Pattern::node(&format!("{puppet} - -")),
+                doubled_puppet_passed(over),
+            ));
+            doubled_puppet_rebid(rebid.clone(), over, forced)
+        } else {
+            rebid.clone()
+        };
+        entries.extend(rows_of(Pattern::node(puppet), rebid));
+    }
 
     // Transfer style: partner answers each 3-level transfer / cue. Over (2♦) the
     // Smolen block below owns the 3-level replies, so this covers (2♥)/(2♠).
@@ -110,10 +138,12 @@ pub(super) fn sohl_rows_over(
         // it could be bid (recognition), independent of whether the bot bids it.
         if recognize {
             let cue = call(3, Strain::from(over));
-            entries.extend(rows_of(
-                Pattern::node(&format!("{relay} 3♣ - {cue} -")),
-                cue_stayman_answer(over),
-            ));
+            for (puppet, _) in &puppets {
+                entries.extend(rows_of(
+                    Pattern::node(&format!("{puppet} {cue} -")),
+                    cue_stayman_answer(over),
+                ));
+            }
         }
     }
 
@@ -150,6 +180,46 @@ pub(super) fn sohl_rows_over(
         }
     }
     entries
+}
+
+/// Advancer's rebid over their double of the `3♣` puppet, `… 2NT - 3♣ (X)`
+/// ([`advance_sohl_doubled`][crate::bidding::agreements::DefenseKnobs::advance_sohl_doubled])
+///
+/// `clean` is the table of the undoubled auction and still applies: the
+/// sign-off in a five-card suit, a four-card unbid major when the relay was
+/// forced, and the pass.  The pass now plays `3♣` doubled, so a forced relay,
+/// which may hold no suit at all, also leaves it for four diamonds when it has
+/// fewer than four clubs.  After that the pass shows clubs, or nowhere to go.
+fn doubled_puppet_rebid(clean: Rules, over: Suit, forced: bool) -> Rules {
+    if !forced || over == Suit::Diamonds {
+        return clean;
+    }
+    clean.rule(
+        Bid::new(3, Strain::Diamonds),
+        80,
+        len(Suit::Diamonds, 4..) & len(Suit::Clubs, ..4),
+    )
+}
+
+/// The puppeteer's call after `… 2NT - 3♣ (X) - -`: advancer passed their
+/// double of the puppet
+///
+/// Advancer had the whole rebid table and passed, so it holds clubs or no
+/// suit to run to.  The puppeteer sits, unless it holds a six-card suit of
+/// its own beside at most one club.
+fn doubled_puppet_passed(over: Suit) -> Rules {
+    let mut rules = Rules::new().rule(Call::Pass, 0, hcp(0..));
+    for suit in [Suit::Diamonds, Suit::Hearts, Suit::Spades] {
+        if suit != over {
+            let strain = Strain::from(suit);
+            rules = rules.rule(
+                Bid::new(3, strain),
+                100,
+                min_level_is(3, strain) & len(suit, 6..) & len(Suit::Clubs, ..2),
+            );
+        }
+    }
+    rules
 }
 
 #[cfg(test)]

@@ -31,6 +31,8 @@
 //! (`notrump.two_notrump_super_accept`, default on).
 //! `PROBE_SEAM_SPLIT=1` turns on `defense.defensive_seam_split` (default off):
 //! the level-split overcall/double seam and the doubler's rebids.
+//! `PROBE_SOHL_DOUBLED=1` turns on `defense.advance_sohl_doubled` (default
+//! off): the Sohl advance through their double of `2NT` or of the `3♣` puppet.
 //!
 //! Born on the N2 forensic (`docs/one-notrump-competitive.md` §N2): opener
 //! after the weak Lebensohl sign-off read partner as `hcp 6..37`, every suit
@@ -469,6 +471,10 @@ fn main() {
     // (docs/takeout-double-layers.md, Package B+C).
     if std::env::var("PROBE_SEAM_SPLIT").as_deref() == Ok("1") {
         agreements.defense.defensive_seam_split = true;
+    }
+    // The Sohl advance through their double of the relay or the puppet.
+    if std::env::var("PROBE_SOHL_DOUBLED").as_deref() == Ok("1") {
+        agreements.defense.advance_sohl_doubled = true;
     }
     // `PROBE_DECLARED_NATURAL_WALK=0` decodes a declared opponent's every
     // call in their book (`reading.declared_natural_walk`, default on since
