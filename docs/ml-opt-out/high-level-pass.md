@@ -1308,5 +1308,5 @@ changes no reading, turns on no give-back, and the position is a defensive one
 that the policy net floors. Earlier flips with the same expectation did move,
 so identity run `smoke-unusual-notrump-game-raise-flip`
 (`scripts/smoke-identity.sh` with `default`, 400,000 boards, seed 1, control
-the commit before the flip) is queued, read owed. The next BBA anchor carries
-the flip.
+`c858e7ac`, the commit before the flip) ran as pueue 13, read 2026-12-30:
+IDENTICAL on `american()`. The next BBA anchor carries the flip.

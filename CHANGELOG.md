@@ -87,8 +87,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cell, four cells): plain +0.0004 / +0.0009 / +0.0005 / +0.0009 IMPs/board
   at none / ns / ew / both, PD +0.0003 / +0.0007 / +0.0004 / +0.0007, a win
   4/4 on both scorers. User impact: the ladder arms (`american_instinct()`,
-  `strawberry_instinct()`) bid the game there; `american()` is expected
-  unchanged (identity run `smoke-unusual-notrump-game-raise-flip` queued).
+  `strawberry_instinct()`) bid the game there; `american()` is unchanged
+  (identity run `smoke-unusual-notrump-game-raise-flip` read IDENTICAL,
+  400,000 boards, control `c858e7ac`).
 - **Opt-in `decision.instinct.overcall_ceiling` (default `16`, byte-identical;
   2026-12-28).** Raises the upper point bound of the ladder's five-card
   overcall rule (levels one to three, natural, no reading change) from 16 up
