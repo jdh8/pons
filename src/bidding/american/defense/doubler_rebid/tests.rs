@@ -83,3 +83,58 @@ fn the_two_level_advance_raises_every_floor() {
         "the same 15 passes over a 2-level advance"
     );
 }
+
+/// The cue is artificial, so advancer never passes it: a bust rebids its suit,
+/// five cards and values jump.  Over a two-level advance in a minor there is
+/// no jump, only the rebid.
+#[test]
+fn advancer_answers_the_cue() {
+    let mut on = Agreements::default();
+    on.defense.defensive_seam_split = true;
+    let auction = [
+        call(1, Strain::Clubs),
+        Call::Double,
+        Call::Pass,
+        call(1, Strain::Spades),
+        Call::Pass,
+        call(2, Strain::Clubs),
+        Call::Pass,
+    ];
+
+    // 5♠-3♥-3♦-2♣, 1 HCP.
+    let (bust, floor) = best_call_with(&on, &auction, "J8643.752.J42.83");
+    assert_eq!(bust, call(2, Strain::Spades), "a bust rebids its suit");
+    assert!(!floor, "the book answers, not the floor");
+
+    // 5♠-3♥-3♦-2♣, 6 HCP.
+    let (values, _) = best_call_with(&on, &auction, "Q8643.K52.J42.83");
+    assert_eq!(values, call(3, Strain::Spades), "five cards and 6 jump");
+
+    // 4♠-3♥-3♦-3♣, 6 HCP: no fifth spade, so only the rebid.
+    let (four, _) = best_call_with(&on, &auction, "Q864.K52.J42.983");
+    assert_eq!(four, call(2, Strain::Spades), "four cards rebid");
+
+    // Their double of the cue changes nothing.
+    let mut doubled = auction;
+    doubled[6] = Call::Double;
+    let (still, floor) = best_call_with(&on, &doubled, "J8643.752.J42.83");
+    assert_eq!(
+        still,
+        call(2, Strain::Spades),
+        "the doubled cue is answered"
+    );
+    assert!(!floor, "the book answers the doubled cue too");
+
+    let minor = [
+        call(1, Strain::Spades),
+        Call::Double,
+        Call::Pass,
+        call(2, Strain::Clubs),
+        Call::Pass,
+        call(2, Strain::Spades),
+        Call::Pass,
+    ];
+    // 2♠-3♥-3♦-5♣, 6 HCP.
+    let (rebid, _) = best_call_with(&on, &minor, "83.K52.J42.Q8643");
+    assert_eq!(rebid, call(3, Strain::Clubs), "no jump to four of a minor");
+}

@@ -29,6 +29,8 @@
 //! `PROBE_TWO_NOTRUMP_SUPER_ACCEPT=off` turns off the `4M` jump over
 //! `2NT - 3♦/3♥` with four-card support
 //! (`notrump.two_notrump_super_accept`, default on).
+//! `PROBE_SEAM_SPLIT=1` turns on `defense.defensive_seam_split` (default off):
+//! the level-split overcall/double seam and the doubler's rebids.
 //!
 //! Born on the N2 forensic (`docs/one-notrump-competitive.md` §N2): opener
 //! after the weak Lebensohl sign-off read partner as `hcp 6..37`, every suit
@@ -463,6 +465,11 @@ fn main() {
     // `boards.jsonl`'s `floor#N` provenance names, so replaying one of its rows
     // needs the same floor: under the shipped net floor a `floor#N` row prints
     // `(floor / no rule)` and the forensic stalls (scripts/anchor-diff.py).
+    // The seam split and the doubler's rebids are one default-off knob
+    // (docs/takeout-double-layers.md, Package B+C).
+    if std::env::var("PROBE_SEAM_SPLIT").as_deref() == Ok("1") {
+        agreements.defense.defensive_seam_split = true;
+    }
     // `PROBE_DECLARED_NATURAL_WALK=0` decodes a declared opponent's every
     // call in their book (`reading.declared_natural_walk`, default on since
     // 2026-10-27: their unalerted calls keep the natural walk); `=1` forces on.

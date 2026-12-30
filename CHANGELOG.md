@@ -21,6 +21,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Advancer answers the doubler's cue under `defense.defensive_seam_split`
+  (2026-12-30).** The opt-in `doubler-rebid` package authored the doubler's
+  artificial cue (`(1♣) X - 1♠ - 2♣`, 17+ with no clear direction) and left
+  the answer to the floor. Under `american_instinct()` the ladder passed the
+  cue out in their suit (`J8643.752.J42.83` and `Q8643.K52.J42.83` both
+  passed `2♣`), and both partners sat for their double of it. The package now
+  answers at `P* (1x) X - {advance} - {cue} -` and over `(X)`: the cheapest
+  rebid of advancer's suit is negative and promises nothing, a jump shows
+  five cards and 6 HCP (5 after a two-level advance, and no jump to four of a
+  minor). This is BWS 2017 VI.B, so the cue is forcing for one round, not to
+  game. `probe-decision` gains `PROBE_SEAM_SPLIT=1`. User impact: none at the
+  defaults (the knob is off; identity run `smoke-seam-split-cue-answer`
+  queued); a caller with the knob on gets the answers. Unmeasured: A/B
+  `seam-split` (`scripts/ab-seam-split.sh`, both arms vs BBA, 819,200 boards
+  a cell, four cells) is queued, lane 1 of docs/defensive-system.md.
 - **The takeout doubler names its suit once they bid again: flipped on
   (jdh8, 2026-12-30).** `decision.instinct.doubler_new_suit_contested =
   Some(17)` (was `None`) and `doubler_new_suit_contested_major_double = true`

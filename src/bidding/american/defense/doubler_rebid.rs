@@ -18,6 +18,12 @@
 //! the pass reading rides, not on rebids.  There is deliberately no `hcp(0..)`
 //! catch-all: these are exact `Pattern::node` rows, so a hand no rung accepts
 //! falls through to the floor rather than being forced onto a wrong rung.
+//!
+//! The cue is the one artificial rung, so advancer's answer to it is authored
+//! too ([`cue_answer`]): the ladder has no forcing channel and passed it out in
+//! their suit.  The answer follows Bridge World Standard 2017 (VI.B): the
+//! cheapest rebid of advancer's suit is negative and the cue then promises
+//! nothing more; a jump shows values.
 
 use super::*;
 
@@ -31,7 +37,7 @@ use super::*;
 /// | cheapest `NT` | 19–21 balanced with a stopper — too strong for the direct `1NT` overcall |
 /// | new suit | a five-card suit and 15+ — the strong one-suiter that had to double |
 /// | raise | four-card support and 15+ |
-/// | cue of their suit | 17+, no clear direction — game-forcing, artificial |
+/// | cue of their suit | 17+, no clear direction — forcing one round, artificial |
 /// | `Pass` | a minimum: the double promised nothing beyond 12 |
 ///
 /// When advancer was forced to the two level the whole ladder costs a level of
@@ -79,7 +85,8 @@ fn doubler_rebid(their_opening: Bid, advance: Bid) -> Rules {
             130,
             support(4..) & hcp((15 + step)..),
         )
-        // Game-forcing with no clear direction — artificial, so alerted.
+        // Strong with no clear direction — artificial, so alerted.  Forcing
+        // for one round: advancer answers by [`cue_answer`].
         .rule(
             Bid::new(level_of(their_opening.strain), their_opening.strain),
             120,
@@ -109,11 +116,47 @@ fn doubler_rebid(their_opening: Bid, advance: Bid) -> Rules {
     rules
 }
 
-/// The doubler's rebids over every minimum advance of a one-of-a-suit takeout
-/// double
+/// Advancer's answer to the doubler's cue, `(1t) X - {advance} - {cue} -`
 ///
-/// Twelve nodes: four openings × three unbid suits, each at advancer's cheapest
-/// legal level.  Gated with the seam split it completes — measuring the seam
+/// | call | shows |
+/// | --- | --- |
+/// | jump in advancer's suit | five cards and values: 6+ HCP after a one-level advance, 5+ after a two-level one |
+/// | cheapest rebid of advancer's suit | anything else — negative, promises nothing |
+///
+/// The jump is left out where it would be four of a minor, past `3NT`.  Total
+/// on purpose: this node exists so that the cue is never passed, doubled or not.
+///
+/// # Panics
+///
+/// Panics if `their_opening` or `advance` is a notrump bid; pass suit bids.
+#[must_use]
+fn cue_answer(their_opening: Bid, advance: Bid) -> Rules {
+    let a = advance
+        .strain
+        .suit()
+        .expect("the authored advance is always a suit bid");
+    let two_level = advance.level.get() > their_opening.level.get();
+    // The cue is the cheapest bid of their suit over the advance, and the
+    // rebid the cheapest bid of advancer's suit over the cue.
+    let cue_level = advance.level.get() + u8::from(their_opening.strain < advance.strain);
+    let rebid = cue_level + u8::from(advance.strain < their_opening.strain);
+    let rules = Rules::new().rule(Bid::new(rebid, advance.strain), 100, hcp(0..));
+    if rebid == 3 && matches!(a, Suit::Clubs | Suit::Diamonds) {
+        return rules;
+    }
+    rules.rule(
+        Bid::new(rebid + 1, advance.strain),
+        130,
+        len(a, 5..) & hcp((6 - u8::from(two_level))..),
+    )
+}
+
+/// The doubler's rebids over every minimum advance of a one-of-a-suit takeout
+/// double, and advancer's answer to the cue among them
+///
+/// Thirty-six nodes: four openings × three unbid suits, each at advancer's
+/// cheapest legal level; the doubler's table, then advancer's answer to the
+/// cue with and without their double of it.  Gated with the seam split it completes — measuring the seam
 /// against floor rebids would be measuring an incomplete convention.
 pub(super) fn doubler_rebid_package() -> Package {
     Package {
@@ -134,6 +177,15 @@ pub(super) fn doubler_rebid_package() -> Package {
                         Pattern::node(&format!("P* ({opening}) X - {advance} -")),
                         doubler_rebid(opening, advance),
                     ));
+                    let cue = Bid::new(level + u8::from(opening.strain < strain), opening.strain);
+                    // Their double of the cue changes nothing: left alone, the
+                    // ladder sits for it in their suit.
+                    for rho in ["-", "(X)"] {
+                        entries.extend(rows_of(
+                            Pattern::node(&format!("P* ({opening}) X - {advance} - {cue} {rho}")),
+                            cue_answer(opening, advance),
+                        ));
+                    }
                 }
             }
             entries

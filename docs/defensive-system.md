@@ -272,7 +272,7 @@ iron rule in [measurement.md](measurement.md).
 
 | Lane | Rows | Oracle plain / PD | State today | First step |
 | --- | --- | --- | --- | --- |
-| 1. After our double | B2 to B10 | +3,740 / +4,576 (3,709 boards); +757 / +1,501 after reopening, sandwich, or delayed double | `doubler-rebid` authored (12 nodes) behind `defense.defensive_seam_split`, off; no ladder run | Four-arm A/B of `bba-gen --ns-defensive-seam-split`, then tails |
+| 1. After our double | B2 to B10 | +3,740 / +4,576 (3,709 boards); +757 / +1,501 after reopening, sandwich, or delayed double | `doubler-rebid` authored behind `defense.defensive_seam_split`, off; advancer's answer to the cue added 2026-12-30 | Four-arm A/B `seam-split` queued 2026-12-30, read owed; then the tails |
 | 2. Advancing our suit overcall | C1 to C11 | +8,823 / +5,224 (17,528 boards) | Three earlier attempts lost | Author one package with both advancer and overcaller rebids |
 | 3. Their preempts | A14, A33, A34, F1 to F5 | +5,889 plain (5 buckets) | Floor thresholds and holes | Three-level double at 14, four-level cues, advances of `2NT` overcall |
 | 4. The sandwich seat | A25 to A34, G1, G2 | +3,890 / +6,811 (7,065 first actions); +824 / +1,300 after sandwich overcall | Net only over `(1x) - (1NT)` and two-over-one; A26, A30 holes | Takeout double, cue, and `2NT` over `(1x) - (1NT)` and two-over-one |
@@ -288,9 +288,22 @@ the cue from 17) behind `defense.defensive_seam_split`, off. On 2026-08-13 it
 was a wash on the net arm against BBA and BEN (plain +0.0011 ±0.0014 none,
 +0.0011 ±0.0018 both against BBA;
 [takeout-double-layers.md](takeout-double-layers.md)), which is what a net
-that already bids this way predicts. No ladder-arm run is recorded. The first
-step requires no new code: run a four-arm A/B of the existing knob (`bba-gen
---ns-defensive-seam-split`), both pairs on one seed. Then author the tails:
+that already bids this way predicts. No ladder-arm run is recorded.
+
+The package was not complete on the ladder (probed 2026-12-30 before
+queueing). With the knob on, the ladder's advancer passed the doubler's cue:
+`(1♣) X - 1♠ - 2♣ -` was passed out in their suit on 1 HCP and on 6. When they
+doubled the cue, advancer and then the doubler sat for it. The net answered
+`2♠` in both places. Advancer's answer is now part of the package, with and
+without their double: the cheapest rebid of advancer's suit is negative, as in
+BWS (B4), and a jump shows five cards and 6 HCP (5 after a two-level advance;
+no jump to four of a minor). After the negative the ladder's doubler passes a
+20-count and bids `3NT` on 23; after the jump it bids game. The August numbers
+are therefore not this package's.
+
+The four-arm A/B `seam-split` (`scripts/ab-seam-split.sh`, 819,200 boards a
+cell, four cells, both pairs on one seed) was queued on 2026-12-30 with its
+rule pre-registered in the runner; the read is owed. Then author the tails:
 the forcing `2NT`, the redouble, and responder's new suit.
 
 **Lane 2 (Advancing our suit overcall).** This is the largest section. Three

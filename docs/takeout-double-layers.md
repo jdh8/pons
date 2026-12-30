@@ -232,6 +232,24 @@ two, minor vs major opening) — the bar's minor-opening and weak-two subsets ar
 both unmeasured, and "trigger-too-broad" is what killed the last defensive
 tightening in this bucket.
 
+**Advancer's answer to the cue (2026-12-30).** The cue rung is artificial,
+and the ladder has no forcing channel: under `american_instinct()` with the
+knob on, advancer passed `(1♣) X - 1♠ - 2♣ -` out in their suit, and both
+partners sat for their double of the cue. The package now authors advancer's
+answer at `P* (1x) X - {advance} - {cue} -` and at `… {cue} (X)`:
+
+```text
+  jump in advancer's suit   w130  len(suit,5..) & hcp(6..)   (hcp(5..) after a two-level advance)
+  cheapest rebid of it      w100  hcp(0..)                    negative, promises nothing
+```
+
+The jump is omitted where it would be four of a minor. This is BWS VI.B: the
+cue promises no further bid once advancer makes the negative rebid. The cue
+is therefore forcing for one round, not to game as the first sketch said.
+Thirty-six nodes in all. The verdicts below predate the answer;
+`scripts/ab-seam-split.sh` re-measures the package on both arms
+([defensive-system.md](defensive-system.md), lane 1).
+
 ## Verdicts
 
 Both ran 2026-08-13 at `aadd547`, sequential, fresh seeds (`bar` 1786562541,
