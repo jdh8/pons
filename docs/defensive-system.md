@@ -392,6 +392,9 @@ IMPs/board. Two leads from the same sub-bucket were traced and not authored:
 after `(2x) X (3x)` the net bids a five-card suit freely where the ladder
 passes on 44 boards (+221 plain), and after `(2x) X - 2NT - 3♣ (3x) - -` the
 ladder's doubler doubles again where the net passes on 61 boards (+73 / +391).
+The first lead is narrow: at that anchor the ladder already bids a suit on 141
+of the 188 boards where advancer holds a five-card suit and 6 HCP (8 HCP when
+the suit must be bid at the four level) after `(2x) X (3x)`, and passes on 40.
 
 **Lane 6 (The reopening seat).** Because A9 and A13 are holes on both arms,
 the oracle underprices the lane. An earlier gate on the net arm (2026-09-27,
