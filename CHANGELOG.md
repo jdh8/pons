@@ -128,7 +128,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   run `smoke-overcall-ceiling-over-preempt` read IDENTICAL on both arms
   (400,000 boards each, control `7307418f`). A/B
   `overcall-ceiling-over-preempt` (pueue 12; ceilings 18 and 20 with
-  the cap at 16) is queued, read owed. User impact: none at the default.
+  the cap at 16) read 2026-12-30: both win plain DD in all four cells against
+  BBA (worst cell ew, +0.0016 ±0.0005 and +0.0017 ±0.0006 IMPs/board; PD
+  loses at ew for ceiling 20), but the win is conditional: over half of it
+  sits where the control's doubler could only double a second time, so no
+  flip is proposed until the capped ceiling is measured against a control
+  with the doubler's contested tail. User impact: none at the default.
 - **Opt-in `decision.instinct.overcall_notrump_advance` (default `None`,
   byte-identical; 2026-12-28).** Under `Some(n)`, when they opened in a suit,
   partner's non-jump suit bid at the two or three level is our side's only

@@ -1473,7 +1473,7 @@ The decision stays as the rule gives it: `overcall_ceiling` remains `16`,
 opt-in; no flip is proposed and no identity run is owed. The six-arm runs
 (pueue 8 and 10) re-measure the ceiling under their own rules.
 
-### The ceiling over their one-level openings only: authored (2026-12-29), A/B queued, read owed
+### The ceiling over their one-level openings only: authored (2026-12-29), read 2026-12-30
 
 On 2026-12-29 jdh8 asked to author the post-hoc idea above: confine the raised
 overcall ceiling to their one-level openings. An `Option` beside the ceiling,
@@ -1518,9 +1518,8 @@ owes `scripts/smoke-identity.sh` with `default`):
 
 Identity run `smoke-overcall-ceiling-over-preempt` (`scripts/smoke-identity.sh`,
 both arms, 400,000 boards each, seed 1, control `7307418f`), pueue 11, read
-2026-12-30: IDENTICAL on `american()` and on the ladder. The A/B read is owed,
-with its read-first check: no divergent board has their opening above the one
-level.
+2026-12-30: IDENTICAL on `american()` and on the ladder. The A/B is read in
+"A/B `overcall-ceiling-over-preempt`: read 2026-12-30" below.
 
 ### A/B `overcall-notrump-advance`: read 2026-12-29
 
@@ -1937,3 +1936,84 @@ of `r - base` parts after a doubler's suit in one of the two sibling shapes.
 `4M` or `3NT` (no `3M` slam try, no minor raise); sibling `doubler_new_suit`
 after a jump or cue advance (not negative, so forcing by ruling (a)) has no
 forcing answer authored; opponents' doubler is read on our own knob's count.
+
+### A/B `overcall-ceiling-over-preempt`: read 2026-12-30
+
+Pueue 12, snapshot `334382e4` (queue's frozen checkout of commit `db8e1a53`),
+`SEED_BASE` `1798560159957352908`, 1,638,400 boards/arm/cell, 4 cells, ladder
+(`american_instinct()`) vs BBA; arms `base` (`16`), `c18p16` (`18`, cap `16`
+over their >1-level openings), `c20p16` (`20`, cap `16`). In-sample plain
+(none/ns/ew/both): `c18p16` +0.0021/+0.0026/+0.0014/+0.0019 (near-exact),
+`c20p16` +0.0029/+0.0036/+0.0018/+0.0024 (slightly under), step +0.0009/
++0.0010/+0.0004/+0.0005 (~half). Pairs: plain / PD; table: IMPs/board ±95%.
+
+| pair | cell | fired | plain IMPs/board ±95% (IMPs) | PD IMPs/board ±95% (IMPs) | verdicts (plain / PD) |
+| --- | --- | ---: | ---: | ---: | --- |
+| c18p16 − base | none | 3,155 | +0.0021 ±0.0004 (+3,421) | +0.0012 ±0.0005 (+1,890) | win / win |
+| c18p16 − base | ns | 3,114 | +0.0025 ±0.0005 (+4,143) | +0.0017 ±0.0005 (+2,797) | win / win |
+| c18p16 − base | ew | 3,166 | +0.0016 ±0.0005 (+2,564) | +0.0004 ±0.0005 (+646) | win / non-inferior |
+| c18p16 − base | both | 3,105 | +0.0020 ±0.0005 (+3,358) | +0.0010 ±0.0006 (+1,693) | win / win |
+| c20p16 − base | none | 4,744 | +0.0027 ±0.0005 (+4,389) | +0.0006 ±0.0006 (+960) | win / win |
+| c20p16 − base | ns | 4,711 | +0.0032 ±0.0006 (+5,293) | +0.0015 ±0.0007 (+2,435) | win / win |
+| c20p16 − base | ew | 4,747 | +0.0017 ±0.0006 (+2,717) | −0.0008 ±0.0007 (−1,260) | win / loss |
+| c20p16 − base | both | 4,687 | +0.0022 ±0.0007 (+3,675) | +0.0002 ±0.0007 (+312) | win / non-inferior |
+| c20p16 − c18p16 | none | 1,589 | +0.0006 ±0.0003 (+968) | −0.0006 ±0.0003 (−930) | win / loss |
+| c20p16 − c18p16 | ns | 1,597 | +0.0007 ±0.0003 (+1,150) | −0.0002 ±0.0004 (−362) | win / non-inferior |
+| c20p16 − c18p16 | ew | 1,581 | +0.0001 ±0.0003 (+153) | −0.0012 ±0.0004 (−1,906) | non-inferior / loss |
+| c20p16 − c18p16 | both | 1,582 | +0.0002 ±0.0004 (+317) | −0.0008 ±0.0004 (−1,381) | non-inferior / loss |
+
+Pre-registered rule verdict: first branch. `c20p16` wins plain 4/4 (ew +0.0017
+±0.0006), step `c20p16 - c18p16` loses plain nowhere (win none/ns, non-inferior
+ew/both), proposing `20`, cap `16` to jdh8. `c18p16` wins plain 4/4 (ew +0.0016
+±0.0005). PD (no veto vs BBA): `c20p16` loses ew, non-inferior both; `c18p16`
+wins none/ns/both, non-inferior ew; step loses none/ew/both, non-inferior ns.
+Pooled: `c18p16` 12,540 board-cells (3,465 deals), +13,486 / +7,026; `c20p16`
+18,889 (5,266), +16,074 / +2,447; step 6,349 (1,801), +2,588 / -4,579.
+
+Read-first holds: all divergent boards (12,540 / 18,889 / 6,349) have their
+opening at the 1-level; higher openings match `base`. First divergent call
+(`c18p16`, then `c20p16` vs `base`): suit where `base` doubles, first action
+(intended) 7,757, +9,076 / +9,079 (10,410, +10,544 / +10,121); where `base`
+passes 1,952, +2,137 / -493 (2,365, +2,265 / -1,276); bids NT 383, +967 / +447
+(same both); later turn after we acted 2,448, +1,306 / -2,007 (5,731, +2,298 /
+-6,845). Step: intended 2,653, +1,468 / +1,042; `c18p16` passes 413, +128 /
+-783; later turn 3,283, +992 / -4,838 (all step PD loss is later-turn/pass).
+
+Intended breakdowns, pooled (`c20p16 - base` unless noted). Cell: positive 4/4,
+both scorers (`c18p16` ew +1,915 / +1,934 to ns +2,785 / +2,740; `c20p16` ew
++2,103 / +1,976 to ns +3,396 / +3,290). Level: 1-level 3,468 (+4,961 / +5,301),
+2-level 5,028 (+2,315 / +1,375), 3-level 1,914 (+3,268 / +3,445); step 940
+(+1,505 / +1,797), 1,336 (-179 / -758), 377 (+142 / +3). Length: five 7,198
+(+5,421 / +4,742), six+ 3,212 (+5,123 / +5,379). HCP: 15: 915 (+1,954 /
++1,472), 16: 2,650 (+2,500 / +2,444), 17: 3,402 (+4,550 / +5,535), 18: 1,891
+(+1,061 / +706), 19: 1,150 (+419 / +87), 20: 402 (+60 / -123). Seat (none
+direct): RHO response 5,464 (+6,583 / +6,399), pass-out 4,280 (+2,500 /
++2,243), other 666 (+1,461 / +1,479). Ending: passed out 3,009 (-348 / -2,393;
+`c18p16` +460 / -1,263), partscore 1,777 (-321 / -1,763), game 2,240 (+5,053 /
++2,411), they bid on 3,384 (+6,160 / +11,866).
+
+Trace (`docs/measurement.md` item 10, win vs mainstream double-then-suit;
+`c20p16 - base`). Declaring side: both us 4,141 (+5,507 / +7,324), both them
+1,833 (+2,713 / +2,768), arm them, `base` us 1,551 (+3,447 / +9,098), arm us,
+`base` them 2,885 (-1,123 / -9,069); `c18p16` matches sign on all 4. `base`
+after double: they bid/XX, advancer passes: doubles again 4,134, +5,668 /
++5,939 (`c18p16` 2,905, +4,431 / +4,767; plain +1,288/+1,794/+1,096/+1,490),
+passes 1,240, +1,657 / -556, suit 191, -32 / +178; they and advancer act:
+passes 760, +1,744 / +1,581, doubles 422, +1,431 / +2,016, suit 975, -467 /
++159; they silent, advancer bids: passes 371, +1,214 / +1,838, suit 1,164, +19
+/ +630; passed out: 1,079, -642 / -1,732 (`c18p16` 760, -479 / -1,355).
+Mainstream completed (names suit: 191+975+1,164 = 2,330, -480 / +967; `c18p16`
+141+730+844 = 1,715, -122 / +1,212): no plain gain. Over half of intended plain
+gain (5,668 of 10,544; `c18p16` 4,431 of 9,076) sits in the double-again tail
+(`doubler_new_suit_contested`, `None` in `base`); conditional under item 10.
+
+Decision: `20`, cap `16` is conditional, not proposed to flip yet. Owed diff
+runs in `doubler-new-suit-contested-major` (pueue 16), `c18g17` vs `g17`
+(ceiling `18` vs gated doubler's tail; "The doubler's tail narrowed by the
+unbid major and by length"). Pueue 16 has no preempt cap, so a capped run vs
+completed control is owed either way. Knobs stay `overcall_ceiling` `16`,
+`overcall_ceiling_over_preempt` `None` (recorded opt-ins); no identity run.
+
+Agent's reading: the cap worked (ew flipped to a plain win; 3-level overcalls
+are positive with only 1-level openings left); 19-20 HCP adds little (+479
+plain, 1,552 boards) and costs PD later, so `18` is safer if the win survives.

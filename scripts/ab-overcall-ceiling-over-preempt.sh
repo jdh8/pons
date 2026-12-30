@@ -55,6 +55,37 @@
 # overcall's level, by suit length (5 / 6+), by seat (over RHO's response
 # / pass-out / other), and by how the arm's auction ended.
 #
+# MEASURED 2026-12-30 at 334382e4 (the queue snapshot, a freeze of the
+# authoring commit db8e1a53; pueue 12 `overcall-ceiling-over-preempt`,
+# SEED_BASE=1798560159957352908, 1638400 bd/arm/vul).  IMPs/board +- 95%:
+#   pair             cell  fired  plain DD          PD                verdicts
+#   c18p16 - base    none  3155   +0.0021 +-0.0004  +0.0012 +-0.0005  win / win
+#   c18p16 - base    ns    3114   +0.0025 +-0.0005  +0.0017 +-0.0005  win / win
+#   c18p16 - base    ew    3166   +0.0016 +-0.0005  +0.0004 +-0.0005  win / non-inferior
+#   c18p16 - base    both  3105   +0.0020 +-0.0005  +0.0010 +-0.0006  win / win
+#   c20p16 - base    none  4744   +0.0027 +-0.0005  +0.0006 +-0.0006  win / win
+#   c20p16 - base    ns    4711   +0.0032 +-0.0006  +0.0015 +-0.0007  win / win
+#   c20p16 - base    ew    4747   +0.0017 +-0.0006  -0.0008 +-0.0007  win / loss
+#   c20p16 - base    both  4687   +0.0022 +-0.0007  +0.0002 +-0.0007  win / non-inferior
+#   c20p16 - c18p16  none  1589   +0.0006 +-0.0003  -0.0006 +-0.0003  win / loss
+#   c20p16 - c18p16  ns    1597   +0.0007 +-0.0003  -0.0002 +-0.0004  win / non-inferior
+#   c20p16 - c18p16  ew    1581   +0.0001 +-0.0003  -0.0012 +-0.0004  non-inferior / loss
+#   c20p16 - c18p16  both  1582   +0.0002 +-0.0004  -0.0008 +-0.0004  non-inferior / loss
+# VERDICT: the rule's first branch (c20p16 wins plain 4/4, the step loses
+# plain in no cell), so ceiling 20 with the cap at 16 is what the rule
+# proposes; c18p16 wins plain 4/4 too.  The read-first check held: every
+# divergent board of all three diffs has their opening at the one level.
+# The proposal is CONDITIONAL under docs/measurement.md item 10 (a win
+# against the mainstream double-then-bid line): of the 10,410 boards
+# where c20p16 bids a suit and base doubles (+10,544 plain / +10,121 PD
+# IMPs), 4,134 (+5,668 / +5,939) are boards where they bid again, partner
+# passed and base's doubler could only double a second time, the tail
+# `doubler_new_suit_contested` authors and base lacks; where base's
+# doubler names its suit next turn the overcall gains nothing on plain
+# (2,330 boards, -480 / +967).  No flip is proposed until the capped
+# ceiling is measured against a control with that tail.
+# Read: docs/ml-opt-out/fourth-seat-overcalls.md.
+#
 # Resumable; SEED_BASE persists in $R/seed (a NEW dir -> a new seed).
 # Iron rule: do NOT rebuild binaries while this runs.
 R=${1:?usage: ab-overcall-ceiling-over-preempt.sh RESULTS_DIR}
