@@ -444,9 +444,23 @@ Mirror the triangle of jdh8's `hearts-engine` crate: a `Strategy` decides for on
   north star. rulebot is last by more than 5 IMPs a board against every
   other entrant. The worktree
   `~/ab/pons-play-stage1` is kept for the away launcher.
-- **Next.** Read stage 1's BEN half by the runner's rule; then run stage 2 on
-  the top three, the calibration readout (needs an all-four-seats mode for a shim
-  engine), and the corpus check (before which `--dump` must rebuild the
+- **Stage 2 without BEN (queued 2026-12-30).** On jdh8's word, stage 2 runs
+  before BEN's stage 1 half is read, on the top three of the other four: `mc`,
+  `bga`, `epbot` (`ENTRANTS="mc bga epbot" COUNT=1024
+  scripts/ab-play-stage1.sh ab-results/play-stage2`), three pairings, 1,024
+  boards each, 16 worlds, one fresh seed (`ab-results/play-stage2/seed`).
+  pueue 25 `play-stage2-no-ben`, log `ab-results/play-stage2-no-ben.log`,
+  frozen at stage 1's `44d63719` so the generating book is the same; about
+  2.3 hours, scaled from the early half. The log's banner still says
+  `play-stage1`. Read by the plan's decision rule: the final order of the
+  three, whether `bga` and `epbot` still tie, and the tournament's standard
+  deviation at 1,024 boards. If BEN then makes stage 1's top three, only its
+  pairings against the two survivors are owed: rerun in the kept worktree
+  `~/ab/pons-play-stage2-no-ben` with `ben` added to `ENTRANTS`, dropping the
+  displaced engine; the same directory keeps the seed.
+- **Next.** Read stage 2's BEN-free half and stage 1's BEN half by the runner's
+  rule; add BEN to stage 2 if it makes the top three; then the calibration
+  readout (needs an all-four-seats mode for a shim engine), and the corpus check (before which `--dump` must rebuild the
   dump's generating book, noted under 0c).
 
 ## Phase 2: the native ladder

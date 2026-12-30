@@ -232,7 +232,9 @@ One `/pueue` harvest. What each read owes:
   `docs/ml-opt-out.md` §6 and a row in `docs/ben-gap-campaign.md`.
 - `play-stage1`: each pairing read by the pre-registered rule in the header of
   `scripts/ab-play-stage1.sh`, numbers recorded under "Phase 1 progress" in
-  `docs/play-engine-plan.md`; stage 2 is jdh8's call.
+  `docs/play-engine-plan.md`. Stage 2 without BEN was queued 2026-12-30
+  (`play-stage2-no-ben`); if BEN makes the top three, its two pairings there
+  are owed, so keep `~/ab/pons-play-stage2-no-ben` until then.
 
 Then remove the worktrees under `~/ab/` (including
 `~/ab/pons-ben-flip-gate-preflight-early` if still there).
