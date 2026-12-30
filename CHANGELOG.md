@@ -21,6 +21,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The takeout doubler names its suit once they bid again: flipped on
+  (jdh8, 2026-12-30).** `decision.instinct.doubler_new_suit_contested =
+  Some(17)` (was `None`) and `doubler_new_suit_contested_major_double = true`
+  (was `false`). After our takeout double (our side's first action) and
+  their further bid, the doubler with 17 points and a five-card or longer
+  unbid suit bids it at the cheapest level, up to three
+  (`(1♠) X (2♠) - - 3♦` on `A2.K4.AKJ954.KQ9`), where the ladder doubled
+  again or passed; with four or more cards in another unbid major it still
+  doubles again. `bba-gen --ns-doubler-new-suit-contested 0` turns the rule
+  off and `--ns-doubler-new-suit-contested-major-double false` the gate
+  (the bare flag still means on). A/B `doubler-new-suit-contested-major`
+  (ladder vs BBA, 1,638,400 boards a cell, four cells): plain +0.0015 /
+  +0.0016 / +0.0009 / +0.0009 IMPs/board at none / ns / ew / both, a win
+  4/4; PD +0.0005 / +0.0004 / −0.0003 / −0.0004, no loss. User impact: the
+  ladder arms (`american_instinct()`, `strawberry_instinct()`) bid the suit
+  there; `american()` is expected unchanged (identity run
+  `smoke-doubler-new-suit-contested-flip` queued).
 - **Opt-in doubler's suit over the notrump advance and its readings, default
   off and byte-identical (2026-12-30).** Added two opt-in knobs:
   `decision.instinct.doubler_new_suit_over_notrump: Option<u8>` (default

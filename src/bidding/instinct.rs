@@ -1388,8 +1388,11 @@ pub struct InstinctProfile {
     pub doubler_new_suit: Option<u8>,
     /// Bid our own suit after doubling for takeout once they have bid again
     ///
-    /// **Default `None`** (byte-identical; A/B owed,
-    /// `scripts/ab-doubler-new-suit-contested.sh`).
+    /// **Default `Some(17)`** (flipped 2026-12-30, jdh8; `None` until then).
+    /// With [`doubler_new_suit_contested_major_double`][Self::doubler_new_suit_contested_major_double]
+    /// it won plain 4/4 on the ladder against BBA in A/B
+    /// `doubler-new-suit-contested-major` (+0.0015, +0.0016, +0.0009,
+    /// +0.0009 IMPs/board at none, ns, ew, both; PD no loss).
     /// [`doubler_new_suit`][Self::doubler_new_suit] needs both opponents
     /// silent after the double.  Once either bids, the doubler's suit falls
     /// to the overcall rule while partner has only passed, and that rule
@@ -1413,14 +1416,16 @@ pub struct InstinctProfile {
     /// [`doubler_new_suit_contested`][Self::doubler_new_suit_contested],
     /// with four cards in an unbid major
     ///
-    /// **Default `false`** (byte-identical; A/B owed,
-    /// `scripts/ab-doubler-new-suit-contested-major.sh`).  `true` withholds
+    /// **Default `true`** (flipped 2026-12-30 with the rule, jdh8; `false`
+    /// until then).  `true` withholds
     /// that rule's bid of a suit when the hand holds four or more cards in
     /// another major neither side has bid: `AQ32.4.AKJ95.KQ9` over
-    /// `P* (1♥) X (2♥) - -` does not bid `3♦`.  The mainstream preference,
-    /// and in A/B `doubler-new-suit-contested` the one class of the rule
+    /// `P* (1♥) X (2♥) - -` does not bid `3♦`.  The mainstream preference.
+    /// In A/B `doubler-new-suit-contested` it was the one class of the rule
     /// that lost plain in every cell (2,537 board-cells, -3,155 +-1,276
-    /// IMPs; the rest +8,064 +-2,534): post hoc on that seed.
+    /// IMPs; the rest +8,064 +-2,534), post hoc on that seed; on the fresh
+    /// seed of A/B `doubler-new-suit-contested-major` the gate was flat on
+    /// plain (2,421 board-cells, +236 IMPs) and won PD 4/4 (+2,783).
     /// `docs/ml-opt-out/fourth-seat-overcalls.md`.
     pub doubler_new_suit_contested_major_double: bool,
     /// Fewest cards in the suit
@@ -2507,8 +2512,8 @@ impl Default for InstinctProfile {
             advance_one_level_four_hcp: 9,
             preempt_advance_new_suit: Some(9),
             doubler_new_suit: Some(15),
-            doubler_new_suit_contested: None,
-            doubler_new_suit_contested_major_double: false,
+            doubler_new_suit_contested: Some(17),
+            doubler_new_suit_contested_major_double: true,
             doubler_new_suit_contested_length: 5,
             doubler_new_suit_over_notrump: None,
             preempt_advance_rebid: Some(2),
@@ -2657,7 +2662,7 @@ impl InstinctProfile {
             advance_one_level_four_hcp: 6,
             preempt_advance_new_suit: None,
             doubler_new_suit: None,
-            doubler_new_suit_contested: Some(17),
+            doubler_new_suit_contested: None,
             doubler_new_suit_contested_major_double: false,
             doubler_new_suit_contested_length: 5,
             doubler_new_suit_over_notrump: Some(17),
@@ -9848,7 +9853,7 @@ pub fn instinct(agreements: &Agreements) -> Rules {
         // (`preempt_advance_new_suit`, default 9 HCP), the takeout
         // doubler's own suit over the advance (`doubler_new_suit`, default
         // 15 HCP) and once they have bid over the double
-        // (`doubler_new_suit_contested`, default off), at the same weight:
+        // (`doubler_new_suit_contested`, default 17 points), at the same weight:
         // above the overcall rule and the second double.
         for level in 1u8..=3 {
             rules = rules.rule(

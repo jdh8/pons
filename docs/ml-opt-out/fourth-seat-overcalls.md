@@ -2181,3 +2181,34 @@ the one level; class first divergent call (arm suit vs control double, pass,
 notrump, later turn); item-10 trace of intended class by declaring side/arm and
 control doubler's next turn (named suit, doubled again, passed, double passed
 out); split by cell, overcall level, suit length (5/6+), seat, overcaller HCP.
+
+### The doubler's suit in the contested tail, flipped 2026-12-30
+
+Decided 2026-12-30 by jdh8 ("Flip the doubler's tail as recommended"), under
+`decision.instinct`: `doubler_new_suit_contested = Some(17)` (was `None`),
+`doubler_new_suit_contested_major_double = true` (was `false`). After our
+first-action takeout double and their bid, 17 points (with length) and a 5+
+unbid suit (`doubler_new_suit_contested_length` stays 5) bid cheapest to 3:
+`(1♠) X (2♠) - - 3♦` on `A2.K4.AKJ954.KQ9`; 4+ in another unbid major doubles
+again (`AQ32.4.AKJ95.KQ9` over `(1♥) X (2♥) - -`). Natural, no alert, no
+reading (`reading.doubler_suit` `false`; `doubler-new-suit-over-notrump`, pueue
+18 in flight). A/B `doubler-new-suit-contested-major` (pueue 16, ladder vs BBA,
+1,638,400/cell, 4 cells, SEED_BASE 1798579876682350335), pre-registered clause
+1: `g17 - base` plain +0.0015, +0.0016, +0.0009, +0.0009 IMPs/board (win 4/4,
+none/ns/ew/both); PD +0.0005, +0.0004, -0.0003, -0.0004 (win none, non-inferior
+ns/ew/both); pooled 11,257 board-cells (3,344 deals), +8,074/+195 plain/PD.
+Second fresh seed: `doubler-new-suit-contested` ungated won plain none/ns,
+non-inferior ew/both, 4/4 here (`t17 - base`); gate flat on plain, wins PD 4/4.
+
+No trade-off recorded: PD is not a win at ns/ew/both (5-card suits gain plain,
+cost PD: 7,660 board-cells, +3,147/-2,630); vs BBA PD is recorded, no veto.
+
+Ladder arms (`american_instinct()`, `strawberry_instinct()`) move by design;
+`american()` should not (defensive rule the net floors, no reading). Identity
+`smoke-doubler-new-suit-contested-flip` (`scripts/smoke-identity.sh`,
+`default`, 400,000 boards, seed 1, pre-flip control), pueue 20, read owed; next
+BBA anchor carries it. `bba-gen` off: `--ns-doubler-new-suit-contested 0`
+(rule), `--ns-doubler-new-suit-contested-major-double false` (gate; bare flag
+on, runners unchanged). `overcall-ceiling-capped-contested` (pueue 19;
+`overcall_ceiling` stays 16 pending it) sets tail flags on all arms, so control
+`g17` is default; away queue (2026-12-31 20:00 freeze, ladder arms) carries it.

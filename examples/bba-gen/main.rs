@@ -924,7 +924,8 @@ struct Args {
 
     /// Points for the takeout doubler's own suit once they have bid over the
     /// double (`InstinctProfile::doubler_new_suit_contested`, crate default
-    /// off).  The arms of `scripts/ab-doubler-new-suit-contested.sh`.
+    /// 17); `0` turns it off.  The arms of
+    /// `scripts/ab-doubler-new-suit-contested.sh`.
     #[arg(long, value_name = "POINTS")]
     ns_doubler_new_suit_contested: Option<u8>,
 
@@ -938,10 +939,10 @@ struct Args {
     /// Keep the second double with four cards in an unbid major instead of
     /// the doubler's contested suit
     /// (`InstinctProfile::doubler_new_suit_contested_major_double`, crate
-    /// default off).  An arm of
-    /// `scripts/ab-doubler-new-suit-contested-major.sh`.
-    #[arg(long)]
-    ns_doubler_new_suit_contested_major_double: bool,
+    /// default on); the bare flag is `true`, `false` turns it off.  An arm
+    /// of `scripts/ab-doubler-new-suit-contested-major.sh`.
+    #[arg(long, value_name = "BOOL", num_args = 0..=1, default_missing_value = "true")]
+    ns_doubler_new_suit_contested_major_double: Option<bool>,
 
     /// Fewest cards in the doubler's contested suit
     /// (`InstinctProfile::doubler_new_suit_contested_length`, crate default
@@ -4345,19 +4346,18 @@ fn arm_knobs(args: &Args) -> anyhow::Result<Agreements> {
     if args.ns_doubler_new_suit.is_some() {
         agreements.decision.instinct.doubler_new_suit = args.ns_doubler_new_suit;
     }
-    if args.ns_doubler_new_suit_contested.is_some() {
-        agreements.decision.instinct.doubler_new_suit_contested =
-            args.ns_doubler_new_suit_contested;
+    if let Some(points) = args.ns_doubler_new_suit_contested {
+        agreements.decision.instinct.doubler_new_suit_contested = Some(points).filter(|&n| n > 0);
     }
     if args.ns_doubler_new_suit_over_notrump.is_some() {
         agreements.decision.instinct.doubler_new_suit_over_notrump =
             args.ns_doubler_new_suit_over_notrump;
     }
-    if args.ns_doubler_new_suit_contested_major_double {
+    if let Some(gate) = args.ns_doubler_new_suit_contested_major_double {
         agreements
             .decision
             .instinct
-            .doubler_new_suit_contested_major_double = true;
+            .doubler_new_suit_contested_major_double = gate;
     }
     if let Some(length) = args.ns_doubler_new_suit_contested_length {
         agreements

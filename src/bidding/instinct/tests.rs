@@ -6042,10 +6042,15 @@ fn doubler_new_suit_bids_the_suit_the_double_was_hiding() {
 #[test]
 fn doubler_new_suit_contested_bids_the_suit_over_their_bid() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    assert_eq!(default.decision.instinct.doubler_new_suit_contested, None);
-    let mut on = Agreements::default();
-    on.decision.instinct.doubler_new_suit_contested = Some(17);
+    let shipped = Agreements::default();
+    assert_eq!(
+        shipped.decision.instinct.doubler_new_suit_contested,
+        Some(17)
+    );
+    let mut default = shipped;
+    default.decision.instinct.doubler_new_suit_contested = None;
+    let mut on = shipped;
+    on.decision.instinct.doubler_new_suit_contested_major_double = false;
     let three_diamonds = call(3, Strain::Diamonds);
     // 20 HCP and six diamonds: too strong for the overcall rule.
     let strong = "A2.K4.AKJ954.KQ9";
@@ -6215,12 +6220,15 @@ fn doubler_new_suit_over_notrump_bids_and_is_answered() {
 #[test]
 fn doubler_new_suit_contested_narrows_by_major_and_length() {
     let none = RelativeVulnerability::NONE;
-    let default = Agreements::default();
-    let profile = default.decision.instinct;
-    assert!(!profile.doubler_new_suit_contested_major_double);
+    let shipped = Agreements::default();
+    let profile = shipped.decision.instinct;
+    assert_eq!(profile.doubler_new_suit_contested, Some(17));
+    assert!(profile.doubler_new_suit_contested_major_double);
     assert_eq!(profile.doubler_new_suit_contested_length, 5);
-    let mut on = Agreements::default();
-    on.decision.instinct.doubler_new_suit_contested = Some(17);
+    let mut default = shipped;
+    default.decision.instinct.doubler_new_suit_contested = None;
+    let mut on = shipped;
+    on.decision.instinct.doubler_new_suit_contested_major_double = false;
     let mut gated = on;
     gated
         .decision
