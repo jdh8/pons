@@ -2139,3 +2139,45 @@ mainstream line, so no item-10 trace is owed for the tail. It replicated on a
 second fresh seed and wins plain 4/4 with or without the gate. The gate costs
 nothing on plain and recovers PD in every cell. Six cards is the PD-clean
 half; five-card suits add plain and cost PD, and the rule keeps them.
+
+### The capped ceiling against the completed control: A/B queued (2026-12-30), read owed
+
+`overcall-ceiling-over-preempt` (read 2026-12-30, above) found capped ceilings
+18 and 20 (`overcall_ceiling`, `overcall_ceiling_over_preempt = Some(16)`) win
+plain 4/4 against the default ladder, conditional under `docs/measurement.md`
+item 10: over half the gain sat where the control's doubler could only double
+a second time. `doubler-new-suit-contested-major` (read 2026-12-30, above)
+completed that mainstream line (`g17 - base` wins plain 4/4) but measured only
+uncapped ceiling 18 against it (non-inferior at ew, not 4/4). This run tests
+the capped ceiling against that control; no code change (every knob exists).
+
+Queued via `scripts/queue-ab.sh` as pueue 19: runner
+`scripts/ab-overcall-ceiling-capped-contested.sh`, results
+`ab-results/overcall-ceiling-capped-contested`; `american_instinct()` ladder vs
+BBA, one fresh seed, 1,638,400 boards/arm/cell, four cells. Control `g17` sets
+`doubler_new_suit_contested = Some(17)`, ceiling 16,
+`doubler_new_suit_contested_major_double`; `c18p16g17` / `c20p16g17` raise
+ceiling to 18 / 20, cap 16. Diffs: `c18p16g17 - g17`, `c20p16g17 - g17`,
+`c20p16g17 - c18p16g17`.
+
+Prediction (in-sample, post-read split of `c18g17 - g17` divergent boards in
+`doubler-new-suit-contested-major` where they opened at the one level; expect
+less), IMPs/board plain / PD at none, ns, ew, both: `c18p16g17 - g17`
++0.0014 / +0.0006, +0.0018 / +0.0011, +0.0011 / +0.0002, +0.0014 / +0.0006
+(plain half-width about 0.0005; no ceiling-20 prediction beyond sign).
+
+Pre-registered rule (runner header; agent proposal, jdh8 may replace before
+read; plain DD verdict, PD guard, delta 0.002 IMPs/board, worst-cell verdict;
+against BBA a PD loss is recorded, not a veto): if `c20p16g17` wins plain 4/4
+and `c20p16g17 - c18p16g17` loses plain in no cell, propose ceiling 20, cap
+16; else if `c18p16g17` wins plain 4/4, propose ceiling 18, cap 16; else both
+ceiling knobs stay recorded opt-ins and the lane closes (a plain loss in any
+cell owes a trace by class first). Proposals presume doubler's tail (`Some(17)`
+with major gate): ceiling flips with or after it, never before; a flip is
+jdh8's and owes `scripts/smoke-identity.sh` with `default`.
+
+Read-first checks owed: fired/cell; no divergent board has their opening above
+the one level; class first divergent call (arm suit vs control double, pass,
+notrump, later turn); item-10 trace of intended class by declaring side/arm and
+control doubler's next turn (named suit, doubled again, passed, double passed
+out); split by cell, overcall level, suit length (5/6+), seat, overcaller HCP.

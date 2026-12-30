@@ -143,7 +143,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   loses at ew for ceiling 20), but the win is conditional: over half of it
   sits where the control's doubler could only double a second time, so no
   flip is proposed until the capped ceiling is measured against a control
-  with the doubler's contested tail. User impact: none at the default.
+  with the doubler's contested tail (A/B `overcall-ceiling-capped-contested`,
+  pueue 19, queued, read owed). User impact: none at the default.
 - **Opt-in `decision.instinct.overcall_notrump_advance` (default `None`,
   byte-identical; 2026-12-28).** Under `Some(n)`, when they opened in a suit,
   partner's non-jump suit bid at the two or three level is our side's only
