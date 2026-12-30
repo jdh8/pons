@@ -38,8 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   by jdh8's 2026-12-30 table report (`- (1♣) X - 1NT - 2♠ -`, North passing
   `653.J92.QJ85.A98`), which now goes `- (1♣) X - 1NT - 2♠ - 4♠` at 17;
   shared shape predicates extracted in `src/bidding/instinct.rs`. Identity
-  (`smoke-doubler-new-suit-over-notrump`, pueue 17) and A/B
-  (`doubler-new-suit-over-notrump`, pueue 18) are queued with reads owed.
+  run `smoke-doubler-new-suit-over-notrump` read IDENTICAL on both arms
+  (400,000 boards each, control `26c5c2f0`); A/B
+  `doubler-new-suit-over-notrump` (pueue 18) is queued, read owed.
   User impact: none at the defaults.
 - **Two opt-in ladder gates, default off and byte-identical (2026-12-30).**
   `decision.instinct.balancing_overcall_over_notrump_rebid_vulnerable: Option<u8>`

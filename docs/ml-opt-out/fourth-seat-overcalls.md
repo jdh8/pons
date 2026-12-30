@@ -1910,7 +1910,8 @@ is told, which this A/B does not measure. Any flip owes a smoke identity on
 **Queued.** On 2026-12-30 (an earlier pair queued the first draft and was
 removed unrun; pueue reused its ids): identity `smoke-doubler-new-suit-over-notrump`
 (`scripts/smoke-identity.sh`, both arms, 400,000 boards each, seed 1, control
-`26c5c2f0`), pueue 17, read owed; A/B `doubler-new-suit-over-notrump`
+`26c5c2f0`), pueue 17, read 2026-12-30: IDENTICAL on `american()` and on the
+ladder; A/B `doubler-new-suit-over-notrump`
 (`scripts/ab-doubler-new-suit-over-notrump.sh`, results
 `ab-results/doubler-new-suit-over-notrump`), pueue 18, read owed. Ladder vs
 BBA, one fresh seed, 1,638,400 boards/arm/cell, four cells (none, ns, ew,
