@@ -116,8 +116,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   major lost in every cell and six-card suits carried the gain. CLI
   `bba-gen --ns-doubler-new-suit-contested-major-double` and
   `--ns-doubler-new-suit-contested-length <CARDS>`. Identity run
-  `smoke-doubler-new-suit-contested-major` (pueue 15) and A/B
-  `doubler-new-suit-contested-major` (pueue 16) queued, reads owed. User
+  `smoke-doubler-new-suit-contested-major` read IDENTICAL on both arms
+  (400,000 boards each, control `425e71fe`). A/B
+  `doubler-new-suit-contested-major` (pueue 16) is queued, read owed. User
   impact: none at the default.
 - **Opt-in `decision.instinct.overcall_ceiling_over_preempt` (default
   `None`, byte-identical; 2026-12-29).** Under `Some(n)`, the overcall

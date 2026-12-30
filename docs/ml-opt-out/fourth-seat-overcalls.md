@@ -1795,7 +1795,8 @@ Read-first checks owed: fired per cell; every board of `g17 - base` parts at
 the doubler's suit bid at its second turn and none holds four cards in an
 unbid major; every board of `g17 - t17` does hold one. Identity run
 `smoke-doubler-new-suit-contested-major` (`scripts/smoke-identity.sh`, both
-arms, control `425e71fe`), pueue 15, read owed.
+arms, 400,000 boards each, seed 1, control `425e71fe`), pueue 15, read
+2026-12-30: IDENTICAL on `american()` and on the ladder.
 
 ### The vulnerable balancing overcall over their 1NT rebid: traced and authored (2026-12-30), A/B queued, read owed
 
