@@ -1,0 +1,135 @@
+# Probe cases for the BWS 2017 Part VI census (docs/defensive-system.md §3).
+# One canonical hand per agreement: the auction runs from the dealer, the hand
+# is the next to call, `bws` is the call Part VI prescribes (`!P` = anything
+# but a pass, `a/b` = either).  Run with scripts/bws-defense-census.sh.
+# id	vul	auction	hand	bws	note
+A1a	none	1♠	43.K5.AQJ752.Q62	2♦	sound two-level overcall, 12 HCP six cards
+A1b	none	1♠	43.K52.KJ752.Q62	P	9 HCP five cards is not a two-level overcall
+A2a	none	1♣	KJT752.43.852.62	2♠	light weak jump overcall
+A2b	none	1♥	4.52.862.KQJ9752	3♣	three-level preemptive jump
+A2c	none	1♣	4.52.KQJ9752.862	3♦	double jump on seven cards
+A3	none	1♣	AQ752.943.Q852.6	1♠	the text's minimum overcall
+A4	none	1♣	A752.A943.Q852.6	X	the text's minimum takeout double (10 HCP 4441)
+A6	none	1♣	AKQT5.AK3.Q852.6	X	the text's hand too strong to overcall
+A7	none	1♣	AKJ52.AQ3.KJ2.62	1♠	overcall maximum 18 HCP 5332
+A8a	none	1♥	KJ2.AQ3.KJ52.Q62	1NT	direct 1NT, 16
+A8b	none	1♥	AJ2.AQ3.KJ52.K62	1NT	direct 1NT, 18
+A9a	none	1♥ - -	K72.KJ3.Q852.K62	1NT	reopening 1NT 10-14
+A9b	none	- 1♥ - -	Q72.KJ3.Q852.K62	1NT	reopening 1NT by a passed hand
+A9c	none	1♥ - -	AJ2.AQ3.KJ52.K62	2NT	reopening 2NT 18-19
+A10a	none	1♦	KQ752.QJ852.4.62	2♦	cue of a minor = both majors
+A10b	none	1♠	4.KQ852.62.AJ752	2♠	cue of a major = other major and a minor
+A10c	none	1♦ - -	KQ752.QJ852.4.62	2♦	the same cue in reopening seat
+A10d	none	- - - 1♦	KQ752.QJ852.4.62	2♦	the same cue by a passed hand
+A11a	none	1♠	4.62.KQ852.QJ752	2NT	two lowest unbid over a major
+A11b	none	1♦	4.KQ852.62.QJ752	2NT	two lowest unbid over 1♦ (hearts and clubs)
+A11c	none	1♣	4.KQ852.QJ752.62	2NT	two lowest unbid over 1♣ (diamonds and hearts)
+A11d	none	- - - 1♠	43.62.KQ85.QJ752	1NT	passed-hand 1NT = the minors, less playing strength
+A12a	none	1♣	4.A52.62.KQJ9752	3♣	jump cue of their minor is natural
+A12b	none	1♥	K2.42.AKQJ752.A2	3♥	jump cue of their major asks for a stopper
+A12c	none	1♥ - -	K2.42.AKQJ752.A2	3♥	the same ask in reopening seat
+A13	none	1♥ - -	AQJ952.42.AQ2.62	2♠	reopening jump overcall is intermediate
+A13s	none	1♥ - -	AKJ952.42.AQ2.62	2♠	the same on 14 HCP
+A14a1	none	3♦	KQ52.AJ52.4.KJ52	X	takeout double of a three-level preempt
+A14a1s	none	3♦	AQ52.AJ52.4.AK52	X	the same on 18 HCP
+A14a2	none	4♥	AK52.4.AQ52.K752	X	takeout double of 4♥
+A14a3	none	4♠	4.AK52.AQ52.KJ52	X	takeout double of 4♠
+A14b1	none	4♠	4.AKJ52.6.AQJ752	4NT	4NT over 4♠ = a non-spade two-suiter
+A14b2	none	4♥	62.4.AKJ52.AQJ52	4NT	4NT over 4♥ = the minors
+A14b3	none	4♣	AQ2.KQ2.AK52.K62	4NT	4NT over four of a minor is natural
+A14c1	none	2♥	AKQJ752.4.AQ2.62	3♠	strong natural jump over a weak two
+A14c2	none	2♥	AQJ52.4.6.AKJ752	4♣	4♣ over 2♥ = clubs and spades
+A14c3	none	2♠	4.AQJ52.KQJ52.A2	4♦	4♦ over 2♠ = diamonds and hearts
+A14d	none	2♥	K2.42.AKQJ752.A2	3♥	three-level cue of a weak two asks for a stopper
+A14e1	none	3♣	AQJ52.KQJ52.A2.4	4♣	four-level cue of a minor = both majors
+A14e2	none	3♥	AQJ52.4.A2.KQJ52	4♥	four-level cue of a major = other major and a minor
+A22a	none	1NT	KJ52.4.AQ752.Q62	X	four-card major and a longer minor
+A22b	none	1NT	KQ752.QJ752.4.62	2♣	both majors
+A22c	none	1NT	KQJ752.42.A52.62	2♦	a major one-suiter
+A22d	none	1NT	KQ752.42.4.AJ752	2♠	spades and a minor
+A22e	none	1NT	4.62.KQJ52.AJ752	2NT	the minors
+A22f	none	1NT	4.62.A52.KQJ9752	3♣	natural three-level overcall
+A24	none	1♠ - 4♦	42.52.KQJ952.862	X	double of an artificial bid (a splinter) shows the suit
+A25	none	1♣ - 1♥	KJ52.42.AQJ52.62	X	sandwich double = the unbid suits
+A25s	none	1♣ - 1♥	AQ52.42.KQ52.K62	X	the same on 14 HCP, four-four in the unbid suits
+A26a1	none	1♣ - 1♥	K2.AQ3.KJ52.KJ62	1NT	sandwich 1NT is natural
+A26a2	none	1♣ - 1♥	42.A5.K52.KQJ952	2♣	two of opener's suit is natural
+A26a3	none	1♣ - 1♥	42.KQJ952.A52.K2	2♥	two of responder's suit is natural
+A26b	none	1♣ - 1♥	KQ752.4.QJ852.62	2NT	sandwich 2NT = the unbid suits
+A26c	none	1♣ - 1♥	K2.42.AKQJ752.A2	3♥	three of responder's suit asks for a stopper
+A27a	none	1♥ - 1NT	KJ52.4.AQ52.KJ52	X	takeout of opener's suit over a 1NT response
+A27b	none	1♥ - 1NT	KQ752.4.62.AJ752	2♥	the cue as in direct seat
+A27c	none	1♥ - 1NT	4.62.KQ852.AJ752	2NT	two lowest unbid over a 1NT response
+A28a	none	1♠ - 2♣	4.KQ852.AJ752.62	2NT/2♠/X	takeout over a two-over-one
+A28b	none	1♠ - 2♣	42.A5.K2.KQJ9752	3♣	bid of responder's suit is natural
+A30a1	none	1♦ - 2♦	KQ752.QJ852.4.A2	3♦	cue over a raised minor = both majors
+A30a2	none	1♥ - 2♥	KQJ52.4.62.AQJ52	3♥	cue over a raised major = spades and a minor
+A30b	none	1♥ - 2♥	KJT9752.4.862.62	3♠	jump overcall over a raise is preemptive
+A30c	none	1♥ - 2♥	KJ52.4.AQ52.K752	X	takeout double over a raise
+A31a	none	3♦ - 4♦	AQ52.AJ52.4.KJ52	X	preempt and raise: as over a 4♦ opening
+A31b	none	1♥ - 3♥	AJ52.4.KQ52.KJ52	X	jump raise: as over a 3♥ opening
+A31bs	none	1♥ - 3♥	AJ52.4.AQ52.AK52	X	the same on 18 HCP
+A32T	none	- - 1♠ - 2♣	4.KJ52.KJ52.Q752	X	double of a passed-hand fit device (Drury) is takeout of opener's suit
+A33	none	2♥ - 2NT	KQ52.4.AJ52.KJ52	X	weak two and 2NT: as in direct seat
+A33s	none	2♥ - 2NT	AJ52.4.AQ52.AK52	X	the same on 18 HCP
+A34	none	2♥ - 3♣	KQJ52.4.AQJ52.62	X	preempt and a new suit: double = the two unbid suits
+A36	none	1NT - 2♣	42.52.A52.KQJ952	X	double of Stayman shows clubs
+A38a	none	1NT - 2♦	42.52.KQJ952.A52	X	double of a transfer shows that suit
+A38b	none	1NT - 2♦	KJ52.4.AQ52.K752	2♥	bid of the indicated suit is takeout
+A39	none	1♣ - 1♥ - 1♠	42.A52.K52.AQJ52	X	lurker's delayed double = strength and length in opener's suit
+B1a	none	1♥ X -	862.KJ5.Q752.K62	1NT	1NT advance, 9 with a stopper
+B1b	none	1♥ X -	862.KJ5.Q752.J62	1NT	1NT advance, 7 with a stopper
+B2a	none	1♥ X -	KQ52.42.AJ52.Q62	2♥	cue advance, game interest
+B2b	none	1♥ X - 2♥ - 2♠ - 2NT -	KJ52.42.KQ52.K62	!P	advancer's 2NT after the cue is forcing
+B3a	none	1♣ X - 1♠ -	AQ52.KQ52.A752.6	2♠	doubler's raise, an ace above a minimum
+B3b	none	1♣ X - 1♠ -	KQ52.KJ52.Q752.6	P	a minimum double does not raise
+B3c	none	1♣ X - 1♠ 2♣	AQ52.KJ52.K752.6	2♠	competitive raise, a queen above a minimum
+B3d	none	1♣ X 1♥ 1♠ 2♣	KQ52.A952.Q752.6	2♠	both competitive: a minimum raises
+B4a	none	1♣ X - 1♠ -	AK2.AQ52.AK52.62	2♣	doubler's strength-showing cue
+B4b	none	1♣ X - 1♠ -	AKJ2.AQ52.KQ52.6	2♣/3♠/4♠	four-card support too strong for a single raise
+B5	none	1♣ X - 1♠ -	KJ2.AQ52.KJ52.AQ	1NT/2NT	doubler's notrump rebid on 20 (the text gives no range)
+B9a	none	1♥ X XX	QJT752.42.852.62	2♠	new-suit jump over the redouble is preemptive
+B9b	none	1♥ X XX	86.865.Q752.J652	1NT	1NT over the redouble of a major is for escape
+B10a	none	1♣ X 1♥	62.KQJ52.A52.862	X	double of responder's new suit is penalty
+B10b	none	1♣ X 1♥	KJ52.42.Q752.862	1♠	free advance over responder's new suit
+B10c	none	1♣ X 1♥	KQ52.42.AQ52.862	2♣/2♥	cue of either of their suits is an artificial force
+B11	none	1♥ X 2♥	862.42.KJ52.AJ52	X	responsive double over responder's raise
+C1a	none	1♥ 1♠ -	42.52.AQJ752.K62	2♦	new suit, natural and non-forcing
+C1b	none	1♥ 1♠ - 2♦ -	AQ752.862.Q2.862	P	a minimum overcaller passes the new suit
+C1c	none	1♥ 1♠ -	42.52.AKJT52.K62	3♦	new-suit jump is invitational
+C1d	none	1♠ 2♥ -	42.52.KQ2.AQJ752	3♣	constructive new suit over a two-level overcall
+C2a	none	1♥ 1♠ -	KJ52.42.AQ52.Q62	2♥	cue = strong raise, 12 HCP four trumps
+C2b	none	1♥ 1♠ -	K952.42.A9752.62	3♥	jump cue = mixed raise
+C3	none	1♣ 1♠ 2♣	K952.42.AQJ52.62	3♦	jump in a new suit over responder's bid is a fit jump
+C4a	none	1♥ 1♠ -	K52.42.KJ752.862	2♠	single raise
+C4b	none	1♥ 1♠ -	Q952.4.J9752.862	3♠	jump raise is preemptive
+C5a	none	1♥ 1♠ -	42.KJ5.KJ52.Q862	1NT	1NT advance 8-11 with a stopper
+C5b	none	1♥ 1♠ -	42.KJ5.KQ52.A862	2NT	2NT advance 12-13
+C7a	none	1♣ 1♥ 1♠	862.Q2.KQJ52.862	X	double = the unbid suit and tolerance
+C7c	none	1♣ 1♥ 1♠	862.KJ52.AQ52.62	2♠/2♣	cue of responder's (or opener's) suit = strong raise
+C7d	none	1♣ 1♥ 1♠	862.2.KQJ952.862	2♦	the unbid suit, non-forcing
+C8a	none	1♥ 1♠ 1NT	2.862.KQ952.KJ52	X	double of a 1NT response = the unbid suits
+C8b	none	1♥ 1♠ 1NT	KJ52.42.AQ52.Q62	2♥	cue over a 1NT response = strong raise
+C9	none	1♥ 1♠ 2♥	42.862.KQ52.AJ52	X	double of responder's raise is not for penalty
+C10	none	1♥ 1♠ 2♥ 2♠ 3♥	AQJ52.42.AK2.862	X	game-try double when no suit is left below 3♠
+C11	none	1♥ 1♠ X	Q2.KJ5.AQ52.9862	XX	redouble of the negative double shows strength
+D1a	none	1♥ 1NT -	KJ52.42.KJ52.862	2♣	Stayman after our 1NT overcall
+D1b	none	1♥ 1NT -	QJ752.42.852.862	2♥	transfer after our 1NT overcall
+D1c	none	1♥ - - 1NT -	QJ752.42.K52.862	2♥	transfer after our reopening 1NT
+E1	none	1♥ - - 2♠ - 2NT -	AQJ952.42.AQ2.62	!P	2NT facing the reopening jump is forcing
+F1a	none	2♥ X -	862.42.Q9752.862	2NT	lebensohl relay on a weak hand
+F1b	none	2♥ X -	862.42.AQ752.K62	3♦	direct three-level suit shows moderate values
+F2	none	2♥ X -	K2.AQ5.Q752.J862	3NT	direct 3NT
+F3	none	2♥ X -	KQ52.42.AQ52.K62	3♥	direct cue, four spades, no stopper
+F4	none	2♥ X -	KQ752.42.A752.62	3♠	invitational jump to 3♠
+F5a	none	2♥ 2NT -	KJ752.42.Q52.862	3♥	transfer to spades after our 2NT overcall
+F5b	none	2♥ 2NT -	KJ52.42.KJ52.862	3♦	transfer into their major = Stayman
+F5c	none	2♦ 2NT -	KJ752.42.52.Q862	3♥	transfer to spades over their minor
+G1a	none	1♣ - 1♥ X -	862.42.K52.KJ952	2♣	opener's suit is natural facing the sandwich double
+G1b	none	1♣ - 1♥ X -	KJ52.862.Q52.862	1♠	simple advance of the sandwich double
+G2	none	1♣ - 1♥ 1NT -	QJ752.42.K52.862	2♥	systems on after the sandwich 1NT
+H1a	none	1♦ - 1NT - -	K2.A52.KQT952.62	2♦	lurker's two of opener's minor is natural (over the response)
+H1b	none	1♦ - 1♥ - 1NT	K2.A52.KQT952.62	2♦	the same over the 1NT rebid
+H2a	none	1♠ - 1NT - -	KQJ92.A52.K52.62	X	lurker's double of the 1NT response is penalty
+H2b	none	1♠ - 1NT - 2♠	KQJ92.A52.K52.62	X	lurker's double of opener's rebid is penalty
+H2c	none	1♠ - 1NT - - X -	4.J752.Q852.9752	P	partner leaves the penalty double in

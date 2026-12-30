@@ -89,6 +89,7 @@ Paths are under `docs/` unless they start with `src/` or `.claude/`.
 | A fourth-suit call in any lane | [fourth-suit.md](docs/fourth-suit.md) |
 | Competitive book (we open, they interfere) | [competitive-book.md](docs/competitive-book.md) |
 | Defensive round 1 (they open, we act) | [defensive-overcalls.md](docs/defensive-overcalls.md), then [takeout-double-layers.md](docs/takeout-double-layers.md) |
+| The whole defensive system: what is authored, what is a hole, which lane next | [defensive-system.md](docs/defensive-system.md); re-render with `scripts/bws-defense-census.sh` |
 | Pass/double inversion | [pdi.md](docs/pdi.md); `grep '.penalty()'` is the live trigger inventory |
 | **Card play** | |
 | A card-play engine, the play arena, seating an outside engine at the table | [play-engine-plan.md](docs/play-engine-plan.md); the candidates in [play-engine-research.md](docs/play-engine-research.md) |
